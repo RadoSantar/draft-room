@@ -1095,7 +1095,10 @@ export async function generateWeekRecap(games, existingWeeks, openBeforeMonday) 
   if (existingWeeks[week]) return null;
   try {
     const prompt = buildWeekPrompt(games, openBeforeMonday);
-    const raw = await callClaude(prompt, WEEK_SYSTEM_PROMPT, 2500);
+    // 4000 statt 2500: am 1.12.2026 (Woche 12) wurde die Antwort bei 2500 abgeschnitten und der
+    // Wochenüberblick fiel komplett aus. Das Limit ist nur eine Obergrenze - die Länge selbst
+    // steuert der WEEK_SYSTEM_PROMPT, mehr Puffer kostet also nichts extra.
+    const raw = await callClaude(prompt, WEEK_SYSTEM_PROMPT, 4000);
     const parts = raw.split(/\n\s*\n/);
     const headline = (parts.shift() || '').trim();
     const recap = parts.join('\n\n').trim();
