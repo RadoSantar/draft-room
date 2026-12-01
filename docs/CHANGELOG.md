@@ -1764,3 +1764,7 @@ Rivalitäten auf hall-of-fame.html zeigen jetzt nur noch Matchup-Kacheln
 ("Team A vs. Team B"), die man aufklappt, um die Duell-Ergebnisse zu sehen -
 spart Platz bei mehreren gleichzeitigen Doppel-Duellen. Per Playwright gegen
 echte Live-Daten verifiziert.
+
+## 2026-12-01 – `c941b55` Wochenüberblick: max_tokens von 2500 auf 4000 erhöhen
+
+Woche 12 fiel aus, weil Claudes Antwort bei 2500 Tokens abgeschnitten wurde.
