@@ -110,22 +110,52 @@ async function updateLineupArchive(throughWeek, fetchBoxscore) {
   return archive;
 }
 
-// ---- Wochenpunkte je Spieler (Liga-Scoring) ----
+// ---- Wochenpunkte je Spieler ----
+// Weg 1: Liga-Endpunkt mit view=kona_playercard (Punkte nach UNSEREM Liga-Scoring). Die erste
+// Version mit view=kona_player_info + filterIds lieferte am 8.12.2026 live einen 400er.
+// Weg 2 (Rückfall): öffentlicher leaguedefaults-Endpunkt (ESPN-Standard-Scoring, PPR) - hier
+// nachweislich funktionierend. Die Abweichung zum Liga-Scoring betrifft nur Wochen, in denen ein
+// Spieler bei keinem Team im Kader war: für gerosterte Wochen gelten ohnehin die echten Boxscore-
+// Punkte aus dem Aufstellungs-Archiv (siehe ptsOf in makeStatsHelpers).
+const DEFAULTS_URL = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${SEASON}/segments/0/leaguedefaults/3?view=kona_player_info`;
+
+function collectWeekly(data, out) {
+  (data.players || []).forEach((pe) => {
+    const p = pe.player;
+    if (!p) return;
+    const weeks = (out[p.id] = out[p.id] || {});
+    (p.stats || []).forEach((s) => {
+      if (String(s.seasonId) !== String(SEASON) || s.statSourceId !== 0 || s.statSplitTypeId !== 1 || !(s.scoringPeriodId > 0)) return;
+      weeks[s.scoringPeriodId] = round1(s.appliedTotal);
+    });
+  });
+}
+
 async function fetchWeeklyPoints(ids) {
   const out = {};
+  let useLeague = true;
   for (let i = 0; i < ids.length; i += 50) {
     const chunk = ids.slice(i, i + 50);
-    const data = await fetchLeagueFiltered(['kona_player_info'], { players: { filterIds: { value: chunk }, limit: chunk.length } });
-    (data.players || []).forEach((pe) => {
-      const p = pe.player;
-      if (!p) return;
-      const weeks = (out[p.id] = out[p.id] || {});
-      (p.stats || []).forEach((s) => {
-        if (String(s.seasonId) !== String(SEASON) || s.statSourceId !== 0 || s.statSplitTypeId !== 1 || !(s.scoringPeriodId > 0)) return;
-        weeks[s.scoringPeriodId] = round1(s.appliedTotal);
-      });
-    });
+    if (useLeague) {
+      try {
+        const data = await fetchLeagueFiltered(['kona_playercard'], {
+          players: {
+            filterIds: { value: chunk },
+            filterStatsForTopScoringPeriodIds: { value: 25, additionalValue: ['00' + SEASON, '10' + SEASON] }
+          }
+        });
+        collectWeekly(data, out);
+        continue;
+      } catch (e) {
+        console.warn('Wochenpunkte über Liga-Endpunkt nicht abrufbar, nutze öffentlichen Endpunkt (Standard-Scoring):', e.message);
+        useLeague = false;
+      }
+    }
+    const res = await fetch(DEFAULTS_URL, { headers: { 'x-fantasy-filter': JSON.stringify({ players: { filterIds: { value: chunk } } }) } });
+    if (!res.ok) throw new Error(`Wochenpunkte-Fetch fehlgeschlagen (${res.status})`);
+    collectWeekly(await res.json(), out);
   }
+  console.log(`Wochenpunkte für ${Object.keys(out).length} von ${ids.length} Spielern geladen (${useLeague ? 'Liga-Scoring' : 'Standard-Scoring'}).`);
   return out;
 }
 
