@@ -297,7 +297,7 @@ function checkpointPrompt(move, teamNames, info, stats, label, endWeek, previous
   return { prompt: lines.join('\n') + '\n\n' + task, sides: move.sides.map((s, i) => ({ teamId: s.teamId, net: nets[i].net })) };
 }
 
-const WEEK_SYSTEM_PROMPT = `Du schreibst die wöchentliche Transfer-Kolumne der "Swiss League", einer privaten Fantasy-Football-Liga unter Freunden - im Stil einer reisserischen Boulevard-Sportzeitung: grosse Schlagzeilen-Sprache, frech, schadenfroh, zugespitzt, aber nie gemein oder persönlich beleidigend. Thema: wer hat bei Trades, Waiver-Claims und Pickups die anderen abgezogen, und wer hat so richtig danebengegriffen.
+const WEEK_SYSTEM_PROMPT = `Du schreibst die wöchentliche Transfer-Kolumne der "Swiss League", einer privaten Fantasy-Football-Liga unter Freunden - im Stil einer reisserischen Boulevard-Sportzeitung: grosse Schlagzeilen-Sprache, frech, schadenfroh, zugespitzt, aber nie gemein oder persönlich beleidigend. Thema: wer hat die anderen abgezogen, und wer hat so richtig danebengegriffen - im Zentrum stehen die Trades. Welchen Stoff du verwenden sollst, steht jeweils am Ende unter AUFGABE.
 
 FORM (exakt einhalten):
 Zeile 1: Eine knackige Schlagzeile (maximal 8 Wörter, OHNE Anführungszeichen, OHNE Punkt am Ende).
@@ -452,46 +452,81 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
     dirty++;
 
     // ---- Wochen-Kolumnen ----
+    // Gab es in der Woche Trades, geht es NUR um Trades (die neuen plus fällige Langzeit-Abrechnungen
+    // früherer Trades). Ohne Trades bekommt Claude zwei Stoffquellen - Rückblick auf die bisherigen
+    // Trades und die übrigen Transfers der Woche - und nimmt die stärkere Geschichte (Rückblick bevorzugt).
+    // WEEKS_VERSION erhöhen, wenn sich die Regeln ändern: dann werden alle Kolumnen neu geschrieben.
+    const WEEKS_VERSION = 2;
+    if (store.weeksVersion !== WEEKS_VERSION) { store.weeks = {}; store.weeksVersion = WEEKS_VERSION; dirty++; }
+    const isTrade = (m) => m.kind === 'TRADE';
+    const moveLines = (m, w, lines) => {
+      lines.push(`* ${kindLabel(m, teamNames)}:`);
+      m.sides.forEach((s) => {
+        const win = stats.sideWindow(s, m.week, w);
+        win.gained.forEach((g) => {
+          const b = stats.before(g.pid, m.week);
+          lines.push(`  - ${teamNames[s.teamId]} holt ${playerLabel(info, g.pid)} (vorher Ø ${b.avg == null ? '–' : fmtPts(b.avg)}): diese Woche ${fmtPts(g.onTeam)} Pkt für das Team, davon ${fmtPts(g.started)} in der Startaufstellung.`);
+        });
+        if (!isTrade(m)) win.lost.forEach((l) => lines.push(`  - abgegeben: ${playerLabel(info, l.pid)}: diese Woche ${fmtPts(l.total)} Pkt.`));
+        lines.push(`  - Netto-Bilanz ${teamNames[s.teamId]} nach dem ersten Spieltag: ${fmtSigned(win.net)} Pkt.`);
+      });
+    };
     for (let w = 1; w <= Math.min(lastCompletedWeek, finalWeek); w++) {
       if (store.weeks[w] || !canCall()) continue;
-      const weekMoves = moves.filter((m) => m.week === w);
-      const milestones = [];
-      moves.forEach((m) => {
-        const n = w - m.week + 1;
-        if (m.week < w && [3, 5, 10, 15].includes(n)) m.sides.forEach((s) => milestones.push({ m, s, n, net: stats.sideWindow(s, m.week, w).net }));
-      });
-      if (!weekMoves.length && !milestones.length) continue;
-      const lines = [`Woche ${w}.`, ''];
-      if (weekMoves.length) {
-        lines.push('Transfers dieser Woche (mit Punkten bis dahin und dem ersten Spieltag danach):');
-        weekMoves.forEach((m) => {
-          lines.push(`* ${kindLabel(m, teamNames)}:`);
-          m.sides.forEach((s) => {
-            const win = stats.sideWindow(s, m.week, w);
-            win.gained.forEach((g) => {
-              const b = stats.before(g.pid, w);
-              lines.push(`  - ${teamNames[s.teamId]} holt ${playerLabel(info, g.pid)} (vorher Ø ${b.avg == null ? '–' : fmtPts(b.avg)}): diese Woche ${fmtPts(g.onTeam)} Pkt für das Team, davon ${fmtPts(g.started)} in der Startaufstellung.`);
-            });
-            if (m.kind !== 'TRADE') win.lost.forEach((l) => lines.push(`  - abgegeben: ${playerLabel(info, l.pid)}: diese Woche ${fmtPts(l.total)} Pkt.`));
-            lines.push(`  - Netto-Bilanz ${teamNames[s.teamId]} nach dem ersten Spieltag: ${fmtSigned(win.net)} Pkt.`);
-          });
+      const weekTrades = moves.filter((m) => m.week === w && isTrade(m));
+      const weekOthers = moves.filter((m) => m.week === w && !isTrade(m));
+      const milestonesOf = (filter) => {
+        const out = [];
+        moves.forEach((m) => {
+          const n = w - m.week + 1;
+          if (filter(m) && m.week < w && [3, 5, 10, 15].includes(n)) m.sides.forEach((s) => out.push({ m, s, n, net: stats.sideWindow(s, m.week, w).net }));
         });
+        return out.sort((x, y) => Math.abs(y.net) - Math.abs(x.net)).slice(0, 6);
+      };
+      const tradeMilestones = milestonesOf(isTrade);
+      const teams = new Set();
+      const lines = [`Woche ${w}.`, ''];
+      let focus;
+      if (weekTrades.length) {
+        focus = 'trades';
+        lines.push('Trades dieser Woche (mit Punkten bis dahin und dem ersten Spieltag danach):');
+        weekTrades.forEach((m) => { moveLines(m, w, lines); m.sides.forEach((s) => teams.add(teamNames[s.teamId])); });
+        if (tradeMilestones.length) {
+          lines.push('', 'Langzeit-Abrechnungen früherer Trades, die diese Woche fällig wurden:');
+          tradeMilestones.forEach((x) => { lines.push(`* ${x.m.title} (Woche ${x.m.week}), nach ${x.n} Spieltagen: Netto-Bilanz ${teamNames[x.s.teamId]} ${fmtSigned(x.net)} Pkt.`); teams.add(teamNames[x.s.teamId]); });
+        }
+        lines.push('', 'AUFGABE: Schreib die Kolumne NUR über die Trades. Waiver-Claims und Pickups kommen nicht vor.');
+      } else {
+        focus = 'mixed';
+        const earlierTrades = moves.filter((m) => isTrade(m) && m.week < w);
+        const otherMilestones = milestonesOf((m) => !isTrade(m));
+        if (!earlierTrades.length && !weekOthers.length && !otherMilestones.length) continue;
+        lines.push('In dieser Woche gab es KEINE Trades.');
+        if (earlierTrades.length) {
+          lines.push('', 'STOFF A - Rückblick: Stand aller bisherigen Trades nach dieser Woche (Netto-Bilanz je Seite seit dem Trade):');
+          earlierTrades.forEach((m) => {
+            const nets = m.sides.map((s) => { teams.add(teamNames[s.teamId]); return `${teamNames[s.teamId]} ${fmtSigned(stats.sideWindow(s, m.week, w).net)}`; });
+            lines.push(`* ${m.title} (Woche ${m.week}): ${nets.join(', ')} Pkt.`);
+          });
+          tradeMilestones.forEach((x) => lines.push(`  (Diese Woche fällig: ${x.m.title} nach ${x.n} Spieltagen.)`));
+        }
+        if (weekOthers.length || otherMilestones.length) {
+          lines.push('', 'STOFF B - Übrige Transfers (Waiver-Claims und Pickups) dieser Woche:');
+          weekOthers.forEach((m) => { moveLines(m, w, lines); m.sides.forEach((s) => teams.add(teamNames[s.teamId])); });
+          if (otherMilestones.length) {
+            lines.push('Langzeit-Abrechnungen früherer Claims/Pickups, die diese Woche fällig wurden:');
+            otherMilestones.forEach((x) => { lines.push(`* ${x.m.title} (Woche ${x.m.week}), nach ${x.n} Spieltagen: Netto-Bilanz ${teamNames[x.s.teamId]} ${fmtSigned(x.net)} Pkt.`); teams.add(teamNames[x.s.teamId]); });
+          }
+        }
+        lines.push('', 'AUFGABE: Wähle EINEN Schwerpunkt. Bevorzugt STOFF A (Rückblick, wie sich die bisherigen Trades entwickelt haben: wer lacht inzwischen, wer weint), sofern er eine echte Geschichte hergibt. Nur wenn der Rückblick langweilig ist oder fehlt, nimm STOFF B. Nicht beides vermischen.');
       }
-      if (milestones.length) {
-        milestones.sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
-        lines.push('', 'Langzeit-Abrechnungen, die diese Woche fällig wurden (grösste Ausschläge zuerst):');
-        milestones.slice(0, 6).forEach((x) => lines.push(`* ${x.m.title} (Woche ${x.m.week}), nach ${x.n} Spieltagen: Netto-Bilanz ${managerLabel(teamNames[x.s.teamId])} ${fmtSigned(x.net)} Pkt.`));
-      }
-      const teamsMentioned = new Set();
-      weekMoves.forEach((m) => m.sides.forEach((s) => teamsMentioned.add(teamNames[s.teamId])));
-      milestones.slice(0, 6).forEach((x) => teamsMentioned.add(teamNames[x.s.teamId]));
-      lines.push('', 'Managerinnen/Manager: ' + [...teamsMentioned].map(managerLabel).join('; ') + '.');
+      lines.push('', 'Managerinnen/Manager: ' + [...teams].map(managerLabel).join('; ') + '.');
       const raw = await generate(lines.join('\n'), WEEK_SYSTEM_PROMPT, 3000);
       if (!raw) continue;
       try {
-        store.weeks[w] = { week: w, ...splitHeadline(raw), generatedAt: nowIso() };
+        store.weeks[w] = { week: w, focus, ...splitHeadline(raw), generatedAt: nowIso() };
         dirty++;
-        console.log('Transfer-Kolumne generiert für Woche', w);
+        console.log('Transfer-Kolumne generiert für Woche', w, `(${focus})`);
       } catch (e) {
         console.error('Transfer-Kolumne Woche', w, ':', e.message);
       }

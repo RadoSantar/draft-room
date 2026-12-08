@@ -879,7 +879,7 @@
       var c = (analyses.weeks || {})[wk];
       if (!c) return '';
       return '<details class="tx-col js-animatable"><summary>' +
-          '<span class="tx-col-tag">🗞️ Transfer-Kolumne der Woche</span>' +
+          '<span class="tx-col-tag">🗞️ ' + (c.focus === 'trades' ? 'Trade-Kolumne der Woche' : 'Transfer-Kolumne der Woche') + '</span>' +
           '<span class="tx-col-head"><span class="tx-col-headline">' + esc(c.headline) + '</span><span class="tx-col-arrow">▸</span></span>' +
         '</summary><p class="tx-col-body details-content">' + paragraphs(c.recap) + '</p></details>';
     }
