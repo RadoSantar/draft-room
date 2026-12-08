@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20260924b">
+<link rel="stylesheet" href="theme.css?v=20261208">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20260924"></script>
+<script src="shared.js?v=20261208"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -887,7 +887,7 @@
     function weekColumnHtml(wk){
       var c = (analyses.weeks || {})[wk];
       if (!c) return '';
-      return '<details class="tx-col js-animatable"><summary>' +
+      return '<details class="tx-col js-animatable" id="tx-col-' + wk + '"><summary>' +
           '<span class="tx-col-tag">🗞️ ' + (c.focus === 'trades' ? 'Trade-Kolumne der Woche' : 'Transfer-Kolumne der Woche') + '</span>' +
           '<span class="tx-col-head"><span class="tx-col-headline">' + esc(c.headline) + '</span><span class="tx-col-arrow">▸</span></span>' +
         '</summary><p class="tx-col-body details-content">' + paragraphs(c.recap) + '</p></details>';
@@ -933,12 +933,13 @@
           '</div>' +
         '</div>';
       }).join('');
-      return '<details class="tx-week js-animatable"><summary>Woche ' + wk + ' (' + byWeek[wk].length + ')</summary><div class="tx-feed details-content">' + weekColumnHtml(wk) + items + '</div></details>';
+      return '<details class="tx-week js-animatable" id="tx-week-' + wk + '"><summary>Woche ' + wk + ' (' + byWeek[wk].length + ')</summary><div class="tx-feed details-content">' + weekColumnHtml(wk) + items + '</div></details>';
     }).join('');
 
     renderHistory(historyWrap, TEAMS);
     renderSosHistory(historyWrap, TEAMS);
     window.DraftRoomShared.initAnimatableDetails();
+    window.DraftRoomShared.openHashTarget();
   }).catch(function(err){
     statusKickerEl.textContent = 'Fehler beim Laden der Daten';
     rankStatusEl.textContent = 'Daten konnten nicht geladen werden. Bitte später erneut versuchen.';

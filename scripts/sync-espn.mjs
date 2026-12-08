@@ -313,10 +313,15 @@ function buildPlayoffBracket(standings, confStandings, scoreboard) {
   };
   const scoreFor = (g, id) => (g.homeId === id ? g.homeScore : g.awayScore);
 
+  // week darf auch ein Array sein (z.B. [16, 17] für Platzierungsspiele, bei denen nicht fix ist, in
+  // welcher Playoff-Woche ESPN das Duell ansetzt) - genommen wird das erste entschiedene Spiel, sonst
+  // das erste gefundene.
   function seedMatch(week, label, seedHi, seedLo) {
     const hi = bySeed[seedHi], lo = bySeed[seedLo];
     const teamA = teamRef(hi), teamB = teamRef(lo);
-    const g = (hi && lo) ? findGame(week, hi.id, lo.id) : null;
+    const weeks = Array.isArray(week) ? week : [week];
+    const found = (hi && lo) ? weeks.map((wk) => findGame(wk, hi.id, lo.id)).filter(Boolean) : [];
+    const g = found.find((x) => x.winner === 'HOME' || x.winner === 'AWAY') || found[0] || null;
     const winner = g ? decideWinner(g, hi.id) : null;
     return {
       week, label, teamA, teamB,
@@ -350,12 +355,11 @@ function buildPlayoffBracket(standings, confStandings, scoreboard) {
   const final = derivedMatch(17, 'Finale · Platz 1/2', 'Sieger Halbfinale A', semiA, 'winner', 'Sieger Halbfinale B', semiB, 'winner');
   const thirdPlace = derivedMatch(17, 'Spiel um Platz 3', 'Verlierer Halbfinale A', semiA, 'loser', 'Verlierer Halbfinale B', semiB, 'loser');
 
-  const game1 = seedMatch(16, 'Spiel 1', 5, 10);
-  const game2 = seedMatch(16, 'Spiel 2', 6, 9);
-  const game3 = seedMatch(16, 'Spiel 3', 7, 8);
-  const place56 = derivedMatch(17, 'Platz 5/6', 'Sieger Spiel 1', game1, 'winner', 'Sieger Spiel 2', game2, 'winner');
-  const place78 = derivedMatch(17, 'Platz 7/8', 'Sieger Spiel 3', game3, 'winner', 'Verlierer Spiel 3', game3, 'loser');
-  const place910 = derivedMatch(17, 'Platz 9/10', 'Verlierer Spiel 2', game2, 'loser', 'Verlierer Spiel 1', game1, 'loser');
+  // Consolation: direkte Platzierungsspiele nach Seed (vom Nutzer bestätigt, 8.12.2026):
+  // Platz 5 vs. 6, 7 vs. 8, 9 vs. 10 - keine K.o.-Runde davor.
+  const place56 = seedMatch([16, 17], 'Platz 5/6', 5, 6);
+  const place78 = seedMatch([16, 17], 'Platz 7/8', 7, 8);
+  const place910 = seedMatch([16, 17], 'Platz 9/10', 9, 10);
 
   const qualTag = (team) => {
     const cs = confStandings[team.id];
@@ -372,7 +376,7 @@ function buildPlayoffBracket(standings, confStandings, scoreboard) {
   return {
     seeds,
     champBracket: { semiA, semiB, final, thirdPlace },
-    consBracket: { game1, game2, game3, place56, place78, place910 }
+    consBracket: { place56, place78, place910 }
   };
 }
 

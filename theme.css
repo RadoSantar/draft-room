@@ -475,3 +475,6 @@ details.js-animatable{overflow:hidden;}
     animation-duration: 0.25s;
   }
 }
+
+/* Deep-Link-Ziele (#week-recap-13 usw.) nicht unter dem sticky Header verstecken */
+.hash-target{scroll-margin-top:96px;}

@@ -18,10 +18,10 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20260924b">
+<link rel="stylesheet" href="theme.css?v=20261208">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20260924"></script>
+<script src="shared.js?v=20261208"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -73,33 +73,81 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
   p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
 
   .start-section{margin-top:8px;}
-  .start-select-wrap{
+  .start-controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;}
+  .start-pill{
+    flex:0 1 auto;
+    min-width:0;
+    max-width:calc(50% - 5px);
     display:flex;
     align-items:center;
-    gap:10px;
+    gap:8px;
     background:var(--card);
     border:1px solid var(--card-border);
-    border-radius:12px;
-    padding:14px 16px;
-    margin-top:10px;
+    border-radius:20px;
+    padding:6px 12px;
+    cursor:pointer;
   }
-  .start-select{
-    flex:1 1 auto;
+  .start-pill:focus-within{border-color:var(--amber);}
+  .start-controls .theme-picker{margin:0;padding:0;}
+  .start-controls .theme-select-wrap{background:none;border:none;padding:0;border-radius:0;min-width:0;}
+  .start-pill-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--hash);
+    flex:0 0 auto;
+  }
+  .start-select, .start-controls .theme-select{
+    min-width:0;
+    max-width:100%;
     font-family:'Source Serif 4', serif;
-    font-size:16px;
+    font-size:15px;
     color:var(--ink);
     background:none;
     border:none;
     cursor:pointer;
-    padding:4px 0;
+    padding:2px 0;
+    text-overflow:ellipsis;
   }
   .start-select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
-  .start-status{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);white-space:nowrap;}
+  .start-status{font-size:11px;color:var(--ink-soft);min-height:16px;margin-top:6px;}
 
-  .start-section .theme-picker{margin-bottom:0;margin-top:10px;}
-  .start-section .theme-select-wrap{padding:14px 16px;border-radius:12px;}
-  .start-section .theme-preview-ball,.start-section .theme-preview-logo{width:28px;height:28px;}
-  .start-section .theme-select{font-size:16px;}
+  #headlinesHead{margin-top:22px;}
+  .start-news{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+  .start-news-item{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .start-news-item[open]{border-color:var(--amber);}
+  .start-news-item > summary{list-style:none;cursor:pointer;padding:14px 16px;display:block;}
+  .start-news-item > summary::-webkit-details-marker{display:none;}
+  .start-news-tag{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--hash);
+    margin-bottom:4px;
+  }
+  .start-news-head{display:flex;align-items:flex-start;gap:10px;}
+  .start-news-headline{flex:1;font-family:'Anton', sans-serif;font-size:18px;line-height:1.25;letter-spacing:.01em;color:var(--turf);}
+  .start-news-arrow{flex-shrink:0;color:var(--amber);font-size:16px;line-height:1.4;transition:transform .15s ease;}
+  .start-news-item[open] .start-news-arrow{transform:rotate(90deg);}
+  .start-news-body{padding:0 16px 14px;font-size:15px;line-height:1.6;}
+  .start-news-body p{margin-bottom:10px;}
+  .start-news-link{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--turf);
+    text-decoration:none;
+    border-bottom:2px solid var(--amber);
+  }
+  .start-news-empty{font-size:14px;color:var(--ink-soft);padding:12px 16px;background:var(--card);border:1px dashed var(--card-border);border-radius:12px;}
 
   .start-grid{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
   .start-card{
@@ -159,19 +207,14 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
 <main>
   <h1>Willkommen</h1>
 
-  <div class="start-section">
-    <h2 class="section-head">Wähle dein Team</h2>
-    <p class="copy">Damit deine Team- und Design-Wahl geräteübergreifend gespeichert wird.</p>
-    <div class="start-select-wrap">
-      <select class="start-select" id="syncTeamSelect" aria-label="Team wählen"></select>
-      <span class="start-status mono" id="syncStatus"></span>
-    </div>
-  </div>
-
-  <div class="start-section">
-    <h2 class="section-head">Design auswählen</h2>
-    <div class="theme-picker" role="group" aria-label="Team-Design wählen">
+  <div class="start-controls">
+    <label class="start-pill" title="Damit deine Team- und Design-Wahl geräteübergreifend gespeichert wird.">
+      <span class="start-pill-label">Team</span>
+      <select class="start-select" id="syncTeamSelect" aria-label="Team"></select>
+    </label>
+    <div class="theme-picker start-pill" role="group" aria-label="Design">
       <div class="theme-select-wrap">
+        <span class="start-pill-label">Design</span>
         <svg class="theme-preview-ball" id="themePreviewBall" viewBox="0 0 24 34" width="20" height="28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <ellipse cx="12" cy="17" rx="8.5" ry="16" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/>
           <line x1="12" y1="7" x2="12" y2="27" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/>
@@ -180,9 +223,15 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
           <line x1="9" y1="22" x2="15" y2="22" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/>
         </svg>
         <img class="theme-preview-logo is-hidden" id="themePreviewLogo" src="" alt="">
-        <select class="theme-select" id="themeSelect" aria-label="Team-Design auswählen"></select>
+        <select class="theme-select" id="themeSelect" aria-label="Design"></select>
       </div>
     </div>
+  </div>
+  <p class="start-status mono" id="syncStatus"></p>
+
+  <div class="start-section" id="headlinesSection" hidden>
+    <h2 class="section-head" id="headlinesHead">Schlagzeilen</h2>
+    <div class="start-news" id="headlines"></div>
   </div>
 
   <div class="start-section">
@@ -245,6 +294,7 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
 
   window.__draftRoomSync = window.DraftRoomShared.initSyncBar({
     nameInput: document.getElementById('syncTeamSelect'),
+    placeholder: 'wählen…',
     statusEl: document.getElementById('syncStatus'),
     onPull: function(row){
       if(row.theme !== undefined && row.theme !== null && themePicker) themePicker.applyTheme(row.theme || '');
@@ -254,6 +304,113 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
   document.getElementById('themeSelect').addEventListener('change', function(e){
     if(window.__draftRoomSync) window.__draftRoomSync.push({ theme: e.target.value });
   });
+
+  /* ---------- Schlagzeilen der aktuellen Woche ---------- */
+  var news = { week: null, trades: null, games: null, scores: null, season: null };
+  function getJson(url){
+    return fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  }
+  function esc(str){
+    return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function paragraphs(str){
+    return String(str || '').split(/\n\s*\n/).map(function(p){ return p.trim(); }).filter(Boolean)
+      .map(function(p){ return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
+  }
+  function maxKey(obj){
+    var keys = Object.keys(obj || {}).map(Number).filter(function(n){ return !isNaN(n); });
+    return keys.length ? Math.max.apply(null, keys) : null;
+  }
+  function selectedTeam(){
+    var sel = document.getElementById('syncTeamSelect');
+    return (sel && sel.value) || (window.DraftRoomSync && window.DraftRoomSync.getName && window.DraftRoomSync.getName()) || '';
+  }
+  function itemHtml(tag, headline, body, href, linkLabel){
+    return '<details class="start-news-item js-animatable"><summary>' +
+        '<span class="start-news-tag">' + tag + '</span>' +
+        '<span class="start-news-head"><span class="start-news-headline">' + esc(headline) + '</span><span class="start-news-arrow" aria-hidden="true">▸</span></span>' +
+      '</summary><div class="details-content"><div class="start-news-body">' + body +
+        (href ? '<a class="start-news-link" href="' + href + '">' + linkLabel + ' →</a>' : '') +
+      '</div></div></details>';
+  }
+  function scoreLine(week, homeId, awayId){
+    var wk = (news.scores || []).filter(function(w){ return w.week === week; })[0];
+    if(!wk) return null;
+    var g = (wk.games || []).filter(function(g){
+      return (g.homeId === homeId && g.awayId === awayId) || (g.homeId === awayId && g.awayId === homeId);
+    })[0];
+    if(!g || g.winner === 'UNDECIDED') return null;
+    return g.homeName + ' ' + g.homeScore.toFixed(1) + ' – ' + g.awayScore.toFixed(1) + ' ' + g.awayName;
+  }
+  function renderNews(){
+    var section = document.getElementById('headlinesSection');
+    var el = document.getElementById('headlines');
+    var weekRecaps = (news.week && news.week.data) || {};
+    var txWeeks = (news.trades && news.trades.weeks) || {};
+    var gameRecaps = (news.games && news.games.data) || {};
+    var week = maxKey(weekRecaps);
+    var team = selectedTeam();
+    var parts = [];
+
+    var season = news.season;
+    if(season && season.headline){
+      parts.push(itemHtml('🏆 Saison-Rückblick ' + (season.season || ''), season.headline, paragraphs(season.recap), 'schedule.html#season-recap', 'Zum Saison-Rückblick'));
+      var teamRecap = null;
+      Object.keys(season.teams || {}).forEach(function(id){ if(season.teams[id].name === team) teamRecap = season.teams[id]; });
+      if(teamRecap){
+        parts.push(itemHtml('📖 Deine Saison · ' + esc(team), teamRecap.headline, paragraphs(teamRecap.recap), 'schedule.html#season-recap-team-' + teamRecap.id, 'Alle Team-Rückblicke'));
+      }
+    }
+
+    if(week != null){
+      var wr = weekRecaps[week];
+      parts.push(itemHtml('🗞️ Spieltag · Woche ' + week, wr.headline, paragraphs(wr.recap), 'schedule.html#week-recap-' + week, 'Im Spielplan lesen'));
+
+      var txWeek = txWeeks[week] ? week : maxKey(txWeeks);
+      var col = txWeek != null ? txWeeks[txWeek] : null;
+      if(col && col.headline){
+        var colTag = (col.focus === 'trades' ? '🔁 Trade-Kolumne' : '🔁 Transfer-Kolumne') + ' · Woche ' + txWeek;
+        parts.push(itemHtml(colTag, col.headline, paragraphs(col.recap), 'power-rankings.html#tx-col-' + txWeek, 'Zu den Transaktionen'));
+      }
+
+      if(team){
+        var key = null;
+        Object.keys(gameRecaps).forEach(function(k){
+          var r = gameRecaps[k];
+          if(r.week === week && (r.homeName === team || r.awayName === team)) key = k;
+        });
+        if(key){
+          var r = gameRecaps[key];
+          var ids = key.split('-');
+          var line = scoreLine(week, Number(ids[1]), Number(ids[2]));
+          var opp = r.homeName === team ? r.awayName : r.homeName;
+          parts.push(itemHtml('🏈 Dein Spiel · Woche ' + week, line || (team + ' vs ' + opp), paragraphs(r.recap), 'schedule.html#game-recap-' + key, 'Im Spielplan ansehen'));
+        } else {
+          parts.push('<div class="start-news-empty">Für ' + esc(team) + ' gibt es in Woche ' + week + ' keinen Spiel-Recap.</div>');
+        }
+      } else {
+        parts.push('<div class="start-news-empty">Wähle oben dein Team, dann steht hier auch der Recap deines Spiels.</div>');
+      }
+    }
+
+    if(!parts.length){ section.hidden = true; return; }
+    document.getElementById('headlinesHead').textContent = season && season.headline ? 'Schlagzeilen' : 'Schlagzeilen · Woche ' + week;
+    el.innerHTML = parts.join('');
+    section.hidden = false;
+    window.DraftRoomShared.initAnimatableDetails(el);
+  }
+  Promise.all([
+    getJson('data/week-recaps.json'),
+    getJson('data/transaction-analyses.json'),
+    getJson('data/game-recaps.json'),
+    getJson('data/scoreboard.json'),
+    getJson('data/season-recap.json')
+  ]).then(function(res){
+    news.week = res[0]; news.trades = res[1]; news.games = res[2];
+    news.scores = res[3] && res[3].data; news.season = res[4];
+    renderNews();
+  });
+  document.getElementById('syncTeamSelect').addEventListener('change', renderNews);
 })();
 </script>
 

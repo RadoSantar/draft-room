@@ -125,7 +125,7 @@
     if(nameInput.tagName === 'SELECT' && !nameInput.options.length){
       var placeholderOpt = document.createElement('option');
       placeholderOpt.value = '';
-      placeholderOpt.textContent = 'Team wählen…';
+      placeholderOpt.textContent = config.placeholder || 'Team wählen…';
       nameInput.appendChild(placeholderOpt);
       TEAM_NAMES.forEach(function(name){
         var opt = document.createElement('option');
@@ -285,6 +285,35 @@
      root (optional): nur <details> innerhalb dieses Elements verdrahten (z.B. nach dynamischem
      Neu-Rendern eines Teilbereichs) - ohne Argument wird das ganze Dokument durchsucht. Bereits
      verdrahtete <details> werden übersprungen (data-anim-ready), also beliebig oft aufrufbar. */
+  /* Öffnet das per URL-Hash (#id) adressierte Element samt umschliessender <details> und scrollt
+     hin – für Deep-Links von der Startseite (Schlagzeilen) auf Spielplan/Power Rankings. */
+  var hashScrolled = false;
+  function openHashTarget(){
+    var id = (global.location.hash || '').slice(1);
+    if(!id) return;
+    var el = document.getElementById(decodeURIComponent(id));
+    if(!el) return;
+    for(var node = el; node; node = node.parentElement){
+      if(node.tagName === 'DETAILS') node.open = true;
+    }
+    if(hashScrolled) return;
+    hashScrolled = true;
+    function anchorOf(node){ return (node.parentElement && node.parentElement.closest('[data-hash-anchor]')) || node; }
+    anchorOf(el).classList.add('hash-target');
+    /* Mehrfach nachjustieren: andere Sektionen (Standings, Bracket) laden asynchron nach und
+       verschieben das Ziel nach unten. Sobald der Nutzer selbst scrollt, wird nicht mehr eingegriffen. */
+    var userMoved = false;
+    function stop(){ userMoved = true; }
+    ['wheel', 'touchstart', 'keydown'].forEach(function(ev){ global.addEventListener(ev, stop, { once: true, passive: true }); });
+    [80, 700, 1600, 3000].forEach(function(ms){
+      setTimeout(function(){
+        var target = anchorOf(document.getElementById(decodeURIComponent(id)) || el);
+        target.classList.add('hash-target');
+        if(!userMoved) target.scrollIntoView({ behavior: ms === 80 ? 'smooth' : 'auto', block: 'start' });
+      }, ms);
+    });
+  }
+
   function initAnimatableDetails(root){
     if(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     (root || document).querySelectorAll('details.js-animatable').forEach(function(el){
@@ -349,6 +378,7 @@
     initThemePicker: initThemePicker,
     initSyncBar: initSyncBar,
     initHeaderNav: initHeaderNav,
-    initAnimatableDetails: initAnimatableDetails
+    initAnimatableDetails: initAnimatableDetails,
+    openHashTarget: openHashTarget
   };
 })(window);
