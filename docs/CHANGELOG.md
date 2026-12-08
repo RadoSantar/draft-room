@@ -1800,3 +1800,11 @@ Kader gelten weiterhin die echten Boxscore-Punkte.
 Das Rennen um die Trade-Krone zählt nur noch Trades. Waiver-Claims und
 Free-Agent-Pickups bekommen eine separate Waiver-Wire-Wertung mit eigener
 Krönung zum Waiver-König bzw. zur Waiver-Königin am Saisonende.
+
+## 2026-12-08 – `280ed63` Wochen-Kolumne: Fokus auf Trades
+
+Gab es in der Woche Trades, geht die Kolumne nur auf diese ein (plus
+fällige Langzeit-Abrechnungen früherer Trades). Ohne Trades bekommt
+Claude einen Rückblick auf alle bisherigen Trades und die übrigen
+Transfers der Woche und wählt einen Schwerpunkt, bevorzugt den Rückblick.
+Bestehende Kolumnen werden einmalig neu geschrieben (weeksVersion 2).
