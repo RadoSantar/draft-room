@@ -1950,6 +1950,32 @@ const TRADE_OVERRIDES = {
       { teamId: 6, gainedIds: [4431611], lostIds: [4426348] },
       { teamId: 7, gainedIds: [4426348], lostIds: [4431611] }
     ]
+  },
+  // Die folgenden 3 vom Nutzer am 8.12.2026 aus ESPN abgeschrieben (Team-IDs: TM06 7, Hopp Schwiiz 6,
+  // Queen of Chaos 10; Spieler-IDs per ESPN-Spielerliste aus den Namen aufgelöst).
+  'e035cd8f-7ed0-42e0-9200-c31220db081a': {
+    title: 'Trade: TM06 ↔ Hopp Schwiiz',
+    detail: 'TM06 erhält Kyle Monangai, Jordan Mason, Cam Little und Aaron Jones Sr. Hopp Schwiiz erhält Ollie Gordon II, Tony Pollard und Rico Dowdle.',
+    legs: [
+      { teamId: 7, gainedIds: [4608686, 4360569, 4686361, 3042519], lostIds: [4711533, 3916148, 4038815] },
+      { teamId: 6, gainedIds: [4711533, 3916148, 4038815], lostIds: [4608686, 4360569, 4686361, 3042519] }
+    ]
+  },
+  'df35e72e-9be1-4ba3-95a0-44ec36ba254f': {
+    title: 'Trade: Queen of Chaos ↔ Hopp Schwiiz',
+    detail: 'Queen of Chaos erhält Pat Freiermuth. Hopp Schwiiz erhält Darren Waller.',
+    legs: [
+      { teamId: 10, gainedIds: [4361411], lostIds: [2576925] },
+      { teamId: 6, gainedIds: [2576925], lostIds: [4361411] }
+    ]
+  },
+  'c4196f20-5405-4a4d-84d8-924f64a444cd': {
+    title: 'Trade: TM06 ↔ Hopp Schwiiz',
+    detail: 'TM06 erhält Denzel Boston und A.J. Brown. Hopp Schwiiz erhält Tetairoa McMillan.',
+    legs: [
+      { teamId: 7, gainedIds: [4832800, 4047646], lostIds: [4685472] },
+      { teamId: 6, gainedIds: [4685472], lostIds: [4832800, 4047646] }
+    ]
   }
 };
 
