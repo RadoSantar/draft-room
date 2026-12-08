@@ -58,7 +58,7 @@ const round1 = (x) => Math.round((x || 0) * 10) / 10;
 const fmtPts = (x) => round1(x).toFixed(1);
 const fmtSigned = (x) => (x >= 0 ? '+' : '−') + Math.abs(round1(x)).toFixed(1);
 
-function managerLabel(teamName) {
+export function managerLabel(teamName) {
   const g = MANAGER_GENDER[teamName];
   if (g === 'f') return `${teamName} (Managerin, also "sie")`;
   if (g === 'm') return `${teamName} (Manager, also "er")`;

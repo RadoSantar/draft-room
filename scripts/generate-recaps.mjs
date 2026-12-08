@@ -25,7 +25,59 @@ const SHORTER_RETRY_HINTS = [
   'WICHTIG: Auch der zweite Versuch war zu lang und wurde abgeschnitten. Schreib jetzt nur noch etwa HALB so viel wie sonst, beschränk dich auf das Allerwichtigste und schliess den Text sauber ab. Das geforderte Format bleibt unverändert.'
 ];
 
+// Ab diesem max_tokens-Wert wird gestreamt (Saison-Rückblicke): ohne Streaming kommen die HTTP-
+// Header erst, wenn die komplette Antwort fertig ist - bei sehr langen Texten kann das Nodes
+// Standard-Header-Timeout (5 Min.) reissen. Mit Streaming fliessen die Daten sofort.
+const STREAM_FROM_TOKENS = 8000;
+
+async function requestClaudeStream(userPrompt, systemPrompt, maxTokens) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'x-api-key': ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01',
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: maxTokens,
+      stream: true,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userPrompt }]
+    })
+  });
+  if (!res.ok || !res.body) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`Claude-API-Fehler (${res.status}): ${text}`);
+  }
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let text = '';
+  let stopReason = null;
+  const handle = (line) => {
+    if (!line.startsWith('data:')) return;
+    const payload = line.slice(5).trim();
+    if (!payload) return;
+    let ev;
+    try { ev = JSON.parse(payload); } catch { return; }
+    if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') text += ev.delta.text;
+    else if (ev.type === 'message_delta' && ev.delta?.stop_reason) stopReason = ev.delta.stop_reason;
+    else if (ev.type === 'error') throw new Error(`Claude-Stream-Fehler: ${JSON.stringify(ev.error)}`);
+  };
+  for await (const chunk of res.body) {
+    buffer += decoder.decode(chunk, { stream: true });
+    let idx;
+    while ((idx = buffer.indexOf('\n')) >= 0) {
+      handle(buffer.slice(0, idx).replace(/\r$/, ''));
+      buffer = buffer.slice(idx + 1);
+    }
+  }
+  if (buffer) handle(buffer);
+  return { text: text.trim(), stopReason };
+}
+
 async function requestClaude(userPrompt, systemPrompt, maxTokens) {
+  if (maxTokens >= STREAM_FROM_TOKENS) return requestClaudeStream(userPrompt, systemPrompt, maxTokens);
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {

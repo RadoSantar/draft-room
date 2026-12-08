@@ -17,15 +17,20 @@ name: ESPN Sync Watchdog
 #    (GitHub kann Scheduled-Runs bei hoher Last komplett überspringen statt nur zu verzögern - live
 #    beobachtet am 22.9.2026 und erneut am 29.9.2026, weder der 05:07- noch der 07:07-UTC-Trigger
 #    feuerte an beiden Tagen). Dafür gibt es kein workflow_run-Event zum Reagieren, deshalb die
-#    eigene, zeitbasierte Prüfung - läuft jede Stunde von 05:23 bis 14:23 UTC (bewusst auf einer
-#    Minute abseits von :00, deckt damit auch die Lücke nach jedem der 5 regulären 2h-Slots ab statt
-#    nur einmal am Nachmittag), prüft ob heute überhaupt schon ein erfolgreicher Lauf war, und stösst
-#    sonst einen nach. Ist bereits ein erfolgreicher Lauf da, ist jeder weitere stündliche Check ein
+#    eigene, zeitbasierte Prüfung - läuft halbstündlich von Dienstag 05:23 bis Mittwoch 11:53 UTC
+#    (Erweiterung 12/2026: vorher nur Dienstag bis 14:23, was bei stark verspäteten/verschluckten
+#    Läufen zu kurz war), prüft ob seit Dienstag 05:00 UTC dieser Woche schon ein erfolgreicher Lauf
+#    war, und stösst sonst einen nach - ausser es läuft gerade einer (queued/in_progress), dann wird
+#    nichts doppelt gestartet. Ist bereits ein erfolgreicher Lauf da, ist jeder weitere stündliche Check ein
 #    reines No-Op (nur eine GitHub-API-Abfrage, kein ESPN-/Claude-Aufruf) - unproblematisch fürs
 #    Freikontingent.
 on:
   schedule:
-    - cron: '23 5-14 * * 2'
+    # Dienstag 05:23-23:53 UTC und Mittwoch 00:23-11:53 UTC, zweimal pro Stunde (:23 und :53).
+    # Bewusst so breit und doppelt: GitHub verzögert oder verschluckt bei Last auch die Watchdog-
+    # Läufe selbst (beobachtet: Sync erst am späten Dienstagnachmittag, nach dem alten 14:23-Ende).
+    - cron: '23,53 5-23 * * 2'
+    - cron: '23,53 0-11 * * 3'
   workflow_run:
     workflows: ["ESPN Sync"]
     types: [completed]
@@ -51,15 +56,31 @@ jobs:
     if: github.event_name != 'workflow_run'
     runs-on: ubuntu-latest
     steps:
-      - name: Prüfen ob heute schon ein erfolgreicher ESPN-Sync-Lauf war
+      - name: Prüfen ob diese Woche schon ein erfolgreicher ESPN-Sync-Lauf war
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TODAY=$(date -u +%Y-%m-%d)
-          LATEST=$(gh api "repos/${{ github.repository }}/actions/workflows/espn-sync.yml/runs?status=success&branch=main&per_page=1" --jq '.workflow_runs[0].created_at // empty')
-          echo "Letzter erfolgreicher Lauf: ${LATEST:-keiner gefunden}"
-          if [[ "$LATEST" == "$TODAY"* ]]; then
+          # Stichtag: Dienstag 05:00 UTC dieser Sync-Woche (am Mittwoch also der Vortag).
+          DOW=$(date -u +%u)   # 1=Mo ... 7=So
+          if [ "$DOW" = "3" ]; then TUE=$(date -u -d 'yesterday' +%Y-%m-%d); else TUE=$(date -u +%Y-%m-%d); fi
+          SINCE="${TUE}T05:00:00Z"
+          REPO="${{ github.repository }}"
+          LATEST=$(gh api "repos/$REPO/actions/workflows/espn-sync.yml/runs?status=success&branch=main&per_page=1" --jq '.workflow_runs[0].created_at // empty')
+          echo "Stichtag: $SINCE - letzter erfolgreicher Lauf: ${LATEST:-keiner gefunden}"
+          # Nur echte, frische Läufe zählen (total_count der API ist teils veraltet, und ein seit
+          # Stunden hängender Lauf soll einen Neustart nicht für immer blockieren).
+          RECENT=$(date -u -d '3 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          RUNNING=0
+          for st in queued in_progress waiting pending requested; do
+            n=$(gh api "repos/$REPO/actions/workflows/espn-sync.yml/runs?status=$st&per_page=20" --jq "[.workflow_runs[] | select(.created_at > \"$RECENT\")] | length")
+            RUNNING=$((RUNNING + ${n:-0}))
+          done
+          echo "Gerade laufende/wartende Sync-Läufe: $RUNNING"
+          if [[ -n "$LATEST" && ! "$LATEST" < "$SINCE" ]]; then
+            echo "already_ran=true" >> "$GITHUB_OUTPUT"
+          elif [ "$RUNNING" -gt 0 ]; then
+            echo "Es läuft bereits ein Sync - kein zusätzlicher Start."
             echo "already_ran=true" >> "$GITHUB_OUTPUT"
           else
             echo "already_ran=false" >> "$GITHUB_OUTPUT"
@@ -70,5 +91,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "Kein erfolgreicher Sync heute gefunden - stosse Fallback-Lauf an."
+          echo "Kein erfolgreicher Sync seit Dienstag 05:00 UTC gefunden - stosse Fallback-Lauf an."
           gh workflow run espn-sync.yml --ref main

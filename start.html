@@ -139,6 +139,7 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
   .start-news-item[open] .start-news-arrow{transform:rotate(90deg);}
   .start-news-body{padding:0 16px 14px;font-size:15px;line-height:1.6;}
   .start-news-body p{margin-bottom:10px;}
+  .start-news-sub{font-size:15px;margin:14px 0 4px;color:var(--turf);}
   .start-news-link{
     display:inline-block;
     font-family:'IBM Plex Mono', monospace;
@@ -315,7 +316,11 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
   }
   function paragraphs(str){
     return String(str || '').split(/\n\s*\n/).map(function(p){ return p.trim(); }).filter(Boolean)
-      .map(function(p){ return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
+      .map(function(p){
+        var m = p.match(/^#{2,4}\s*(.+?)(?:\n([\s\S]*))?$/);
+        if(m) return '<h3 class="start-news-sub">' + esc(m[1]) + '</h3>' + (m[2] ? '<p>' + esc(m[2]).replace(/\n/g, '<br>') + '</p>' : '');
+        return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
+      }).join('');
   }
   function maxKey(obj){
     var keys = Object.keys(obj || {}).map(Number).filter(function(n){ return !isNaN(n); });
@@ -354,7 +359,7 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
 
     var season = news.season;
     if(season && season.headline){
-      parts.push(itemHtml('🏆 Saison-Rückblick ' + (season.season || ''), season.headline, paragraphs(season.recap), 'schedule.html#season-recap', 'Zum Saison-Rückblick'));
+      parts.push(itemHtml('🏆 Saison-Rückblick ' + (season.season || ''), season.headline, paragraphs(season.recap), 'schedule.html#season-recap-main', 'Zum Saison-Rückblick'));
       var teamRecap = null;
       Object.keys(season.teams || {}).forEach(function(id){ if(season.teams[id].name === team) teamRecap = season.teams[id]; });
       if(teamRecap){

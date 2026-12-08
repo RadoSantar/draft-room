@@ -207,6 +207,19 @@
   .week-recap-arrow{flex:0 0 auto;font-size:14px;color:var(--amber);line-height:1.4;transition:transform .15s ease;}
   .week-recap[open] .week-recap-arrow{transform:rotate(90deg);}
   .week-recap-body{font-size:13.5px;line-height:1.55;color:var(--chalk);opacity:.92;margin:0;padding:0 16px 16px;}
+  .season-recap-body{font-size:14.5px;line-height:1.6;color:var(--chalk);padding:0 16px 16px;}
+  .season-recap-body p{margin:0 0 10px;opacity:.94;}
+  .season-recap-body h3{font-family:'Anton', sans-serif;font-size:16px;color:var(--amber);text-transform:uppercase;letter-spacing:.02em;margin:16px 0 6px;}
+  .season-team-recaps{display:flex;flex-direction:column;gap:8px;margin:12px 0 8px;}
+  .season-team-recap{background:var(--card);border:1px solid var(--card-border);border-radius:10px;}
+  .season-team-recap[open]{border-color:var(--amber);}
+  .season-team-recap summary{cursor:pointer;list-style:none;padding:12px 14px;}
+  .season-team-recap summary::-webkit-details-marker{display:none;}
+  .season-team-recap .week-recap-tag{color:var(--hash);}
+  .season-team-recap .week-recap-headline{color:var(--turf);font-size:16px;}
+  .season-team-recap-body{font-size:14px;line-height:1.6;color:var(--ink);padding:0 14px 14px;}
+  .season-team-recap-body p{margin:0 0 10px;}
+  .season-team-recap.is-mine{border-left:4px solid var(--amber);}
   .week-preview{background:var(--turf);color:var(--chalk);border-radius:10px;margin-bottom:10px;border-left:4px solid var(--amber);}
   .week-preview summary{cursor:pointer;list-style:none;padding:14px 16px;}
   .week-preview summary::-webkit-details-marker{display:none;}
@@ -354,6 +367,11 @@
 
   <div class="kicker">Saison 2026 · 09.09.–21.12. · 15 Wochen</div>
   <h1>Spielplan</h1>
+
+  <div id="seasonRecapSection" hidden>
+    <h2 class="section-head">Saison-Rückblick</h2>
+    <div id="seasonRecap"></div>
+  </div>
 
   <h2 class="section-head">Standings</h2>
   <div class="calc-status" id="standingsStatus">Lade aktuelle Tabelle…</div>
@@ -668,6 +686,43 @@
       }).catch(function(){});
     }
 
+    function loadSeasonRecap(){
+      fetch('data/season-recap.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(sr){
+        if(!sr || !sr.headline) return;
+        function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function body(str){
+          return String(str || '').split(/\n\s*\n/).map(function(block){
+            block = block.trim();
+            if(!block) return '';
+            var m = block.match(/^#{2,4}\s*(.+?)(?:\n([\s\S]*))?$/);
+            if(m) return '<h3>' + esc(m[1]) + '</h3>' + (m[2] ? '<p>' + esc(m[2]).replace(/\n/g, '<br>') + '</p>' : '');
+            return '<p>' + esc(block).replace(/\n/g, '<br>') + '</p>';
+          }).join('');
+        }
+        var myTeam = filterEl.value;
+        var teams = Object.keys(sr.teams || {}).map(function(id){ return sr.teams[id]; })
+          .filter(function(t){ return t && t.headline; })
+          .sort(function(a, b){ return (a.place || 99) - (b.place || 99); });
+        var html = '<details class="week-recap js-animatable" id="season-recap-main"><summary>' +
+            '<span class="week-recap-tag">🏆 Saison ' + esc(sr.season || '') + (sr.champion ? ' · Meister: ' + esc(sr.champion) : '') + '</span>' +
+            '<span class="week-recap-head"><span class="week-recap-headline">' + esc(sr.headline) + '</span><span class="week-recap-arrow">▸</span></span>' +
+          '</summary><div class="season-recap-body details-content">' + body(sr.recap) + '</div></details>';
+        if(teams.length){
+          html += '<div class="season-team-recaps">' + teams.map(function(t){
+            return '<details class="season-team-recap js-animatable' + (t.name === myTeam ? ' is-mine' : '') + '" id="season-recap-team-' + t.id + '"><summary>' +
+                '<span class="week-recap-tag">' + (t.place ? 'Platz ' + t.place + ' · ' : '') + esc(t.name) + '</span>' +
+                '<span class="week-recap-head"><span class="week-recap-headline">' + esc(t.headline) + '</span><span class="week-recap-arrow">▸</span></span>' +
+              '</summary><div class="season-team-recap-body details-content">' + body(t.recap) + '</div></details>';
+          }).join('') + '</div>';
+        }
+        var el = document.getElementById('seasonRecap');
+        el.innerHTML = html;
+        document.getElementById('seasonRecapSection').hidden = false;
+        window.DraftRoomShared.initAnimatableDetails(el);
+        window.DraftRoomShared.openHashTarget();
+      }).catch(function(){});
+    }
+
     function loadWeekPreviews(){
       fetch('data/week-previews.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         WEEK_PREVIEWS_BY_WEEK = wrap.data || {};
@@ -833,6 +888,7 @@
     loadRecaps();
     loadWeekRecaps();
     loadWeekPreviews();
+    loadSeasonRecap();
     renderStandings();
     renderBracket();
   })();

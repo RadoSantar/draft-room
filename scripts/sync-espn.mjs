@@ -8,6 +8,7 @@ import { POS_MAP, TEAM_ABBR, projectedPoints, findSeasonProjection, buildOptimal
 import { generateRecapsForGames, generateWeekRecap, generateWeekPreview, recordBeforeGame, favoriteByRecord } from './generate-recaps.mjs';
 import { SEASON, fetchLeague, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
 import { runTransactionAnalyses } from './transaction-analyses.mjs';
+import { runSeasonRecap } from './season-recap.mjs';
 
 // Conference-Zuordnung – deckungsgleich mit TEAM_CONF in power-rankings.html/schedule.html.
 // ESPNs API liefert für diese Liga keine nutzbare Conference/Division-Info, daher von Hand gepflegt.
@@ -2666,6 +2667,15 @@ async function main() {
     });
   } catch (e) {
     console.error('Transfer-Analysen fehlgeschlagen (Sync läuft trotzdem weiter):', e);
+  }
+
+  // ---- Saison-Rückblick (Liga + pro Team) ----
+  // Erst wenn das Finale entschieden ist (siehe season-recap.mjs); danach holt jeder Sync fehlende
+  // Teile nach. Nach den Transfer-Analysen, damit Lineup-Archiv und Trade-Krone aktuell sind.
+  try {
+    await runSeasonRecap({ scoreboard, standings, bracket: playoffBracket, teamNames, playerInfo });
+  } catch (e) {
+    console.error('Saison-Rückblick fehlgeschlagen (Sync läuft trotzdem weiter):', e);
   }
 
   await runSanityChecks();
