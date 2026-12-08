@@ -6,7 +6,8 @@ name: ESPN Transaktions-Sync (täglich, leicht)
 # Waiver-Claims und Trades passieren aber über die ganze Woche verteilt - dieser Workflow sorgt
 # dafür, dass Transaktionen nicht bis zum nächsten Dienstag auf der Seite fehlen.
 #
-# Braucht bewusst NUR ESPN_S2/ESPN_SWID, kein ANTHROPIC_API_KEY - ruft nie Claude auf.
+# Ruft Claude nur für die Sofort-Analysen neuer Transfers auf (ANTHROPIC_API_KEY, seit Dez. 2026) -
+# keine Recaps, keine Nachbewertungen (die macht der Dienstags-Sync).
 # Rührt NIE team-content.json an.
 on:
   schedule:
@@ -34,9 +35,12 @@ jobs:
         env:
           ESPN_S2: ${{ secrets.ESPN_S2 }}
           ESPN_SWID: ${{ secrets.ESPN_SWID }}
+          # Seit Dez. 2026: Sofort-Analysen neuer Trades/Claims (scripts/transaction-analyses.mjs).
+          # Fehlt der Key oder das Guthaben, läuft der Transaktions-Sync trotzdem normal durch.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node scripts/sync-transactions.mjs
 
-      - name: transactions.json committen
+      - name: transactions.json + Transfer-Analysen committen
         # WICHTIG: Reset beim Retry ist "--mixed", NICHT "--soft" - siehe ausführlicher Kommentar
         # in espn-sync.yml (identisches Commit-Muster). Kurzfassung: "--soft" lässt den Index für
         # alle NICHT explizit neu geaddeten Dateien beim alten (Vor-Checkout-)Stand, wodurch ein
@@ -56,6 +60,7 @@ jobs:
               sleep "$delay"
             fi
             git add data/transactions.json
+            [ -f data/transaction-analyses.json ] && git add data/transaction-analyses.json
             if git diff --cached --quiet; then
               echo "Keine Änderungen, nichts zu committen."
               exit 0

@@ -1,0 +1,484 @@
+// Boulevard-Analysen zu Trades, Waiver-Claims und Free-Agent-Pickups (Dezember 2026).
+//
+// Drei Arten von Texten, alle von Claude im selben Boulevard-Stil wie die Spiel-Recaps:
+// 1. Pro Transfer eine Sofort-Analyse ("0") auf Basis der bis dahin erzielten Punkte, danach
+//    Nachbewertungen nach 1, 3, 5, 10 und 15 Spieltagen sowie zum Saisonende ("season") mit den
+//    echten Punkten seit dem Wechsel. Wird auf power-rankings.html beim jeweiligen Eintrag aufklappbar.
+// 2. Pro Woche eine Zusammenfassung über alle Transfers hinweg: wer hat die anderen abgezogen, wer
+//    hat so richtig reingeschissen.
+// 3. Zum Saisonende die Krönung zum Trade-König bzw. zur Trade-Königin. Unter der Saison gibt es
+//    dazu eine laufende Bilanz (ohne Claude, reine Rechnung).
+//
+// Analysiert werden Trades (nur mit bekannten Spielern je Seite, siehe "legs" in transactions.json),
+// Waiver-Claims und Free-Agent-Pickups - ausser Kicker und D/ST, die werden fast wöchentlich gestreamt
+// und würden nur Rauschen erzeugen.
+//
+// Bewertungsregel ("Netto-Bilanz" einer Seite): Punkte, die die geholten Spieler im Zeitraum FÜR
+// DIESES TEAM gemacht haben (Startaufstellung oder Bank, solange sie im Kader waren), minus Punkte,
+// die die abgegebenen Spieler im selben Zeitraum insgesamt gemacht haben (egal wo). Bewusst ohne
+// Aufstellungs-Entscheide, damit ein Trade nicht deshalb "verloren" ist, weil jemand den Neuzugang
+// auf der Bank liess - das kommt aber als Fakt (Bank-Punkte) in den Text.
+//
+// Zeitraum "nach N Spieltagen": die Wochen w .. w+N-1, wobei w die ESPN-Woche des Transfers ist
+// (Waiver laufen Mittwoch, also vor den Spielen der Woche w).
+//
+// Daten: Wochenpunkte je Spieler über ESPNs kona_player_info (Liga-Scoring), ergänzt/überschrieben
+// durch das Wochen-Aufstellungs-Archiv data/weekly-lineups.json (wer stand bei welchem Team in der
+// Startaufstellung, aus den Boxscores - nur der Dienstags-Sync baut es auf).
+//
+// Rührt NIE team-content.json an.
+import { SEASON, fetchLeagueFiltered, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
+import { callClaude } from './generate-recaps.mjs';
+
+// Managerin (f) / Manager (m) je Team - vom Nutzer bestätigt. Steuert Anrede in den Texten und
+// "Trade-König" vs. "Trade-Königin".
+export const MANAGER_GENDER = {
+  'Buhaaner': 'f',
+  'Queen of Chaos': 'f',
+  'Tackleberry Finn': 'f',
+  'Sherlock Mahomes': 'f',
+  'Run CMC': 'f',
+  'TM06': 'm',
+  'Apukalypse Now': 'm',
+  'Saints of Anarchy': 'm',
+  'Zurich City Ravens': 'm',
+  'Hopp Schwiiz': 'm'
+};
+
+const CHECKPOINTS = [1, 3, 5, 10, 15];
+const EXCLUDED_POS = new Set(['K', 'DST']);
+const FILE = 'transaction-analyses.json';
+const LINEUP_FILE = 'weekly-lineups.json';
+const CONCURRENCY = 4;
+const MAX_CALLS = Number(process.env.TX_ANALYSIS_MAX_CALLS || 1500);
+const MAX_CONSECUTIVE_FAILURES = 5;
+
+const round1 = (x) => Math.round((x || 0) * 10) / 10;
+const fmtPts = (x) => round1(x).toFixed(1);
+const fmtSigned = (x) => (x >= 0 ? '+' : '−') + Math.abs(round1(x)).toFixed(1);
+
+function managerLabel(teamName) {
+  const g = MANAGER_GENDER[teamName];
+  if (g === 'f') return `${teamName} (Managerin, also "sie")`;
+  if (g === 'm') return `${teamName} (Manager, also "er")`;
+  return teamName;
+}
+
+// ---- Transfers aus transactions.json ----
+export function extractMoves(transactions) {
+  const moves = [];
+  for (const t of transactions || []) {
+    if (t.type === 'TRADE') {
+      if (!Array.isArray(t.legs) || t.legs.length < 2) continue;
+      moves.push({
+        id: t.id, kind: 'TRADE', week: t.week, date: t.date, title: t.title,
+        sides: t.legs.map((l) => ({ teamId: l.teamId, gainedIds: l.gainedIds || [], lostIds: l.lostIds || [] }))
+      });
+    } else if ((t.type === 'WAIVER' && String(t.id).startsWith('waiver-')) || (t.type === 'FREEAGENT' && String(t.id).startsWith('add-'))) {
+      // Ohne pos (ältere Datenstände) lässt sich K/DST nicht ausschliessen - dann lieber weglassen,
+      // der nächste Transaktions-Sync liefert das Feld nach.
+      if (!t.pos || EXCLUDED_POS.has(t.pos)) continue;
+      moves.push({
+        id: t.id, kind: t.type, week: t.week, date: t.date, title: t.title,
+        sides: [{ teamId: t.teamId, gainedIds: [t.playerId], lostIds: t.dropPlayerId != null ? [t.dropPlayerId] : [] }]
+      });
+    }
+  }
+  return moves;
+}
+
+// ---- Wochen-Aufstellungs-Archiv: { weeks: { "<wk>": { "<playerId>": [teamId, started(0/1), pts] } } } ----
+async function updateLineupArchive(throughWeek, fetchBoxscore) {
+  const archive = await readJsonSafe(LINEUP_FILE, { weeks: {} });
+  let changed = false;
+  for (let wk = 1; wk <= throughWeek; wk++) {
+    if (archive.weeks[wk]) continue;
+    const byTeam = await fetchBoxscore(wk);
+    const entries = {};
+    Object.entries(byTeam || {}).forEach(([teamId, side]) => {
+      (side.starters || []).forEach((p) => { entries[p.playerId] = [Number(teamId), 1, round1(p.points)]; });
+      (side.bench || []).forEach((p) => { entries[p.playerId] = [Number(teamId), 0, round1(p.points)]; });
+    });
+    if (!Object.keys(entries).length) {
+      console.warn(`Aufstellungs-Archiv: Woche ${wk} lieferte keine Daten, wird beim nächsten Lauf erneut versucht.`);
+      continue;
+    }
+    archive.weeks[wk] = entries;
+    changed = true;
+  }
+  if (changed) await writeJson(LINEUP_FILE, { lastUpdated: nowIso(), weeks: archive.weeks });
+  return archive;
+}
+
+// ---- Wochenpunkte je Spieler (Liga-Scoring) ----
+async function fetchWeeklyPoints(ids) {
+  const out = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    const data = await fetchLeagueFiltered(['kona_player_info'], { players: { filterIds: { value: chunk }, limit: chunk.length } });
+    (data.players || []).forEach((pe) => {
+      const p = pe.player;
+      if (!p) return;
+      const weeks = (out[p.id] = out[p.id] || {});
+      (p.stats || []).forEach((s) => {
+        if (String(s.seasonId) !== String(SEASON) || s.statSourceId !== 0 || s.statSplitTypeId !== 1 || !(s.scoringPeriodId > 0)) return;
+        weeks[s.scoringPeriodId] = round1(s.appliedTotal);
+      });
+    });
+  }
+  return out;
+}
+
+// ---- Kennzahlen ----
+function makeStatsHelpers(points, lineups) {
+  const ptsOf = (pid, wk) => {
+    const lu = lineups.weeks[wk]?.[pid];
+    if (lu) return lu[2];
+    const v = points[pid]?.[wk];
+    return v == null ? null : v;
+  };
+  const teamOf = (pid, wk) => lineups.weeks[wk]?.[pid]?.[0] ?? null;
+  const startedFor = (pid, wk, teamId) => {
+    const lu = lineups.weeks[wk]?.[pid];
+    return !!(lu && lu[0] === teamId && lu[1] === 1);
+  };
+  const hasLineups = (wk) => !!lineups.weeks[wk];
+
+  function before(pid, w) {
+    const vals = [];
+    for (let wk = 1; wk < w; wk++) { const v = ptsOf(pid, wk); if (v != null) vals.push({ wk, v }); }
+    const total = vals.reduce((a, x) => a + x.v, 0);
+    const last3 = [];
+    for (let wk = Math.max(1, w - 3); wk < w; wk++) { const v = ptsOf(pid, wk); last3.push(v == null ? '–' : fmtPts(v)); }
+    return { games: vals.length, total: round1(total), avg: vals.length ? round1(total / vals.length) : null, last3 };
+  }
+
+  function sideWindow(side, w, endWeek) {
+    const gained = side.gainedIds.map((pid) => {
+      let total = 0, onTeam = 0, started = 0, games = 0;
+      for (let wk = w; wk <= endWeek; wk++) {
+        const v = ptsOf(pid, wk);
+        if (v == null) continue;
+        games++;
+        total += v;
+        // Ohne Aufstellungs-Archiv für diese Woche: Punkte zählen fürs neue Team (Näherung).
+        if (!hasLineups(wk) || teamOf(pid, wk) === side.teamId) {
+          onTeam += v;
+          if (startedFor(pid, wk, side.teamId)) started += v;
+        }
+      }
+      const endTeam = teamOf(pid, endWeek);
+      return { pid, total: round1(total), onTeam: round1(onTeam), started: round1(started), bench: round1(onTeam - started), games, stillOnTeam: !hasLineups(endWeek) || endTeam === side.teamId };
+    });
+    const lost = side.lostIds.map((pid) => {
+      let total = 0, games = 0;
+      for (let wk = w; wk <= endWeek; wk++) { const v = ptsOf(pid, wk); if (v != null) { total += v; games++; } }
+      return { pid, total: round1(total), games, endTeamId: teamOf(pid, endWeek) };
+    });
+    const net = round1(gained.reduce((a, g) => a + g.onTeam, 0) - lost.reduce((a, l) => a + l.total, 0));
+    return { gained, lost, net };
+  }
+
+  return { before, sideWindow };
+}
+
+// ---- Prompts ----
+const MOVE_SYSTEM_PROMPT = `Du schreibst kurze, reisserische Boulevard-Analysen zu Transfers (Trades, Waiver-Claims, Free-Agent-Pickups) in der "Swiss League", einer privaten Fantasy-Football-Liga unter Freunden - im selben Stil wie die Spiel-Recaps der Liga: wie eine Boulevard-Sportredaktion, frech, zugespitzt, schadenfroh, mit Spott und Sarkasmus, aber nie gemein oder persönlich beleidigend. Wer einen Volltreffer landet, wird gefeiert; wer danebengreift, wird genüsslich ausgelacht.
+
+Regeln:
+- Nutze NUR die mitgelieferten Fakten und Zahlen. Erfinde keine Spieler-Stats, Verletzungen, Zitate, Hintergründe oder Ereignisse.
+- Die Teams sind die Hauptfiguren. Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen und Bezeichnungen ("die Managerin von ...", "er", "sie").
+- Schweizer Rechtschreibung: "ss" statt "ß".
+- Fliesstext ohne Überschrift, ohne Aufzählung, ohne Einleitung wie "Hier ist", keine Anführungszeichen um den ganzen Text.
+- Zahlen sparsam und gezielt einsetzen (die 1-2 aussagekräftigsten), nicht alles aufzählen.`;
+
+function playerLabel(info, pid) {
+  const i = info(pid);
+  return `${i.name} (${i.pos}${i.proTeam ? ', ' + i.proTeam : ''})`;
+}
+
+function kindLabel(move, teamNames) {
+  if (move.kind === 'TRADE') return `Trade zwischen ${move.sides.map((s) => managerLabel(teamNames[s.teamId])).join(' und ')}`;
+  const who = managerLabel(teamNames[move.sides[0].teamId]);
+  return move.kind === 'WAIVER' ? `Waiver-Claim von ${who}` : `Free-Agent-Pickup von ${who}`;
+}
+
+function beforeLine(info, stats, pid, w) {
+  const b = stats.before(pid, w);
+  const i = info(pid);
+  const paper = [];
+  if (i.proj != null) paper.push(`Saison-Projektion ${fmtPts(i.proj)} Pkt`);
+  if (i.adp != null && i.adp < 999) paper.push(`ADP ${round1(i.adp)}`);
+  if (w <= 1 || !b.games) return `${playerLabel(info, pid)}: noch keine Punkte in dieser Saison${paper.length ? ' (' + paper.join(', ') + ')' : ''}.`;
+  return `${playerLabel(info, pid)}: bis dahin ${b.games} Spiele, ${fmtPts(b.total)} Pkt total, Ø ${fmtPts(b.avg)} pro Spiel, letzte Wochen: ${b.last3.join(' / ')}.`;
+}
+
+function initialPrompt(move, teamNames, info, stats) {
+  const lines = [`Art: ${kindLabel(move, teamNames)}`, `Zeitpunkt: Woche ${move.week} (${move.date})`, ''];
+  move.sides.forEach((s) => {
+    const team = teamNames[s.teamId];
+    lines.push(`${team} holt:`);
+    s.gainedIds.forEach((pid) => lines.push('- ' + beforeLine(info, stats, pid, move.week)));
+    if (s.lostIds.length) {
+      lines.push(`${team} gibt dafür ab:`);
+      s.lostIds.forEach((pid) => lines.push('- ' + beforeLine(info, stats, pid, move.week)));
+    } else if (move.kind !== 'TRADE') {
+      lines.push(`${team} gibt dafür niemanden ab (freier Kaderplatz).`);
+    }
+    if (move.kind === 'TRADE') return; // bei Trades ist "abgeben" der anderen Seite bereits enthalten
+  });
+  const task = move.kind === 'TRADE'
+    ? 'Schreib 3-5 Sätze als Sofort-Analyse des Trades: wer hat auf dem Papier (Punkte bis jetzt) den besseren Deal gemacht, wer wurde womöglich über den Tisch gezogen? Klare Prognose, aber als Einschätzung formuliert - die echte Abrechnung folgt erst in den nächsten Wochen.'
+    : 'Schreib 2-4 Sätze als Sofort-Analyse dieses Neuzugangs: cleverer Griff oder Verzweiflungstat? Vergleiche mit dem abgegebenen Spieler, falls einer abgegeben wurde. Klare Prognose, aber als Einschätzung formuliert.';
+  return lines.join('\n') + '\n\n' + task;
+}
+
+function checkpointPrompt(move, teamNames, info, stats, label, endWeek, previousText) {
+  const lines = [`Art: ${kindLabel(move, teamNames)}`, `Transfer in Woche ${move.week} (${move.date}). Abrechnung ${label} (Wochen ${move.week}-${endWeek}).`, ''];
+  const nets = [];
+  move.sides.forEach((s) => {
+    const team = teamNames[s.teamId];
+    const win = stats.sideWindow(s, move.week, endWeek);
+    nets.push({ team, net: win.net });
+    lines.push(`${team} - geholt:`);
+    win.gained.forEach((g) => {
+      let line = `- ${playerLabel(info, g.pid)}: ${fmtPts(g.onTeam)} Pkt für ${team} in ${g.games} Spielen`;
+      if (g.onTeam > 0) line += ` (davon ${fmtPts(g.started)} in der Startaufstellung, ${fmtPts(g.bench)} auf der Bank verschenkt)`;
+      if (!g.stillOnTeam) line += `; inzwischen nicht mehr im Kader von ${team}`;
+      lines.push(line + '.');
+    });
+    if (move.kind !== 'TRADE') {
+      win.lost.forEach((l) => {
+        const where = l.endTeamId != null ? `inzwischen bei ${teamNames[l.endTeamId]}` : 'aktuell ohne Team (Free Agent)';
+        lines.push(`${team} - abgegeben: ${playerLabel(info, l.pid)}: ${fmtPts(l.total)} Pkt seither, ${where}.`);
+      });
+    }
+    lines.push(`Netto-Bilanz ${team}: ${fmtSigned(win.net)} Pkt (Punkte der Neuzugänge fürs Team minus Punkte der Abgänge).`, '');
+  });
+  if (move.kind === 'TRADE') {
+    const sorted = nets.slice().sort((a, b) => b.net - a.net);
+    lines.push(`Stand nach Punkten: ${sorted[0].team} liegt vorne (${fmtSigned(sorted[0].net)}), ${sorted[sorted.length - 1].team} hinten (${fmtSigned(sorted[sorted.length - 1].net)}).`);
+  }
+  if (previousText) lines.push('', `Frühere Einschätzung zu diesem Transfer (darfst du aufgreifen, z.B. "damals hiess es noch..."): ${previousText}`);
+  const task = label === 'zum Saisonende'
+    ? 'Schreib 2-4 Sätze als endgültiges Urteil über diesen Transfer: Volltreffer, Nullnummer oder Katastrophe?'
+    : 'Schreib 2-4 Sätze als Zwischenabrechnung: hat sich der Transfer bisher gelohnt? Klares Urteil, mit dem auffälligsten Detail (z.B. Bank-Punkte, Abgang trifft beim neuen Team).';
+  return { prompt: lines.join('\n') + '\n\n' + task, sides: move.sides.map((s, i) => ({ teamId: s.teamId, net: nets[i].net })) };
+}
+
+const WEEK_SYSTEM_PROMPT = `Du schreibst die wöchentliche Transfer-Kolumne der "Swiss League", einer privaten Fantasy-Football-Liga unter Freunden - im Stil einer reisserischen Boulevard-Sportzeitung: grosse Schlagzeilen-Sprache, frech, schadenfroh, zugespitzt, aber nie gemein oder persönlich beleidigend. Thema: wer hat bei Trades, Waiver-Claims und Pickups die anderen abgezogen, und wer hat so richtig danebengegriffen.
+
+FORM (exakt einhalten):
+Zeile 1: Eine knackige Schlagzeile (maximal 8 Wörter, OHNE Anführungszeichen, OHNE Punkt am Ende).
+Dann eine Leerzeile.
+Danach 4-6 Sätze Fliesstext als EIN zusammenhängender Erzählbogen (keine Aufzählung): die 2-4 auffälligsten Geschichten der Woche - Gewinner feiern, Verlierer genüsslich auslachen.
+
+Regeln: Nutze NUR die mitgelieferten Fakten und Zahlen, erfinde nichts. Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen. Schweizer Rechtschreibung ("ss" statt "ß").`;
+
+const CROWN_SYSTEM_PROMPT = `Du schreibst für die "Swiss League", eine private Fantasy-Football-Liga unter Freunden, die grosse Saisonend-Krönung zum Trade-König bzw. zur Trade-Königin - im Stil einer reisserischen Boulevard-Sportzeitung: pompös, feierlich übertrieben, frech und schadenfroh gegenüber den grössten Transfer-Versagern, aber nie gemein oder persönlich beleidigend.
+
+FORM (exakt einhalten):
+Zeile 1: Eine knackige Schlagzeile (maximal 9 Wörter, OHNE Anführungszeichen, OHNE Punkt am Ende), die den Titel "Trade-König" bzw. "Trade-Königin" passend zum Geschlecht enthält.
+Dann eine Leerzeile.
+Danach 5-7 Sätze Fliesstext: Krönung der Siegerin bzw. des Siegers mit dem besten Transfer als Beweisstück, kurzer Blick aufs Podest, und zum Schluss Spott für das Schlusslicht mit seinem schlimmsten Fehlgriff.
+
+Regeln: Nutze NUR die mitgelieferten Fakten und Zahlen, erfinde nichts. Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen und Titel. Schweizer Rechtschreibung ("ss" statt "ß").`;
+
+function splitHeadline(raw) {
+  const parts = raw.split(/\n\s*\n/);
+  const headline = (parts.shift() || '').trim().replace(/^#+\s*/, '');
+  const recap = parts.join('\n\n').trim();
+  if (!headline || !recap) throw new Error('Antwort hatte nicht das erwartete Schlagzeile+Text-Format');
+  return { headline, recap };
+}
+
+// ---- Hauptlauf ----
+/**
+ * @param {Object} o
+ * @param {'daily'|'full'} o.mode - daily: nur Sofort-Analysen neuer Transfers (täglicher Transaktions-
+ *   Sync). full: zusätzlich Aufstellungs-Archiv, Nachbewertungen, Wochen-Kolumnen, Bilanz und Krönung
+ *   (Dienstags-Sync).
+ * @param {Array} o.transactions - Inhalt von transactions.json (data)
+ * @param {Object} o.teamNames - teamId -> Name
+ * @param {number} o.lastCompletedWeek
+ * @param {number} o.finalWeek - letzte Woche der Saison inkl. Playoffs
+ * @param {Function} o.playerInfo - playerId -> { name, pos, proTeam, adp, proj }
+ * @param {Function} [o.fetchBoxscore] - week -> { teamId: { starters, bench } } (nur full)
+ */
+export async function runTransactionAnalyses({ mode, transactions, teamNames, lastCompletedWeek, finalWeek, playerInfo, fetchBoxscore }) {
+  const store = await readJsonSafe(FILE, { moves: {}, weeks: {}, crown: null, balance: [] });
+  store.moves = store.moves || {};
+  store.weeks = store.weeks || {};
+  const moves = extractMoves(transactions);
+  console.log(`Transfer-Analysen: ${moves.length} auswertbare Transfers (${mode}).`);
+  if (!moves.length) return;
+
+  const lineups = mode === 'full' && fetchBoxscore
+    ? await updateLineupArchive(lastCompletedWeek, fetchBoxscore)
+    : await readJsonSafe(LINEUP_FILE, { weeks: {} });
+
+  const allIds = [...new Set(moves.flatMap((m) => m.sides.flatMap((s) => [...s.gainedIds, ...s.lostIds])))];
+  let points;
+  try {
+    points = await fetchWeeklyPoints(allIds);
+  } catch (e) {
+    console.error('Transfer-Analysen übersprungen - Wochenpunkte nicht abrufbar:', e.message);
+    return;
+  }
+  const stats = makeStatsHelpers(points, lineups);
+  const info = (pid) => playerInfo(pid) || { name: 'Spieler #' + pid, pos: '?', proTeam: '' };
+
+  // Fortschritt zwischendurch sichern, damit ein Abbruch mitten im (grossen) Nachholen nichts verliert.
+  let dirty = 0;
+  const save = async () => { store.lastUpdated = nowIso(); await writeJson(FILE, store); dirty = 0; };
+
+  let calls = 0;
+  let consecutiveFailures = 0;
+  const canCall = () => !!process.env.ANTHROPIC_API_KEY && calls < MAX_CALLS && consecutiveFailures < MAX_CONSECUTIVE_FAILURES;
+  async function generate(prompt, system, maxTokens) {
+    calls++;
+    try {
+      const text = await callClaude(prompt, system, maxTokens);
+      consecutiveFailures = 0;
+      return text;
+    } catch (e) {
+      consecutiveFailures++;
+      console.error('Transfer-Analyse fehlgeschlagen:', e.message);
+      if (consecutiveFailures === MAX_CONSECUTIVE_FAILURES) console.error(`${MAX_CONSECUTIVE_FAILURES} Fehler in Folge - weitere Claude-Aufrufe in diesem Lauf werden ausgelassen.`);
+      return null;
+    }
+  }
+
+  // Pro Transfer der Reihe nach (damit jede Nachbewertung die vorige Einschätzung kennt),
+  // mehrere Transfers parallel.
+  async function processMove(move) {
+    const entry = (store.moves[move.id] = store.moves[move.id] || { entries: {} });
+    Object.assign(entry, { week: move.week, kind: move.kind, title: move.title });
+    const latestText = () => {
+      const keys = Object.keys(entry.entries).filter((k) => k !== 'season').map(Number).sort((a, b) => b - a);
+      return keys.length ? entry.entries[keys[0]].text : null;
+    };
+
+    if (!entry.entries['0'] && canCall()) {
+      const text = await generate(initialPrompt(move, teamNames, info, stats), MOVE_SYSTEM_PROMPT, 1500);
+      if (text) { entry.entries['0'] = { text, generatedAt: nowIso() }; dirty++; console.log('Sofort-Analyse:', move.title); }
+    }
+    if (mode !== 'full' || !entry.entries['0']) return;
+
+    for (const n of CHECKPOINTS) {
+      const endWeek = move.week + n - 1;
+      if (endWeek >= finalWeek) break; // ab hier übernimmt die Saisonend-Abrechnung
+      if (endWeek > lastCompletedWeek) break;
+      if (entry.entries[n] || !canCall()) continue;
+      const label = n === 1 ? 'nach 1 Spieltag' : `nach ${n} Spieltagen`;
+      const { prompt, sides } = checkpointPrompt(move, teamNames, info, stats, label, endWeek, latestText());
+      const text = await generate(prompt, MOVE_SYSTEM_PROMPT, 1500);
+      if (text) { entry.entries[n] = { text, endWeek, sides, generatedAt: nowIso() }; dirty++; console.log(`Nachbewertung (${n}):`, move.title); }
+    }
+    if (lastCompletedWeek >= finalWeek && !entry.entries.season && finalWeek >= move.week && canCall()) {
+      const { prompt, sides } = checkpointPrompt(move, teamNames, info, stats, 'zum Saisonende', finalWeek, latestText());
+      const text = await generate(prompt, MOVE_SYSTEM_PROMPT, 1500);
+      if (text) { entry.entries.season = { text, endWeek: finalWeek, sides, generatedAt: nowIso() }; dirty++; }
+    }
+    if (dirty >= 20) await save();
+  }
+
+  const sortedMoves = moves.slice().sort((a, b) => a.week - b.week);
+  let cursor = 0;
+  await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
+    while (cursor < sortedMoves.length) {
+      const move = sortedMoves[cursor++];
+      await processMove(move);
+    }
+  }));
+
+  if (mode === 'full') {
+    // ---- Laufende Bilanz je Team (reine Rechnung) ----
+    const balanceThrough = Math.min(lastCompletedWeek, finalWeek);
+    const byTeam = {};
+    const moveNets = [];
+    moves.forEach((m) => {
+      if (m.week > balanceThrough) return;
+      m.sides.forEach((s) => {
+        const net = stats.sideWindow(s, m.week, balanceThrough).net;
+        moveNets.push({ teamId: s.teamId, id: m.id, title: m.title, week: m.week, kind: m.kind, net });
+        const b = (byTeam[s.teamId] = byTeam[s.teamId] || { teamId: s.teamId, name: teamNames[s.teamId], net: 0, moves: 0, trades: 0, best: null, worst: null });
+        b.net = round1(b.net + net);
+        b.moves++;
+        if (m.kind === 'TRADE') b.trades++;
+        if (!b.best || net > b.best.net) b.best = { id: m.id, title: m.title, net };
+        if (!b.worst || net < b.worst.net) b.worst = { id: m.id, title: m.title, net };
+      });
+    });
+    store.balance = Object.values(byTeam).sort((a, b) => b.net - a.net);
+    store.balanceThroughWeek = balanceThrough;
+    dirty++;
+
+    // ---- Wochen-Kolumnen ----
+    for (let w = 1; w <= Math.min(lastCompletedWeek, finalWeek); w++) {
+      if (store.weeks[w] || !canCall()) continue;
+      const weekMoves = moves.filter((m) => m.week === w);
+      const milestones = [];
+      moves.forEach((m) => {
+        const n = w - m.week + 1;
+        if (m.week < w && [3, 5, 10, 15].includes(n)) m.sides.forEach((s) => milestones.push({ m, s, n, net: stats.sideWindow(s, m.week, w).net }));
+      });
+      if (!weekMoves.length && !milestones.length) continue;
+      const lines = [`Woche ${w}.`, ''];
+      if (weekMoves.length) {
+        lines.push('Transfers dieser Woche (mit Punkten bis dahin und dem ersten Spieltag danach):');
+        weekMoves.forEach((m) => {
+          lines.push(`* ${kindLabel(m, teamNames)}:`);
+          m.sides.forEach((s) => {
+            const win = stats.sideWindow(s, m.week, w);
+            win.gained.forEach((g) => {
+              const b = stats.before(g.pid, w);
+              lines.push(`  - ${teamNames[s.teamId]} holt ${playerLabel(info, g.pid)} (vorher Ø ${b.avg == null ? '–' : fmtPts(b.avg)}): diese Woche ${fmtPts(g.onTeam)} Pkt für das Team, davon ${fmtPts(g.started)} in der Startaufstellung.`);
+            });
+            if (m.kind !== 'TRADE') win.lost.forEach((l) => lines.push(`  - abgegeben: ${playerLabel(info, l.pid)}: diese Woche ${fmtPts(l.total)} Pkt.`));
+            lines.push(`  - Netto-Bilanz ${teamNames[s.teamId]} nach dem ersten Spieltag: ${fmtSigned(win.net)} Pkt.`);
+          });
+        });
+      }
+      if (milestones.length) {
+        milestones.sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
+        lines.push('', 'Langzeit-Abrechnungen, die diese Woche fällig wurden (grösste Ausschläge zuerst):');
+        milestones.slice(0, 6).forEach((x) => lines.push(`* ${x.m.title} (Woche ${x.m.week}), nach ${x.n} Spieltagen: Netto-Bilanz ${managerLabel(teamNames[x.s.teamId])} ${fmtSigned(x.net)} Pkt.`));
+      }
+      const teamsMentioned = new Set();
+      weekMoves.forEach((m) => m.sides.forEach((s) => teamsMentioned.add(teamNames[s.teamId])));
+      milestones.slice(0, 6).forEach((x) => teamsMentioned.add(teamNames[x.s.teamId]));
+      lines.push('', 'Managerinnen/Manager: ' + [...teamsMentioned].map(managerLabel).join('; ') + '.');
+      const raw = await generate(lines.join('\n'), WEEK_SYSTEM_PROMPT, 3000);
+      if (!raw) continue;
+      try {
+        store.weeks[w] = { week: w, ...splitHeadline(raw), generatedAt: nowIso() };
+        dirty++;
+        console.log('Transfer-Kolumne generiert für Woche', w);
+      } catch (e) {
+        console.error('Transfer-Kolumne Woche', w, ':', e.message);
+      }
+    }
+
+    // ---- Krönung zum Saisonende ----
+    if (lastCompletedWeek >= finalWeek && !store.crown && store.balance.length && canCall()) {
+      const lines = [`Saisonende nach Woche ${finalWeek}. Transfer-Bilanz aller Teams (Netto-Punkte aus allen Trades, Waiver-Claims und Pickups ohne K/D-ST, vom Transfer bis Saisonende):`];
+      store.balance.forEach((b, i) => {
+        lines.push(`${i + 1}. ${managerLabel(b.name)}: ${fmtSigned(b.net)} Pkt aus ${b.moves} Transfers (${b.trades} Trades). Bester Transfer: ${b.best?.title} (${fmtSigned(b.best?.net)}). Schlimmster: ${b.worst?.title} (${fmtSigned(b.worst?.net)}).`);
+      });
+      const raw = await generate(lines.join('\n'), CROWN_SYSTEM_PROMPT, 4000);
+      if (raw) {
+        try {
+          const winner = store.balance[0];
+          store.crown = { ...splitHeadline(raw), teamId: winner.teamId, name: winner.name, title: MANAGER_GENDER[winner.name] === 'f' ? 'Trade-Königin' : 'Trade-König', net: winner.net, generatedAt: nowIso() };
+          dirty++;
+        } catch (e) {
+          console.error('Krönung:', e.message);
+        }
+      }
+    }
+  }
+
+  if (dirty) await save();
+  console.log(`Transfer-Analysen fertig (${calls} Claude-Aufrufe).`);
+}

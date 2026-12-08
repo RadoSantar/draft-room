@@ -89,7 +89,7 @@
 
   /* Transactions feed, grouped by week */
   .tx-week{margin:10px 0;}
-  .tx-week summary{
+  .tx-week > summary{
     cursor:pointer;
     display:inline-flex;
     align-items:center;
@@ -107,11 +107,11 @@
     list-style:none;
     transition:border-color .15s ease;
   }
-  .tx-week summary:hover{border-color:var(--amber);}
-  .tx-week summary::-webkit-details-marker{display:none;}
-  .tx-week summary::before{content:'+ ';color:var(--amber);font-weight:700;}
-  .tx-week[open] summary::before{content:'\2212 ';}
-  .tx-week[open] summary{border-color:var(--amber);}
+  .tx-week > summary:hover{border-color:var(--amber);}
+  .tx-week > summary::-webkit-details-marker{display:none;}
+  .tx-week > summary::before{content:'+ ';color:var(--amber);font-weight:700;}
+  .tx-week[open] > summary::before{content:'\2212 ';}
+  .tx-week[open] > summary{border-color:var(--amber);}
 
   .team-cards-wrap{margin:20px 0;}
   .team-cards-wrap > summary{
@@ -173,6 +173,57 @@
   .tx-title{font-weight:600;font-size:14.5px;margin-bottom:3px;}
   .tx-detail{font-size:13.5px;color:var(--ink-soft);}
   .tx-note{font-size:12.5px;color:var(--hash);font-style:italic;margin-top:4px;}
+
+  /* Transfer-Analysen (Boulevard-Texte zu Trades/Claims, siehe scripts/transaction-analyses.mjs) */
+  .tx-analysis{margin-top:8px;}
+  .tx-analysis > summary{
+    cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    font-family:'IBM Plex Mono', monospace;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;
+    color:var(--turf);background:var(--amber);padding:4px 10px;border-radius:20px;list-style:none;transition:filter .15s ease;
+  }
+  .tx-analysis > summary:hover, .tx-analysis > summary:focus-visible{filter:brightness(1.1);}
+  .tx-analysis > summary::-webkit-details-marker{display:none;}
+  .tx-analysis > summary::before{content:'📰';}
+  .tx-analysis > summary::after{content:'▸';display:inline-block;transition:transform .15s ease;}
+  .tx-analysis[open] > summary::after{transform:rotate(90deg);}
+  .tx-an-body{padding-top:6px;}
+  .tx-an-label{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin:8px 0 2px;}
+  .tx-an-text{font-family:'Source Serif 4', serif;font-style:italic;font-size:13.5px;line-height:1.5;margin:0;max-width:64ch;}
+  .tx-an-check{margin-top:6px;border-left:3px solid var(--amber);padding-left:10px;}
+  .tx-an-check > summary{cursor:pointer;list-style:none;font-family:'IBM Plex Mono', monospace;font-size:11.5px;font-weight:600;color:var(--turf);padding:3px 0;}
+  .tx-an-check > summary::-webkit-details-marker{display:none;}
+  .tx-an-check > summary::before{content:'+ ';color:var(--amber);font-weight:700;}
+  .tx-an-check[open] > summary::before{content:'\2212 ';}
+  .tx-an-net{font-weight:600;}
+  .tx-an-net.pos{color:var(--turf);}
+  .tx-an-net.neg{color:var(--endzone);}
+  .tx-col{background:var(--turf);color:var(--chalk);border-radius:10px;margin:4px 0 6px;border-left:4px solid var(--amber);}
+  .tx-col > summary{cursor:pointer;list-style:none;padding:12px 14px;display:block;}
+  .tx-col > summary::-webkit-details-marker{display:none;}
+  .tx-col-tag{font-family:'IBM Plex Mono', monospace;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);display:block;margin-bottom:5px;}
+  .tx-col-head{display:flex;align-items:flex-start;gap:10px;}
+  .tx-col-headline{font-family:'Anton', sans-serif;font-size:18px;line-height:1.2;text-transform:uppercase;letter-spacing:.01em;flex:1;}
+  .tx-col-arrow{flex:0 0 auto;font-size:14px;color:var(--amber);line-height:1.4;transition:transform .15s ease;}
+  .tx-col[open] .tx-col-arrow{transform:rotate(90deg);}
+  .tx-col-body{font-size:13.5px;line-height:1.55;color:var(--chalk);opacity:.92;margin:0;padding:0 14px 14px;}
+  .tx-crown{margin:12px 0 14px;}
+  .tx-crown-card{background:var(--turf);color:var(--chalk);border-radius:10px;border-left:4px solid var(--amber);padding:14px 16px;margin-bottom:10px;}
+  .tx-crown-card .tx-col-headline{display:block;margin-bottom:8px;}
+  .tx-crown-card p{font-size:13.5px;line-height:1.55;margin:0;opacity:.92;}
+  .tx-balance{margin:0;}
+  .tx-balance > summary{
+    cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;
+    text-transform:uppercase;letter-spacing:.04em;color:var(--turf);background:var(--card);border:1px solid var(--card-border);
+    border-radius:20px;padding:8px 16px;list-style:none;transition:border-color .15s ease;
+  }
+  .tx-balance > summary:hover, .tx-balance[open] > summary{border-color:var(--amber);}
+  .tx-balance > summary::-webkit-details-marker{display:none;}
+  .tx-balance-table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:13.5px;background:var(--card);border:1px solid var(--card-border);border-radius:10px;overflow:hidden;}
+  .tx-balance-table th{font-family:'IBM Plex Mono', monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);text-align:left;padding:8px 10px;border-bottom:1px solid var(--card-border);}
+  .tx-balance-table td{padding:7px 10px;border-bottom:1px solid var(--card-border);vertical-align:top;}
+  .tx-balance-table tr:last-child td{border-bottom:none;}
+  .tx-balance-table .num{text-align:right;font-family:'IBM Plex Mono', monospace;white-space:nowrap;}
+  .tx-balance-note{font-size:12px;color:var(--ink-soft);margin:4px 0 0;}
 
   /* Ranking overview */
   .rank-list{display:flex;flex-direction:column;gap:8px;margin:20px 0;}
@@ -464,6 +515,7 @@
 
   <h2 class="section-head">Transaktionen</h2>
   <p class="copy">Nach Spielwoche gruppiert, zum Öffnen antippen. Der komplette Verlauf steht auch direkt bei ESPN: <a href="https://fantasy.espn.com/football/recentactivity?leagueId=686672943" target="_blank" rel="noopener">Recent Activity auf ESPN →</a></p>
+  <div id="txCrown" class="tx-crown"></div>
   <div id="txWeeks"></div>
 
   <h2 class="section-head">Power Ranking</h2>
@@ -713,9 +765,11 @@
     fetch('data/power-rankings.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
     fetch('data/team-content.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
     fetch('data/transactions.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
-    fetch('data/power-rankings-history.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { snapshots: [] }; })
+    fetch('data/power-rankings-history.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { snapshots: [] }; }),
+    fetch('data/transaction-analyses.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
   ]).then(function(results){
     var powerWrap = results[0], contentList = results[1], txWrap = results[2], historyWrap = results[3];
+    var analyses = results[4] || { moves: {}, weeks: {}, balance: [], crown: null };
     var power = powerWrap.data;
     var contentById = {};
     contentList.forEach(function(c){ contentById[c.id] = c; });
@@ -785,7 +839,71 @@
     var tx = txWrap.data.slice().sort(function(a, b){ return txTimestamp(b) - txTimestamp(a); });
     var byWeek = {};
     tx.forEach(function(t){ (byWeek[t.week] = byWeek[t.week] || []).push(t); });
+    Object.keys(analyses.weeks || {}).forEach(function(wk){ byWeek[wk] = byWeek[wk] || []; });
     var weekNums = Object.keys(byWeek).map(Number).sort(function(a,b){ return b - a; });
+
+    // ---- Transfer-Analysen (Boulevard-Texte, siehe scripts/transaction-analyses.mjs) ----
+    var teamNameById = {};
+    TEAMS.forEach(function(t){ teamNameById[t.id] = t.name; });
+    function esc(str){
+      return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function paragraphs(str){
+      return esc(str).split(/\n\s*\n/).join('<br><br>');
+    }
+    function netHtml(net){
+      var cls = net > 0 ? 'pos' : (net < 0 ? 'neg' : '');
+      return '<span class="tx-an-net ' + cls + '">' + (net > 0 ? '+' : (net < 0 ? '−' : '±')) + Math.abs(net).toFixed(1) + ' Pkt</span>';
+    }
+    var CHECK_ORDER = ['1', '3', '5', '10', '15', 'season'];
+    function checkLabel(key){
+      if (key === 'season') return 'Saisonende';
+      return key === '1' ? 'Nach 1 Spieltag' : 'Nach ' + key + ' Spieltagen';
+    }
+    function analysisHtml(t){
+      var a = (analyses.moves || {})[t.id];
+      if (!a || !a.entries || !a.entries['0']) return '';
+      var html = '<div class="tx-an-label mono">Sofort-Analyse</div><p class="tx-an-text">' + paragraphs(a.entries['0'].text) + '</p>';
+      CHECK_ORDER.forEach(function(key){
+        var e = a.entries[key];
+        if (!e) return;
+        var nets = (e.sides || []).map(function(sd){
+          return (e.sides.length > 1 ? esc(teamNameById[sd.teamId] || '') + ' ' : '') + netHtml(sd.net);
+        }).join(' · ');
+        html += '<details class="tx-an-check js-animatable"><summary>' + checkLabel(key) + (nets ? ' · ' + nets : '') + '</summary>' +
+          '<p class="tx-an-text details-content">' + paragraphs(e.text) + '</p></details>';
+      });
+      return '<details class="tx-analysis js-animatable"><summary>Analyse lesen</summary><div class="tx-an-body details-content">' + html + '</div></details>';
+    }
+    function weekColumnHtml(wk){
+      var c = (analyses.weeks || {})[wk];
+      if (!c) return '';
+      return '<details class="tx-col js-animatable"><summary>' +
+          '<span class="tx-col-tag">🗞️ Transfer-Kolumne der Woche</span>' +
+          '<span class="tx-col-head"><span class="tx-col-headline">' + esc(c.headline) + '</span><span class="tx-col-arrow">▸</span></span>' +
+        '</summary><p class="tx-col-body details-content">' + paragraphs(c.recap) + '</p></details>';
+    }
+    function crownHtml(){
+      var html = '';
+      var c = analyses.crown;
+      if (c) {
+        html += '<div class="tx-crown-card"><span class="tx-col-tag">👑 ' + esc(c.title) + ' der Saison: ' + esc(c.name) + '</span>' +
+          '<span class="tx-col-headline">' + esc(c.headline) + '</span><p>' + paragraphs(c.recap) + '</p></div>';
+      }
+      var bal = analyses.balance || [];
+      if (bal.length) {
+        var rows = bal.map(function(b, i){
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(b.name) + '</td><td class="num">' + netHtml(b.net) + '</td><td class="num">' + b.moves + (b.trades ? ' (' + b.trades + ' Trades)' : '') + '</td></tr>';
+        }).join('');
+        html += '<details class="tx-balance js-animatable"><summary>👑 ' + (c ? 'Endstand Trade-Krone' : 'Rennen um die Trade-Krone') + '</summary><div class="details-content">' +
+          '<table class="tx-balance-table"><thead><tr><th>#</th><th>Team</th><th class="num">Bilanz</th><th class="num">Transfers</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+          '<p class="tx-balance-note">Netto-Punkte aller Trades, Waiver-Claims und Pickups (ohne K und D/ST): Punkte der Neuzugänge fürs eigene Team minus Punkte der Abgänge, jeweils vom Transfer bis ' + (analyses.balanceThroughWeek ? 'Woche ' + analyses.balanceThroughWeek : 'heute') + '.</p>' +
+        '</div></details>';
+      }
+      return html;
+    }
+    document.getElementById('txCrown').innerHTML = crownHtml();
+
     txWeeksEl.innerHTML = weekNums.map(function(wk){
       var items = byWeek[wk].map(function(t){
         return '<div class="tx-item">' +
@@ -795,10 +913,11 @@
             '<div class="tx-title">' + t.title + '</div>' +
             '<div class="tx-detail">' + t.detail + '</div>' +
             (t.note ? '<div class="tx-note">' + t.note + '</div>' : '') +
+            analysisHtml(t) +
           '</div>' +
         '</div>';
       }).join('');
-      return '<details class="tx-week js-animatable"><summary>Woche ' + wk + ' (' + byWeek[wk].length + ')</summary><div class="tx-feed details-content">' + items + '</div></details>';
+      return '<details class="tx-week js-animatable"><summary>Woche ' + wk + ' (' + byWeek[wk].length + ')</summary><div class="tx-feed details-content">' + weekColumnHtml(wk) + items + '</div></details>';
     }).join('');
 
     renderHistory(historyWrap, TEAMS);

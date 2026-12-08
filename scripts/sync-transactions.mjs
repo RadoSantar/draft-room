@@ -5,7 +5,8 @@
 // unter der Woche keinen Sinn - da ändert sich an Ergebnissen/Recaps nichts). Waiver-Claims und Trades
 // passieren aber über die ganze Woche verteilt, nicht nur dienstags. Dieser Workflow hält
 // transactions.json täglich aktuell, ohne den teuren vollen Sync mit auszulösen: kein Claude-Call,
-// kein ANTHROPIC_API_KEY nötig, nur ESPN_S2/ESPN_SWID.
+// kein ANTHROPIC_API_KEY nötig, nur ESPN_S2/ESPN_SWID. Ausnahme seit Dez. 2026: ist der Key gesetzt,
+// schreibt Claude zusätzlich Sofort-Analysen für neue Trades/Claims (siehe transaction-analyses.mjs).
 //
 // Nutzt bewusst dieselben fetchProjections()/fetchAllTransactions()/buildTransactionsFromLog()/
 // computeLastCompletedWeek()-Funktionen wie sync-espn.mjs (von dort exportiert), statt sie hier ein
@@ -17,6 +18,7 @@
 // Rührt NIE team-content.json an.
 import { fetchLeague, writeJson, nowIso } from './espn-client.mjs';
 import { fetchProjections, fetchAllTransactions, buildTransactionsFromLog, computeLastCompletedWeek } from './sync-espn.mjs';
+import { runTransactionAnalyses } from './transaction-analyses.mjs';
 
 async function main() {
   console.log('Lade Team-Namen und aktuelle Woche von ESPN…');
@@ -58,6 +60,21 @@ async function main() {
   const txData = buildTransactionsFromLog(rawTx, teamNames, playerInfo);
   console.log(`${txData.length} Transaktionen aus ESPNs Log gebaut (Wochen 1-${currentWeek}).`);
   await writeJson('transactions.json', { lastUpdated: nowIso(), data: txData });
+
+  // Sofort-Analysen für neue Trades/Claims (Claude) - nur wenn ANTHROPIC_API_KEY gesetzt ist.
+  // Nachbewertungen, Wochen-Kolumnen und Trade-Krone macht nur der Dienstags-Sync (mode 'full').
+  try {
+    await runTransactionAnalyses({
+      mode: 'daily',
+      transactions: txData,
+      teamNames,
+      lastCompletedWeek,
+      finalWeek: Math.max(...scoreboard.map((w) => w.week)),
+      playerInfo
+    });
+  } catch (e) {
+    console.error('Transfer-Analysen fehlgeschlagen (Transaktions-Sync läuft trotzdem weiter):', e);
+  }
   console.log('Transaktions-Sync abgeschlossen.');
 }
 

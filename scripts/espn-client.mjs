@@ -30,6 +30,16 @@ export async function fetchLeague(views, scoringPeriodId) {
   return res.json();
 }
 
+// Wie fetchLeague, aber mit x-fantasy-filter-Header (z.B. für gezielte Spieler-Abfragen per
+// filterIds über view=kona_player_info). Liefert Punkte nach UNSEREN Liga-Scoring-Regeln.
+export async function fetchLeagueFiltered(views, filter, scoringPeriodId) {
+  let url = LEAGUE_BASE + '?' + views.map((v) => 'view=' + v).join('&');
+  if (scoringPeriodId) url += '&scoringPeriodId=' + scoringPeriodId;
+  const res = await fetch(url, { headers: { Cookie: COOKIE, 'x-fantasy-filter': JSON.stringify(filter) } });
+  if (!res.ok) throw new Error(`ESPN-Fetch fehlgeschlagen (${res.status}): ${url}`);
+  return res.json();
+}
+
 export async function readJsonSafe(file, fallback) {
   try {
     const raw = await readFile(path.join(DATA_DIR, file), 'utf8');

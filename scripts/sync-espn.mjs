@@ -7,6 +7,7 @@
 import { POS_MAP, TEAM_ABBR, projectedPoints, findSeasonProjection, buildOptimalLineup } from './scoring.mjs';
 import { generateRecapsForGames, generateWeekRecap, generateWeekPreview, recordBeforeGame, favoriteByRecord } from './generate-recaps.mjs';
 import { SEASON, fetchLeague, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
+import { runTransactionAnalyses } from './transaction-analyses.mjs';
 
 // Conference-Zuordnung – deckungsgleich mit TEAM_CONF in power-rankings.html/schedule.html.
 // ESPNs API liefert für diese Liga keine nutzbare Conference/Division-Info, daher von Hand gepflegt.
@@ -1924,15 +1925,31 @@ export function computeLastCompletedWeek(scoreboard) {
 const TRADE_OVERRIDES = {
   '19263173-a7ad-4737-94bc-5cf1021c25c4': {
     title: 'Trade: Zurich City Ravens ↔ TM06',
-    detail: 'Zurich City Ravens erhält Chig Okonkwo, Jacory Croskey-Merritt und Tee Higgins. TM06 erhält Colston Loveland und D\'Andre Swift.'
+    detail: 'Zurich City Ravens erhält Chig Okonkwo, Jacory Croskey-Merritt und Tee Higgins. TM06 erhält Colston Loveland und D\'Andre Swift.',
+    // legs (Spieler-IDs je Seite) für die Transfer-Analysen - IDs per ESPN-Spielerliste aus den
+    // bestätigten Namen aufgelöst. Team-IDs: Zurich City Ravens 2, TM06 7.
+    legs: [
+      { teamId: 2, gainedIds: [4360635, 4575131, 4239993], lostIds: [4723086, 4259545] },
+      { teamId: 7, gainedIds: [4723086, 4259545], lostIds: [4360635, 4575131, 4239993] }
+    ]
   },
   '1bab103b-9025-438e-b857-b2bf8955b31a': {
     title: 'Trade: Run CMC ↔ TM06',
-    detail: 'Run CMC erhält Jadrian Price, Parker Washington und Terrance Ferguson. TM06 erhält Evan Engram und Chase Brown.'
+    detail: 'Run CMC erhält Jadarian Price, Parker Washington und Terrance Ferguson. TM06 erhält Evan Engram und Chase Brown.',
+    // Run CMC 3, TM06 7
+    legs: [
+      { teamId: 3, gainedIds: [4685512, 4432620, 4570037], lostIds: [3051876, 4362238] },
+      { teamId: 7, gainedIds: [3051876, 4362238], lostIds: [4685512, 4432620, 4570037] }
+    ]
   },
   'ec134c0f-92ca-463e-9826-3c7b31fbb873': {
     title: 'Trade: Hopp Schwiiz ↔ TM06',
-    detail: 'Hopp Schwiiz erhält Caleb Williams. TM06 erhält Jayden Daniels.'
+    detail: 'Hopp Schwiiz erhält Caleb Williams. TM06 erhält Jayden Daniels.',
+    // Hopp Schwiiz 6, TM06 7
+    legs: [
+      { teamId: 6, gainedIds: [4431611], lostIds: [4426348] },
+      { teamId: 7, gainedIds: [4426348], lostIds: [4431611] }
+    ]
   }
 };
 
@@ -1969,6 +1986,8 @@ export function buildTransactionsFromLog(rawTx, teamNames, playerInfo) {
             id: 'add-' + t.teamId + '-' + a.playerId + '-' + t.id,
             week: t.scoringPeriodId, date: fmtDate(t), type: 'FREEAGENT',
             teamId: t.teamId, playerId: a.playerId,
+            // pos + dropPlayerId: Grundlage für die Transfer-Analysen (siehe transaction-analyses.mjs)
+            pos: info.pos, dropPlayerId: drops.length ? drops[0].playerId : null,
             title: `${teamNames[t.teamId]} holt ${info.name}`,
             detail: dropInfo
               ? `${teamNames[t.teamId]} holt ${info.name} (${info.pos}, ${info.proTeam}) und wirft dafür ${dropInfo.name} ab.`
@@ -2003,6 +2022,7 @@ export function buildTransactionsFromLog(rawTx, teamNames, playerInfo) {
             id: 'waiver-' + t.teamId + '-' + a.playerId + '-' + t.id,
             week: t.scoringPeriodId, date: fmtDate(t), type: 'WAIVER',
             teamId: t.teamId, playerId: a.playerId,
+            pos: info.pos, dropPlayerId: drops.length ? drops[0].playerId : null,
             title: `Waiver Claim: ${teamNames[t.teamId]} sichert sich ${info.name}`,
             detail: dropInfo
               ? `${teamNames[t.teamId]} holt ${info.name} (${info.pos}, ${info.proTeam}) über den Waiver Wire und wirft dafür ${dropInfo.name} ab.`
@@ -2079,7 +2099,8 @@ export function buildTransactionsFromLog(rawTx, teamNames, playerInfo) {
         out.push({
           id: 'trade-' + t.relatedTransactionId,
           week: t.scoringPeriodId, date: fmtDate(t), type: 'TRADE',
-          title: override.title, detail: override.detail, note: ''
+          title: override.title, detail: override.detail, note: '',
+          ...(override.legs ? { legs: override.legs } : {})
         });
         return;
       }
@@ -2599,6 +2620,23 @@ async function main() {
   const txData = buildTransactionsFromLog(rawTx, teamNames, playerInfo);
   console.log(`${txData.length} Transaktionen aus ESPNs Log gebaut (Wochen 1-${currentWeek}).`);
   await writeJson('transactions.json', { lastUpdated: nowIso(), data: txData });
+
+  // ---- Transfer-Analysen (Sofort-Analysen, Nachbewertungen, Wochen-Kolumnen, Trade-Krone) ----
+  // Bewusst NACH allem anderen und mit eigenem try/catch: ein Fehler hier (oder fehlendes Claude-
+  // Guthaben beim grossen Nachholen) darf den eigentlichen Sync nicht scheitern lassen.
+  try {
+    await runTransactionAnalyses({
+      mode: 'full',
+      transactions: txData,
+      teamNames,
+      lastCompletedWeek,
+      finalWeek: Math.max(...scoreboard.map((w) => w.week)),
+      playerInfo,
+      fetchBoxscore: fetchWeeklyKeyMomentsByTeam
+    });
+  } catch (e) {
+    console.error('Transfer-Analysen fehlgeschlagen (Sync läuft trotzdem weiter):', e);
+  }
 
   await runSanityChecks();
   console.log('Sync abgeschlossen.');

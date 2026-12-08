@@ -57,7 +57,7 @@ async function requestClaude(userPrompt, systemPrompt, maxTokens) {
   return { text, stopReason: data.stop_reason };
 }
 
-async function callClaude(userPrompt, systemPrompt = SYSTEM_PROMPT, maxTokens = 600) {
+export async function callClaude(userPrompt, systemPrompt = SYSTEM_PROMPT, maxTokens = 600) {
   // Bis zu 3 Versuche: wird eine Antwort bei max_tokens abgeschnitten (z.B. "...als wäre das nic"),
   // darf sie nicht als fertiger Text gecacht werden, sonst bliebe das Bruchstück für immer stehen.
   // Statt dann aufzugeben (so fiel am 1.12.2026 der komplette Wochenüberblick für Woche 12 aus),
