@@ -883,24 +883,31 @@
           '<span class="tx-col-head"><span class="tx-col-headline">' + esc(c.headline) + '</span><span class="tx-col-arrow">▸</span></span>' +
         '</summary><p class="tx-col-body details-content">' + paragraphs(c.recap) + '</p></details>';
     }
+    function crownCardHtml(c){
+      if (!c) return '';
+      return '<div class="tx-crown-card"><span class="tx-col-tag">👑 ' + esc(c.title) + ' der Saison: ' + esc(c.name) + '</span>' +
+        '<span class="tx-col-headline">' + esc(c.headline) + '</span><p>' + paragraphs(c.recap) + '</p></div>';
+    }
+    function balanceTableHtml(bal, label, note){
+      if (!bal || !bal.length) return '';
+      var rows = bal.map(function(b, i){
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(b.name) + '</td><td class="num">' + netHtml(b.net) + '</td><td class="num">' + b.moves + '</td></tr>';
+      }).join('');
+      return '<details class="tx-balance js-animatable"><summary>' + label + '</summary><div class="details-content">' +
+        '<table class="tx-balance-table"><thead><tr><th>#</th><th>Team</th><th class="num">Bilanz</th><th class="num">Anzahl</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<p class="tx-balance-note">' + note + '</p>' +
+      '</div></details>';
+    }
     function crownHtml(){
-      var html = '';
-      var c = analyses.crown;
-      if (c) {
-        html += '<div class="tx-crown-card"><span class="tx-col-tag">👑 ' + esc(c.title) + ' der Saison: ' + esc(c.name) + '</span>' +
-          '<span class="tx-col-headline">' + esc(c.headline) + '</span><p>' + paragraphs(c.recap) + '</p></div>';
-      }
-      var bal = analyses.balance || [];
-      if (bal.length) {
-        var rows = bal.map(function(b, i){
-          return '<tr><td>' + (i + 1) + '</td><td>' + esc(b.name) + '</td><td class="num">' + netHtml(b.net) + '</td><td class="num">' + b.moves + (b.trades ? ' (' + b.trades + ' Trades)' : '') + '</td></tr>';
-        }).join('');
-        html += '<details class="tx-balance js-animatable"><summary>👑 ' + (c ? 'Endstand Trade-Krone' : 'Rennen um die Trade-Krone') + '</summary><div class="details-content">' +
-          '<table class="tx-balance-table"><thead><tr><th>#</th><th>Team</th><th class="num">Bilanz</th><th class="num">Transfers</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-          '<p class="tx-balance-note">Netto-Punkte aller Trades, Waiver-Claims und Pickups (ohne K und D/ST): Punkte der Neuzugänge fürs eigene Team minus Punkte der Abgänge, jeweils vom Transfer bis ' + (analyses.balanceThroughWeek ? 'Woche ' + analyses.balanceThroughWeek : 'heute') + '.</p>' +
-        '</div></details>';
-      }
-      return html;
+      var through = analyses.balanceThroughWeek ? 'Woche ' + analyses.balanceThroughWeek : 'heute';
+      var rule = 'Netto-Punkte: Punkte der Neuzugänge fürs eigene Team minus Punkte der Abgänge, jeweils vom Transfer bis ' + through + '.';
+      var trade = analyses.tradeBalance || [];
+      var waiver = analyses.waiverBalance || [];
+      return crownCardHtml(analyses.crown) +
+        balanceTableHtml(trade, '👑 ' + (analyses.crown ? 'Endstand Trade-Krone' : 'Rennen um die Trade-Krone'), 'Nur Trades. ' + rule + (trade.length < TEAMS.length ? ' Teams ohne Trade fehlen in der Wertung.' : '')) +
+        '<div style="height:8px"></div>' +
+        crownCardHtml(analyses.waiverCrown) +
+        balanceTableHtml(waiver, '🧲 ' + (analyses.waiverCrown ? 'Endstand Waiver-Wertung' : 'Waiver-Wire-Wertung'), 'Waiver-Claims und Free-Agent-Pickups (ohne K und D/ST). ' + rule);
     }
     document.getElementById('txCrown').innerHTML = crownHtml();
 

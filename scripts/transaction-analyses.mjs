@@ -6,8 +6,9 @@
 //    echten Punkten seit dem Wechsel. Wird auf power-rankings.html beim jeweiligen Eintrag aufklappbar.
 // 2. Pro Woche eine Zusammenfassung über alle Transfers hinweg: wer hat die anderen abgezogen, wer
 //    hat so richtig reingeschissen.
-// 3. Zum Saisonende die Krönung zum Trade-König bzw. zur Trade-Königin. Unter der Saison gibt es
-//    dazu eine laufende Bilanz (ohne Claude, reine Rechnung).
+// 3. Zum Saisonende die Krönung zum Trade-König bzw. zur Trade-Königin (NUR Trades) und separat zum
+//    Waiver-König bzw. zur Waiver-Königin (Claims und Pickups). Unter der Saison gibt es dazu je eine
+//    laufende Bilanz (ohne Claude, reine Rechnung).
 //
 // Analysiert werden Trades (nur mit bekannten Spielern je Seite, siehe "legs" in transactions.json),
 // Waiver-Claims und Free-Agent-Pickups - ausser Kicker und D/ST, die werden fast wöchentlich gestreamt
@@ -305,14 +306,16 @@ Danach 4-6 Sätze Fliesstext als EIN zusammenhängender Erzählbogen (keine Aufz
 
 Regeln: Nutze NUR die mitgelieferten Fakten und Zahlen, erfinde nichts. Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen. Schweizer Rechtschreibung ("ss" statt "ß").`;
 
-const CROWN_SYSTEM_PROMPT = `Du schreibst für die "Swiss League", eine private Fantasy-Football-Liga unter Freunden, die grosse Saisonend-Krönung zum Trade-König bzw. zur Trade-Königin - im Stil einer reisserischen Boulevard-Sportzeitung: pompös, feierlich übertrieben, frech und schadenfroh gegenüber den grössten Transfer-Versagern, aber nie gemein oder persönlich beleidigend.
+function crownSystemPrompt(titleM, titleF, what) {
+  return `Du schreibst für die "Swiss League", eine private Fantasy-Football-Liga unter Freunden, die grosse Saisonend-Krönung zum ${titleM} bzw. zur ${titleF} - gewertet werden ausschliesslich ${what}. Stil: reisserische Boulevard-Sportzeitung, pompös, feierlich übertrieben, frech und schadenfroh gegenüber den grössten Versagern, aber nie gemein oder persönlich beleidigend.
 
 FORM (exakt einhalten):
-Zeile 1: Eine knackige Schlagzeile (maximal 9 Wörter, OHNE Anführungszeichen, OHNE Punkt am Ende), die den Titel "Trade-König" bzw. "Trade-Königin" passend zum Geschlecht enthält.
+Zeile 1: Eine knackige Schlagzeile (maximal 9 Wörter, OHNE Anführungszeichen, OHNE Punkt am Ende), die den Titel "${titleM}" bzw. "${titleF}" passend zum Geschlecht enthält.
 Dann eine Leerzeile.
 Danach 5-7 Sätze Fliesstext: Krönung der Siegerin bzw. des Siegers mit dem besten Transfer als Beweisstück, kurzer Blick aufs Podest, und zum Schluss Spott für das Schlusslicht mit seinem schlimmsten Fehlgriff.
 
 Regeln: Nutze NUR die mitgelieferten Fakten und Zahlen, erfinde nichts. Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen und Titel. Schweizer Rechtschreibung ("ss" statt "ß").`;
+}
 
 function splitHeadline(raw) {
   const parts = raw.split(/\n\s*\n/);
@@ -423,24 +426,28 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
   }));
 
   if (mode === 'full') {
-    // ---- Laufende Bilanz je Team (reine Rechnung) ----
+    // ---- Laufende Bilanzen je Team (reine Rechnung) ----
+    // Getrennt nach Trades (zählen allein fürs Rennen um die Trade-Krone) und Waiver-Claims/Pickups
+    // (eigene Wertung). Teams ohne Transfer der jeweiligen Art erscheinen in der Tabelle nicht.
     const balanceThrough = Math.min(lastCompletedWeek, finalWeek);
-    const byTeam = {};
-    const moveNets = [];
-    moves.forEach((m) => {
-      if (m.week > balanceThrough) return;
-      m.sides.forEach((s) => {
-        const net = stats.sideWindow(s, m.week, balanceThrough).net;
-        moveNets.push({ teamId: s.teamId, id: m.id, title: m.title, week: m.week, kind: m.kind, net });
-        const b = (byTeam[s.teamId] = byTeam[s.teamId] || { teamId: s.teamId, name: teamNames[s.teamId], net: 0, moves: 0, trades: 0, best: null, worst: null });
-        b.net = round1(b.net + net);
-        b.moves++;
-        if (m.kind === 'TRADE') b.trades++;
-        if (!b.best || net > b.best.net) b.best = { id: m.id, title: m.title, net };
-        if (!b.worst || net < b.worst.net) b.worst = { id: m.id, title: m.title, net };
+    const computeBalance = (filter) => {
+      const byTeam = {};
+      moves.forEach((m) => {
+        if (m.week > balanceThrough || !filter(m)) return;
+        m.sides.forEach((s) => {
+          const net = stats.sideWindow(s, m.week, balanceThrough).net;
+          const b = (byTeam[s.teamId] = byTeam[s.teamId] || { teamId: s.teamId, name: teamNames[s.teamId], net: 0, moves: 0, best: null, worst: null });
+          b.net = round1(b.net + net);
+          b.moves++;
+          if (!b.best || net > b.best.net) b.best = { id: m.id, title: m.title, net };
+          if (!b.worst || net < b.worst.net) b.worst = { id: m.id, title: m.title, net };
+        });
       });
-    });
-    store.balance = Object.values(byTeam).sort((a, b) => b.net - a.net);
+      return Object.values(byTeam).sort((x, y) => y.net - x.net);
+    };
+    store.tradeBalance = computeBalance((m) => m.kind === 'TRADE');
+    store.waiverBalance = computeBalance((m) => m.kind !== 'TRADE');
+    delete store.balance;
     store.balanceThroughWeek = balanceThrough;
     dirty++;
 
@@ -490,21 +497,25 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
       }
     }
 
-    // ---- Krönung zum Saisonende ----
-    if (lastCompletedWeek >= finalWeek && !store.crown && store.balance.length && canCall()) {
-      const lines = [`Saisonende nach Woche ${finalWeek}. Transfer-Bilanz aller Teams (Netto-Punkte aus allen Trades, Waiver-Claims und Pickups ohne K/D-ST, vom Transfer bis Saisonende):`];
-      store.balance.forEach((b, i) => {
-        lines.push(`${i + 1}. ${managerLabel(b.name)}: ${fmtSigned(b.net)} Pkt aus ${b.moves} Transfers (${b.trades} Trades). Bester Transfer: ${b.best?.title} (${fmtSigned(b.best?.net)}). Schlimmster: ${b.worst?.title} (${fmtSigned(b.worst?.net)}).`);
+    // ---- Krönungen zum Saisonende: Trade-Krone (nur Trades) und Waiver-Krone (Claims/Pickups) ----
+    const crowns = [
+      { key: 'crown', balance: store.tradeBalance, what: 'Trades', titleF: 'Trade-Königin', titleM: 'Trade-König' },
+      { key: 'waiverCrown', balance: store.waiverBalance, what: 'Waiver-Claims und Free-Agent-Pickups (ohne K/D-ST)', titleF: 'Waiver-Königin', titleM: 'Waiver-König' }
+    ];
+    for (const c of crowns) {
+      if (lastCompletedWeek < finalWeek || store[c.key] || !c.balance.length || !canCall()) continue;
+      const lines = [`Saisonende nach Woche ${finalWeek}. Bilanz aller Teams aus ihren ${c.what} (Netto-Punkte vom Transfer bis Saisonende). Gesucht: ${c.titleM} bzw. ${c.titleF} der Saison.`];
+      c.balance.forEach((b, i) => {
+        lines.push(`${i + 1}. ${managerLabel(b.name)}: ${fmtSigned(b.net)} Pkt aus ${b.moves} Transfers. Bester: ${b.best?.title} (${fmtSigned(b.best?.net)}). Schlimmster: ${b.worst?.title} (${fmtSigned(b.worst?.net)}).`);
       });
-      const raw = await generate(lines.join('\n'), CROWN_SYSTEM_PROMPT, 4000);
-      if (raw) {
-        try {
-          const winner = store.balance[0];
-          store.crown = { ...splitHeadline(raw), teamId: winner.teamId, name: winner.name, title: MANAGER_GENDER[winner.name] === 'f' ? 'Trade-Königin' : 'Trade-König', net: winner.net, generatedAt: nowIso() };
-          dirty++;
-        } catch (e) {
-          console.error('Krönung:', e.message);
-        }
+      const raw = await generate(lines.join('\n'), crownSystemPrompt(c.titleM, c.titleF, c.what), 4000);
+      if (!raw) continue;
+      try {
+        const winner = c.balance[0];
+        store[c.key] = { ...splitHeadline(raw), teamId: winner.teamId, name: winner.name, title: MANAGER_GENDER[winner.name] === 'f' ? c.titleF : c.titleM, net: winner.net, generatedAt: nowIso() };
+        dirty++;
+      } catch (e) {
+        console.error('Krönung:', e.message);
       }
     }
   }
