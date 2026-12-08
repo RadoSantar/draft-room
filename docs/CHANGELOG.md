@@ -1768,3 +1768,16 @@ echte Live-Daten verifiziert.
 ## 2026-12-01 – `c941b55` Wochenüberblick: max_tokens von 2500 auf 4000 erhöhen
 
 Woche 12 fiel aus, weil Claudes Antwort bei 2500 Tokens abgeschnitten wurde.
+
+## 2026-12-08 – `7afc01d` Transfer-Analysen: Boulevard-Texte zu Trades, Waiver-Claims und Pickups
+
+- Sofort-Analyse pro Transfer (Punkte bis dahin), Nachbewertungen nach
+  1/3/5/10/15 Spieltagen und zum Saisonende, aufklappbar beim Eintrag
+- Wöchentliche Transfer-Kolumne über alle Wechsel hinweg
+- Laufende Transfer-Bilanz je Team und Krönung zum Trade-König bzw. zur
+  Trade-Königin am Saisonende (Managerin/Manager je Team hinterlegt)
+- K und D/ST ausgenommen; Trades nur mit bekannten Spielern je Seite
+- Sofort-Analysen schon im täglichen Transaktions-Sync, alles andere im
+  Dienstags-Sync; neues Aufstellungs-Archiv data/weekly-lineups.json
+- transactions.json speichert neu Position und abgeworfenen Spieler;
+  Spieler-IDs für die drei von Hand korrigierten Trades ergänzt
