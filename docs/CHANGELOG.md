@@ -1787,3 +1787,10 @@ Woche 12 fiel aus, weil Claudes Antwort bei 2500 Tokens abgeschnitten wurde.
 ESPN liefert für diese Trades weder Gegner noch Spieler; vom Nutzer aus
 ESPN abgeschrieben und mit Spieler-IDs hinterlegt, damit sie korrekt
 angezeigt und in den Transfer-Analysen ausgewertet werden.
+
+## 2026-12-08 – `1f22332` Transfer-Analysen: Wochenpunkte mit Rückfall auf öffentlichen ESPN-Endpunkt
+
+Der Liga-Endpunkt mit kona_player_info lieferte live einen 400er, die
+Analysen wurden deshalb übersprungen. Jetzt zuerst kona_playercard über
+die Liga, sonst der öffentliche leaguedefaults-Endpunkt. Für Wochen im
+Kader gelten weiterhin die echten Boxscore-Punkte.
