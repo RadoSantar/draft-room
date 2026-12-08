@@ -17,7 +17,15 @@ So gehst du mit den mitgelieferten Fakten um, gruppiert nach Wirkung:
 
 Nutze nur die im Kontext gegebenen Fakten, erfinde keine Spieler-Stats oder Ereignisse, die nicht gegeben sind. Erfinde insbesondere KEINE Zeitangaben, die nicht gegeben sind – ein "Chalk"-Fakt (Favorit gewinnt wie erwartet) bezieht sich nur auf DIESES eine Spiel/diese Woche, niemals auf "vor der Saison"/"schon beim Draft" o.ä., ausser das steht explizit so im Fakt. Schreib NUR den Fliesstext des Recaps selbst, keine Einleitung wie "Hier ist der Recap", keine Anführungszeichen drumherum, keine Überschrift.`;
 
-async function callClaude(userPrompt, systemPrompt = SYSTEM_PROMPT, maxTokens = 600) {
+// Hinweis, der bei einem Wiederholversuch an den Prompt angehängt wird, wenn die vorige Antwort
+// bei max_tokens abgeschnitten wurde. Das Token-Limit selbst bleibt gleich - Claude soll den Text
+// so kürzen, dass er vollständig innerhalb des Limits Platz hat.
+const SHORTER_RETRY_HINTS = [
+  'WICHTIG: Dein vorheriger Versuch war zu lang und wurde mittendrin abgeschnitten. Schreib den Text deshalb spürbar kürzer (etwa ein Drittel weniger) und bring ihn vollständig zu Ende - lieber eine Storyline weniger als ein abgebrochener Satz. Das geforderte Format bleibt unverändert.',
+  'WICHTIG: Auch der zweite Versuch war zu lang und wurde abgeschnitten. Schreib jetzt nur noch etwa HALB so viel wie sonst, beschränk dich auf das Allerwichtigste und schliess den Text sauber ab. Das geforderte Format bleibt unverändert.'
+];
+
+async function requestClaude(userPrompt, systemPrompt, maxTokens) {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -46,15 +54,28 @@ async function callClaude(userPrompt, systemPrompt = SYSTEM_PROMPT, maxTokens = 
     .map((block) => block.text)
     .join('')
     .trim();
-  if (!text) {
-    throw new Error(`Claude-Antwort war leer (stop_reason: ${data.stop_reason || '?'})`);
+  return { text, stopReason: data.stop_reason };
+}
+
+async function callClaude(userPrompt, systemPrompt = SYSTEM_PROMPT, maxTokens = 600) {
+  // Bis zu 3 Versuche: wird eine Antwort bei max_tokens abgeschnitten (z.B. "...als wäre das nic"),
+  // darf sie nicht als fertiger Text gecacht werden, sonst bliebe das Bruchstück für immer stehen.
+  // Statt dann aufzugeben (so fiel am 1.12.2026 der komplette Wochenüberblick für Woche 12 aus),
+  // wird mit demselben Limit neu angefragt - mit der ausdrücklichen Bitte, kürzer zu schreiben.
+  for (let attempt = 0; attempt <= SHORTER_RETRY_HINTS.length; attempt++) {
+    const prompt = attempt === 0 ? userPrompt : userPrompt + '\n\n' + SHORTER_RETRY_HINTS[attempt - 1];
+    const { text, stopReason } = await requestClaude(prompt, systemPrompt, maxTokens);
+    if (stopReason === 'max_tokens') {
+      console.warn(`Claude-Antwort bei max_tokens (${maxTokens}) abgeschnitten (Versuch ${attempt + 1}) - neuer, kürzerer Versuch…`);
+      continue;
+    }
+    if (!text) {
+      throw new Error(`Claude-Antwort war leer (stop_reason: ${stopReason || '?'})`);
+    }
+    if (attempt > 0) console.log(`Kürzerer Versuch ${attempt + 1} passte ins Limit.`);
+    return text;
   }
-  if (data.stop_reason === 'max_tokens') {
-    // Nicht leer, aber mittendrin abgeschnitten (z.B. "...als wäre das nic") – das darf nicht
-    // als fertiger Recap gecacht werden, sonst bleibt der Bruchstück-Text für immer stehen.
-    throw new Error(`Claude-Antwort wurde bei max_tokens abgeschnitten (${maxTokens} Tokens reichten nicht)`);
-  }
-  return text;
+  throw new Error(`Claude-Antwort wurde auch nach ${SHORTER_RETRY_HINTS.length + 1} Versuchen bei max_tokens abgeschnitten (${maxTokens} Tokens reichten nicht)`);
 }
 
 const WEEK_SYSTEM_PROMPT = `Du schreibst den WOCHENÜBERBLICK für die "Swiss League", eine private Fantasy-Football-Liga – im Stil einer reisserischen Sport-Boulevard-Zeitung (wie die Titelseite einer Boulevard-Sportredaktion): grosse Schlagzeilen-Sprache, zugespitzt, aber unterhaltsam statt gemein. Du bekommst alle Spiele der Woche mit ihren wichtigsten Fakten – daraus bastelst du EINEN zusammenhängenden Überblick über den gesamten Spieltag, keine Aneinanderreihung von Einzelrecaps.
