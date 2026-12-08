@@ -213,6 +213,15 @@ function makeStatsHelpers(points, lineups) {
   return { before, sideWindow };
 }
 
+// Greifbare Aufschlüsselung einer Bilanz für die Prompts: was die Neuzugänge brachten vs. was die
+// Abgänge im selben Zeitraum anderswo machten. Claude soll das so (konkret) erzählen statt eine
+// abstrakte "Netto-Bilanz" zu nennen - siehe Regel im MOVE_SYSTEM_PROMPT.
+function breakdown(win, team) {
+  const g = round1(win.gained.reduce((a, x) => a + x.onTeam, 0));
+  const l = round1(win.lost.reduce((a, x) => a + x.total, 0));
+  return `${team}: Neuzugänge brachten ${fmtPts(g)} Pkt fürs Team, die Abgänge machten im selben Zeitraum ${fmtPts(l)} Pkt (Differenz ${fmtSigned(win.net)})`;
+}
+
 // ---- Prompts ----
 const MOVE_SYSTEM_PROMPT = `Du schreibst kurze, reisserische Boulevard-Analysen zu Transfers (Trades, Waiver-Claims, Free-Agent-Pickups) in der "Swiss League", einer privaten Fantasy-Football-Liga unter Freunden - im selben Stil wie die Spiel-Recaps der Liga: wie eine Boulevard-Sportredaktion, frech, zugespitzt, schadenfroh, mit Spott und Sarkasmus, aber nie gemein oder persönlich beleidigend. Wer einen Volltreffer landet, wird gefeiert; wer danebengreift, wird genüsslich ausgelacht.
 
@@ -221,6 +230,7 @@ Regeln:
 - Die Teams sind die Hauptfiguren. Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen und Bezeichnungen ("die Managerin von ...", "er", "sie").
 - Schweizer Rechtschreibung: "ss" statt "ß".
 - Fliesstext ohne Überschrift, ohne Aufzählung, ohne Einleitung wie "Hier ist", keine Anführungszeichen um den ganzen Text.
+- Die Bewertung eines Transfers ist immer: was die Neuzugänge fürs Team gebracht haben, verglichen mit dem, was die Abgänge im selben Zeitraum anderswo gemacht haben. Erzähl das GREIFBAR ("Neuzugang X brachte 30 Punkte, der abgeschobene Y schenkte der Konkurrenz derweil 45 ein"). Verwende NIE Begriffe wie "Netto-Bilanz", "Bilanz von +15" oder "steht bei −21" - die Differenz als nackte Zahl versteht niemand.
 - Zahlen sparsam und gezielt einsetzen (die 1-2 aussagekräftigsten), nicht alles aufzählen.`;
 
 function playerLabel(info, pid) {
@@ -284,11 +294,11 @@ function checkpointPrompt(move, teamNames, info, stats, label, endWeek, previous
         lines.push(`${team} - abgegeben: ${playerLabel(info, l.pid)}: ${fmtPts(l.total)} Pkt seither, ${where}.`);
       });
     }
-    lines.push(`Netto-Bilanz ${team}: ${fmtSigned(win.net)} Pkt (Punkte der Neuzugänge fürs Team minus Punkte der Abgänge).`, '');
+    lines.push(`Abrechnung ${breakdown(win, team)}.`, '');
   });
   if (move.kind === 'TRADE') {
     const sorted = nets.slice().sort((a, b) => b.net - a.net);
-    lines.push(`Stand nach Punkten: ${sorted[0].team} liegt vorne (${fmtSigned(sorted[0].net)}), ${sorted[sorted.length - 1].team} hinten (${fmtSigned(sorted[sorted.length - 1].net)}).`);
+    lines.push(`Wer liegt vorne: ${sorted[0].team} hat bisher klar mehr vom Trade als ${sorted[sorted.length - 1].team}.`);
   }
   if (previousText) lines.push('', `Frühere Einschätzung zu diesem Transfer (darfst du aufgreifen, z.B. "damals hiess es noch..."): ${previousText}`);
   const task = label === 'zum Saisonende'
@@ -304,7 +314,9 @@ Zeile 1: Eine knackige Schlagzeile (maximal 8 Wörter, OHNE Anführungszeichen, 
 Dann eine Leerzeile.
 Danach 4-6 Sätze Fliesstext als EIN zusammenhängender Erzählbogen (keine Aufzählung): die 2-4 auffälligsten Geschichten der Woche - Gewinner feiern, Verlierer genüsslich auslachen.
 
-Regeln: Nutze NUR die mitgelieferten Fakten und Zahlen, erfinde nichts. Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen. Schweizer Rechtschreibung ("ss" statt "ß").`;
+Regeln: Nutze NUR die mitgelieferten Fakten und Zahlen, erfinde nichts. Die Schlagzeile darf zuspitzen, muss aber durch die Fakten gedeckt sein (kein "jeden Trade verloren", wenn einer gewonnen wurde). Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen. Schweizer Rechtschreibung ("ss" statt "ß").
+Die Bewertung eines Transfers ist immer: was die Neuzugänge fürs Team gebracht haben, verglichen mit dem, was die Abgänge im selben Zeitraum anderswo gemacht haben. Erzähl das GREIFBAR ("Neuzugang X brachte 30 Punkte, der abgeschobene Y schenkte der Konkurrenz derweil 45 ein"). Verwende NIE Begriffe wie "Netto-Bilanz", "Bilanz von +15" oder "steht bei −21" - die Differenz als nackte Zahl versteht niemand.
+`;
 
 function crownSystemPrompt(titleM, titleF, what) {
   return `Du schreibst für die "Swiss League", eine private Fantasy-Football-Liga unter Freunden, die grosse Saisonend-Krönung zum ${titleM} bzw. zur ${titleF} - gewertet werden ausschliesslich ${what}. Stil: reisserische Boulevard-Sportzeitung, pompös, feierlich übertrieben, frech und schadenfroh gegenüber den grössten Versagern, aber nie gemein oder persönlich beleidigend.
@@ -359,6 +371,15 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
     return;
   }
   const stats = makeStatsHelpers(points, lineups);
+
+  // TEXTS_VERSION erhöhen, wenn sich die Schreibregeln für Sofort-Analysen/Nachbewertungen ändern:
+  // dann werden ALLE vorhandenen Texte neu geschrieben (v2, 8.12.2026: greifbare Formulierung statt
+  // abstrakter "Netto-Bilanz").
+  const TEXTS_VERSION = 2;
+  if (store.textsVersion !== TEXTS_VERSION) {
+    Object.values(store.moves).forEach((e) => { e.entries = {}; });
+    store.textsVersion = TEXTS_VERSION;
+  }
   const info = (pid) => playerInfo(pid) || { name: 'Spieler #' + pid, pos: '?', proTeam: '' };
 
   // Fortschritt zwischendurch sichern, damit ein Abbruch mitten im (grossen) Nachholen nichts verliert.
@@ -456,7 +477,7 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
     // früherer Trades). Ohne Trades bekommt Claude zwei Stoffquellen - Rückblick auf die bisherigen
     // Trades und die übrigen Transfers der Woche - und nimmt die stärkere Geschichte (Rückblick bevorzugt).
     // WEEKS_VERSION erhöhen, wenn sich die Regeln ändern: dann werden alle Kolumnen neu geschrieben.
-    const WEEKS_VERSION = 2;
+    const WEEKS_VERSION = 3;
     if (store.weeksVersion !== WEEKS_VERSION) { store.weeks = {}; store.weeksVersion = WEEKS_VERSION; dirty++; }
     const isTrade = (m) => m.kind === 'TRADE';
     const moveLines = (m, w, lines) => {
@@ -468,7 +489,7 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
           lines.push(`  - ${teamNames[s.teamId]} holt ${playerLabel(info, g.pid)} (vorher Ø ${b.avg == null ? '–' : fmtPts(b.avg)}): diese Woche ${fmtPts(g.onTeam)} Pkt für das Team, davon ${fmtPts(g.started)} in der Startaufstellung.`);
         });
         if (!isTrade(m)) win.lost.forEach((l) => lines.push(`  - abgegeben: ${playerLabel(info, l.pid)}: diese Woche ${fmtPts(l.total)} Pkt.`));
-        lines.push(`  - Netto-Bilanz ${teamNames[s.teamId]} nach dem ersten Spieltag: ${fmtSigned(win.net)} Pkt.`);
+        lines.push(`  - Nach dem ersten Spieltag: ${breakdown(win, teamNames[s.teamId])}.`);
       });
     };
     for (let w = 1; w <= Math.min(lastCompletedWeek, finalWeek); w++) {
@@ -479,7 +500,7 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
         const out = [];
         moves.forEach((m) => {
           const n = w - m.week + 1;
-          if (filter(m) && m.week < w && [3, 5, 10, 15].includes(n)) m.sides.forEach((s) => out.push({ m, s, n, net: stats.sideWindow(s, m.week, w).net }));
+          if (filter(m) && m.week < w && [3, 5, 10, 15].includes(n)) m.sides.forEach((s) => { const win = stats.sideWindow(s, m.week, w); out.push({ m, s, n, win, net: win.net }); });
         });
         return out.sort((x, y) => Math.abs(y.net) - Math.abs(x.net)).slice(0, 6);
       };
@@ -493,7 +514,7 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
         weekTrades.forEach((m) => { moveLines(m, w, lines); m.sides.forEach((s) => teams.add(teamNames[s.teamId])); });
         if (tradeMilestones.length) {
           lines.push('', 'Langzeit-Abrechnungen früherer Trades, die diese Woche fällig wurden:');
-          tradeMilestones.forEach((x) => { lines.push(`* ${x.m.title} (Woche ${x.m.week}), nach ${x.n} Spieltagen: Netto-Bilanz ${teamNames[x.s.teamId]} ${fmtSigned(x.net)} Pkt.`); teams.add(teamNames[x.s.teamId]); });
+          tradeMilestones.forEach((x) => { lines.push(`* ${x.m.title} (Woche ${x.m.week}), nach ${x.n} Spieltagen: ${breakdown(x.win, teamNames[x.s.teamId])}.`); teams.add(teamNames[x.s.teamId]); });
         }
         lines.push('', 'AUFGABE: Schreib die Kolumne NUR über die Trades. Waiver-Claims und Pickups kommen nicht vor.');
       } else {
@@ -503,10 +524,10 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
         if (!earlierTrades.length && !weekOthers.length && !otherMilestones.length) continue;
         lines.push('In dieser Woche gab es KEINE Trades.');
         if (earlierTrades.length) {
-          lines.push('', 'STOFF A - Rückblick: Stand aller bisherigen Trades nach dieser Woche (Netto-Bilanz je Seite seit dem Trade):');
+          lines.push('', 'STOFF A - Rückblick: Stand aller bisherigen Trades nach dieser Woche (je Seite seit dem Trade):');
           earlierTrades.forEach((m) => {
-            const nets = m.sides.map((s) => { teams.add(teamNames[s.teamId]); return `${teamNames[s.teamId]} ${fmtSigned(stats.sideWindow(s, m.week, w).net)}`; });
-            lines.push(`* ${m.title} (Woche ${m.week}): ${nets.join(', ')} Pkt.`);
+            const parts = m.sides.map((s) => { teams.add(teamNames[s.teamId]); return breakdown(stats.sideWindow(s, m.week, w), teamNames[s.teamId]); });
+            lines.push(`* ${m.title} (Woche ${m.week}): ${parts.join('; ')}.`);
           });
           tradeMilestones.forEach((x) => lines.push(`  (Diese Woche fällig: ${x.m.title} nach ${x.n} Spieltagen.)`));
         }
@@ -515,7 +536,7 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
           weekOthers.forEach((m) => { moveLines(m, w, lines); m.sides.forEach((s) => teams.add(teamNames[s.teamId])); });
           if (otherMilestones.length) {
             lines.push('Langzeit-Abrechnungen früherer Claims/Pickups, die diese Woche fällig wurden:');
-            otherMilestones.forEach((x) => { lines.push(`* ${x.m.title} (Woche ${x.m.week}), nach ${x.n} Spieltagen: Netto-Bilanz ${teamNames[x.s.teamId]} ${fmtSigned(x.net)} Pkt.`); teams.add(teamNames[x.s.teamId]); });
+            otherMilestones.forEach((x) => { lines.push(`* ${x.m.title} (Woche ${x.m.week}), nach ${x.n} Spieltagen: ${breakdown(x.win, teamNames[x.s.teamId])}.`); teams.add(teamNames[x.s.teamId]); });
           }
         }
         lines.push('', 'AUFGABE: Wähle EINEN Schwerpunkt. Bevorzugt STOFF A (Rückblick, wie sich die bisherigen Trades entwickelt haben: wer lacht inzwischen, wer weint), sofern er eine echte Geschichte hergibt. Nur wenn der Rückblick langweilig ist oder fehlt, nimm STOFF B. Nicht beides vermischen.');

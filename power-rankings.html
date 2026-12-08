@@ -223,6 +223,10 @@
   .tx-balance-table td{padding:7px 10px;border-bottom:1px solid var(--card-border);vertical-align:top;}
   .tx-balance-table tr:last-child td{border-bottom:none;}
   .tx-balance-table .num{text-align:right;font-family:'IBM Plex Mono', monospace;white-space:nowrap;}
+  .tx-howto{margin-bottom:8px;}
+  .tx-howto-body{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:13.5px;line-height:1.5;}
+  .tx-howto-body p{margin:0 0 8px;}
+  .tx-howto-body p:last-child{margin-bottom:0;}
   .tx-balance-note{font-size:12px;color:var(--ink-soft);margin:4px 0 0;}
 
   /* Ranking overview */
@@ -515,6 +519,11 @@
 
   <h2 class="section-head">Transaktionen</h2>
   <p class="copy">Nach Spielwoche gruppiert, zum Öffnen antippen. Der komplette Verlauf steht auch direkt bei ESPN: <a href="https://fantasy.espn.com/football/recentactivity?leagueId=686672943" target="_blank" rel="noopener">Recent Activity auf ESPN →</a></p>
+  <details class="tx-balance tx-howto js-animatable"><summary>ℹ️ So wird gerechnet</summary><div class="details-content"><div class="tx-howto-body">
+    <p>Jeder Transfer wird gleich bewertet: <strong>Punkte, die die geholten Spieler seit dem Wechsel für dein Team gemacht haben</strong>, minus <strong>Punkte, die die abgegebenen Spieler im selben Zeitraum gemacht haben</strong> – egal wo.</p>
+    <p><em>Beispiel:</em> Du holst A und wirfst dafür B ab. In den 3 Wochen danach macht A bei dir 30 Punkte, B bei einem anderen Team 45. Ergebnis nach 3 Spieltagen: 30 − 45 = <strong>−15</strong>.</p>
+    <p>Bank-Punkte zählen mit (gemessen wird der Wert der Spieler, nicht die Aufstellung), und ein abgeworfener Spieler zählt auch, wenn ihn niemand holt – das ist, was du hättest haben können. Bei einem Trade wird jede Seite so gerechnet. Kicker und D/ST werden bei Claims und Pickups nicht ausgewertet.</p>
+  </div></div></details>
   <div id="txCrown" class="tx-crown"></div>
   <div id="txWeeks"></div>
 
