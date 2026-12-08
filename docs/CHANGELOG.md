@@ -1817,3 +1817,17 @@ Bestehende Kolumnen werden einmalig neu geschrieben (weeksVersion 2).
 - Schlagzeilen müssen durch die Fakten gedeckt sein
 - Aufklappbarer Kasten 'So wird gerechnet' bei den Transaktionen
 - docs/backlog.md mit den notierten Folgeaufträgen
+
+## 2026-12-08 – `43e9004` Saison-Rückblick (Liga + pro Team) nach Saisonende, robusterer Sync-Watchdog
+
+- scripts/season-recap.mjs: sammelt Endplatzierung, Playoffs, Rekorde, Bank-Dramen,
+  Top-Spieler, Transfer-Wertungen und Wochen-Chronik und lässt Claude einen langen
+  Saison-Rückblick plus je einen Team-Rückblick (Managerin/Manager beachtet) schreiben.
+  Läuft im Dienstags-Sync, sobald das Finale entschieden ist; fehlende Teile werden
+  beim nächsten Sync nachgeholt.
+- generate-recaps.mjs: lange Antworten (ab 8000 Tokens) werden gestreamt
+- Spielplan: Saison-Rückblick oben, Team-Rückblicke aufklappbar; Startseite zeigt
+  beides als Schlagzeilen, sobald vorhanden
+- Watchdog: Dienstag 05:23 bis Mittwoch 11:53 UTC halbstündlich, Stichtag Dienstag
+  05:00 UTC, kein Doppelstart bei laufendem Sync
+- Backlog aktualisiert
