@@ -1794,3 +1794,9 @@ Der Liga-Endpunkt mit kona_player_info lieferte live einen 400er, die
 Analysen wurden deshalb übersprungen. Jetzt zuerst kona_playercard über
 die Liga, sonst der öffentliche leaguedefaults-Endpunkt. Für Wochen im
 Kader gelten weiterhin die echten Boxscore-Punkte.
+
+## 2026-12-08 – `336893d` Trade-Krone nur noch aus Trades, Waiver/Pickups als eigene Wertung
+
+Das Rennen um die Trade-Krone zählt nur noch Trades. Waiver-Claims und
+Free-Agent-Pickups bekommen eine separate Waiver-Wire-Wertung mit eigener
+Krönung zum Waiver-König bzw. zur Waiver-Königin am Saisonende.
