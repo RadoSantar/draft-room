@@ -1808,3 +1808,12 @@ fällige Langzeit-Abrechnungen früherer Trades). Ohne Trades bekommt
 Claude einen Rückblick auf alle bisherigen Trades und die übrigen
 Transfers der Woche und wählt einen Schwerpunkt, bevorzugt den Rückblick.
 Bestehende Kolumnen werden einmalig neu geschrieben (weeksVersion 2).
+
+## 2026-12-08 – `996fb19` Transfer-Analysen greifbar formuliert, Erklärung der Rechnung, Backlog
+
+- Claude nennt keine abstrakte Netto-Bilanz mehr, sondern erzählt, was
+  die Neuzugänge brachten und was die Abgänge anderswo machten; alle
+  bestehenden Texte und Kolumnen werden einmalig neu geschrieben
+- Schlagzeilen müssen durch die Fakten gedeckt sein
+- Aufklappbarer Kasten 'So wird gerechnet' bei den Transaktionen
+- docs/backlog.md mit den notierten Folgeaufträgen
