@@ -1781,3 +1781,9 @@ Woche 12 fiel aus, weil Claudes Antwort bei 2500 Tokens abgeschnitten wurde.
   Dienstags-Sync; neues Aufstellungs-Archiv data/weekly-lineups.json
 - transactions.json speichert neu Position und abgeworfenen Spieler;
   Spieler-IDs für die drei von Hand korrigierten Trades ergänzt
+
+## 2026-12-08 – `3d1de01` Die 3 fehlenden Trades (Wochen 8, 11, 12) von Hand ergänzt
+
+ESPN liefert für diese Trades weder Gegner noch Spieler; vom Nutzer aus
+ESPN abgeschrieben und mit Spieler-IDs hinterlegt, damit sie korrekt
+angezeigt und in den Transfer-Analysen ausgewertet werden.
