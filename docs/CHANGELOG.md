@@ -1844,3 +1844,5 @@ Bestehende Kolumnen werden einmalig neu geschrieben (weeksVersion 2).
 
 Amtierend = Finalsieger dieser Saison, sobald entschieden, sonst Meister der letzten
 Saison aus league-history.json.
+
+## 2026-12-09 – `c8ef521` Merge remote-tracking branch 'origin/main' into claude/dazzling-ride-pw5i9s
