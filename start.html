@@ -70,6 +70,11 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
   }
   h1{font-size:clamp(38px,7vw,56px);margin-bottom:14px;}
   h2.section-head{font-size:20px;margin:36px 0 4px;}
+  h1.is-champ{display:flex;flex-direction:column;align-items:center;margin-bottom:18px;}
+  .champ-arc{display:block;width:100%;max-width:460px;height:auto;overflow:visible;}
+  .champ-arc text{font-family:'Anton', sans-serif;font-size:40px;letter-spacing:.03em;text-transform:uppercase;fill:var(--turf);}
+  .champ-trophy{display:block;font-size:56px;line-height:1;margin-top:-34px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18));}
+
   p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
 
   .start-section{margin-top:8px;}
@@ -423,7 +428,20 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
   var reigningChamp = null;
   function updateGreeting(){
     var champ = reigningChamp && selectedTeam() === reigningChamp;
-    document.getElementById('welcomeHead').textContent = champ ? 'Willkommen Champ! 🏆' : 'Willkommen';
+    var head = document.getElementById('welcomeHead');
+    head.classList.toggle('is-champ', !!champ);
+    if(champ){
+      head.setAttribute('aria-label', 'Willkommen Champ!');
+      head.innerHTML =
+        '<svg class="champ-arc" viewBox="0 0 360 130" aria-hidden="true">' +
+          '<path id="champArcPath" d="M 18 122 A 210 210 0 0 1 342 122" fill="none"/>' +
+          '<text><textPath href="#champArcPath" startOffset="50%" text-anchor="middle" textLength="320" lengthAdjust="spacingAndGlyphs">Willkommen Champ!</textPath></text>' +
+        '</svg>' +
+        '<span class="champ-trophy" aria-hidden="true">🏆</span>';
+    } else {
+      head.removeAttribute('aria-label');
+      head.textContent = 'Willkommen';
+    }
   }
   Promise.all([getJson('data/playoff-bracket.json'), getJson('data/league-history.json')]).then(function(res){
     var fin = res[0] && res[0].champBracket && res[0].champBracket.final;
