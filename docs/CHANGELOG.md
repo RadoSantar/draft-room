@@ -1839,3 +1839,8 @@ Bestehende Kolumnen werden einmalig neu geschrieben (weeksVersion 2).
 - sync-espn.mjs: computeClinchStatus() spielt alle Ausgänge der restlichen Regular-
   Season-Spiele durch (Top 2 je Conference, Gleichstand konservativ) und schreibt
   clinched/eliminated in playoff-picture.json
+
+## 2026-12-09 – `685d16e` Startseite: "Willkommen Champ!" für den amtierenden Meister
+
+Amtierend = Finalsieger dieser Saison, sobald entschieden, sonst Meister der letzten
+Saison aus league-history.json.
