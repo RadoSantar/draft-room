@@ -206,7 +206,7 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
 </header>
 
 <main>
-  <h1>Willkommen</h1>
+  <h1 id="welcomeHead">Willkommen</h1>
 
   <div class="start-controls">
     <label class="start-pill" title="Damit deine Team- und Design-Wahl geräteübergreifend gespeichert wird.">
@@ -416,6 +416,27 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
     renderNews();
   });
   document.getElementById('syncTeamSelect').addEventListener('change', renderNews);
+
+  /* ---------- "Willkommen Champ!" für den amtierenden Meister ----------
+     Amtierend = Sieger des Finales dieser Saison, sobald entschieden, sonst der Meister der
+     letzten abgeschlossenen Saison aus league-history.json. */
+  var reigningChamp = null;
+  function updateGreeting(){
+    var champ = reigningChamp && selectedTeam() === reigningChamp;
+    document.getElementById('welcomeHead').textContent = champ ? 'Willkommen Champ! 🏆' : 'Willkommen';
+  }
+  Promise.all([getJson('data/playoff-bracket.json'), getJson('data/league-history.json')]).then(function(res){
+    var fin = res[0] && res[0].champBracket && res[0].champBracket.final;
+    if(fin && fin.winner && fin.teamA && fin.teamB){
+      reigningChamp = (fin.winner === 'A' ? fin.teamA : fin.teamB).name;
+    } else {
+      var seasons = (res[1] && res[1].seasons) || {};
+      var years = Object.keys(seasons).filter(function(y){ return seasons[y] && seasons[y].champion; }).sort();
+      if(years.length) reigningChamp = seasons[years[years.length - 1]].champion;
+    }
+    updateGreeting();
+  });
+  document.getElementById('syncTeamSelect').addEventListener('change', updateGreeting);
 })();
 </script>
 
