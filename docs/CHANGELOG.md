@@ -1831,3 +1831,11 @@ Bestehende Kolumnen werden einmalig neu geschrieben (weeksVersion 2).
 - Watchdog: Dienstag 05:23 bis Mittwoch 11:53 UTC halbstündlich, Stichtag Dienstag
   05:00 UTC, kein Doppelstart bei laufendem Sync
 - Backlog aktualisiert
+
+## 2026-12-09 – `ca770f0` Standings: Spalten im festen Raster, Badges für sichere Playoff-Teilnahme und Ausscheiden
+
+- schedule.html: Tabellenzeilen als CSS-Grid, damit Bilanz, Punkte und Streak exakt
+  untereinander stehen; Badge "✓ Playoffs" bzw. "raus" unter dem Teamnamen
+- sync-espn.mjs: computeClinchStatus() spielt alle Ausgänge der restlichen Regular-
+  Season-Spiele durch (Top 2 je Conference, Gleichstand konservativ) und schreibt
+  clinched/eliminated in playoff-picture.json
