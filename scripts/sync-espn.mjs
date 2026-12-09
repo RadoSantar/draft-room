@@ -289,6 +289,51 @@ function computePlayoffPicture(standings, confStandings) {
   return { playoffTeams, outside, cutoffWins, cutoffFor, threatFor };
 }
 
+// Rechnerisch sicher qualifiziert / ausgeschieden (Top 2 je Conference), über ALLE möglichen
+// Ausgänge der restlichen Regular-Season-Spiele: bei 2^n Szenarien (n = offene Spiele) werden die
+// Siege jedes Teams durchgespielt. Punkte als Tiebreak sind für die Zukunft unbekannt, deshalb
+// konservativ: für "clinched" verliert das Team jeden Gleichstand, für "eliminated" gewinnt es
+// jeden. Bei mehr als 16 offenen Spielen (früh in der Saison) nur die einfache Näherung.
+export function computeClinchStatus(standings, confStandings, scoreboard, regularSeasonWeeks) {
+  const open = [];
+  scoreboard.forEach((wk) => {
+    if (wk.week > regularSeasonWeeks) return;
+    (wk.games || []).forEach((g) => { if (g.winner === 'UNDECIDED') open.push([g.homeId, g.awayId]); });
+  });
+  const ids = standings.map((s) => s.id);
+  const confOf = (id) => confStandings[id]?.conf;
+  const baseWins = Object.fromEntries(standings.map((s) => [s.id, s.wins + (s.ties || 0) * 0.5]));
+  const result = {};
+  if (open.length > 16) {
+    const remaining = {};
+    open.forEach(([a, b]) => { remaining[a] = (remaining[a] || 0) + 1; remaining[b] = (remaining[b] || 0) + 1; });
+    ids.forEach((id) => {
+      const rivalsThatCanReach = ids.filter((o) => o !== id && confOf(o) === confOf(id) && baseWins[o] + (remaining[o] || 0) >= baseWins[id]).length;
+      result[id] = rivalsThatCanReach <= 1 ? 'clinched' : null;
+    });
+    return result;
+  }
+  const alwaysIn = Object.fromEntries(ids.map((id) => [id, true]));
+  const everIn = Object.fromEntries(ids.map((id) => [id, false]));
+  const total = 1 << open.length;
+  for (let mask = 0; mask < total; mask++) {
+    const w = { ...baseWins };
+    open.forEach(([a, b], i) => { w[(mask >> i) & 1 ? a : b] += 1; });
+    ids.forEach((id) => {
+      let ahead = 0, level = 0;
+      ids.forEach((o) => {
+        if (o === id || confOf(o) !== confOf(id)) return;
+        if (w[o] > w[id]) ahead++;
+        else if (w[o] === w[id]) level++;
+      });
+      if (ahead + level + 1 > 2) alwaysIn[id] = false;
+      if (ahead + 1 <= 2) everIn[id] = true;
+    });
+  }
+  ids.forEach((id) => { result[id] = alwaysIn[id] ? 'clinched' : (!everIn[id] ? 'eliminated' : null); });
+  return result;
+}
+
 // Playoff- und Consolation-Bracket (Wochen 16+17) für schedule.html. Seeds 1-4 kommen aus
 // computePlayoffPicture() (Top 2 je Conference, geseedet nach Gesamt-Bilanz), Seeds 5-10 sind die
 // übrigen Teams (Platz 3-5 je Conference) in derselben Sortierung (Siege, dann Punkte als
@@ -2376,16 +2421,17 @@ async function main() {
   const REGULAR_SEASON_WEEKS = 15;
   const remainingGames = Math.max(0, REGULAR_SEASON_WEEKS - lastCompletedWeek);
   const { playoffTeams, cutoffWins, cutoffFor, threatFor } = computePlayoffPicture(standings, confStandings);
+  const clinchStatus = computeClinchStatus(standings, confStandings, scoreboard, REGULAR_SEASON_WEEKS);
   const playoffPictureTeams = standings.map((s) => {
     const seeded = playoffTeams.find((t) => t.id === s.id);
     if (seeded) {
       const threat = threatFor(s.id);
       const cushion = threat ? seeded.wins - threat.wins : null;
-      return { id: s.id, name: s.name, wins: s.wins, losses: s.losses, ties: s.ties, status: 'in', seed: seeded.seed, cushion, winsBehind: null };
+      return { id: s.id, name: s.name, wins: s.wins, losses: s.losses, ties: s.ties, status: 'in', clinched: clinchStatus[s.id] === 'clinched', seed: seeded.seed, cushion, winsBehind: null };
     }
     const ownCutoff = cutoffFor(s.id);
     const maxPossibleWins = s.wins + remainingGames;
-    if (maxPossibleWins < ownCutoff) {
+    if (maxPossibleWins < ownCutoff || clinchStatus[s.id] === 'eliminated') {
       return { id: s.id, name: s.name, wins: s.wins, losses: s.losses, ties: s.ties, status: 'eliminated', seed: null, cushion: null, winsBehind: null };
     }
     return { id: s.id, name: s.name, wins: s.wins, losses: s.losses, ties: s.ties, status: 'chasing', seed: null, cushion: null, winsBehind: ownCutoff - s.wins };
