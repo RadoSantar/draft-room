@@ -48,6 +48,8 @@ jobs:
       - name: Fehlgeschlagenen Sync-Lauf sofort erneut anstossen
         env:
           GH_TOKEN: ${{ github.token }}
+          # Ohne Checkout gibt es kein .git - gh braucht das Repo explizit (sonst "not a git repository").
+          GH_REPO: ${{ github.repository }}
         run: |
           echo "Geplanter ESPN-Sync-Lauf ${{ github.event.workflow_run.id }} war '${{ github.event.workflow_run.conclusion }}' - stosse sofort einen Retry an."
           gh workflow run espn-sync.yml --ref main
@@ -60,10 +62,15 @@ jobs:
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
+          # Ohne Checkout gibt es kein .git - gh braucht das Repo explizit (sonst "not a git repository").
+          GH_REPO: ${{ github.repository }}
         run: |
           # Stichtag: Dienstag 05:00 UTC dieser Sync-Woche (am Mittwoch also der Vortag).
+          # Immer der letzte Dienstag (heute eingeschlossen): GitHub feuert Mittwochs-Crons teils erst
+          # am Donnerstag (live 10.12.2026), dann darf nicht "heute" als Stichtag gelten.
           DOW=$(date -u +%u)   # 1=Mo ... 7=So
-          if [ "$DOW" = "3" ]; then TUE=$(date -u -d 'yesterday' +%Y-%m-%d); else TUE=$(date -u +%Y-%m-%d); fi
+          BACK=$(( (DOW - 2 + 7) % 7 ))
+          TUE=$(date -u -d "$BACK days ago" +%Y-%m-%d)
           SINCE="${TUE}T05:00:00Z"
           REPO="${{ github.repository }}"
           LATEST=$(gh api "repos/$REPO/actions/workflows/espn-sync.yml/runs?status=success&branch=main&per_page=1" --jq '.workflow_runs[0].created_at // empty')
@@ -90,6 +97,8 @@ jobs:
         if: steps.check.outputs.already_ran == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
+          # Ohne Checkout gibt es kein .git - gh braucht das Repo explizit (sonst "not a git repository").
+          GH_REPO: ${{ github.repository }}
         run: |
           echo "Kein erfolgreicher Sync seit Dienstag 05:00 UTC gefunden - stosse Fallback-Lauf an."
           gh workflow run espn-sync.yml --ref main
