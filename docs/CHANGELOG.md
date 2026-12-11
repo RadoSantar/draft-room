@@ -1846,3 +1846,5 @@ Amtierend = Finalsieger dieser Saison, sobald entschieden, sonst Meister der let
 Saison aus league-history.json.
 
 ## 2026-12-09 – `c8ef521` Merge remote-tracking branch 'origin/main' into claude/dazzling-ride-pw5i9s
+
+## 2026-12-11 – `c12f1ee` Session-Log: Übergabe Transfer-Analysen, Startseite, Saison-Rückblick
