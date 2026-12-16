@@ -248,20 +248,70 @@ function findNextOpponent(teamId, scoreboard, nextWeek, standingsById, confStand
   };
 }
 
+// ---- Tiebreaker bei gleicher Bilanz: 1. Head-to-Head, 2. Points For ----
+// Liga-Entscheid (Andi, 16.12.2026): bei Bilanz-Gleichstand zählt zuerst die gemeinsame Bilanz aus
+// den direkten Duellen der punktgleichen Teams (Liga-Phase, nur gewertete Spiele), erst danach die
+// Punkte. Bei drei oder mehr punktgleichen Teams zählt die Siegquote aus allen Duellen innerhalb
+// dieser Gruppe (wie bei ESPN); Teams ohne Duell gegen die Gruppe gelten als .500. Die Duelle werden
+// einmal pro Sync über setTiebreakGames() gesetzt, damit alle Sortierungen (Gesamttabelle,
+// Conference-Ränge, Playoff-Seeds, Consolation-Seeds) garantiert dieselbe Regel nutzen.
+let TIEBREAK_GAMES = [];
+export function setTiebreakGames(scoreboard, regularSeasonWeeks) {
+  TIEBREAK_GAMES = [];
+  (scoreboard || []).forEach((wk) => {
+    if (wk.week > regularSeasonWeeks) return;
+    (wk.games || []).forEach((g) => {
+      if (g.winner === 'HOME') TIEBREAK_GAMES.push({ w: g.homeId, l: g.awayId });
+      else if (g.winner === 'AWAY') TIEBREAK_GAMES.push({ w: g.awayId, l: g.homeId });
+      else if (g.winner === 'TIE') TIEBREAK_GAMES.push({ tie: [g.homeId, g.awayId] });
+    });
+  });
+}
+const winPct = (t) => {
+  const gp = t.wins + t.losses + (t.ties || 0);
+  return gp ? (t.wins + (t.ties || 0) * 0.5) / gp : 0;
+};
+function h2hPctWithin(teamId, groupIds) {
+  let w = 0, gp = 0;
+  TIEBREAK_GAMES.forEach((g) => {
+    if (g.tie) {
+      const [a, b] = g.tie;
+      if ((a === teamId && groupIds.has(b)) || (b === teamId && groupIds.has(a))) { w += 0.5; gp++; }
+    } else if (g.w === teamId && groupIds.has(g.l)) { w++; gp++; }
+    else if (g.l === teamId && groupIds.has(g.w)) { gp++; }
+  });
+  return gp ? w / gp : 0.5;
+}
+// Sortiert eine Liste von Standings-Einträgen (wins/losses/ties/pointsFor) nach Bilanz und löst
+// Gleichstände per H2H, dann Points For. Gibt eine neue Liste zurück.
+export function sortByRecord(list) {
+  const groups = new Map();
+  list.forEach((t) => {
+    const key = winPct(t).toFixed(6);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(t);
+  });
+  const h2h = new Map();
+  groups.forEach((members) => {
+    if (members.length < 2) return;
+    const ids = new Set(members.map((m) => m.id));
+    members.forEach((m) => h2h.set(m.id, h2hPctWithin(m.id, ids)));
+  });
+  return list.slice().sort((a, b) =>
+    winPct(b) - winPct(a) ||
+    (h2h.get(b.id) ?? 0) - (h2h.get(a.id) ?? 0) ||
+    b.pointsFor - a.pointsFor);
+}
+
 // Bildet die echten 4 Playoff-Teams dieser Liga nach: die Top 2 JEDER Conference (je 2 aus NFC und
 // AFC, nicht Conference-Sieger + liga-weite Wildcards) qualifizieren sich, geseedet 1-4 nach
-// Gesamt-Bilanz über beide Conferences hinweg. Bewusst KEIN Tiebreaker über Punkte simuliert (nur
-// Siege, dann Punkte als Tiebreak wie überall sonst in diesem Script) – bei echten Gleichständen
-// kann ESPNs exakte Einordnung leicht abweichen, das ist hier nur die Grundlage fürs
-// Playoff-Rennen-Narrativ, nicht die offizielle Quelle für den tatsächlichen Bracket.
-function computePlayoffPicture(standings, confStandings) {
+// Gesamt-Bilanz über beide Conferences hinweg. Gleichstände per sortByRecord() (H2H, dann Punkte).
+// Das ist die Grundlage fürs Playoff-Rennen-Narrativ; offizielle Quelle bleibt ESPNs Bracket.
+export function computePlayoffPicture(standings, confStandings) {
   const playoffPool = standings.filter((s) => (confStandings[s.id]?.rank ?? 99) <= 2);
   const outsidePool = standings.filter((s) => (confStandings[s.id]?.rank ?? 99) > 2);
-  const playoffTeams = playoffPool
-    .slice()
-    .sort((a, b) => b.wins - a.wins || b.pointsFor - a.pointsFor)
-    .map((t, i) => ({ ...t, seed: i + 1 }));
-  const outside = outsidePool.slice().sort((a, b) => b.wins - a.wins || b.pointsFor - a.pointsFor);
+  const playoffTeams = sortByRecord(playoffPool).map((t, i) => ({ ...t, seed: i + 1 }));
+  const outside = sortByRecord(outsidePool);
   const cutoffWins = playoffTeams.length ? playoffTeams[playoffTeams.length - 1].wins : 0;
 
   // Conference-eigener Cutoff/Bedrohung: Qualifikation läuft pro Conference (Top 2 AFC + Top 2
@@ -278,7 +328,7 @@ function computePlayoffPicture(standings, confStandings) {
     if (!cs) return;
     (confSorted[cs.conf] = confSorted[cs.conf] || []).push(s);
   });
-  Object.keys(confSorted).forEach((conf) => confSorted[conf].sort((a, b) => b.wins - a.wins || b.pointsFor - a.pointsFor));
+  Object.keys(confSorted).forEach((conf) => { confSorted[conf] = sortByRecord(confSorted[conf]); });
   const cutoffFor = (teamId) => {
     const conf = confStandings[teamId]?.conf;
     const secondSeed = confSorted[conf]?.[1];
@@ -336,14 +386,13 @@ export function computeClinchStatus(standings, confStandings, scoreboard, regula
 
 // Playoff- und Consolation-Bracket (Wochen 16+17) für schedule.html. Seeds 1-4 kommen aus
 // computePlayoffPicture() (Top 2 je Conference, geseedet nach Gesamt-Bilanz), Seeds 5-10 sind die
-// übrigen Teams (Platz 3-5 je Conference) in derselben Sortierung (Siege, dann Punkte als
-// Tiebreak). Solange die echten Playoff-Wochen noch nicht gespielt sind, ist das
+// übrigen Teams (Platz 3-5 je Conference) in derselben Sortierung (Bilanz, dann H2H, dann Punkte). Solange die echten Playoff-Wochen noch nicht gespielt sind, ist das
 // eine reine Projektion nach aktuellem Tabellenstand (wird über die Saison präziser); sobald ESPNs
 // Scoreboard für Woche 16/17 ein echtes Spiel mit passendem Team-Paar liefert, werden Score/Sieger
 // von dort übernommen statt geraten. Runde-2-Gegner (Finale, Platz-3, Platzierungsspiele) sind erst
 // bekannt, sobald Runde 1 ein echtes Ergebnis hat - bis dahin bleibt teamA/teamB null und
 // placeholderA/B beschreiben die Quelle ("Sieger Halbfinale A"), analog zum statischen Beispiel.
-function buildPlayoffBracket(standings, confStandings, scoreboard) {
+export function buildPlayoffBracket(standings, confStandings, scoreboard) {
   const { playoffTeams, outside } = computePlayoffPicture(standings, confStandings);
   const consTeams = outside.map((t, i) => ({ ...t, seed: i + 5 }));
   const bySeed = {};
@@ -2375,7 +2424,7 @@ async function main() {
   });
 
   // ---- Standings ----
-  const standings = teamData.teams.map((t) => {
+  const standingsUnsorted = teamData.teams.map((t) => {
     const r = t.record.overall;
     return {
       id: t.id,
@@ -2388,17 +2437,17 @@ async function main() {
       streakType: r.streakType,
       streakLength: r.streakLength
     };
-  }).sort((a, b) => b.wins - a.wins || b.pointsFor - a.pointsFor);
+  });
+  // Tiebreaker-Duelle VOR jeder Sortierung setzen (Liga-Phase = Wochen 1-15, siehe REGULAR_SEASON_WEEKS).
+  setTiebreakGames(scoreboard, 15);
+  const standings = sortByRecord(standingsUnsorted);
   await writeJson('standings.json', { lastUpdated: nowIso(), data: standings });
 
   // ---- Conference-Tabellenstand (für Recap-Storylines "vor allem" relevant, nicht die
   // projektionsbasierten Power Rankings – siehe findConferenceStandingFact()) ----
   const confStandings = {};
   ['NFC', 'AFC'].forEach((conf) => {
-    standings
-      .filter((s) => TEAM_CONF[s.name] === conf)
-      .slice()
-      .sort((a, b) => b.wins - a.wins || b.pointsFor - a.pointsFor)
+    sortByRecord(standings.filter((s) => TEAM_CONF[s.name] === conf))
       .forEach((s, i) => { confStandings[s.id] = { conf, rank: i + 1, wins: s.wins, losses: s.losses, ties: s.ties }; });
   });
 
