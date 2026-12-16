@@ -1854,3 +1854,7 @@ Saison aus league-history.json.
 ## 2026-12-16 – `8d77544` Merge pull request #1 from RadoSantar/claude/project-thread-p9pefi
 
 Tiebreaker auf Head-to-Head umstellen + Vorschau Woche 15
+
+## 2026-12-16 – `79d3f9e` Merge pull request #2 from RadoSantar/claude/project-thread-p9pefi
+
+H2H-Tiebreaker: ESPN-Regel für Dreier-Gleichstand
