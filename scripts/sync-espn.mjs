@@ -252,7 +252,8 @@ function findNextOpponent(teamId, scoreboard, nextWeek, standingsById, confStand
 // Liga-Entscheid (Andi, 16.12.2026): bei Bilanz-Gleichstand zählt zuerst die gemeinsame Bilanz aus
 // den direkten Duellen der punktgleichen Teams (Liga-Phase, nur gewertete Spiele), erst danach die
 // Punkte. Bei drei oder mehr punktgleichen Teams zählt die Siegquote aus allen Duellen innerhalb
-// dieser Gruppe (wie bei ESPN); Teams ohne Duell gegen die Gruppe gelten als .500. Die Duelle werden
+// dieser Gruppe, aber nur wenn alle gleich viele Duelle untereinander hatten (ESPN-Regel, siehe
+// support.espn.com Artikel 4669389557140), sonst entscheiden direkt die Punkte. Die Duelle werden
 // einmal pro Sync über setTiebreakGames() gesetzt, damit alle Sortierungen (Gesamttabelle,
 // Conference-Ränge, Playoff-Seeds, Consolation-Seeds) garantiert dieselbe Regel nutzen.
 let TIEBREAK_GAMES = [];
@@ -271,7 +272,7 @@ const winPct = (t) => {
   const gp = t.wins + t.losses + (t.ties || 0);
   return gp ? (t.wins + (t.ties || 0) * 0.5) / gp : 0;
 };
-function h2hPctWithin(teamId, groupIds) {
+function h2hWithin(teamId, groupIds) {
   let w = 0, gp = 0;
   TIEBREAK_GAMES.forEach((g) => {
     if (g.tie) {
@@ -280,7 +281,7 @@ function h2hPctWithin(teamId, groupIds) {
     } else if (g.w === teamId && groupIds.has(g.l)) { w++; gp++; }
     else if (g.l === teamId && groupIds.has(g.w)) { gp++; }
   });
-  return gp ? w / gp : 0.5;
+  return { pct: gp ? w / gp : 0.5, gp };
 }
 // Sortiert eine Liste von Standings-Einträgen (wins/losses/ties/pointsFor) nach Bilanz und löst
 // Gleichstände per H2H, dann Points For. Gibt eine neue Liste zurück.
@@ -295,7 +296,11 @@ export function sortByRecord(list) {
   groups.forEach((members) => {
     if (members.length < 2) return;
     const ids = new Set(members.map((m) => m.id));
-    members.forEach((m) => h2h.set(m.id, h2hPctWithin(m.id, ids)));
+    const res = members.map((m) => [m.id, h2hWithin(m.id, ids)]);
+    // ESPN-Regel: bei drei oder mehr punktgleichen Teams greift H2H nur, wenn alle gleich viele
+    // Duelle untereinander gespielt haben - sonst direkt weiter zu den Punkten.
+    if (members.length >= 3 && new Set(res.map(([, r]) => r.gp)).size > 1) return;
+    res.forEach(([id, r]) => h2h.set(id, r.pct));
   });
   return list.slice().sort((a, b) =>
     winPct(b) - winPct(a) ||
