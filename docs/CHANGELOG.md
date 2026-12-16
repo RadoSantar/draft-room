@@ -1850,3 +1850,7 @@ Saison aus league-history.json.
 ## 2026-12-11 – `c12f1ee` Session-Log: Übergabe Transfer-Analysen, Startseite, Saison-Rückblick
 
 ## 2026-12-11 – `838ba84` Watchdog: Fallback-Start mit GH_REPO, Stichtag immer letzter Dienstag
+
+## 2026-12-16 – `8d77544` Merge pull request #1 from RadoSantar/claude/project-thread-p9pefi
+
+Tiebreaker auf Head-to-Head umstellen + Vorschau Woche 15
