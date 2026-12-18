@@ -214,15 +214,25 @@
   }
   var BALL_SVG = '<svg class="theme-preview-ball" id="themePreviewBall" viewBox="0 0 24 34" width="20" height="28" aria-hidden="true"><ellipse cx="12" cy="17" rx="8.5" ry="16" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/><line x1="12" y1="7" x2="12" y2="27" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="12" x2="15" y2="12" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="17" x2="15" y2="17" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="22" x2="15" y2="22" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
-  /* Navigationsvariante: 'play' = schwebender Spielzug-Button (Test seit 18.12.2026),
-     'tabs' = feste Tab-Leiste unten. Zum Zurückwechseln nur diesen Wert ändern. */
-  var NAV_STYLE = 'play';
+  /* Navigationsvariante: 'board' = Anzeigetafel im Header mit Ticker-Reitern, 'play' = schwebender
+     Spielzug-Button, 'tabs' = feste Tab-Leiste unten. DEFAULT_NAV_STYLE ist der Standard; zum
+     Vergleichen lässt sich per ?nav=board|play|tabs umschalten (wird auf dem Gerät gemerkt). */
+  var DEFAULT_NAV_STYLE = 'board';
+  var NAV_STYLES = ['board', 'play', 'tabs'];
+  var NAV_STYLE = DEFAULT_NAV_STYLE;
+  try {
+    var navParam = (global.location.search.match(/[?&]nav=(\w+)/) || [])[1];
+    if(navParam && NAV_STYLES.indexOf(navParam) >= 0) localStorage.setItem('draftroom-nav-style', navParam);
+    var savedNav = localStorage.getItem('draftroom-nav-style');
+    if(savedNav && NAV_STYLES.indexOf(savedNav) >= 0) NAV_STYLE = savedNav;
+  } catch(e){}
 
   var appNavReady = false;
   function initHeaderNav(){
     if(appNavReady || !document.body) return;
     appNavReady = true;
     if(NAV_STYLE === 'play') return initPlayNav();
+    if(NAV_STYLE === 'board') return initBoardNav();
     var cur = currentPageId();
     var moreActive = MORE_LINKS.some(function(l){ return l.id === cur; });
 
@@ -315,6 +325,72 @@
     fab.addEventListener('click', function(){ setOpen(menu.hidden); });
     backdrop.addEventListener('click', function(){ setOpen(false); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !menu.hidden){ setOpen(false); fab.focus(); } });
+  }
+
+  /* ---- Anzeigetafel: Header wird zur Stadion-Tafel mit dem eigenen Live-Stand, darunter eine
+     wischbare Ticker-Reihe mit allen Seiten. ---- */
+  function initBoardNav(){
+    var header = document.querySelector('header.topbar');
+    if(!header) return;
+    var cur = currentPageId();
+    var hasThemePicker = !!document.getElementById('themeSelect');
+    var items = TABS.concat([
+      { id: 'rankings', href: 'power-rankings.html', label: 'Rankings' },
+      { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame' },
+      { id: 'guide', href: 'index.html#basics', label: 'Regeln' },
+      { id: 'draft', href: 'draft-board.html', label: 'Draft' }
+    ]);
+    var board = document.createElement('div');
+    board.className = 'sb-wrap';
+    board.innerHTML =
+      '<a class="sb-board" id="sbBoard" href="schedule.html"><span class="sb-idle">Fantasy Playbook · Saison 2026</span></a>' +
+      '<nav class="sb-ticker" aria-label="Hauptnavigation">' + items.map(function(t){
+        var active = t.id === cur;
+        return '<a class="sb-tab' + (active ? ' is-active' : '') + '" href="' + t.href + '"' + (active ? ' aria-current="page"' : '') + '>' + t.label + '</a>';
+      }).join('<span class="sb-sep" aria-hidden="true">•</span>') +
+      (hasThemePicker ? '' : '<span class="sb-sep" aria-hidden="true">•</span><button type="button" class="sb-tab sb-design-btn" id="sbDesignBtn" aria-expanded="false">Design</button>') +
+      '</nav>' +
+      (hasThemePicker ? '' :
+        '<div class="sb-design" id="sbDesign" hidden><div class="theme-picker" role="group" aria-label="Team-Design wählen"><div class="theme-select-wrap">' + BALL_SVG +
+          '<img class="theme-preview-logo is-hidden" id="themePreviewLogo" src="" alt="">' +
+          '<select class="theme-select" id="themeSelect" aria-label="Team-Design auswählen"></select>' +
+        '</div></div></div>');
+    header.appendChild(board);
+    document.body.classList.add('has-board-nav');
+
+    var activeTab = board.querySelector('.sb-tab.is-active');
+    if(activeTab){
+      var ticker = board.querySelector('.sb-ticker');
+      ticker.scrollLeft = Math.max(0, activeTab.offsetLeft - (ticker.clientWidth - activeTab.offsetWidth) / 2);
+    }
+    var designBtn = document.getElementById('sbDesignBtn');
+    if(designBtn) designBtn.addEventListener('click', function(){
+      var panel = document.getElementById('sbDesign');
+      panel.hidden = !panel.hidden;
+      designBtn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      designBtn.classList.toggle('is-open', !panel.hidden);
+    });
+
+    function renderBoard(){
+      var el = document.getElementById('sbBoard');
+      var team = getMyTeam();
+      if(!team){ el.innerHTML = '<span class="sb-idle">Fantasy Playbook · Saison 2026</span>'; el.href = 'schedule.html'; return; }
+      loadMatchup(team).then(function(m){
+        if(!m || getMyTeam() !== team) return;
+        var show = m.state !== 'open';
+        var state = m.state === 'live' ? '<span class="sb-live">● Live</span>' : (m.state === 'final' ? 'Final' : 'Kickoff folgt');
+        el.href = 'schedule.html#week-' + m.week;
+        el.innerHTML =
+          '<span class="sb-meta">' + escHtml((m.label ? m.label + ' · ' : '') + 'W' + m.week) + ' · ' + state + '</span>' +
+          '<span class="sb-rows">' +
+            '<span class="sb-row is-mine"><span class="sb-team">' + escHtml(m.team) + '</span><span class="sb-score">' + (show ? fmtScore(m.my) : '--.-') + '</span></span>' +
+            '<span class="sb-row"><span class="sb-team">' + escHtml(m.opp) + '</span><span class="sb-score">' + (show ? fmtScore(m.them) : '--.-') + '</span></span>' +
+          '</span>';
+      });
+    }
+    renderBoard();
+    var sel = document.getElementById('syncTeamSelect');
+    if(sel) sel.addEventListener('change', function(){ setTimeout(renderBoard, 0); });
   }
 
   /* ---- Eine einzige Teamwahl für alle Seiten ----
