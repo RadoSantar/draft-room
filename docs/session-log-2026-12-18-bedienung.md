@@ -1,7 +1,7 @@
 # Session-Log 18.12.2026: Bedienung vereinfacht (Testumgebung)
 
 Umgesetzt auf dem Testbranch `claude/project-thread-4gud58`, sichtbar auf https://fantasy-playbook-test.netlify.app
-(Netlify deployt jeden Push auf diesen Branch). Noch NICHT auf main.
+(Netlify deployt jeden Push auf diesen Branch). Am 18.12.2026 mit Andis OK auf main und live.
 
 Vorschläge aus der UX-Prüfung (Nummern wie in der Vorschlagsliste):
 1. Tab-Leiste unten auf allen Seiten (Start, Mein Team, Spielplan, Transfers, Mehr), gebaut in
