@@ -23,3 +23,9 @@ Vorschläge aus der UX-Prüfung (Nummern wie in der Vorschlagsliste):
 
 Cache-Busting: theme.css/shared.js auf `?v=20261218`.
 Live schalten: Testbranch auf main mergen (vorher main hineinmergen, da main laufend Daten-Commits bekommt).
+
+## Nachtrag: Navigation (18.12.2026, abends)
+Andi fand die Tab-Leiste übersichtlich, aber zu "standard". Getestet wurden drei Varianten in
+`shared.js` (`NAV_STYLE`): 'tabs' (Leiste unten), 'play' (Spielzug-Button: Football unten rechts,
+Seiten fächern als Routen auf), 'board' (Header als Anzeigetafel mit Live-Stand + Ticker-Reiter).
+Andi hat sich für 'play' entschieden, live seit 18.12.2026. Die anderen beiden bleiben im Code.

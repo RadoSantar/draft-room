@@ -214,18 +214,10 @@
   }
   var BALL_SVG = '<svg class="theme-preview-ball" id="themePreviewBall" viewBox="0 0 24 34" width="20" height="28" aria-hidden="true"><ellipse cx="12" cy="17" rx="8.5" ry="16" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/><line x1="12" y1="7" x2="12" y2="27" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="12" x2="15" y2="12" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="17" x2="15" y2="17" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="22" x2="15" y2="22" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
-  /* Navigationsvariante: 'board' = Anzeigetafel im Header mit Ticker-Reitern, 'play' = schwebender
-     Spielzug-Button, 'tabs' = feste Tab-Leiste unten. DEFAULT_NAV_STYLE ist der Standard; zum
-     Vergleichen lässt sich per ?nav=board|play|tabs umschalten (wird auf dem Gerät gemerkt). */
-  var DEFAULT_NAV_STYLE = 'board';
-  var NAV_STYLES = ['board', 'play', 'tabs'];
-  var NAV_STYLE = DEFAULT_NAV_STYLE;
-  try {
-    var navParam = (global.location.search.match(/[?&]nav=(\w+)/) || [])[1];
-    if(navParam && NAV_STYLES.indexOf(navParam) >= 0) localStorage.setItem('draftroom-nav-style', navParam);
-    var savedNav = localStorage.getItem('draftroom-nav-style');
-    if(savedNav && NAV_STYLES.indexOf(savedNav) >= 0) NAV_STYLE = savedNav;
-  } catch(e){}
+  /* Navigationsvariante: 'play' = schwebender Spielzug-Button (live seit 18.12.2026),
+     'board' = Anzeigetafel im Header mit Ticker-Reitern, 'tabs' = feste Tab-Leiste unten.
+     Zum Wechseln nur diesen Wert ändern. */
+  var NAV_STYLE = 'play';
 
   var appNavReady = false;
   function initHeaderNav(){
