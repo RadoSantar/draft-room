@@ -137,14 +137,13 @@
 
     function setStatus(text){ if(statusEl) statusEl.textContent = text || ''; }
 
+    nameInput.value = getMyTeam();
+
+    /* Ohne Cloud-Sync bleibt die Teamwahl trotzdem nutzbar (nur lokal auf diesem Gerät). */
     if(!sync || !sync.isConfigured()){
-      nameInput.disabled = true;
-      if(nameInput.tagName === 'SELECT' && nameInput.options.length) nameInput.options[0].textContent = 'Sync nicht verfügbar';
-      else nameInput.placeholder = 'Sync nicht verfügbar';
+      nameInput.addEventListener('change', function(){ if(sync && sync.setName) sync.setName(nameInput.value); });
       return null;
     }
-
-    nameInput.value = sync.getName();
 
     function doPull(){
       if(!sync.getName()){ setStatus(''); return; }
@@ -171,18 +170,215 @@
     };
   }
 
-  /* Verdrahtet den Mobile-Menü-Toggle im Header (id="navToggle"): Team-Sync-Auswahl und Tool-Nav
-     sind auf schmalen Screens per CSS eingeklappt (siehe theme.css), dieser Button schaltet die
-     Klasse "nav-open" auf <header class="topbar"> um. Auf breiteren Screens ist der Button per
-     CSS unsichtbar und die Klasse ohne Effekt. */
+  /* ---- Einheitliche App-Navigation (Tab-Leiste unten + "Mehr"-Blatt) ----
+     Wird auf jeder Seite über initHeaderNav() eingehängt, damit Reihenfolge und Beschriftung überall
+     gleich sind und die aktive Seite markiert ist. Das "Mehr"-Blatt enthält die seltener gebrauchten
+     Seiten und – auf Seiten ohne eigene Design-Auswahl – den Design-Picker (gleiche IDs wie früher
+     auf den Unterseiten: themeSelect/themePreviewBall/themePreviewLogo, damit der Seiten-Code
+     unverändert weiterläuft). */
+  var ICONS = {
+    home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+    team: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+    more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+  };
+  function icon(name){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; }
+  var TABS = [
+    { id: 'start', href: 'start.html', label: 'Start', icon: 'home' },
+    { id: 'team', href: 'my-team.html', label: 'Mein Team', icon: 'team' },
+    { id: 'schedule', href: 'schedule.html', label: 'Spielplan', icon: 'cal' },
+    { id: 'transfers', href: 'power-rankings.html?view=transfers', label: 'Transfers', icon: 'swap' }
+  ];
+  var MORE_LINKS = [
+    { id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', desc: 'Ranking, Verlauf und Strength of Schedule' },
+    { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
+    { id: 'guide', href: 'index.html#basics', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
+    { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig' }
+  ];
+  function currentPageId(){
+    var file = (global.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    if(file === 'start.html') return 'start';
+    if(file === 'my-team.html') return 'team';
+    if(file === 'schedule.html') return 'schedule';
+    if(file === 'power-rankings.html') return isTransfersView() ? 'transfers' : 'rankings';
+    if(file === 'hall-of-fame.html') return 'hof';
+    if(file === 'draft-board.html') return 'draft';
+    if(file === 'index.html') return 'guide';
+    return '';
+  }
+  /* Transfermarkt und Power Rankings teilen sich power-rankings.html; ?view=transfers oder ein
+     Deep-Link auf eine Transfer-Kolumne (#tx-...) schaltet auf die Transfer-Ansicht. */
+  function isTransfersView(){
+    return /[?&]view=transfers\b/.test(global.location.search) || /^#tx-/.test(global.location.hash);
+  }
+  var BALL_SVG = '<svg class="theme-preview-ball" id="themePreviewBall" viewBox="0 0 24 34" width="20" height="28" aria-hidden="true"><ellipse cx="12" cy="17" rx="8.5" ry="16" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/><line x1="12" y1="7" x2="12" y2="27" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="12" x2="15" y2="12" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="17" x2="15" y2="17" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="22" x2="15" y2="22" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  var appNavReady = false;
   function initHeaderNav(){
-    var toggle = document.getElementById('navToggle');
-    var header = document.querySelector('header.topbar');
-    if(!toggle || !header) return;
-    toggle.addEventListener('click', function(){
-      var isOpen = header.classList.toggle('nav-open');
-      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if(appNavReady || !document.body) return;
+    appNavReady = true;
+    var cur = currentPageId();
+    var moreActive = MORE_LINKS.some(function(l){ return l.id === cur; });
+
+    var nav = document.createElement('nav');
+    nav.className = 'app-tabs';
+    nav.setAttribute('aria-label', 'Hauptnavigation');
+    nav.innerHTML = TABS.map(function(t){
+      return '<a class="app-tab' + (t.id === cur ? ' is-active' : '') + '" href="' + t.href + '"' + (t.id === cur ? ' aria-current="page"' : '') + '>' + icon(t.icon) + '<span>' + t.label + '</span></a>';
+    }).join('') +
+      '<button type="button" class="app-tab' + (moreActive ? ' is-active' : '') + '" id="appMoreBtn" aria-haspopup="dialog" aria-expanded="false">' + icon('more') + '<span>Mehr</span></button>';
+
+    var hasThemePicker = !!document.getElementById('themeSelect');
+    var sheet = document.createElement('div');
+    sheet.className = 'app-sheet';
+    sheet.id = 'appSheet';
+    sheet.hidden = true;
+    sheet.innerHTML = '<div class="app-sheet-backdrop" data-close></div>' +
+      '<div class="app-sheet-panel" role="dialog" aria-label="Weitere Seiten">' +
+        '<div class="app-sheet-grip" aria-hidden="true"></div>' +
+        MORE_LINKS.map(function(l){
+          return '<a class="app-sheet-link' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '"><span class="app-sheet-title">' + l.label + '</span><span class="app-sheet-desc">' + l.desc + '</span></a>';
+        }).join('') +
+        (hasThemePicker ? '' :
+          '<div class="app-sheet-label">Design</div>' +
+          '<div class="theme-picker app-sheet-theme" role="group" aria-label="Team-Design wählen"><div class="theme-select-wrap">' + BALL_SVG +
+            '<img class="theme-preview-logo is-hidden" id="themePreviewLogo" src="" alt="">' +
+            '<select class="theme-select" id="themeSelect" aria-label="Team-Design auswählen"></select>' +
+          '</div></div>') +
+      '</div>';
+
+    document.body.appendChild(sheet);
+    document.body.appendChild(nav);
+    document.body.classList.add('has-app-tabs');
+
+    var btn = document.getElementById('appMoreBtn');
+    function setOpen(open){
+      sheet.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.classList.toggle('app-sheet-open', open);
+    }
+    btn.addEventListener('click', function(){ setOpen(sheet.hidden); });
+    sheet.addEventListener('click', function(e){ if(e.target.hasAttribute('data-close')) setOpen(false); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !sheet.hidden) setOpen(false); });
+  }
+
+  /* ---- Eine einzige Teamwahl für alle Seiten ----
+     Massgeblich ist der Name aus sync.js (draftroom-my-name), den die Header-Auswahl setzt. Der
+     frühere separate Spielplan-Wert (draftroom-my-team) wird einmalig übernommen. */
+  var LEGACY_MY_TEAM_KEY = 'draftroom-my-team';
+  function getMyTeam(){
+    var sync = global.DraftRoomSync;
+    var name = (sync && sync.getName && sync.getName()) || '';
+    if(!name){
+      try { name = localStorage.getItem(LEGACY_MY_TEAM_KEY) || ''; } catch(e){}
+      if(name && sync && sync.setName){
+        sync.setName(name);
+        try { localStorage.removeItem(LEGACY_MY_TEAM_KEY); } catch(e){}
+      }
+    }
+    return TEAM_NAMES.indexOf(name) >= 0 ? name : '';
+  }
+  function setMyTeam(name){
+    var sync = global.DraftRoomSync;
+    if(sync && sync.setName) sync.setName(name || '');
+    try { localStorage.removeItem(LEGACY_MY_TEAM_KEY); } catch(e){}
+    var sel = document.getElementById('syncTeamSelect');
+    if(sel && sel.value !== (name || '')){
+      sel.value = name || '';
+      sel.dispatchEvent(new Event('change'));
+    }
+  }
+
+  /* ---- Duell der Woche (Startseite + Mein Team) ----
+     Sucht das nächste offene Spiel des Teams: erst im Scoreboard (Liga-Phase, später auch die von
+     ESPN angelegten Playoff-Wochen), sonst im Bracket. Live-Zwischenstand aus live-snapshots.json,
+     solange die Woche läuft. Ohne offenes Spiel: das letzte Ergebnis. */
+  function getJsonSafe(url){
+    return fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  }
+  function escHtml(str){
+    return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function loadMatchup(team){
+    if(!team) return Promise.resolve(null);
+    return Promise.all([
+      getJsonSafe('data/scoreboard.json'), getJsonSafe('data/live-snapshots.json'),
+      getJsonSafe('data/week-previews.json'), getJsonSafe('data/playoff-bracket.json')
+    ]).then(function(res){
+      var weeks = ((res[0] && res[0].data) || []).slice().sort(function(a, b){ return a.week - b.week; });
+      var live = res[1], previews = (res[2] && res[2].data) || {}, bracket = res[3];
+      function involves(g){ return g.homeName === team || g.awayName === team; }
+      var found = null, last = null;
+      weeks.forEach(function(wk){
+        (wk.games || []).forEach(function(g){
+          if(!involves(g)) return;
+          if(g.winner === 'UNDECIDED'){ if(!found) found = { week: wk.week, g: g }; }
+          else last = { week: wk.week, g: g };
+        });
+      });
+      var m = null;
+      if(found){
+        var g = found.g, home = g.homeName === team;
+        m = { week: found.week, opp: home ? g.awayName : g.homeName, my: home ? g.homeScore : g.awayScore, them: home ? g.awayScore : g.homeScore, state: 'open' };
+        if(live && live.week === found.week && live.snapshots && live.snapshots.length){
+          var snap = live.snapshots[live.snapshots.length - 1];
+          (snap.games || []).forEach(function(s){
+            if(s.homeId === g.homeId && s.awayId === g.awayId){
+              m.my = home ? s.homeScore : s.awayScore; m.them = home ? s.awayScore : s.homeScore;
+              if((m.my || 0) + (m.them || 0) > 0){ m.state = 'live'; m.at = snap.at; }
+            }
+          });
+        }
+      }
+      /* Playoff-Spiel aus dem Bracket, falls ESPN die Woche noch nicht im Scoreboard führt */
+      if(!m && bracket){
+        var games = [];
+        var cb = bracket.champBracket || {}, cons = bracket.consBracket || {};
+        ['semiA', 'semiB', 'final', 'thirdPlace'].forEach(function(k){ if(cb[k]) games.push(cb[k]); });
+        Object.keys(cons).forEach(function(k){ games.push(cons[k]); });
+        games.forEach(function(pg){
+          if(m || pg.winner || !pg.teamA || !pg.teamB) return;
+          if(pg.teamA.name !== team && pg.teamB.name !== team) return;
+          var isA = pg.teamA.name === team;
+          var w = Array.isArray(pg.week) ? pg.week[0] : pg.week;
+          m = { week: w, opp: isA ? pg.teamB.name : pg.teamA.name, my: isA ? pg.scoreA : pg.scoreB, them: isA ? pg.scoreB : pg.scoreA, state: 'open', label: pg.label };
+        });
+      }
+      if(!m && last){
+        var lg = last.g, lh = lg.homeName === team;
+        m = { week: last.week, opp: lh ? lg.awayName : lg.homeName, my: lh ? lg.homeScore : lg.awayScore, them: lh ? lg.awayScore : lg.homeScore, state: 'final' };
+      }
+      if(!m) return null;
+      m.team = team;
+      if(!m.label && bracket && m.week >= 16){
+        var all = [];
+        var cb2 = bracket.champBracket || {}, cons2 = bracket.consBracket || {};
+        Object.keys(cb2).forEach(function(k){ all.push(cb2[k]); });
+        Object.keys(cons2).forEach(function(k){ all.push(cons2[k]); });
+        all.forEach(function(pg){
+          if(pg.teamA && pg.teamB && [pg.teamA.name, pg.teamB.name].indexOf(team) >= 0 && [pg.teamA.name, pg.teamB.name].indexOf(m.opp) >= 0) m.label = pg.label;
+        });
+      }
+      var pv = previews[m.week];
+      if(pv && pv.headline && m.state !== 'final') m.previewHeadline = pv.headline;
+      return m;
     });
+  }
+  function fmtScore(n){ return (n == null ? 0 : n).toFixed(1); }
+  function matchupHtml(m){
+    if(!m) return '';
+    var title = (m.label ? m.label + ' · ' : '') + 'Woche ' + m.week;
+    var stateLabel = m.state === 'live' ? '<span class="mu-live">● Live</span>' : (m.state === 'final' ? 'Endstand' : 'Noch nicht gestartet');
+    var showScore = m.state !== 'open';
+    var lead = showScore && m.my !== m.them ? (m.my > m.them ? 'is-ahead' : 'is-behind') : '';
+    return '<a class="mu-card ' + lead + '" href="schedule.html#week-' + m.week + '">' +
+      '<div class="mu-top"><span class="mu-kicker">🏈 ' + escHtml(title) + '</span><span class="mu-state">' + stateLabel + '</span></div>' +
+      '<div class="mu-row"><span class="mu-name is-mine">' + escHtml(m.team) + '</span><span class="mu-score">' + (showScore ? fmtScore(m.my) : '–') + '</span></div>' +
+      '<div class="mu-row"><span class="mu-name">' + escHtml(m.opp) + '</span><span class="mu-score">' + (showScore ? fmtScore(m.them) : '–') + '</span></div>' +
+      (m.previewHeadline ? '<div class="mu-preview">🔮 ' + escHtml(m.previewHeadline) + '</div>' : '') +
+      '<div class="mu-link">Zum Spielplan →</div>' +
+    '</a>';
   }
 
   /* ESPN-Stat-IDs für die kona_player_info-Projektion (statSourceId=1, statSplitTypeId=0, Saison 2026 = id "102026").
@@ -378,6 +574,11 @@
     initThemePicker: initThemePicker,
     initSyncBar: initSyncBar,
     initHeaderNav: initHeaderNav,
+    isTransfersView: isTransfersView,
+    getMyTeam: getMyTeam,
+    setMyTeam: setMyTeam,
+    loadMatchup: loadMatchup,
+    matchupHtml: matchupHtml,
     initAnimatableDetails: initAnimatableDetails,
     openHashTarget: openHashTarget
   };

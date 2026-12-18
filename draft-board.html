@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261208">
+<link rel="stylesheet" href="theme.css?v=20261218">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261208"></script>
+<script src="shared.js?v=20261218"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -270,38 +270,13 @@
     <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
     <span class="title">Fantasy Playbook</span>
   </a>
-  <button class="nav-toggle" id="navToggle" aria-label="Menü" aria-expanded="false">
-    <svg viewBox="0 0 20 20" aria-hidden="true"><line x1="3" y1="6" x2="17" y2="6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="3" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="3" y1="14" x2="17" y2="14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-  </button>
   <div class="header-sync-wrap">
     <select class="header-sync-select" id="syncTeamSelect" aria-label="Dein Team für geräteübergreifenden Sync"></select>
     <span class="header-sync-status mono" id="syncStatus"></span>
   </div>
-  <div class="tool-nav">
-    <a href="start.html">Startseite</a>
-    <a href="index.html#draft-tipps">Übersicht</a>
-    <a href="schedule.html">Spielplan</a>
-    <a href="power-rankings.html">Power Rankings</a>
-    <a href="my-team.html">Mein Team</a>
-    <a href="hall-of-fame.html">Hall of Fame</a>
-  </div>
 </header>
 
 <main>
-  <div class="theme-picker" role="group" aria-label="Team-Design wählen">
-    <span class="theme-picker-label mono">Design</span>
-    <div class="theme-select-wrap">
-      <svg class="theme-preview-ball" id="themePreviewBall" viewBox="0 0 24 34" width="20" height="28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <ellipse cx="12" cy="17" rx="8.5" ry="16" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/>
-        <line x1="12" y1="7" x2="12" y2="27" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/>
-        <line x1="9" y1="12" x2="15" y2="12" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/>
-        <line x1="9" y1="17" x2="15" y2="17" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/>
-        <line x1="9" y1="22" x2="15" y2="22" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>
-      <img class="theme-preview-logo is-hidden" id="themePreviewLogo" src="" alt="">
-      <select class="theme-select" id="themeSelect" aria-label="Team-Design auswählen"></select>
-    </div>
-  </div>
 
   <div class="kicker">Eigenes Cheat-Sheet</div>
   <h1>Draft Board</h1>

@@ -388,35 +388,81 @@
   .header-sync-select{max-width:none;flex:1 1 auto;}
 }
 
-/* Header-Menü-Toggle (Handy): Team-Sync-Auswahl und Tool-Nav sind auf schmalen Screens
-   standardmässig eingeklappt (sonst 3-4 Zeilen Header), Klick auf den Button klappt sie auf.
-   Auf breiteren Screens bleibt der Toggle unsichtbar und beide Blöcke immer sichtbar. */
-.nav-toggle{
-  display:none;
-  align-items:center;
-  justify-content:center;
-  width:36px;
-  height:36px;
-  border-radius:8px;
-  border:1px solid rgba(243,239,228,0.3);
-  background:transparent;
-  color:var(--chalk);
-  cursor:pointer;
-  flex:0 0 auto;
-}
-.nav-toggle svg{width:18px;height:18px;}
-.nav-toggle:hover, .nav-toggle:focus-visible{border-color:var(--amber);}
+/* Header: seit der Tab-Leiste kein Menü-Button mehr – Titel links, Teamwahl immer sichtbar rechts. */
+.nav-toggle, header.topbar .tool-nav{display:none !important;}
 @media (max-width:640px){
-  .nav-toggle{display:flex;}
-  /* :has(.nav-toggle) grenzt das auf die 4 Seiten mit echtem Toggle-Button ein (schedule.html,
-     draft-board.html, my-team.html, power-rankings.html) - index.html hat ihren eigenen Header-Aufbau
-     (Kapitel-Menü) und keinen .nav-toggle, darf also nicht mit "display:none ohne Weg zum Aufklappen"
-     erwischt werden (siehe Bug vom 2026-09-15: Team-Sync-Auswahl auf der Startseite unsichtbar). */
-  header.topbar:has(.nav-toggle){flex-wrap:wrap;}
-  header.topbar:has(.nav-toggle) .header-sync-wrap, header.topbar:has(.nav-toggle) .tool-nav{display:none;flex-basis:100%;}
-  header.topbar.nav-open .header-sync-wrap{display:flex;margin-top:2px;}
-  header.topbar.nav-open .tool-nav{display:flex;margin-top:10px;}
+  header.topbar:has(.header-sync-wrap){flex-wrap:nowrap;}
+  header.topbar .header-sync-wrap{display:flex;flex:0 1 auto;min-width:0;}
+  header.topbar .header-sync-select{max-width:150px;flex:0 1 auto;min-width:0;}
+  header.topbar .header-sync-status{display:none;}
+  header.topbar .title{font-size:18px;white-space:nowrap;}
 }
+
+/* Tab-Leiste unten (alle Seiten, alle Breiten) + "Mehr"-Blatt – aufgebaut in shared.js initHeaderNav() */
+body.has-app-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px));}
+.app-tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  display:flex;justify-content:center;
+  background:var(--turf);border-top:2px solid var(--amber);
+  padding:4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  box-shadow:0 -4px 14px rgba(0,0,0,0.18);
+}
+.app-tab{
+  flex:1 1 0;max-width:130px;min-width:0;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 2px 5px;border:none;background:none;border-radius:10px;
+  color:var(--chalk);opacity:.72;text-decoration:none;cursor:pointer;
+  font-family:'IBM Plex Mono', monospace;font-size:10.5px;letter-spacing:.02em;white-space:nowrap;
+}
+.app-tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.app-tab svg circle{fill:currentColor;stroke:none;}
+.app-tab span{overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.app-tab.is-active{opacity:1;color:var(--amber);}
+.app-tab:hover, .app-tab:focus-visible{opacity:1;}
+.app-tab:focus-visible{outline:2px solid var(--amber);outline-offset:-2px;}
+
+.app-sheet{position:fixed;inset:0;z-index:45;}
+.app-sheet[hidden]{display:none;}
+.app-sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.35);}
+.app-sheet-panel{
+  position:absolute;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom, 0px));
+  max-width:520px;margin:0 auto;max-height:75vh;overflow:auto;
+  background:var(--chalk);border-radius:18px 18px 0 0;padding:10px 16px 16px;
+  box-shadow:0 -8px 24px rgba(0,0,0,0.2);
+}
+@media (prefers-reduced-motion: no-preference){
+  .app-sheet-panel{animation:sheetUp .18s ease-out;}
+  @keyframes sheetUp{from{transform:translateY(16px);opacity:0;}to{transform:none;opacity:1;}}
+}
+.app-sheet-grip{width:40px;height:4px;border-radius:2px;background:var(--card-border);margin:0 auto 10px;}
+.app-sheet-link{
+  display:block;text-decoration:none;color:var(--ink);
+  background:var(--card);border:1px solid var(--card-border);border-radius:12px;
+  padding:11px 14px;margin-bottom:8px;
+}
+.app-sheet-link.is-active{border-color:var(--amber);box-shadow:inset 3px 0 0 var(--amber);}
+.app-sheet-title{display:block;font-family:'Anton', sans-serif;font-size:16px;letter-spacing:.03em;color:var(--turf);text-transform:uppercase;}
+.app-sheet-desc{display:block;font-family:'Source Serif 4', serif;font-size:13px;color:var(--ink-soft);margin-top:2px;}
+.app-sheet-label{font-family:'IBM Plex Mono', monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--hash);margin:14px 0 8px;}
+.app-sheet-theme{margin-bottom:0;}
+
+/* Duell-der-Woche-Karte (Startseite, Mein Team) – aus shared.js matchupHtml() */
+.mu-card{
+  display:block;text-decoration:none;color:var(--chalk);
+  background:var(--turf);border-radius:14px;padding:14px 16px;
+  border-left:4px solid var(--amber);
+}
+.mu-card.is-behind{border-left-color:var(--endzone-soft);}
+.mu-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px;}
+.mu-kicker{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);}
+.mu-state{font-family:'IBM Plex Mono', monospace;font-size:10.5px;opacity:.8;white-space:nowrap;}
+.mu-live{color:#ff8f7a;font-weight:600;}
+.mu-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;}
+.mu-name{font-family:'Source Serif 4', serif;font-size:17px;}
+.mu-name.is-mine{font-weight:700;color:var(--amber);}
+.mu-score{font-family:'IBM Plex Mono', monospace;font-size:18px;font-weight:600;}
+.mu-preview{font-family:'Source Serif 4', serif;font-style:italic;font-size:13.5px;opacity:.9;margin-top:10px;line-height:1.4;}
+.mu-link{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--amber);margin-top:10px;}
 
 /* Back-to-Top-Button */
 .back-to-top{
@@ -444,6 +490,7 @@
 @media (max-width:640px){
   .back-to-top{right:14px;bottom:14px;width:40px;height:40px;}
 }
+body.has-app-tabs .back-to-top{bottom:calc(78px + env(safe-area-inset-bottom, 0px));}
 
 /* Gemeinsame Basis fürs sanftere Grundgefühl der Seite (Auf-/Zuklappen, Seitenaufbau) - Details
    siehe initAnimatableDetails() in shared.js. Erstmal auf my-team.html erprobt, jetzt seitenweit. */
@@ -478,3 +525,6 @@ details.js-animatable{overflow:hidden;}
 
 /* Deep-Link-Ziele (#week-recap-13 usw.) nicht unter dem sticky Header verstecken */
 .hash-target{scroll-margin-top:96px;}
+
+/* Titel im Header ist ein Link zur Startseite – ohne Unterstreichung */
+header.topbar a.title-group{text-decoration:none;}

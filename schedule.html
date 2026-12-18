@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261208">
+<link rel="stylesheet" href="theme.css?v=20261218">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261208"></script>
+<script src="shared.js?v=20261218"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -155,6 +155,17 @@
   button.sched-toggle:disabled{opacity:.4;cursor:default;}
   .sched-legend{font-size:12px;color:var(--ink-soft);}
   .sched-legend .conf-badge{margin:0 3px;}
+  .sched-legend .conf-badge.afc{background:var(--turf);color:var(--chalk);}
+  .sched-legend .conf-badge.nfc{background:var(--amber);color:var(--turf);}
+  .week-jump{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:-6px 0 12px;scrollbar-width:thin;}
+  .week-jump button{
+    flex:0 0 auto;font-family:'IBM Plex Mono', monospace;font-size:12px;
+    border:1px solid var(--card-border);background:var(--card);color:var(--turf);
+    border-radius:16px;padding:6px 11px;cursor:pointer;
+  }
+  .week-jump button.is-current{background:var(--turf);color:var(--chalk);border-color:var(--turf);}
+  .week-jump button.is-playoffs{border-color:var(--amber);}
+  .week-jump button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
 
   .sched-week{margin-bottom:16px;}
   .sched-week.is-week-hidden{display:none;}
@@ -342,40 +353,15 @@
     <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
     <span class="title">Fantasy Playbook</span>
   </a>
-  <button class="nav-toggle" id="navToggle" aria-label="Menü" aria-expanded="false">
-    <svg viewBox="0 0 20 20" aria-hidden="true"><line x1="3" y1="6" x2="17" y2="6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="3" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="3" y1="14" x2="17" y2="14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-  </button>
   <div class="header-sync-wrap">
     <select class="header-sync-select" id="syncTeamSelect" aria-label="Dein Team für geräteübergreifenden Sync"></select>
     <span class="header-sync-status mono" id="syncStatus"></span>
   </div>
-  <div class="tool-nav">
-    <a href="start.html">Startseite</a>
-    <a href="index.html#basics">Übersicht</a>
-    <a href="draft-board.html">Draft Board</a>
-    <a href="power-rankings.html">Power Rankings</a>
-    <a href="my-team.html">Mein Team</a>
-    <a href="hall-of-fame.html">Hall of Fame</a>
-  </div>
 </header>
 
 <main>
-  <div class="theme-picker" role="group" aria-label="Team-Design wählen">
-    <span class="theme-picker-label mono">Design</span>
-    <div class="theme-select-wrap">
-      <svg class="theme-preview-ball" id="themePreviewBall" viewBox="0 0 24 34" width="20" height="28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <ellipse cx="12" cy="17" rx="8.5" ry="16" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/>
-        <line x1="12" y1="7" x2="12" y2="27" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/>
-        <line x1="9" y1="12" x2="15" y2="12" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/>
-        <line x1="9" y1="17" x2="15" y2="17" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/>
-        <line x1="9" y1="22" x2="15" y2="22" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>
-      <img class="theme-preview-logo is-hidden" id="themePreviewLogo" src="" alt="">
-      <select class="theme-select" id="themeSelect" aria-label="Team-Design auswählen"></select>
-    </div>
-  </div>
 
-  <div class="kicker">Saison 2026 · 09.09.–21.12. · 15 Wochen</div>
+  <div class="kicker">Saison 2026 · ab 09.09. · 15 Wochen + Playoffs (Woche 16–17)</div>
   <h1>Spielplan</h1>
 
   <div id="seasonRecapSection" hidden>
@@ -383,7 +369,7 @@
     <div id="seasonRecap"></div>
   </div>
 
-  <h2 class="section-head">Standings</h2>
+  <h2 class="section-head" id="standings">Standings</h2>
   <div class="calc-status" id="standingsStatus">Lade aktuelle Tabelle…</div>
   <div class="standings-tabs" id="standingsTabs" style="display:none" role="tablist">
     <button type="button" class="standings-tab is-active" data-view="conf">Nach Conference</button>
@@ -415,6 +401,8 @@
     <label class="sched-toggle"><input type="checkbox" id="confOnlyToggle"> Nur Conference-Duelle</label>
     <span class="sched-legend"><span class="conf-badge nfc">NFC</span><span class="conf-badge afc">AFC</span></span>
   </div>
+
+  <nav class="week-jump" id="weekJump" aria-label="Zu Woche springen"></nav>
 
   <div id="schedWeeks"></div>
 </main>
@@ -475,16 +463,9 @@
     var confOnlyEl = document.getElementById('confOnlyToggle');
     var myTeamBtn = document.getElementById('myTeamBtn');
 
-    var MY_TEAM_KEY = 'draftroom-my-team';
-    function loadMyTeam(){
-      try { return localStorage.getItem(MY_TEAM_KEY) || ''; } catch(e){ return ''; }
-    }
-    function saveMyTeam(name){
-      try {
-        if(name) localStorage.setItem(MY_TEAM_KEY, name);
-        else localStorage.removeItem(MY_TEAM_KEY);
-      } catch(e){}
-    }
+    /* Eine Teamwahl für alle Seiten: "Mein Team" hier = Team in der Header-Auswahl (shared.js). */
+    function loadMyTeam(){ return window.DraftRoomShared.getMyTeam(); }
+    function saveMyTeam(name){ window.DraftRoomShared.setMyTeam(name); }
     function updateMyTeamBtn(){
       var isMine = !!filterEl.value && filterEl.value === loadMyTeam();
       myTeamBtn.classList.toggle('active', isMine);
@@ -512,6 +493,13 @@
 
     var savedMyTeam = loadMyTeam();
     if(savedMyTeam && teams[savedMyTeam]) filterEl.value = savedMyTeam;
+
+    var headerTeamEl = document.getElementById('syncTeamSelect');
+    if(headerTeamEl) headerTeamEl.addEventListener('change', function(){
+      var t = headerTeamEl.value;
+      if(t && teams[t] && filterEl.value !== t){ filterEl.value = t; applyFilter(); }
+      updateMyTeamBtn();
+    });
 
     window.__applyRemoteMyTeam = function(remoteTeam){
       if(remoteTeam && teams[remoteTeam] && filterEl.value !== remoteTeam){
@@ -648,6 +636,35 @@
         '<div class="sched-games">' + wk.g.map(function(g){ return gameHtml(g, wk.w); }).join('') + '</div>';
     }
 
+    /* Sprungleiste: Playoffs + alle Wochen, aktuelle Woche hervorgehoben. Antippen klappt die
+       Woche auf und scrollt hin; "Playoffs" schaltet die Standings auf das Bracket. */
+    function renderWeekJump(currentWeek){
+      var el = document.getElementById('weekJump');
+      var nums = SCHEDULE.map(function(wk){ return wk.w; });
+      el.innerHTML = '<button type="button" class="is-playoffs" data-jump="playoffs">🏆 Playoffs</button>' +
+        nums.map(function(w){ return '<button type="button" data-jump="' + w + '"' + (w === currentWeek ? ' class="is-current" aria-current="true"' : '') + '>W' + w + '</button>'; }).join('');
+    }
+    document.getElementById('weekJump').addEventListener('click', function(e){
+      var btn = e.target.closest('button[data-jump]');
+      if(!btn) return;
+      if(btn.dataset.jump === 'playoffs'){ showPlayoffs(true); return; }
+      var target = document.getElementById('week-' + btn.dataset.jump);
+      if(!target) return;
+      if(target.tagName === 'DETAILS') target.open = true;
+      target.classList.add('hash-target');
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    var preferPlayoffsView = false;
+    function showPlayoffs(scroll){
+      preferPlayoffsView = true;
+      setStandingsView('playoffs');
+      if(scroll){
+        var h = document.getElementById('standings');
+        h.classList.add('hash-target');
+        h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
     function render(){
       var currentWeek = computeCurrentWeek();
       var current = [], future = [], past = [];
@@ -665,6 +682,7 @@
         return '<div class="sched-week" id="week-' + wk.w + '">' + weekHeadHtml(wk, false) + weekBodyHtml(wk) + '</div>';
       }).join('');
       weeksEl.innerHTML = html;
+      renderWeekJump(currentWeek);
       applyFilter();
       window.DraftRoomShared.initAnimatableDetails(weeksEl);
       window.DraftRoomShared.openHashTarget();
@@ -784,7 +802,7 @@
         nfcEl.innerHTML = standingsRowsHtml(rows.filter(function(r){ return teams[r.name] === 'NFC'; }));
         afcEl.innerHTML = standingsRowsHtml(rows.filter(function(r){ return teams[r.name] === 'AFC'; }));
         tabsEl.style.display = '';
-        setStandingsView('conf');
+        setStandingsView(preferPlayoffsView ? 'playoffs' : 'conf');
         statusEl.textContent = '';
         var d = new Date(wrap.lastUpdated);
         noteEl.textContent = 'Stand: ' + d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + ' – aktualisiert sich automatisch, sobald Spiele gewertet wurden. Bei gleicher Bilanz entscheiden zuerst die direkten Duelle, dann die Punkte.' +
@@ -848,6 +866,11 @@
     function renderBracket(){
       fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         var cb = wrap.champBracket, ob = wrap.consBracket;
+        /* Ab Ende der Liga-Phase ist das Bracket das Wichtigste: Reiter "Playoffs" automatisch
+           öffnen (ausser jemand kommt per Deep-Link auf etwas anderes). */
+        var hash = (location.hash || '').slice(1);
+        if(hash === 'playoffs') showPlayoffs(true);
+        else if(!hash && wrap.throughWeek >= 15 && cb.semiA && cb.semiA.teamA) showPlayoffs(false);
         document.getElementById('bracketChampSection').innerHTML = bracketColsHtml(
           'Halbfinals · Woche 16',
           [bracketCardHtml(cb.semiA, false, false), bracketCardHtml(cb.semiB, false, false)],
