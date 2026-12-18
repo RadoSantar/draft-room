@@ -1871,3 +1871,5 @@ H2H-Tiebreaker: ESPN-Regel für Dreier-Gleichstand
 - Übersicht heisst Regeln & Guide, Draft-Kapitel nach hinten
 
 ## 2026-12-18 – `0e7e6bd` Session-Log: Bedienung ist live
+
+## 2026-12-18 – `9733deb` Navigation: Spielzug-Button live (NAV_STYLE play)
