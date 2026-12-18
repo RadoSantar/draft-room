@@ -528,3 +528,67 @@ details.js-animatable{overflow:hidden;}
 
 /* Titel im Header ist ein Link zur Startseite – ohne Unterstreichung */
 header.topbar a.title-group{text-decoration:none;}
+
+
+/* Spielzug-Button (shared.js initPlayNav) – Football unten rechts, Seiten als Routen eines Spielzugs */
+body.has-play-nav{padding-bottom:84px;}
+body.has-play-nav .back-to-top{bottom:calc(88px + env(safe-area-inset-bottom, 0px));right:22px;}
+.play-fab{
+  position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom, 0px));z-index:61;
+  width:62px;height:62px;border-radius:50%;
+  background:var(--turf);border:3px solid var(--amber);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,0.3);
+  transition:transform .25s ease;
+}
+.play-fab:focus-visible{outline:3px solid var(--amber);outline-offset:3px;}
+.play-fab-ball{width:38px;height:24px;transform:rotate(-30deg);transition:transform .3s ease;}
+.play-nav.is-open .play-fab-ball{transform:rotate(60deg) scale(1.05);}
+.play-backdrop{
+  position:fixed;inset:0;z-index:59;
+  background:
+    repeating-linear-gradient(0deg, rgba(243,239,228,0.07) 0 2px, transparent 2px 64px),
+    linear-gradient(180deg, rgba(23,54,41,0.82), rgba(23,54,41,0.94));
+  background-color:var(--turf-2);
+}
+.play-backdrop[hidden], .play-menu[hidden]{display:none;}
+.play-menu{
+  position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom, 0px));z-index:60;
+  display:flex;flex-direction:column;align-items:flex-end;gap:14px;
+  max-height:calc(100vh - 120px);overflow:auto;padding:6px 2px;
+}
+.play-routes{list-style:none;margin:0;padding:0 20px 0 0;display:flex;flex-direction:column;align-items:flex-end;gap:10px;position:relative;}
+/* gestrichelte Laufroute vom Ball nach oben */
+.play-routes::after{content:'';position:absolute;right:30px;top:18px;bottom:-30px;border-right:2px dashed rgba(233,167,59,0.55);}
+.play-route{
+  display:flex;align-items:center;gap:12px;text-decoration:none;
+  color:var(--chalk);
+}
+.play-label{
+  font-family:'Anton', sans-serif;font-size:20px;letter-spacing:.04em;text-transform:uppercase;
+  background:rgba(243,239,228,0.08);border:1px solid rgba(243,239,228,0.28);
+  border-radius:22px;padding:7px 16px;
+}
+.play-mark{
+  position:relative;z-index:1;
+  width:22px;height:22px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  font-family:'IBM Plex Mono', monospace;font-weight:700;font-size:14px;color:var(--turf-2);
+  background:var(--chalk);border-radius:50%;
+}
+.play-route.is-active .play-label{background:var(--amber);color:var(--turf-2);border-color:var(--amber);}
+.play-route.is-active .play-mark{background:var(--amber);}
+.play-route:hover .play-label, .play-route:focus-visible .play-label{border-color:var(--amber);}
+.play-route:focus-visible{outline:none;}
+.play-minor{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:330px;padding-right:20px;}
+.play-chip{
+  font-family:'IBM Plex Mono', monospace;font-size:12px;text-decoration:none;color:var(--chalk);
+  border:1px dashed rgba(243,239,228,0.45);border-radius:16px;padding:6px 11px;
+}
+.play-chip.is-active{border-style:solid;border-color:var(--amber);color:var(--amber);}
+.play-theme{margin:0 20px 0 0;}
+@media (prefers-reduced-motion: no-preference){
+  .play-backdrop{animation:pageFadeIn .2s ease;}
+  .play-routes li{animation:playIn .28s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i) * 45ms);}
+  .play-minor, .play-theme{animation:playIn .28s ease both;animation-delay:240ms;}
+  @keyframes playIn{from{opacity:0;transform:translate(18px, 26px) scale(.9);}to{opacity:1;transform:none;}}
+}

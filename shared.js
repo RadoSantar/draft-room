@@ -214,10 +214,15 @@
   }
   var BALL_SVG = '<svg class="theme-preview-ball" id="themePreviewBall" viewBox="0 0 24 34" width="20" height="28" aria-hidden="true"><ellipse cx="12" cy="17" rx="8.5" ry="16" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/><line x1="12" y1="7" x2="12" y2="27" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="12" x2="15" y2="12" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="17" x2="15" y2="17" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="22" x2="15" y2="22" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
+  /* Navigationsvariante: 'play' = schwebender Spielzug-Button (Test seit 18.12.2026),
+     'tabs' = feste Tab-Leiste unten. Zum Zurückwechseln nur diesen Wert ändern. */
+  var NAV_STYLE = 'play';
+
   var appNavReady = false;
   function initHeaderNav(){
     if(appNavReady || !document.body) return;
     appNavReady = true;
+    if(NAV_STYLE === 'play') return initPlayNav();
     var cur = currentPageId();
     var moreActive = MORE_LINKS.some(function(l){ return l.id === cur; });
 
@@ -261,6 +266,55 @@
     btn.addEventListener('click', function(){ setOpen(sheet.hidden); });
     sheet.addEventListener('click', function(e){ if(e.target.hasAttribute('data-close')) setOpen(false); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !sheet.hidden) setOpen(false); });
+  }
+
+  /* ---- Spielzug-Button: Football unten rechts, fächert die Seiten wie einen Spielzug auf ----
+     Hauptseiten als grosse Routen, seltenere Seiten kleiner darunter, oben das Design (falls die
+     Seite keine eigene Auswahl hat). Gleiche IDs wie bei der Tab-Variante (themeSelect usw.). */
+  var BALL_FAB = '<svg class="play-fab-ball" viewBox="0 0 34 20" aria-hidden="true"><ellipse cx="17" cy="10" rx="15.5" ry="8.5" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/><path d="M4.5 6.2c1.6.5 1.6 7.1 0 7.6M29.5 6.2c-1.6.5-1.6 7.1 0 7.6" stroke="#F3EFE4" stroke-width="1.2" fill="none" stroke-linecap="round"/><line x1="10" y1="10" x2="24" y2="10" stroke="#F3EFE4" stroke-width="1.5" stroke-linecap="round"/><line x1="13" y1="7.6" x2="13" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/><line x1="17" y1="7.6" x2="17" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/><line x1="21" y1="7.6" x2="21" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/></svg>';
+  function initPlayNav(){
+    var cur = currentPageId();
+    var hasThemePicker = !!document.getElementById('themeSelect');
+    var main = TABS.concat([{ id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', icon: 'more' }]);
+    var minor = MORE_LINKS.filter(function(l){ return l.id !== 'rankings'; });
+    var marks = ['X', 'O', 'X', 'O', 'X'];
+
+    var wrap = document.createElement('div');
+    wrap.className = 'play-nav';
+    wrap.innerHTML =
+      '<div class="play-backdrop" data-close hidden></div>' +
+      '<nav class="play-menu" id="playMenu" aria-label="Hauptnavigation" hidden>' +
+        (hasThemePicker ? '' :
+          '<div class="play-theme theme-picker" role="group" aria-label="Team-Design wählen"><div class="theme-select-wrap">' + BALL_SVG +
+            '<img class="theme-preview-logo is-hidden" id="themePreviewLogo" src="" alt="">' +
+            '<select class="theme-select" id="themeSelect" aria-label="Team-Design auswählen"></select>' +
+          '</div></div>') +
+        '<div class="play-minor">' + minor.map(function(l){
+          return '<a class="play-chip' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '">' + l.label + '</a>';
+        }).join('') + '</div>' +
+        '<ol class="play-routes">' + main.slice().reverse().map(function(t, i){
+          var mark = marks[i % marks.length];
+          var active = t.id === cur;
+          return '<li style="--i:' + (main.length - 1 - i) + '"><a class="play-route' + (active ? ' is-active' : '') + '" href="' + t.href + '"' + (active ? ' aria-current="page"' : '') + '>' +
+            '<span class="play-label">' + t.label + '</span><span class="play-mark" aria-hidden="true">' + mark + '</span></a></li>';
+        }).join('') + '</ol>' +
+      '</nav>' +
+      '<button type="button" class="play-fab" id="playFab" aria-controls="playMenu" aria-expanded="false" aria-label="Navigation öffnen">' + BALL_FAB + '</button>';
+    document.body.appendChild(wrap);
+    document.body.classList.add('has-play-nav');
+
+    var fab = document.getElementById('playFab');
+    var menu = document.getElementById('playMenu');
+    var backdrop = wrap.querySelector('.play-backdrop');
+    function setOpen(open){
+      menu.hidden = !open; backdrop.hidden = !open;
+      wrap.classList.toggle('is-open', open);
+      fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+      fab.setAttribute('aria-label', open ? 'Navigation schliessen' : 'Navigation öffnen');
+    }
+    fab.addEventListener('click', function(){ setOpen(menu.hidden); });
+    backdrop.addEventListener('click', function(){ setOpen(false); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !menu.hidden){ setOpen(false); fab.focus(); } });
   }
 
   /* ---- Eine einzige Teamwahl für alle Seiten ----
