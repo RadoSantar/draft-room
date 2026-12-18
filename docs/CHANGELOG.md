@@ -1858,3 +1858,14 @@ Tiebreaker auf Head-to-Head umstellen + Vorschau Woche 15
 ## 2026-12-16 – `79d3f9e` Merge pull request #2 from RadoSantar/claude/project-thread-p9pefi
 
 H2H-Tiebreaker: ESPN-Regel für Dreier-Gleichstand
+
+## 2026-12-18 – `db272c9` Bedienung vereinfacht: Tab-Leiste, Transfermarkt, Cockpit auf der Startseite, eine Teamwahl
+
+- Tab-Leiste unten auf allen Seiten, Mehr-Blatt mit Rankings, Hall of Fame, Guide, Draft Board, Design
+- Design-Auswahl aus den Unterseiten entfernt
+- Transfermarkt als eigene Ansicht (power-rankings.html?view=transfers)
+- Startseite: Duell der Woche, Playoff-Rennen bzw. Bracket
+- Spielplan: Playoffs-Reiter automatisch ab Ende der Liga-Phase, Wochen-Sprungleiste
+- Mein Team: Duell zuerst, Statistik nach unten
+- Eine Teamwahl für alle Seiten
+- Übersicht heisst Regeln & Guide, Draft-Kapitel nach hinten
