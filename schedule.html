@@ -832,8 +832,7 @@
         setStandingsView(preferPlayoffsView ? 'playoffs' : 'conf');
         statusEl.textContent = '';
         var d = new Date(wrap.lastUpdated);
-        noteEl.textContent = 'Stand: ' + d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + ' – aktualisiert sich automatisch, sobald Spiele gewertet wurden. Bei gleicher Bilanz entscheiden zuerst die direkten Duelle, dann die Punkte.' +
-          (res[1] && res[1].throughWeek >= 15 ? ' Endstand der Liga-Phase: „✓ Playoffs“ = im Halbfinale, „raus“ = spielt in der Consolation Bracket.' : Object.keys(PLAYOFF_STATUS).length ? ' „✓ Playoffs“ = rechnerisch sicher unter den Top 2 der Conference, „raus“ = Playoffs nicht mehr erreichbar – egal wie die restlichen Spiele ausgehen.' : '');
+        noteEl.textContent = 'Stand: ' + d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
       }).catch(function(){
         statusEl.textContent = 'Standings konnten nicht geladen werden.';
         statusEl.classList.add('error');
