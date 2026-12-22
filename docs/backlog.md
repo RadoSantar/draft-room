@@ -25,5 +25,3 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
 - **Bedienung (18.12.2026)**: Vorschläge 1–8, 11, 12 umgesetzt und seit 18.12. live
   (siehe session-log-2026-12-18-bedienung.md). Offen aus der Liste: 9 Verlaufs-Tabellen, 10 Power Ranking, 13 Hall of Fame.
 - 12 der 536 Transfer-Texte enthalten noch die Wörter „Netto“/„Bilanz“ – bei Bedarf einzeln prüfen.
-- **Playoffs (22.12.2026)**: Vorschau Woche 16 erwähnt die Halbfinals nicht; `playoff-picture.json` zeigt nach
-  Woche 15 Hopp Schwiiz noch als "chasing" und Apukalypse Now ohne "clinched" (siehe session-log-2026-12-22-recap-playoffs.md).

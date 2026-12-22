@@ -268,6 +268,26 @@ export function setTiebreakGames(scoreboard, regularSeasonWeeks) {
     });
   });
 }
+export function applyRegularSeasonRecords(standings, scoreboard, regularSeasonWeeks) {
+  standings.forEach((s) => {
+    const rec = { wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0 };
+    scoreboard.forEach((wk) => {
+      if (wk.week > regularSeasonWeeks) return;
+      wk.games.forEach((g) => {
+        const home = g.homeId === s.id;
+        if (!home && g.awayId !== s.id) return;
+        if (g.winner === 'TIE') rec.ties++;
+        else if (g.winner === (home ? 'HOME' : 'AWAY')) rec.wins++;
+        else if (g.winner === (home ? 'AWAY' : 'HOME')) rec.losses++;
+        rec.pointsFor += home ? g.homeScore : g.awayScore;
+        rec.pointsAgainst += home ? g.awayScore : g.homeScore;
+      });
+    });
+    rec.pointsFor = Math.round(rec.pointsFor * 10) / 10;
+    rec.pointsAgainst = Math.round(rec.pointsAgainst * 10) / 10;
+    Object.assign(s, rec);
+  });
+}
 const winPct = (t) => {
   const gp = t.wins + t.losses + (t.ties || 0);
   return gp ? (t.wins + (t.ties || 0) * 0.5) / gp : 0;
@@ -1369,8 +1389,8 @@ async function archiveSeasonStats(week, enrichedGames, keyMomentsByTeam) {
       // recaps.mjs, dieselbe Logik, nur mit Team-IDs statt -Namen aufgerufen.
       const homeWon = g.winner === 'HOME';
       const awayWon = g.winner === 'AWAY';
-      const homeRecordBefore = recordBeforeGame(g.homeRecord, homeWon, awayWon, false);
-      const awayRecordBefore = recordBeforeGame(g.awayRecord, awayWon, homeWon, false);
+      const homeRecordBefore = recordBeforeGame(g.homeRecord, homeWon, awayWon, false, g.playoffTier);
+      const awayRecordBefore = recordBeforeGame(g.awayRecord, awayWon, homeWon, false, g.playoffTier);
       const favoriteId = favoriteByRecord(g.homeId, g.awayId, homeRecordBefore, awayRecordBefore, g.homeProj, g.awayProj);
       const winnerId = g.winner === 'HOME' ? g.homeId : g.awayId;
       const wasUpset = favoriteId !== winnerId;
@@ -2443,6 +2463,9 @@ async function main() {
       streakLength: r.streakLength
     };
   });
+  // Ab den Playoffs Bilanz und Punkte aus den Liga-Wochen 1-15 selbst zählen: Tabelle und Seeds sollen
+  // eingefroren bleiben, egal ob ESPN Playoff-Spiele in record.overall mitzählt.
+  if (lastCompletedWeek > 15) applyRegularSeasonRecords(standingsUnsorted, scoreboard, 15);
   // Tiebreaker-Duelle VOR jeder Sortierung setzen (Liga-Phase = Wochen 1-15, siehe REGULAR_SEASON_WEEKS).
   setTiebreakGames(scoreboard, 15);
   const standings = sortByRecord(standingsUnsorted);
@@ -2476,16 +2499,20 @@ async function main() {
   const remainingGames = Math.max(0, REGULAR_SEASON_WEEKS - lastCompletedWeek);
   const { playoffTeams, cutoffWins, cutoffFor, threatFor } = computePlayoffPicture(standings, confStandings);
   const clinchStatus = computeClinchStatus(standings, confStandings, scoreboard, REGULAR_SEASON_WEEKS);
+  // Nach Woche 15 ist nichts mehr offen: die Tiebreaker sind in der Sortierung schon angewendet, also
+  // sind die Top 2 je Conference fix dabei und alle anderen fix raus (computeClinchStatus() lässt
+  // Siege-Gleichstände bewusst offen und hätte ein punktgleiches Team sonst weiter als "chasing" geführt).
+  const regularSeasonDone = lastCompletedWeek >= REGULAR_SEASON_WEEKS;
   const playoffPictureTeams = standings.map((s) => {
     const seeded = playoffTeams.find((t) => t.id === s.id);
     if (seeded) {
       const threat = threatFor(s.id);
       const cushion = threat ? seeded.wins - threat.wins : null;
-      return { id: s.id, name: s.name, wins: s.wins, losses: s.losses, ties: s.ties, status: 'in', clinched: clinchStatus[s.id] === 'clinched', seed: seeded.seed, cushion, winsBehind: null };
+      return { id: s.id, name: s.name, wins: s.wins, losses: s.losses, ties: s.ties, status: 'in', clinched: regularSeasonDone || clinchStatus[s.id] === 'clinched', seed: seeded.seed, cushion, winsBehind: null };
     }
     const ownCutoff = cutoffFor(s.id);
     const maxPossibleWins = s.wins + remainingGames;
-    if (maxPossibleWins < ownCutoff || clinchStatus[s.id] === 'eliminated') {
+    if (regularSeasonDone || maxPossibleWins < ownCutoff || clinchStatus[s.id] === 'eliminated') {
       return { id: s.id, name: s.name, wins: s.wins, losses: s.losses, ties: s.ties, status: 'eliminated', seed: null, cushion: null, winsBehind: null };
     }
     return { id: s.id, name: s.name, wins: s.wins, losses: s.losses, ties: s.ties, status: 'chasing', seed: null, cushion: null, winsBehind: ownCutoff - s.wins };
