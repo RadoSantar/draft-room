@@ -1877,3 +1877,7 @@ H2H-Tiebreaker: ESPN-Regel für Dreier-Gleichstand
 ## 2026-12-22 – `90c3485` Merge pull request #3 from RadoSantar/claude/project-thread-upgkyx
 
 Recap Woche 15: Playoff-Rennen und neue Titelmeldung
+
+## 2026-12-22 – `92400b5` Merge pull request #4 from RadoSantar/claude/project-thread-upgkyx
+
+Seite auf Playoffs umstellen (Woche 16 und 17)
