@@ -417,7 +417,7 @@
     <p class="copy" id="mtSeasonStatsCopy"></p>
     <div id="mtSeasonStats"></div>
 
-    <h2 class="section-head">Playoff-Chancen</h2>
+    <h2 class="section-head">Playoffs</h2>
     <div class="mt-playoff-hero" id="mtPlayoffHero"></div>
     <div id="mtPlayoff"></div>
 
@@ -760,7 +760,12 @@
     var status = mine ? mine.status : '';
     var icon = status === 'in' ? '🏆' : status === 'chasing' ? '🔥' : status === 'eliminated' ? '❌' : '⏳';
     var headline = '';
-    if(mine){
+    var regularDone = throughWeek >= TOTAL_SEASON_WEEKS;
+    if(mine && regularDone){
+      headline = mine.status === 'in'
+        ? 'Playoffs erreicht, als Seed ' + mine.seed + ' von 4.'
+        : 'Playoffs verpasst, weiter geht es in der Consolation Bracket um die Plätze 5 bis 10.';
+    } else if(mine){
       if(mine.status === 'in'){
         headline = 'Platz ' + mine.seed + ' von 4' + (
           mine.cushion == null ? '.' : (mine.cushion >= 0
@@ -776,7 +781,7 @@
       }
     }
     playoffHeroEl.className = 'mt-playoff-hero' + (status ? ' status-' + status : '');
-    playoffHeroEl.innerHTML = playoffHeroHtml(status, icon, (headline ? headline + ' ' : '') + '(Stand Woche ' + throughWeek + '.)');
+    playoffHeroEl.innerHTML = playoffHeroHtml(status, icon, (headline ? headline + ' ' : '') + (regularDone ? '' : '(Stand Woche ' + throughWeek + '.)'));
 
     var statusRank = { in: 0, chasing: 1, eliminated: 2 };
     var sorted = PLAYOFF_PICTURE.teams.slice().sort(function(a, b){

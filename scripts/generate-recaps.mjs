@@ -159,6 +159,21 @@ function seededShuffle(items, seedStr) {
   return arr;
 }
 
+// Playoff-Einordnung eines Spiels (Wochen 16+17) für alle Prompts. ESPN markiert die Titelspiele mit
+// WINNERS_BRACKET, das Spiel um Platz 3 mit WINNERS_CONSOLATION_LADDER und die Platzierungsspiele der
+// übrigen Teams mit LOSERS_CONSOLATION_LADDER.
+export function playoffContextText(game) {
+  if (game.playoffTier === 'WINNERS_BRACKET') {
+    return game.week >= 17
+      ? 'Playoff-Kontext: Das ist das FINALE, der Sieger ist Meister.'
+      : 'Playoff-Kontext: Das ist ein HALBFINALE, der Sieger zieht ins Finale in Woche 17 ein, der Verlierer spielt um Platz 3.';
+  }
+  if (game.playoffTier === 'WINNERS_CONSOLATION_LADDER') return 'Playoff-Kontext: Das ist das Spiel um Platz 3.';
+  if (game.playoffTier) return 'Playoff-Kontext: Das ist ein Platzierungsspiel der Consolation Bracket (Plätze 5-10), beide Teams haben die Playoffs verpasst und können nicht mehr Meister werden.';
+  return '';
+}
+const PLAYOFF_WEEK_NOTE = 'WICHTIG: Die reguläre Saison ist seit Woche 15 vorbei, jetzt sind PLAYOFFS. Stell die Titelspiele (Halbfinale bzw. Finale) in den Mittelpunkt und auch in die Schlagzeile, die Platzierungsspiele nur am Rand. Schreib nicht so, als liefe die reguläre Saison, das Playoff-Rennen oder der Kampf um Tabellenplätze noch. Bilanzen und Tabellenplätze stammen aus der regulären Saison.\n';
+
 // Sammelt alle verfügbaren Storyline-Fakten für ein Spiel, je Fakt mit einer Kategorie getaggt
 // (siehe pickFactsForGame weiter unten: die Kategorie wird über die Woche hinweg gezählt, damit
 // z.B. nicht in 4 von 5 Spielen dieselbe "Bank-Reue"-Geschichte auftaucht). Nicht jedes Spiel hat
@@ -978,8 +993,10 @@ function fmtRecord(r) {
 // 2-2 auf 3-2 gewinnt, hätte dann nachträglich als Favorit gegolten, nur weil es gewonnen hat).
 // Exportiert, damit sync-espn.mjs (archiveSeasonStats(), Upset-Tally für die Saison) dieselbe Regel
 // nutzt statt sie ein zweites Mal mit der alten Projektions-Logik nachzubauen.
-export function recordBeforeGame(record, won, lost, tied) {
+// Playoff-Spiele zählen nicht zur Bilanz der regulären Saison, dort ist die Bilanz schon der Stand davor.
+export function recordBeforeGame(record, won, lost, tied, playoffTier = null) {
   if (!record) return null;
+  if (playoffTier) return { wins: record.wins, losses: record.losses, ties: record.ties || 0 };
   return { wins: record.wins - (won ? 1 : 0), losses: record.losses - (lost ? 1 : 0), ties: (record.ties || 0) - (tied ? 1 : 0) };
 }
 
@@ -1008,19 +1025,15 @@ function buildPrompt(game, facts, categoryUsage) {
   const homeWon = game.winner === 'HOME';
   const awayWon = game.winner === 'AWAY';
   const tied = game.winner === 'TIE';
-  const homeRecordBefore = recordBeforeGame(game.homeRecord, homeWon, awayWon, tied);
-  const awayRecordBefore = recordBeforeGame(game.awayRecord, awayWon, homeWon, tied);
+  const homeRecordBefore = recordBeforeGame(game.homeRecord, homeWon, awayWon, tied, game.playoffTier);
+  const awayRecordBefore = recordBeforeGame(game.awayRecord, awayWon, homeWon, tied, game.playoffTier);
   const favorite = favoriteByRecord(game.homeName, game.awayName, homeRecordBefore, awayRecordBefore, game.homeProj, game.awayProj);
   const wasUpset = winner && loser && winner !== favorite;
   const projFavorite = game.homeProj >= game.awayProj ? game.homeName : game.awayName;
   const projDivergesFromRecord = homeRecordBefore && awayRecordBefore && projFavorite !== favorite;
 
   let context = `Woche ${game.week}: ${game.homeName}${homeRecordBefore ? ` (Bilanz vor diesem Spiel: ${fmtRecord(homeRecordBefore)})` : ''} gegen ${game.awayName}${awayRecordBefore ? ` (Bilanz vor diesem Spiel: ${fmtRecord(awayRecordBefore)})` : ''}. Kaderstärke-Projektion für diese Woche: ${game.homeName} ${game.homeProj.toFixed(0)}, ${game.awayName} ${game.awayProj.toFixed(0)}. `;
-  if (game.playoffTier === 'WINNERS_BRACKET') {
-    context += 'Playoff-Kontext: Dieses Spiel gehört zum Gewinner-Bracket der Playoffs – hier geht es um die Championship. ';
-  } else if (game.playoffTier === 'LOSERS_BRACKET') {
-    context += 'Playoff-Kontext: Dieses Spiel gehört zum Verlierer-Bracket der Playoffs, dem berüchtigten Toilet Bowl – hier will keiner der beiden Teams am Ende Letzter sein. ';
-  }
+  if (game.playoffTier) context += playoffContextText(game) + ' Die reguläre Saison ist vorbei, Bilanzen und Tabellenplätze stammen von dort. ';
   context += `Endstand: ${game.homeName} ${game.homeScore.toFixed(1)} : ${game.awayScore.toFixed(1)} ${game.awayName}. `;
   if (game.winner === 'TIE') {
     context += 'Das Spiel endete unentschieden. ';
@@ -1109,6 +1122,7 @@ function buildWeekPrompt(games, openBeforeMonday) {
   const week = games[0].week;
   const categoryUsage = {};
   let context = `Woche ${week}: Hier sind alle ${games.length} Spiele dieser Woche mit ihren wichtigsten Fakten. Schreibe daraus EINEN Wochenüberblick (nicht pro Spiel einzeln):\n\n`;
+  if (games.some((g) => g.playoffTier)) context += PLAYOFF_WEEK_NOTE + '\n';
   games.forEach((game, i) => {
     const margin = Math.abs(game.homeScore - game.awayScore);
     const winner = game.winner === 'HOME' ? game.homeName : game.winner === 'AWAY' ? game.awayName : null;
@@ -1116,8 +1130,8 @@ function buildWeekPrompt(games, openBeforeMonday) {
     const homeWon = game.winner === 'HOME';
     const awayWon = game.winner === 'AWAY';
     const tied = game.winner === 'TIE';
-    const homeRecordBefore = recordBeforeGame(game.homeRecord, homeWon, awayWon, tied);
-    const awayRecordBefore = recordBeforeGame(game.awayRecord, awayWon, homeWon, tied);
+    const homeRecordBefore = recordBeforeGame(game.homeRecord, homeWon, awayWon, tied, game.playoffTier);
+    const awayRecordBefore = recordBeforeGame(game.awayRecord, awayWon, homeWon, tied, game.playoffTier);
     const favorite = favoriteByRecord(game.homeName, game.awayName, homeRecordBefore, awayRecordBefore, game.homeProj, game.awayProj);
     const wasUpset = winner && loser && winner !== favorite;
     const projFavorite = game.homeProj >= game.awayProj ? game.homeName : game.awayName;
@@ -1141,6 +1155,7 @@ function buildWeekPrompt(games, openBeforeMonday) {
       }
     }
 
+    if (game.playoffTier) line += ' ' + playoffContextText(game);
     const facts = pickFactsForGame(game, categoryUsage, '-week', 2, 2);
     facts.forEach((fact) => { line += ' ' + fact.text; });
     context += line + '\n';
@@ -1220,7 +1235,9 @@ function collectPreviewFacts(game) {
   if (game.confStanding) {
     const c = game.confStanding;
     const record = `${c.wins}-${c.losses}${c.ties ? '-' + c.ties : ''}`;
-    facts.push({ category: 'confStanding', text: `${c.team} geht als Tabellen-${c.rank}. der ${c.conf} (Bilanz ${record}) in diese Woche.` });
+    facts.push({ category: 'confStanding', text: game.playoffTier
+      ? `${c.team} hat die reguläre Saison als Tabellen-${c.rank}. der ${c.conf} abgeschlossen.`
+      : `${c.team} geht als Tabellen-${c.rank}. der ${c.conf} (Bilanz ${record}) in diese Woche.` });
   }
 
   if (game.playoffRace) {
@@ -1253,7 +1270,7 @@ function collectPreviewFacts(game) {
 
   if (game.playoffHistory) {
     const p = game.playoffHistory;
-    facts.push({ category: 'playoffHistory', text: `Playoff-Geschichte: ${p.team1} und ${p.team2} standen sich schon in den ${p.year}er-Playoffs gegenüber (${p.score1.toFixed(1)}:${p.score2.toFixed(1)}), damals gewann ${p.winner} – heute geht's um die Revanche in der regulären Saison.` });
+    facts.push({ category: 'playoffHistory', text: `Playoff-Geschichte: ${p.team1} und ${p.team2} standen sich schon in den ${p.year}er-Playoffs gegenüber (${p.score1.toFixed(1)}:${p.score2.toFixed(1)}), damals gewann ${p.winner} – ${game.playoffTier ? 'jetzt treffen sie wieder nach der regulären Saison aufeinander' : "heute geht's um die Revanche in der regulären Saison"}.` });
   }
 
   return facts;
@@ -1291,6 +1308,7 @@ function buildWeekPreviewPrompt(games) {
     // nicht durch die Daten gedeckt. Jetzt ausdrücklich dementiert, auch wenn kein Team betroffen ist.
     context += `Fakt: AKTUELL IST KEIN TEAM DER LIGA MEHR UNGESCHLAGEN - jedes Team hat mindestens eine Niederlage. Nenne niemanden "ungeschlagen"/"ohne Niederlage"/"makellos", auch nicht die Tabellenführer - prüfe bei jedem Team erst die mitgelieferte Bilanz, bevor du es so beschreibst.\n`;
   }
+  if (games.some((g) => g.playoffTier)) context += PLAYOFF_WEEK_NOTE;
   context += `Schreibe daraus EINE Wochen-Vorschau:\n\n`;
   games.forEach((game, i) => {
     // Favorit = bessere aktuelle Sieg-Niederlage-Bilanz, NICHT die Kaderstärke-Projektion (siehe
@@ -1307,6 +1325,7 @@ function buildWeekPreviewPrompt(games) {
       line += ` Nebenfakt (nicht als Favoritenstatus framen): ${projFavorite} hat diese Woche laut Kaderstärke-Projektion die rechnerisch stärkere Aufstellung, ist aber trotzdem nicht der Bilanz-Favorit.`;
     }
 
+    if (game.playoffTier) line += ' ' + playoffContextText(game);
     const facts = pickFactsForGame(game, categoryUsage, '-preview', 2, 2, collectPreviewFacts);
     facts.forEach((fact) => { line += ' ' + fact.text; });
     context += line + '\n';

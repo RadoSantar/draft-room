@@ -194,6 +194,7 @@
     font-family:'IBM Plex Mono', monospace;
     font-size:13px;
   }
+  .sched-game-label{padding:9px 14px 0;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--amber);}
   .game-recap{padding:0 14px 10px;}
   .game-recap summary{
     cursor:pointer;
@@ -511,6 +512,8 @@
     };
 
     function weekTypeLabel(ty){
+      if(ty === 'semis') return 'Playoffs · Halbfinals';
+      if(ty === 'finals') return 'Playoffs · Finale';
       return ty === 'max' ? 'Max. Conference-intern' : 'Gemischt';
     }
 
@@ -523,9 +526,31 @@
       4: '01.10.–05.10.2026', 5: '08.10.–12.10.2026', 6: '15.10.–19.10.2026',
       7: '22.10.–26.10.2026', 8: '29.10.–02.11.2026', 9: '05.11.–09.11.2026',
       10: '12.11.–16.11.2026', 11: '19.11.–23.11.2026', 12: '25.11.–30.11.2026',
-      13: '03.12.–07.12.2026', 14: '10.12.–14.12.2026', 15: '17.12.–21.12.2026'
+      13: '03.12.–07.12.2026', 14: '10.12.–14.12.2026', 15: '17.12.–21.12.2026',
+      16: '24.12.–28.12.2026', 17: '31.12.2026–04.01.2027'
     };
     function weekDateRange(w){ return WEEK_DATES[w] || ''; }
+
+    /* Playoff-Wochen (16+17) stehen nicht im festen Liga-Spielplan: die Paarungen kommen aus dem
+       ESPN-Scoreboard, sobald ESPN sie angesetzt hat. Titelspiele zuerst, dann die Platzierungsspiele. */
+    var PLAYOFF_TIER_ORDER = { WINNERS_BRACKET: 0, WINNERS_CONSOLATION_LADDER: 1 };
+    function playoffGameLabel(tier, w){
+      if(tier === 'WINNERS_BRACKET') return w >= 17 ? '🏆 Finale' : '🏆 Halbfinale';
+      if(tier === 'WINNERS_CONSOLATION_LADDER') return 'Spiel um Platz 3';
+      return 'Platzierungsspiel';
+    }
+    function addPlayoffWeeks(weeks){
+      weeks.forEach(function(wk){
+        if(wk.week < 16 || !WEEK_DATES[wk.week] || SCHEDULE.some(function(s){ return s.w === wk.week; })) return;
+        var order = function(g){ var o = PLAYOFF_TIER_ORDER[g.playoffTier]; return o == null ? 2 : o; };
+        var games = wk.games.slice().sort(function(a, b){ return order(a) - order(b); });
+        SCHEDULE.push({ w: wk.week, ty: wk.week >= 17 ? 'finals' : 'semis', g: games.map(function(g){
+          var c1 = teams[g.homeName] || '', c2 = teams[g.awayName] || '';
+          return [g.homeName, c1, g.awayName, c2, c1 === c2 ? 'intern' : 'cross', false, playoffGameLabel(g.playoffTier, wk.week)];
+        }) });
+      });
+      SCHEDULE.sort(function(a, b){ return a.w - b.w; });
+    }
 
     var SCORES_BY_WEEK = {};
     function findScore(wk, t1, t2){
@@ -564,6 +589,7 @@
       var recap = isFinal ? findRecap(wk, t1, t2) : null;
       var recapHtml = recap ? '<details class="game-recap js-animatable"' + (recap.key ? ' id="game-recap-' + recap.key + '"' : '') + '><summary>Recap lesen</summary><p class="details-content">' + recap.recap + '</p></details>' : '';
       return '<div class="sched-game-wrap"' + (recap ? ' data-hash-anchor' : '') + '>' +
+        (g[6] ? '<div class="sched-game-label mono">' + g[6] + '</div>' : '') +
         '<div class="sched-game' + (isFinal ? ' is-final' : '') + '" data-t1="' + t1 + '" data-t2="' + t2 + '" data-kind="' + kind + '" data-double="' + (double ? '1' : '0') + '">' +
           '<span class="sched-team side-a' + (winA ? ' winner' : '') + '"><span class="name">' + t1 + '</span><span class="conf-badge ' + c1.toLowerCase() + '">' + c1 + '</span></span>' +
           vsOrScore +
@@ -607,7 +633,7 @@
       var startPart = range.split('–')[0];
       var dm = startPart.split('.').filter(Boolean);
       var yearMatch = range.match(/(\d{4})$/);
-      var year = yearMatch ? parseInt(yearMatch[1], 10) : new Date().getFullYear();
+      var year = dm[2] ? parseInt(dm[2], 10) : yearMatch ? parseInt(yearMatch[1], 10) : new Date().getFullYear();
       var startDate = new Date(year, parseInt(dm[1], 10) - 1, parseInt(dm[0], 10));
       var revealDate = new Date(startDate);
       revealDate.setDate(revealDate.getDate() - 1);
@@ -691,6 +717,7 @@
     function loadScores(){
       fetch('data/scoreboard.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         (wrap.data || []).forEach(function(wk){ SCORES_BY_WEEK[wk.week] = wk.games; });
+        addPlayoffWeeks(wrap.data || []);
         render();
       }).catch(function(){});
     }
@@ -806,7 +833,7 @@
         statusEl.textContent = '';
         var d = new Date(wrap.lastUpdated);
         noteEl.textContent = 'Stand: ' + d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + ' – aktualisiert sich automatisch, sobald Spiele gewertet wurden. Bei gleicher Bilanz entscheiden zuerst die direkten Duelle, dann die Punkte.' +
-          (Object.keys(PLAYOFF_STATUS).length ? ' „✓ Playoffs“ = rechnerisch sicher unter den Top 2 der Conference, „raus“ = Playoffs nicht mehr erreichbar – egal wie die restlichen Spiele ausgehen.' : '');
+          (res[1] && res[1].throughWeek >= 15 ? ' Endstand der Liga-Phase: „✓ Playoffs“ = im Halbfinale, „raus“ = spielt in der Consolation Bracket.' : Object.keys(PLAYOFF_STATUS).length ? ' „✓ Playoffs“ = rechnerisch sicher unter den Top 2 der Conference, „raus“ = Playoffs nicht mehr erreichbar – egal wie die restlichen Spiele ausgehen.' : '');
       }).catch(function(){
         statusEl.textContent = 'Standings konnten nicht geladen werden.';
         statusEl.classList.add('error');
