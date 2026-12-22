@@ -174,6 +174,82 @@ export function playoffContextText(game) {
 }
 const PLAYOFF_WEEK_NOTE = 'WICHTIG: Die reguläre Saison ist seit Woche 15 vorbei, jetzt sind PLAYOFFS. Stell die Titelspiele (Halbfinale bzw. Finale) in den Mittelpunkt und auch in die Schlagzeile, die Platzierungsspiele nur am Rand. Schreib nicht so, als liefe die reguläre Saison, das Playoff-Rennen oder der Kampf um Tabellenplätze noch. Bilanzen und Tabellenplätze stammen aus der regulären Saison.\n';
 
+// ==== Playoff-Chancen in den Texten (Wunsch von Andi, 22.12.2026) ====
+// Bis Woche 9 kommen die Playoffs "immer wieder mal" vor, abwechselnd in Überblick und Vorschau. Nach
+// Woche 10 beginnt das letzte Saisondrittel: ab dann in jedem Text und mit mehr Gewicht.
+// Massgebend ist die Zahl der gespielten Wochen (Vorschau auf Woche 11 = 10 gespielte Wochen).
+const PLAYOFF_LIGHT_RECAP_WEEKS = [4, 7];
+const PLAYOFF_LIGHT_PREVIEW_WEEKS = [5, 8];
+const PLAYOFF_INTENSE_FROM_WEEK = 10;
+const PLAYOFF_HEADLINE_FROM_WEEK = 13;
+export function playoffFocus(completedWeeks, kind) {
+  if (completedWeeks >= 15 && kind === 'preview') return null; // ab dann laufen die Playoffs selbst
+  if (completedWeeks > 15) return null;
+  if (completedWeeks >= PLAYOFF_INTENSE_FROM_WEEK) return 'intense';
+  const weeks = kind === 'preview' ? PLAYOFF_LIGHT_PREVIEW_WEEKS : PLAYOFF_LIGHT_RECAP_WEEKS;
+  return weeks.includes(completedWeeks) ? 'light' : null;
+}
+
+// Auf 5 Prozent gerundet: die Hochrechnung kennt nur Punkteschnitt und Restspielplan, genauere Zahlen
+// wären erfundene Präzision.
+export function fmtOdds(p) {
+  if (p < 0.05) return 'unter 5%';
+  if (p > 0.95) return 'über 95%';
+  return `rund ${Math.round(p * 20) * 5}%`;
+}
+
+function playoffOddsLine(t, { withPrev, withNext }) {
+  let line = `- ${t.name} (${t.conf} Platz ${t.rank}, ${fmtRecord(t)}): `;
+  if (t.status === 'clinched') return line + (withPrev && t.prevStatus !== 'clinched' ? 'Playoffs SICHER, diese Woche fix gemacht.' : 'Playoffs SICHER.');
+  if (t.status === 'eliminated') return line + (withPrev && t.prevStatus !== 'eliminated' ? 'RAUS, diese Woche rechnerisch ausgeschieden.' : 'RAUS.');
+  line += `Chance ${fmtOdds(t.pct)}`;
+  if (withPrev && t.prevPct != null && fmtOdds(t.prevPct) !== fmtOdds(t.pct)) line += ` (vor einer Woche ${fmtOdds(t.prevPct)})`;
+  if (withNext && t.ifWin != null && t.ifLoss != null && fmtOdds(t.ifWin) !== fmtOdds(t.ifLoss)) line += `, mit Sieg im nächsten Spiel ${fmtOdds(t.ifWin)}, mit Niederlage ${fmtOdds(t.ifLoss)}`;
+  return line + '.';
+}
+
+export function buildPlayoffOddsNote(odds, kind) {
+  const focus = odds ? playoffFocus(odds.throughWeek, kind) : null;
+  if (!focus) return '';
+  const done = odds.remainingWeeks === 0;
+  const sorted = odds.teams.slice().sort((a, b) => a.conf.localeCompare(b.conf) || a.rank - b.rank);
+  const opts = { withPrev: kind === 'recap', withNext: focus === 'intense' };
+  let note = done
+    ? '\nPLAYOFF-ENTSCHEIDUNG: Die reguläre Saison ist mit dieser Woche vorbei, die vier Halbfinalisten stehen fest (Top 2 je Conference):\n'
+    : `\nPLAYOFF-CHANCEN nach Woche ${odds.throughWeek} (noch ${odds.remainingWeeks} ${odds.remainingWeeks === 1 ? 'Woche' : 'Wochen'} reguläre Saison, die Top 2 jeder Conference kommen ins Halbfinale, bei gleicher Bilanz zählt zuerst das direkte Duell, dann die Punkte):\n`;
+  note += sorted.map((t) => playoffOddsLine(t, opts)).join('\n') + '\n';
+
+  if (done) {
+    note += 'So nutzt du das: Wer es geschafft hat und wer knapp gescheitert ist, ist DAS Hauptthema dieser Woche, auch in der Schlagzeile. Die Reihenfolge oben berücksichtigt die Tiebreaker schon: Bei gleicher Bilanz schreib nur, dass der Tiebreaker entschieden hat, und erfinde keinen genaueren Grund. Du darfst dafür 2 Sätze mehr schreiben als sonst.\n';
+    return note;
+  }
+  if (focus === 'light') {
+    note += 'So nutzt du das: Bau in 1-2 Sätzen einen Zwischenstand zum Playoff-Rennen ein, passend zur Geschichte der Woche, mit höchstens einer Prozentzahl. Das Rennen ist noch lang, bleib also bei Tendenzen. Es ist ein Nebenthema.\n';
+  } else {
+    note += `So nutzt du das: Das letzte Saisondrittel läuft, das Playoff-Rennen ist jetzt ein HAUPTTHEMA. Widme ihm 2-3 Sätze (du darfst dafür 2 Sätze mehr schreiben als sonst): ${kind === 'preview'
+      ? 'Für wen geht es diese Woche um am meisten, was ändern Sieg oder Niederlage, welche direkten Duelle entscheiden das Rennen?'
+      : 'Wer hat diese Woche einen grossen Schritt gemacht, wem läuft die Zeit davon, wo ist es am engsten?'} Such dir die 2-3 spannendsten Teams aus, zähl nicht alle auf, und nenn höchstens drei Prozentzahlen.\n`;
+    if (odds.throughWeek >= PLAYOFF_HEADLINE_FROM_WEEK) note += 'Die Schlagzeile soll sich diesmal um das Playoff-Rennen drehen.\n';
+  }
+  note += 'Regeln für die Zahlen: Die Prozente stammen aus unserer eigenen Hochrechnung der Restspiele. Übernimm sie nur so, wie sie hier stehen, und rechne nichts selbst aus. Schreib "sicher dabei", "ausgeschieden" oder "eliminiert" NUR bei Teams, die oben mit SICHER bzw. RAUS markiert sind, auch "unter 5%" ist noch nicht ausgeschieden.\n';
+  return note;
+}
+
+// Playoff-Folge eines einzelnen Spiels für den Spiel-Recap, erst in der intensiven Phase und nur,
+// wenn sich wirklich etwas bewegt hat - sonst stünde in jedem Recap derselbe Satz.
+const PLAYOFF_SWING_MIN = 0.1;
+export function playoffSwingText(game, odds) {
+  if (!odds || game.playoffTier || playoffFocus(odds.throughWeek, 'recap') !== 'intense') return '';
+  const parts = [game.homeId, game.awayId].map((id) => odds.teams.find((t) => t.id === id)).filter(Boolean).map((t) => {
+    if (t.status !== t.prevStatus && t.status === 'clinched') return `${t.name} hat damit das Playoff-Ticket SICHER.`;
+    if (t.status !== t.prevStatus && t.status === 'eliminated') return `${t.name} ist damit rechnerisch RAUS aus dem Playoff-Rennen.`;
+    if (t.status !== 'open' || t.prevPct == null || Math.abs(t.pct - t.prevPct) < PLAYOFF_SWING_MIN) return null;
+    return `Die Playoff-Chance von ${t.name} ${t.pct > t.prevPct ? 'steigt' : 'fällt'} laut unserer Hochrechnung von ${fmtOdds(t.prevPct)} auf ${fmtOdds(t.pct)}.`;
+  }).filter(Boolean);
+  if (!parts.length) return '';
+  return `Playoff-Folge dieser Woche (bau das in einem Satz ein, die Zahlen genau so übernehmen): ${parts.join(' ')} `;
+}
+
 // Sammelt alle verfügbaren Storyline-Fakten für ein Spiel, je Fakt mit einer Kategorie getaggt
 // (siehe pickFactsForGame weiter unten: die Kategorie wird über die Woche hinweg gezählt, damit
 // z.B. nicht in 4 von 5 Spielen dieselbe "Bank-Reue"-Geschichte auftaucht). Nicht jedes Spiel hat
@@ -242,6 +318,8 @@ function collectFacts(game) {
       t = `Playoff-Rennen: ${r.team} kann selbst mit einer perfekten Restsaison rechnerisch nicht mehr an den letzten Playoff-Platz herankommen – schon draussen.`;
     } else if (r.status === 'chasing') {
       t = `Playoff-Rennen: ${r.team} liegt ${r.winsBehind} Sieg(e) hinter dem letzten Playoff-Platz zurück, ist aber noch nicht rechnerisch raus.`;
+    } else if (r.clinched) {
+      t = `Playoff-Rennen: ${r.team} hat einen Playoff-Platz rechnerisch sicher (aktuell Seed ${r.seed}).`;
     } else if (r.status === 'in') {
       t = `Playoff-Rennen: ${r.team} steht aktuell auf einem Playoff-Platz (Seed ${r.seed})${r.cushion != null ? `, mit ${r.cushion} Sieg(en) Polster auf das erste Team ausserhalb` : ''}.`;
     }
@@ -1018,7 +1096,7 @@ export function favoriteByRecord(homeName, awayName, homeRecord, awayRecord, hom
   return homeProj >= awayProj ? homeName : awayName;
 }
 
-function buildPrompt(game, facts, categoryUsage) {
+export function buildPrompt(game, facts, categoryUsage, playoffOdds = null) {
   const margin = Math.abs(game.homeScore - game.awayScore);
   const winner = game.winner === 'HOME' ? game.homeName : game.winner === 'AWAY' ? game.awayName : null;
   const loser = game.winner === 'HOME' ? game.awayName : game.winner === 'AWAY' ? game.homeName : null;
@@ -1051,6 +1129,7 @@ function buildPrompt(game, facts, categoryUsage) {
   }
 
   facts.forEach((fact) => { context += fact.text + ' '; });
+  context += playoffSwingText(game, playoffOdds);
 
   const badge = pickBadge(game, wasUpset, margin, categoryUsage, 2);
   if (badge) context += `Spitzname für dieses Spiel: "${badge}". `;
@@ -1077,9 +1156,10 @@ function buildPrompt(game, facts, categoryUsage) {
 /**
  * @param {Array} games - Spiele einer Woche, angereichert mit week/homeProj/awayProj.
  * @param {Object} existingByKey - bereits vorhandene Recaps (key -> recap), um Doppel-Calls zu vermeiden.
+ * @param {Object|null} playoffOdds - Ergebnis von computePlayoffOdds() (sync-espn.mjs), oder null.
  * @returns {Promise<Object>} key -> recap text (nur neu generierte)
  */
-export async function generateRecapsForGames(games, existingByKey) {
+export async function generateRecapsForGames(games, existingByKey, playoffOdds = null) {
   if (!ANTHROPIC_API_KEY) {
     console.log('ANTHROPIC_API_KEY nicht gesetzt – überspringe Recap-Generierung.');
     return {};
@@ -1099,7 +1179,7 @@ export async function generateRecapsForGames(games, existingByKey) {
       // Erwartungswert/Revanche/Waiver-Karma) unnötig Budget für Kategorien wie "Standout" oder
       // "Bank-Reue", die dadurch schneller an ihre Obergrenze stiessen als nötig.
       const facts = pickFactsForGame(game, categoryUsage, '', 2, 2);
-      const prompt = buildPrompt(game, facts, categoryUsage);
+      const prompt = buildPrompt(game, facts, categoryUsage, playoffOdds);
       // 900 statt 600: mit den 13 neuen Fakten-Kategorien sind Prompts im Schnitt länger, was die
       // Antwort öfter an die alte Grenze stossen liess (siehe callClaude()'s max_tokens-Truncation-
       // Check) - 2 von 5 Recaps sind deshalb im ersten Live-Lauf mit den neuen Kategorien fehlgeschlagen.
@@ -1118,7 +1198,7 @@ export async function generateRecapsForGames(games, existingByKey) {
 // Fakten (aus collectFacts, derselben Quelle wie die Einzel-Recaps, mit eigener Kategorie-Deckelung
 // getrennt von den Einzel-Recaps), damit Claude daraus die spannendsten Geschichten der Woche
 // herauspicken kann statt jedes Spiel einzeln abzuhaken.
-function buildWeekPrompt(games, openBeforeMonday) {
+export function buildWeekPrompt(games, openBeforeMonday, playoffOdds = null) {
   const week = games[0].week;
   const categoryUsage = {};
   let context = `Woche ${week}: Hier sind alle ${games.length} Spiele dieser Woche mit ihren wichtigsten Fakten. Schreibe daraus EINEN Wochenüberblick (nicht pro Spiel einzeln):\n\n`;
@@ -1166,6 +1246,7 @@ function buildWeekPrompt(games, openBeforeMonday) {
   if (openBeforeMonday && openBeforeMonday.open >= 1) {
     context += `\nLiga-weiter Fakt: ${openBeforeMonday.open} von ${openBeforeMonday.total} Matchups dieser Woche waren beim Anpfiff des Monday Night Football noch mit höchstens 15 Punkten Vorsprung offen - selbst wo der Vorsprung am Ende hielt, war es zu dem Zeitpunkt noch nicht sicher entschieden.\n`;
   }
+  context += buildPlayoffOddsNote(playoffOdds, 'recap');
   context += '\nSchreibe jetzt den Wochenüberblick.';
   return context;
 }
@@ -1174,15 +1255,16 @@ function buildWeekPrompt(games, openBeforeMonday) {
  * @param {Array} games - alle angereicherten Spiele einer abgeschlossenen Woche.
  * @param {Object} existingWeeks - bereits vorhandene Wochen-Recaps (week -> Eintrag), um Doppel-Calls zu vermeiden.
  * @param {Object|null} openBeforeMonday - { open, total } aus countGamesOpenBeforeMonday(), oder null.
+ * @param {Object|null} playoffOdds - Ergebnis von computePlayoffOdds() (sync-espn.mjs), oder null.
  * @returns {Promise<Object|null>} { week, headline, recap, generatedAt } oder null, wenn nichts Neues generiert wurde.
  */
-export async function generateWeekRecap(games, existingWeeks, openBeforeMonday) {
+export async function generateWeekRecap(games, existingWeeks, openBeforeMonday, playoffOdds = null) {
   if (!ANTHROPIC_API_KEY) return null;
   if (!games.length) return null;
   const week = games[0].week;
   if (existingWeeks[week]) return null;
   try {
-    const prompt = buildWeekPrompt(games, openBeforeMonday);
+    const prompt = buildWeekPrompt(games, openBeforeMonday, playoffOdds);
     // 4000 statt 2500: am 1.12.2026 (Woche 12) wurde die Antwort bei 2500 abgeschnitten und der
     // Wochenüberblick fiel komplett aus. Das Limit ist nur eine Obergrenze - die Länge selbst
     // steuert der WEEK_SYSTEM_PROMPT, mehr Puffer kostet also nichts extra.
@@ -1245,6 +1327,7 @@ function collectPreviewFacts(game) {
     let t = null;
     if (r.status === 'eliminated') t = `Playoff-Kontext: Für ${r.team} geht es diese Woche rechnerisch um nichts mehr im Playoff-Rennen - schon eliminiert.`;
     else if (r.status === 'chasing') t = `Playoff-Kontext: ${r.team} liegt ${r.winsBehind} Sieg(e) hinter dem letzten Playoff-Platz zurück - Druck pur.`;
+    else if (r.clinched) t = `Playoff-Kontext: ${r.team} hat den Playoff-Platz schon rechnerisch sicher (aktuell Seed ${r.seed}).`;
     else if (r.status === 'in') t = `Playoff-Kontext: ${r.team} steht aktuell auf einem Playoff-Platz (Seed ${r.seed}) und will den diese Woche verteidigen.`;
     if (t) facts.push({ category: 'playoffRace', text: t });
   }
@@ -1279,7 +1362,7 @@ function collectPreviewFacts(game) {
 // Baut aus allen Spielen der KOMMENDEN Woche einen Fakten-Digest für die Vorschau - analog zu
 // buildWeekPrompt(), aber mit Bilanz statt Endstand (die Spiele sind ja noch nicht gespielt) und
 // collectPreviewFacts() statt collectFacts() als Quelle.
-function buildWeekPreviewPrompt(games) {
+export function buildWeekPreviewPrompt(games, playoffOdds = null) {
   const week = games[0].week;
   const categoryUsage = {};
 
@@ -1330,6 +1413,7 @@ function buildWeekPreviewPrompt(games) {
     facts.forEach((fact) => { line += ' ' + fact.text; });
     context += line + '\n';
   });
+  context += buildPlayoffOddsNote(playoffOdds, 'preview');
   context += '\nSchreibe jetzt die Wochen-Vorschau.';
   return context;
 }
@@ -1338,16 +1422,17 @@ function buildWeekPreviewPrompt(games) {
  * @param {Array} games - alle Spiele der KOMMENDEN (noch nicht gespielten) Woche, angereichert mit
  *   week/homeProj/awayProj/homeRecord/awayRecord + Vorschau-Fakten (siehe buildPreviewMoments in sync-espn.mjs).
  * @param {Object} existingPreviews - bereits vorhandene Wochen-Vorschauen (week -> Eintrag), um Doppel-Calls zu vermeiden.
+ * @param {Object|null} playoffOdds - Ergebnis von computePlayoffOdds() (sync-espn.mjs), oder null.
  * @returns {Promise<Object|null>} { week, headline, preview, generatedAt } oder null, wenn nichts Neues generiert wurde.
  */
-export async function generateWeekPreview(games, existingPreviews) {
+export async function generateWeekPreview(games, existingPreviews, playoffOdds = null) {
   if (!ANTHROPIC_API_KEY) return null;
   if (!games.length) return null;
   const week = games[0].week;
   if (existingPreviews[week]) return null;
   try {
-    const prompt = buildWeekPreviewPrompt(games);
-    const raw = await callClaude(prompt, WEEK_PREVIEW_SYSTEM_PROMPT, 1500);
+    const prompt = buildWeekPreviewPrompt(games, playoffOdds);
+    const raw = await callClaude(prompt, WEEK_PREVIEW_SYSTEM_PROMPT, 2500);
     const parts = raw.split(/\n\s*\n/);
     const headline = (parts.shift() || '').trim();
     const preview = parts.join('\n\n').trim();

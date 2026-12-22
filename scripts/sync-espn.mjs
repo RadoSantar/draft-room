@@ -292,9 +292,9 @@ const winPct = (t) => {
   const gp = t.wins + t.losses + (t.ties || 0);
   return gp ? (t.wins + (t.ties || 0) * 0.5) / gp : 0;
 };
-function h2hWithin(teamId, groupIds) {
+function h2hWithin(teamId, groupIds, games) {
   let w = 0, gp = 0;
-  TIEBREAK_GAMES.forEach((g) => {
+  games.forEach((g) => {
     if (g.tie) {
       const [a, b] = g.tie;
       if ((a === teamId && groupIds.has(b)) || (b === teamId && groupIds.has(a))) { w += 0.5; gp++; }
@@ -305,7 +305,8 @@ function h2hWithin(teamId, groupIds) {
 }
 // Sortiert eine Liste von Standings-Einträgen (wins/losses/ties/pointsFor) nach Bilanz und löst
 // Gleichstände per H2H, dann Points For. Gibt eine neue Liste zurück.
-export function sortByRecord(list) {
+// games überschreibt die Duelle für den Direktvergleich (siehe simulatePlayoffOdds()).
+export function sortByRecord(list, games = TIEBREAK_GAMES) {
   const groups = new Map();
   list.forEach((t) => {
     const key = winPct(t).toFixed(6);
@@ -316,7 +317,7 @@ export function sortByRecord(list) {
   groups.forEach((members) => {
     if (members.length < 2) return;
     const ids = new Set(members.map((m) => m.id));
-    const res = members.map((m) => [m.id, h2hWithin(m.id, ids)]);
+    const res = members.map((m) => [m.id, h2hWithin(m.id, ids, games)]);
     // ESPN-Regel: bei drei oder mehr punktgleichen Teams greift H2H nur, wenn alle gleich viele
     // Duelle untereinander gespielt haben - sonst direkt weiter zu den Punkten.
     if (members.length >= 3 && new Set(res.map(([, r]) => r.gp)).size > 1) return;
@@ -384,7 +385,8 @@ export function computeClinchStatus(standings, confStandings, scoreboard, regula
     open.forEach(([a, b]) => { remaining[a] = (remaining[a] || 0) + 1; remaining[b] = (remaining[b] || 0) + 1; });
     ids.forEach((id) => {
       const rivalsThatCanReach = ids.filter((o) => o !== id && confOf(o) === confOf(id) && baseWins[o] + (remaining[o] || 0) >= baseWins[id]).length;
-      result[id] = rivalsThatCanReach <= 1 ? 'clinched' : null;
+      const rivalsOutOfReach = ids.filter((o) => o !== id && confOf(o) === confOf(id) && baseWins[o] > baseWins[id] + (remaining[id] || 0)).length;
+      result[id] = rivalsThatCanReach <= 1 ? 'clinched' : (rivalsOutOfReach >= 2 ? 'eliminated' : null);
     });
     return result;
   }
@@ -407,6 +409,131 @@ export function computeClinchStatus(standings, confStandings, scoreboard, regula
   }
   ids.forEach((id) => { result[id] = alwaysIn[id] ? 'clinched' : (!everIn[id] ? 'eliminated' : null); });
   return result;
+}
+
+// Playoff-Chancen je Team nach Woche throughWeek: spielt den echten Restspielplan bis Woche 15
+// PLAYOFF_ODDS_RUNS Mal durch und zählt, wie oft ein Team unter den Top 2 seiner Conference landet
+// (gleiche Tiebreaker wie die Tabelle, siehe sortByRecord()). Rechnet nur aus dem Scoreboard, deshalb
+// lässt sich auch der Stand einer früheren Woche berechnen (Vergleich zur Vorwoche).
+// Teamstärke = Punkteschnitt der Saison, zum Liga-Schnitt gezogen (PRIOR_GAMES), damit wenige Spiele
+// nicht überbewertet werden. Kader, Verletzungen und Byes fliessen NICHT ein - es ist eine
+// Hochrechnung, die Texte runden sie deshalb auf 5 Prozent (siehe fmtOdds() in generate-recaps.mjs).
+const PLAYOFF_ODDS_RUNS = 10000;
+const PRIOR_GAMES = 4;
+const DEFAULT_SCORE_SD = 28;
+function simulatePlayoffOdds(teams, confStandings, scoreboard, throughWeek, regularSeasonWeeks) {
+  const cut = scoreboard
+    .filter((wk) => wk.week <= regularSeasonWeeks)
+    .map((wk) => (wk.week <= throughWeek ? wk : { week: wk.week, games: wk.games.map((g) => ({ ...g, winner: 'UNDECIDED' })) }));
+  const base = teams.map((t) => ({ id: t.id, name: t.name }));
+  applyRegularSeasonRecords(base, cut.filter((wk) => wk.week <= throughWeek), regularSeasonWeeks);
+
+  const played = [];
+  const open = [];
+  const scores = Object.fromEntries(base.map((t) => [t.id, []]));
+  cut.forEach((wk) => wk.games.forEach((g) => {
+    if (g.winner === 'UNDECIDED') { open.push({ week: wk.week, h: g.homeId, a: g.awayId }); return; }
+    scores[g.homeId].push(g.homeScore);
+    scores[g.awayId].push(g.awayScore);
+    if (g.winner === 'TIE') played.push({ tie: [g.homeId, g.awayId] });
+    else played.push(g.winner === 'HOME' ? { w: g.homeId, l: g.awayId } : { w: g.awayId, l: g.homeId });
+  }));
+
+  const all = Object.values(scores).flat();
+  if (!all.length) return null;
+  const leagueMean = all.reduce((a, b) => a + b, 0) / all.length;
+  const mean = {};
+  let sq = 0, df = 0;
+  base.forEach((t) => {
+    const list = scores[t.id];
+    const sum = list.reduce((a, b) => a + b, 0);
+    mean[t.id] = (sum + PRIOR_GAMES * leagueMean) / (list.length + PRIOR_GAMES);
+    const own = list.length ? sum / list.length : 0;
+    list.forEach((x) => { sq += (x - own) ** 2; });
+    df += Math.max(0, list.length - 1);
+  });
+  const sd = df >= 20 ? Math.sqrt(sq / df) : DEFAULT_SCORE_SD;
+
+  // Fester Seed: derselbe Datenstand liefert bei jedem Sync-Lauf dieselben Prozentzahlen.
+  let seed = 7919 * (throughWeek + 1);
+  const rand = () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+
+  const confs = {};
+  base.forEach((t) => { const c = confStandings[t.id]?.conf; if (c) (confs[c] = confs[c] || []).push(t.id); });
+  const tally = Object.fromEntries(base.map((t) => [t.id, { in: 0, winRuns: 0, winIn: 0, lossRuns: 0, lossIn: 0 }]));
+  const runs = open.length ? PLAYOFF_ODDS_RUNS : 1;
+  for (let run = 0; run < runs; run++) {
+    const sim = Object.fromEntries(base.map((t) => [t.id, { ...t }]));
+    const games = played.slice();
+    const nextWon = {};
+    open.forEach((g) => {
+      const hs = mean[g.h] + sd * gauss();
+      const as = mean[g.a] + sd * gauss();
+      const [w, l] = hs >= as ? [g.h, g.a] : [g.a, g.h];
+      sim[w].wins++; sim[l].losses++;
+      sim[g.h].pointsFor += hs; sim[g.a].pointsFor += as;
+      games.push({ w, l });
+      if (g.week === throughWeek + 1) { nextWon[w] = true; nextWon[l] = false; }
+    });
+    Object.values(confs).forEach((ids) => {
+      sortByRecord(ids.map((id) => sim[id]), games).forEach((t, i) => {
+        const c = tally[t.id];
+        const isIn = i < 2 ? 1 : 0;
+        c.in += isIn;
+        if (nextWon[t.id] === true) { c.winRuns++; c.winIn += isIn; }
+        else if (nextWon[t.id] === false) { c.lossRuns++; c.lossIn += isIn; }
+      });
+    });
+  }
+
+  const clinch = computeClinchStatus(base, confStandings, cut, regularSeasonWeeks);
+  const result = {};
+  base.forEach((t) => {
+    const c = tally[t.id];
+    // Nach dem letzten Spieltag entscheidet die Schlusstabelle inkl. Tiebreaker, vorher nur die
+    // konservative Rechnung über alle möglichen Ausgänge.
+    const status = open.length ? (clinch[t.id] || 'open') : (c.in ? 'clinched' : 'eliminated');
+    result[t.id] = {
+      status,
+      pct: status === 'clinched' ? 1 : status === 'eliminated' ? 0 : c.in / runs,
+      ifWin: c.winRuns ? c.winIn / c.winRuns : null,
+      ifLoss: c.lossRuns ? c.lossIn / c.lossRuns : null
+    };
+  });
+  return result;
+}
+
+// Chancen aller Teams nach throughWeek inkl. Vorwochen-Wert (prevPct/prevStatus). null, wenn noch
+// nichts gespielt ist, die Liga-Phase vorbei ist oder der Restspielplan unvollständig geliefert wurde
+// (dann wäre jede Prozentzahl falsch).
+export function computePlayoffOdds(standings, confStandings, scoreboard, throughWeek, regularSeasonWeeks) {
+  if (throughWeek < 1 || throughWeek > regularSeasonWeeks) return null;
+  const gameCount = {};
+  scoreboard.forEach((wk) => {
+    if (wk.week > regularSeasonWeeks) return;
+    wk.games.forEach((g) => { [g.homeId, g.awayId].forEach((id) => { gameCount[id] = (gameCount[id] || 0) + 1; }); });
+  });
+  if (!standings.every((s) => gameCount[s.id] === regularSeasonWeeks && confStandings[s.id])) return null;
+  const now = simulatePlayoffOdds(standings, confStandings, scoreboard, throughWeek, regularSeasonWeeks);
+  if (!now) return null;
+  const prev = throughWeek > 1 ? simulatePlayoffOdds(standings, confStandings, scoreboard, throughWeek - 1, regularSeasonWeeks) : null;
+  return {
+    throughWeek,
+    remainingWeeks: regularSeasonWeeks - throughWeek,
+    teams: standings.map((s) => ({
+      id: s.id, name: s.name, wins: s.wins, losses: s.losses, ties: s.ties || 0,
+      conf: confStandings[s.id].conf, rank: confStandings[s.id].rank,
+      ...now[s.id],
+      prevPct: prev ? prev[s.id].pct : null,
+      prevStatus: prev ? prev[s.id].status : null
+    }))
+  };
 }
 
 // Playoff- und Consolation-Bracket (Wochen 16+17) für schedule.html. Seeds 1-4 kommen aus
@@ -507,23 +634,25 @@ export function buildPlayoffBracket(standings, confStandings, scoreboard) {
 // bewusst simple Näherung ohne Restspielplan-Simulation, aber als "rechnerisch chancenlos"-Aussage
 // korrekt, siehe cutoffFor()/threatFor() in computePlayoffPicture()). Nur für Wochen 8-15 relevant,
 // danach steht der Bracket fest (siehe playoffTier).
-function findPlayoffRaceFact(game, standings, confStandings) {
+function findPlayoffRaceFact(game, standings, confStandings, playoffOdds) {
   if (game.week < 8 || game.week > 15) return null;
   const { playoffTeams, cutoffFor, threatFor } = computePlayoffPicture(standings, confStandings);
-  const remainingGames = 15 - game.week;
+  // Bei der Vorschau ist das Spiel dieser Woche selbst noch offen und zählt zu den Restspielen.
+  const remainingGames = 15 - game.week + (game.winner === 'UNDECIDED' ? 1 : 0);
 
+  const statusOf = (teamId) => playoffOdds?.teams.find((t) => t.id === teamId)?.status;
   const describe = (teamId, teamName) => {
     const seeded = playoffTeams.find((t) => t.id === teamId);
     if (seeded) {
       const threat = threatFor(teamId);
       const cushion = threat ? seeded.wins - threat.wins : null;
-      return { team: teamName, status: 'in', seed: seeded.seed, cushion };
+      return { team: teamName, status: 'in', clinched: statusOf(teamId) === 'clinched', seed: seeded.seed, cushion };
     }
     const out = standings.find((s) => s.id === teamId);
     if (!out) return null;
     const ownCutoff = cutoffFor(teamId);
     const maxPossibleWins = out.wins + remainingGames;
-    if (maxPossibleWins < ownCutoff) return { team: teamName, status: 'eliminated' };
+    if (maxPossibleWins < ownCutoff || statusOf(teamId) === 'eliminated') return { team: teamName, status: 'eliminated' };
     return { team: teamName, status: 'chasing', winsBehind: ownCutoff - out.wins };
   };
 
@@ -1505,7 +1634,7 @@ function buildPreviewMoments(game, ctx) {
     if (confStanding) result.confStanding = confStanding;
   }
   if (ctx?.standings && ctx?.confStandings) {
-    const playoffRace = findPlayoffRaceFact(game, ctx.standings, ctx.confStandings);
+    const playoffRace = findPlayoffRaceFact(game, ctx.standings, ctx.confStandings, ctx.playoffOdds);
     if (playoffRace) result.playoffRace = playoffRace;
   }
   if (ctx?.scoreboard) {
@@ -1803,7 +1932,7 @@ function findKeyMoments(game, homePerf, awayPerf, ctx) {
   }
 
   if (ctx?.standings && ctx?.confStandings) {
-    const playoffRace = findPlayoffRaceFact(game, ctx.standings, ctx.confStandings);
+    const playoffRace = findPlayoffRaceFact(game, ctx.standings, ctx.confStandings, ctx.playoffOdds);
     if (playoffRace) result.playoffRace = playoffRace;
   }
 
@@ -2524,6 +2653,15 @@ async function main() {
     teams: playoffPictureTeams
   });
 
+  // ---- Playoff-Chancen in Prozent, Futter für die Claude-Texte (siehe playoffFocus() in
+  // generate-recaps.mjs). Eigenes try/catch: ohne Chancen laufen die Texte einfach ohne diesen Block.
+  let playoffOdds = null;
+  try {
+    playoffOdds = computePlayoffOdds(standings, confStandings, scoreboard, lastCompletedWeek, REGULAR_SEASON_WEEKS);
+  } catch (e) {
+    console.error('Playoff-Chancen konnten nicht berechnet werden (Sync läuft weiter):', e);
+  }
+
   // ---- Playoff- und Consolation-Bracket (für schedule.html) ----
   const playoffBracket = buildPlayoffBracket(standings, confStandings, scoreboard);
   await writeJson('playoff-bracket.json', {
@@ -2582,7 +2720,7 @@ async function main() {
     const powerRankingsHistory = await readJsonSafe('power-rankings-history.json', { snapshots: [] });
     const seasonStats = await readJsonSafe('season-stats.json', { weeksArchived: [], teams: {}, players: {} });
     const leagueHistory = await readJsonSafe('league-history.json', { seasons: {} });
-    const ctx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, weekGames, transactions: existingTransactions, liveSnapshots, seasonPersonality, draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, seasonStats, leagueHistory };
+    const ctx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, weekGames, transactions: existingTransactions, liveSnapshots, seasonPersonality, draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, seasonStats, leagueHistory, playoffOdds };
     const enrichedGames = weekGames.map((g) => {
       const base = {
         ...g,
@@ -2601,7 +2739,7 @@ async function main() {
 
     const oldRecaps = await readJsonSafe('game-recaps.json', { data: {} });
     const existing = oldRecaps.data || {};
-    const newRecaps = await generateRecapsForGames(enrichedGames, existing);
+    const newRecaps = await generateRecapsForGames(enrichedGames, existing, playoffOdds);
     if (Object.keys(newRecaps).length) {
       await writeJson('game-recaps.json', { lastUpdated: nowIso(), data: { ...existing, ...newRecaps } });
     }
@@ -2609,7 +2747,7 @@ async function main() {
     const oldWeekRecaps = await readJsonSafe('week-recaps.json', { data: {} });
     const existingWeekRecaps = oldWeekRecaps.data || {};
     const openBeforeMonday = countGamesOpenBeforeMonday(weekGames, liveSnapshots);
-    const newWeekRecap = await generateWeekRecap(enrichedGames, existingWeekRecaps, openBeforeMonday);
+    const newWeekRecap = await generateWeekRecap(enrichedGames, existingWeekRecaps, openBeforeMonday, playoffOdds);
     if (newWeekRecap) {
       await writeJson('week-recaps.json', { lastUpdated: nowIso(), data: { ...existingWeekRecaps, [newWeekRecap.week]: newWeekRecap } });
     }
@@ -2717,7 +2855,7 @@ async function main() {
       const starterTotalById = Object.fromEntries(teamsComputed.map((t) => [t.id, t.starterTotal]));
       const standingsById = Object.fromEntries(standings.map((s) => [s.id, s]));
       const leagueHistory = await readJsonSafe('league-history.json', { seasons: {} });
-      const previewCtx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, leagueHistory };
+      const previewCtx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, leagueHistory, playoffOdds };
       const previewGames = upcomingGames.map((g) => {
         const base = {
           ...g,
@@ -2732,7 +2870,7 @@ async function main() {
 
       const oldPreviews = await readJsonSafe('week-previews.json', { data: {} });
       const existingPreviews = oldPreviews.data || {};
-      const newPreview = await generateWeekPreview(previewGames, existingPreviews);
+      const newPreview = await generateWeekPreview(previewGames, existingPreviews, playoffOdds);
       if (newPreview) {
         await writeJson('week-previews.json', { lastUpdated: nowIso(), data: { ...existingPreviews, [newPreview.week]: newPreview } });
       }

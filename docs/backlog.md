@@ -25,3 +25,8 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
 - **Bedienung (18.12.2026)**: Vorschläge 1–8, 11, 12 umgesetzt und seit 18.12. live
   (siehe session-log-2026-12-18-bedienung.md). Offen aus der Liste: 9 Verlaufs-Tabellen, 10 Power Ranking, 13 Hall of Fame.
 - 12 der 536 Transfer-Texte enthalten noch die Wörter „Netto“/„Bilanz“ – bei Bedarf einzeln prüfen.
+- **Saisonstart 2027 (22.12.2026)**: `week-recaps.json`, `week-previews.json` und `season-stats.json` sind nur nach
+  Woche abgelegt, ohne Saison. Vor Woche 1 müssen die 2026er-Daten archiviert und geleert werden, sonst überspringt der
+  Sync alle neuen Wochentexte ("gibt es schon"). Dazu `ESPN_SEASON`/`SEASON` und `TEAM_CONF` prüfen.
+- **Playoff-Chancen in den Texten**: eingebaut am 22.12.2026, greift erst ab Saison 2027. Den ersten Text nach Woche 4
+  und den ersten nach Woche 10 gegenlesen (siehe session-log-2026-12-22-playoff-chancen.md).
