@@ -1881,3 +1881,7 @@ Recap Woche 15: Playoff-Rennen und neue Titelmeldung
 ## 2026-12-22 – `92400b5` Merge pull request #4 from RadoSantar/claude/project-thread-upgkyx
 
 Seite auf Playoffs umstellen (Woche 16 und 17)
+
+## 2026-12-22 – `563376f` Merge pull request #5 from RadoSantar/claude/project-thread-fxgpke
+
+Playoff-Chancen in den Wochentexten (ab Saison 2027)
