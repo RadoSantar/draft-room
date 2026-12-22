@@ -1873,3 +1873,7 @@ H2H-Tiebreaker: ESPN-Regel für Dreier-Gleichstand
 ## 2026-12-18 – `0e7e6bd` Session-Log: Bedienung ist live
 
 ## 2026-12-18 – `9733deb` Navigation: Spielzug-Button live (NAV_STYLE play)
+
+## 2026-12-22 – `90c3485` Merge pull request #3 from RadoSantar/claude/project-thread-upgkyx
+
+Recap Woche 15: Playoff-Rennen und neue Titelmeldung
