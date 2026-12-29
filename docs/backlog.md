@@ -9,6 +9,8 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
   Aufklappen + Hinscrollen über `DraftRoomShared.openHashTarget()`).
 - [x] **Team/Design** als zwei kompakte Buttons nebeneinander, Beschriftung nur „Team“/„Design“.
 - [x] **Consolation Bracket**: Platzierungsspiele 5 vs. 6, 7 vs. 8, 9 vs. 10.
+  Seit 29.12.2026 zwei Runden: Woche 16 die Duelle, Woche 17 die Spiele um Platz 5/6, 7/8, 9/10
+  (siehe session-log-2026-12-29-turnierbaum.md).
 - [x] **Saison-Rückblick** nach Saisonende (`scripts/season-recap.mjs` → `data/season-recap.json`):
   startet im Dienstags-Sync, sobald das Finale entschieden ist; Kapitel mit Rekorden, Bank-Dramen,
   Transfermarkt, Chronik. Grosszügiges Limit (16k Tokens, gestreamt). Anzeige oben im Spielplan und
