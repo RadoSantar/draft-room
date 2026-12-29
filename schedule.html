@@ -365,6 +365,7 @@
     .is-solo .bk-final .bk-name{font-size:20px;}
     .is-solo .bk-team.is-tbd .bk-name{font-size:15px;}
     .is-solo .bk-tree .bk-score, .is-solo .bk-pairs .bk-score{grid-column:2;font-size:15px;}
+    .is-solo .bk-pairs .bk-tag{font-size:11px;}
     .is-solo .bk-seed{font-size:12px;}
     .is-solo .bk-from{font-size:11px;}
     .is-solo .bk-tree .bk-score:empty, .is-solo .bk-pairs .bk-score:empty{display:none;}
@@ -419,7 +420,7 @@
       <div class="details-content" id="bracketChampSection"></div>
     </details>
     <details class="bk-section fold-btn js-animatable" id="bracketThirdWrap" open>
-      <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Spiel um Platz 3</span><span class="sched-week-date">Platz 3 und 4 · Woche 17</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Spiel um Platz 3</span><span class="sched-week-date">Woche 17</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
       <div class="details-content" id="bracketThirdSection"></div>
     </details>
     <details class="bk-section fold-btn js-animatable" id="bracketConsWrap" open>
@@ -852,14 +853,14 @@
       setStandingsView(btn.dataset.view);
     });
 
-    /* Eine Teamzeile. "from" sagt, woher das Team kommt ("Sieger Duell 5/6"); ist das Spiel
-       entschieden, steht dort stattdessen die Endplatzierung. */
+    /* Eine Teamzeile. Der Platzhalter ("Sieger Duell 5/6") steht nur, solange das Team offen ist;
+       ist das Spiel entschieden, steht die Endplatzierung unter dem Namen. */
     function bracketTeamHtml(m, side, opts){
       var team = m['team' + side], from = m['placeholder' + side];
       var decided = m.winner === 'A' || m.winner === 'B', won = m.winner === side;
       if(!team) return '<div class="bk-team is-tbd"><span class="bk-name">' + (from || 'offen') + '</span></div>';
       var sub = '';
-      if(opts.places) sub = decided ? 'Platz ' + opts.places[won ? 0 : 1] : (opts.showFrom ? from.replace('Duell ', '') : '');
+      if(opts.places) sub = decided ? 'Platz ' + opts.places[won ? 0 : 1] : '';
       return '<div class="bk-team' + (won ? ' is-winner' : '') + '">' +
         '<span class="bk-seed" title="Seed ' + team.seed + '">' + team.seed + '</span>' +
         '<span class="bk-name">' + team.name + (sub ? '<span class="bk-from">' + sub + '</span>' : '') + '</span>' +
@@ -882,7 +883,7 @@
     bracketFolds.forEach(function(d){ d.addEventListener('toggle', updateBracketSolo); });
     window.DraftRoomShared.initAnimatableDetails(bracketWrapEl);
 
-    /* "Spiel um Platz 5/6" statt nur "Platzierungsspiel" über den Partien im Spielplan */
+    /* "Duell um Platz 5/6" statt nur "Platzierungsspiel" über den Partien im Spielplan */
     var BRACKET_LABELS = {};
     function bracketLabelKey(wk, t1, t2){ return wk + '|' + [t1, t2].sort().join('|'); }
 
@@ -901,13 +902,13 @@
             bracketCardHtml(cb.semiB, { tag: 'Halbfinale B' }) + '<span class="bk-join is-bottom"></span>' +
           '</div>';
         document.getElementById('bracketThirdSection').innerHTML =
-          bracketCardHtml(cb.thirdPlace, { cls: 'bk-single', places: [3, 4], showFrom: true });
+          bracketCardHtml(cb.thirdPlace, { cls: 'bk-single', places: [3, 4] });
         /* Woche 17: Sieger 5/6 – Sieger 7/8 um Platz 5, Verlierer 5/6 – Sieger 9/10 um Platz 7,
            Verlierer 7/8 – Verlierer 9/10 um Platz 9 */
         document.getElementById('bracketConsSection').innerHTML = BRACKET_WEEKS_HTML +
           '<div class="bk-pairs">' + [['56', [5, 6]], ['78', [7, 8]], ['910', [9, 10]]].map(function(p){
-            return bracketCardHtml(ob['duel' + p[0]], { tag: 'Duell ' + p[1].join('/') }) +
-              bracketCardHtml(ob['place' + p[0]], { tag: 'Um Platz ' + p[1].join('/'), places: p[1], showFrom: true });
+            return bracketCardHtml(ob['duel' + p[0]], { tag: 'Duell um Platz ' + p[1].join('/') }) +
+              bracketCardHtml(ob['place' + p[0]], { tag: 'Duell um Platz ' + p[1].join('/'), places: p[1] });
           }).join('') + '</div>';
         Object.keys(ob).forEach(function(k){
           var m = ob[k];

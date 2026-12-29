@@ -598,12 +598,12 @@ export function buildPlayoffBracket(standings, confStandings, scoreboard) {
 
   // Consolation, zwei Runden (vom Nutzer bestätigt, 29.12.2026, entspricht den ESPN-Paarungen):
   // Woche 16 die Duelle 5/6, 7/8 und 9/10, daraus in Woche 17 die Spiele um die Endplatzierung.
-  const duel56 = seedMatch(16, 'Duell 5/6', 5, 6);
-  const duel78 = seedMatch(16, 'Duell 7/8', 7, 8);
-  const duel910 = seedMatch(16, 'Duell 9/10', 9, 10);
-  const place56 = derivedMatch(17, 'Spiel um Platz 5/6', 'Sieger Duell 5/6', duel56, 'winner', 'Sieger Duell 7/8', duel78, 'winner');
-  const place78 = derivedMatch(17, 'Spiel um Platz 7/8', 'Verlierer Duell 5/6', duel56, 'loser', 'Sieger Duell 9/10', duel910, 'winner');
-  const place910 = derivedMatch(17, 'Spiel um Platz 9/10', 'Verlierer Duell 7/8', duel78, 'loser', 'Verlierer Duell 9/10', duel910, 'loser');
+  const duel56 = seedMatch(16, 'Duell um Platz 5/6', 5, 6);
+  const duel78 = seedMatch(16, 'Duell um Platz 7/8', 7, 8);
+  const duel910 = seedMatch(16, 'Duell um Platz 9/10', 9, 10);
+  const place56 = derivedMatch(17, 'Duell um Platz 5/6', 'Sieger Duell 5/6', duel56, 'winner', 'Sieger Duell 7/8', duel78, 'winner');
+  const place78 = derivedMatch(17, 'Duell um Platz 7/8', 'Verlierer Duell 5/6', duel56, 'loser', 'Sieger Duell 9/10', duel910, 'winner');
+  const place910 = derivedMatch(17, 'Duell um Platz 9/10', 'Verlierer Duell 7/8', duel78, 'loser', 'Verlierer Duell 9/10', duel910, 'loser');
 
   const qualTag = (team) => {
     const cs = confStandings[team.id];
