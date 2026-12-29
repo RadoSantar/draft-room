@@ -13,6 +13,8 @@ Consolation Bracket fehlte im Reiter "Playoffs". Abgeschlossene Wochen sollen wi
 - `schedule.html`: drei Abschnitte, Turnierbaum mit Verbindungslinien, nach dem Spiel steht der Platz beim Team.
   Über den Partien im Spielplan steht das konkrete Spiel ("Spiel um Platz 5/6") statt "Platzierungsspiel".
   Abgeschlossene Wochen: ganzer Kopf ist ein Button mit Pfeil, offen dunkel eingefärbt.
+- Die drei Playoff-Abschnitte sind mit denselben Buttons einklappbar (`.fold-btn`), anfangs alle offen. Ist genau einer
+  offen, stellt `updateBracketSolo()` ihn über die Klasse `is-solo` deutlich grösser dar.
 - `index.html` (Regeln & Guide): Beispiel zeigte noch 5–10, 6–9, 7–8, jetzt das echte Format.
 
 Geprüft mit Playwright bei 320, 360, 412 und 1000 px, mit den Ständen vor Woche 16, heute und nach Woche 17.
