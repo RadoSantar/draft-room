@@ -1901,3 +1901,7 @@ Playoffs als Turnierbaum, Consolation Bracket mit Woche 17
 ## 2026-12-29 – `ff7f40a` Merge pull request #10 from RadoSantar/claude/project-thread-33u4x9
 
 Bracket-Beschriftungen vereinheitlichen
+
+## 2026-12-29 – `a61c02e` Merge pull request #6 from RadoSantar/claude/project-thread-ifsrnv
+
+Hinweis unter der Tabelle auf den Stand kürzen
