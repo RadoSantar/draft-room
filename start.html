@@ -166,10 +166,17 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
   .ck-tag{font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--ink-soft);white-space:nowrap;}
   .ck-rec{font-family:'IBM Plex Mono', monospace;font-size:13px;color:var(--turf);white-space:nowrap;}
   .ck-chase .ck-name{color:var(--ink-soft);}
-  .ck-game{padding:6px 0;border-top:1px solid var(--card-border);}
+  .ck-game{padding:8px 0;border-top:1px solid var(--card-border);}
   .ck-game:first-of-type{border-top:none;}
   .ck-game-label{font-family:'IBM Plex Mono', monospace;font-size:10.5px;color:var(--hash);text-transform:uppercase;letter-spacing:.05em;}
-  .ck-game-line{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;}
+  /* Feste Spalten: beide Namensspalten gleich breit, "vs" dazwischen – steht so in jeder Zeile
+     an derselben Stelle, egal wie lang die Teamnamen sind. */
+  .ck-game-line{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:0 12px;align-items:baseline;font-size:14.5px;line-height:1.35;margin-top:2px;}
+  .ck-side{min-width:0;overflow-wrap:break-word;}
+  .ck-side.is-tbd{color:var(--ink-soft);}
+  .ck-vs{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--hash);text-align:center;}
+  .ck-score{display:block;font-family:'IBM Plex Mono', monospace;font-size:12.5px;font-weight:400;}
+  .ck-game-line .win .ck-score{font-weight:600;}
   .ck-game-line .win{font-weight:700;color:var(--turf);}
   .ck-link{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--turf);border-bottom:2px solid var(--amber);display:inline-block;margin-top:8px;}
   .start-grid{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
@@ -468,12 +475,15 @@ try { sessionStorage.setItem('draftroom-entered', '1'); } catch(e) {}
   var tableData = null;
   function bracketLine(g){
     if(!g) return '';
-    var a = g.teamA ? g.teamA.name : (g.placeholderA || 'offen');
-    var b = g.teamB ? g.teamB.name : (g.placeholderB || 'offen');
     var hasScore = g.scoreA != null && g.scoreB != null;
-    function side(name, score, won){ return '<span class="' + (won ? 'win' : '') + '">' + esc(name) + (hasScore ? ' ' + score.toFixed(1) : '') + '</span>'; }
+    function side(t, placeholder, score, won){
+      /* "Verlierer Halbfinale A" passt auf dem Handy nicht in die Spalte, darum kurz "Verlierer A" */
+      var name = t ? t.name : (placeholder || 'offen').replace('Halbfinale ', '');
+      return '<span class="ck-side' + (t ? '' : ' is-tbd') + (won ? ' win' : '') + '">' + esc(name) +
+        (hasScore ? '<span class="ck-score">' + score.toFixed(1) + '</span>' : '') + '</span>';
+    }
     return '<div class="ck-game"><div class="ck-game-label">' + esc(g.label) + '</div><div class="ck-game-line">' +
-      side(a, g.scoreA, g.winner === 'A') + '<span>vs</span>' + side(b, g.scoreB, g.winner === 'B') + '</div></div>';
+      side(g.teamA, g.placeholderA, g.scoreA, g.winner === 'A') + '<span class="ck-vs">vs</span>' + side(g.teamB, g.placeholderB, g.scoreB, g.winner === 'B') + '</div></div>';
   }
   function renderTable(){
     var el = document.getElementById('cockpitTable');
