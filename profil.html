@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profil – Fantasy Playbook</title>
+<meta name="description" content="Dein Team, dein Design und alle Einstellungen fürs Fantasy Playbook.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 34'%3E%3Cellipse cx='12' cy='17' rx='8.5' ry='16' fill='%237A4A2B' stroke='%234E2E19' stroke-width='1'/%3E%3Cline x1='12' y1='7' x2='12' y2='27' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='12' x2='15' y2='12' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='17' x2='15' y2='17' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='22' x2='15' y2='22' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4638">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20261229a">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js"></script>
+<script src="shared.js?v=20261229a"></script>
+<script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.65;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--turf);
+    text-wrap:balance;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+
+  header.topbar{
+    background:var(--turf);
+    color:var(--chalk);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:3px solid var(--amber);
+  }
+  .title-group{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
+
+  main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
+  h1{font-size:clamp(38px,7vw,56px);margin-bottom:6px;}
+  p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
+  h2.section-head{font-size:20px;margin:28px 0 10px;}
+
+  /* Jede Einstellung: Name links, Auswahl rechts in einer festen Spalte, Erklärung darunter.
+     So stehen alle Auswahlfelder gleich breit genau untereinander. */
+  .set-card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:0 16px;}
+  .set-row{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:6px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--card-border);}
+  .set-row:first-child{border-top:none;}
+  .set-label{font-size:16px;font-weight:700;color:var(--turf);line-height:1.3;}
+  .set-desc{grid-column:1 / -1;font-size:13px;line-height:1.45;color:var(--ink-soft);}
+  .set-control{
+    display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;
+    background:var(--chalk);border:1px solid var(--card-border);border-radius:10px;padding:0 10px;
+  }
+  .set-control:focus-within{border-color:var(--amber);outline:2px solid var(--amber);outline-offset:1px;}
+  .set-control select{
+    flex:1;min-width:0;width:100%;height:42px;border:none;background:none;outline:none;cursor:pointer;
+    font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);text-overflow:ellipsis;
+  }
+  .set-control select option{color:#1a1a1a;background:#fff;}
+  .set-status{font-size:11px;color:var(--ink-soft);min-height:18px;margin-top:8px;}
+  @media (max-width:640px){
+    header.topbar{padding:12px 16px;}
+    main{padding:24px 16px 80px;}
+    .set-row{grid-template-columns:minmax(100px,1fr) minmax(0,210px);}
+  }
+  @media (max-width:359px){ .set-row{grid-template-columns:minmax(0,1fr);} }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="title-group" href="start.html">
+    <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
+    <span class="title">Fantasy Playbook</span>
+  </a>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-current="page" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
+</header>
+
+<main>
+  <h1>Profil</h1>
+  <p class="copy">Dein Team, dein Design und wie sich die Seite für dich verhält.</p>
+
+  <h2 class="section-head">Team &amp; Design</h2>
+  <div class="set-card">
+    <div class="set-row">
+      <label class="set-label" for="syncTeamSelect">Mein Team</label>
+      <div class="set-control"><select id="syncTeamSelect" aria-describedby="descTeam"></select></div>
+      <p class="set-desc" id="descTeam">Gilt überall: Duell der Woche, Kader, Spielplan und Schlagzeilen.</p>
+    </div>
+    <div class="set-row">
+      <label class="set-label" for="themeSelect">Design</label>
+      <div class="set-control">
+        <svg class="theme-preview-ball" id="themePreviewBall" viewBox="0 0 24 34" width="20" height="28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="12" cy="17" rx="8.5" ry="16" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/><line x1="12" y1="7" x2="12" y2="27" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="12" x2="15" y2="12" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="17" x2="15" y2="17" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="22" x2="15" y2="22" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <img class="theme-preview-logo is-hidden" id="themePreviewLogo" src="" alt="">
+        <select id="themeSelect" aria-describedby="descTheme"></select>
+      </div>
+      <p class="set-desc" id="descTheme">Farben und Logo deines NFL-Teams. Wird mit deinem Fantasy-Team gespeichert und gilt auf allen Geräten.</p>
+    </div>
+  </div>
+  <p class="set-status mono" id="syncStatus" role="status"></p>
+
+  <h2 class="section-head">Ansicht</h2>
+  <div class="set-card">
+    <div class="set-row">
+      <label class="set-label" for="startPageSelect">Startansicht</label>
+      <div class="set-control"><select id="startPageSelect" aria-describedby="descStart"></select></div>
+      <p class="set-desc" id="descStart">Diese Seite erscheint, wenn du das Fantasy Playbook öffnest. Gilt nur auf diesem Gerät.</p>
+    </div>
+    <div class="set-row">
+      <label class="set-label" for="valueModeSelect">Bewertung</label>
+      <div class="set-control"><select id="valueModeSelect" aria-describedby="descValue">
+        <option value="live">Punkteschnitt</option>
+        <option value="proj">Projektion</option>
+      </select></div>
+      <p class="set-desc" id="descValue">Womit «Mein Team» Aufstellung, Team-Analyse und Trade-Ideen berechnet: echte Punkte dieser Saison oder die Saison-Projektion. Gilt nur auf diesem Gerät.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  var shared = window.DraftRoomShared;
+  shared.initHeaderNav();
+
+  var teamSelect = document.getElementById('syncTeamSelect');
+  var themeSelect = document.getElementById('themeSelect');
+  var themePicker = shared.initThemePicker({
+    select: themeSelect,
+    headerLogo: document.getElementById('headerLogo'),
+    previewBall: document.getElementById('themePreviewBall'),
+    previewLogo: document.getElementById('themePreviewLogo')
+  });
+  var sync = shared.initSyncBar({
+    nameInput: teamSelect,
+    statusEl: document.getElementById('syncStatus'),
+    onPull: function(row){
+      if(row.theme !== undefined && row.theme !== null) themePicker.applyTheme(row.theme);
+    }
+  });
+  shared.renderHeaderProfile();
+  teamSelect.addEventListener('change', shared.renderHeaderProfile);
+  themeSelect.addEventListener('change', function(){ if(sync) sync.push({ theme: themeSelect.value }); });
+
+  var startSelect = document.getElementById('startPageSelect');
+  shared.START_PAGES.forEach(function(p){ startSelect.appendChild(new Option(p.label, p.href)); });
+  startSelect.value = shared.getStartPage();
+  if(startSelect.selectedIndex < 0) startSelect.value = '';
+  startSelect.addEventListener('change', function(){ shared.setStartPage(startSelect.value); });
+
+  var valueSelect = document.getElementById('valueModeSelect');
+  valueSelect.value = shared.getValueMode();
+  valueSelect.addEventListener('change', function(){ shared.setValueMode(valueSelect.value); });
+})();
+</script>
+
+</body>
+</html>
