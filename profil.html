@@ -17,7 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css?v=20261229a">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="sync.js"></script>
+<script src="sync.js?v=20261229c"></script>
+<script src="push.js?v=20261229c"></script>
 <script src="shared.js?v=20261229a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
@@ -120,6 +121,21 @@
   </div>
   <p class="set-status mono" id="syncStatus" role="status"></p>
 
+  <h2 class="section-head">Benachrichtigungen</h2>
+  <div class="set-card">
+    <div class="set-row">
+      <label class="set-label" for="pushRecap">Neue Recaps</label>
+      <div class="set-control"><select id="pushRecap" data-push-topic="recap" aria-describedby="descPushRecap"><option value="">Aus</option><option value="1">Ein</option></select></div>
+      <p class="set-desc" id="descPushRecap">Meldung aufs Handy, sobald der Wochen-Recap da ist, mit dem Ergebnis deines Teams. Nach dem Finale auch zum Saison-Rückblick.</p>
+    </div>
+    <div class="set-row">
+      <label class="set-label" for="pushTrade">Trades</label>
+      <div class="set-control"><select id="pushTrade" data-push-topic="trade" aria-describedby="descPushTrade"><option value="">Aus</option><option value="1">Ein</option></select></div>
+      <p class="set-desc" id="descPushTrade">Meldung bei jedem neuen Trade in der Liga, meist innerhalb eines Tages.</p>
+    </div>
+  </div>
+  <p class="set-status mono" id="pushStatus" role="status">Gilt nur auf diesem Gerät.</p>
+
   <h2 class="section-head">Ansicht</h2>
   <div class="set-card">
     <div class="set-row">
@@ -161,6 +177,41 @@
   shared.renderHeaderProfile();
   teamSelect.addEventListener('change', shared.renderHeaderProfile);
   themeSelect.addEventListener('change', function(){ if(sync) sync.push({ theme: themeSelect.value }); });
+
+  /* Benachrichtigungen: jede Zeile ist ein Thema aus push.js */
+  var push = window.DraftRoomPush;
+  var pushSelects = Array.prototype.slice.call(document.querySelectorAll('[data-push-topic]'));
+  var pushStatus = document.getElementById('pushStatus');
+  var PUSH_HINTS = {
+    ok: 'Gilt nur auf diesem Gerät.',
+    denied: 'Benachrichtigungen sind für diese Seite gesperrt. Erlaube sie in den Website-Einstellungen deines Browsers und lade die Seite neu.',
+    'ios-install': 'Auf dem iPhone zuerst über «Teilen» und «Zum Home-Bildschirm» als App hinzufügen, dann hier einschalten.',
+    unsupported: 'Dieser Browser unterstützt keine Benachrichtigungen.'
+  };
+  function showPush(text){
+    var on = push.getTopics(), state = push.status();
+    pushSelects.forEach(function(s){
+      s.value = on.indexOf(s.dataset.pushTopic) >= 0 ? '1' : '';
+      s.disabled = state !== 'ok';
+    });
+    pushStatus.textContent = text || PUSH_HINTS[state];
+  }
+  pushSelects.forEach(function(s){
+    s.addEventListener('change', function(){
+      var topics = pushSelects.filter(function(x){ return x.value; }).map(function(x){ return x.dataset.pushTopic; });
+      pushSelects.forEach(function(x){ x.disabled = true; });
+      pushStatus.textContent = 'Speichere…';
+      push.setTopics(topics).then(function(){ showPush('Gespeichert. ' + PUSH_HINTS.ok); }).catch(function(e){
+        showPush(push.status() === 'denied' ? '' : e.message === 'not-granted'
+          ? 'Ohne deine Erlaubnis geht es nicht. Schalte nochmals ein und tippe auf «Zulassen».'
+          : 'Das hat nicht geklappt. Versuch es später nochmals.');
+      });
+    });
+  });
+  showPush();
+  function refreshPush(){ push.refresh().catch(function(){}); }
+  teamSelect.addEventListener('change', refreshPush);
+  refreshPush();
 
   var startSelect = document.getElementById('startPageSelect');
   shared.START_PAGES.forEach(function(p){ startSelect.appendChild(new Option(p.label, p.href)); });

@@ -1,0 +1,33 @@
+name: Benachrichtigung testen
+
+# Schickt eine Testmeldung an die Geräte EINES Teams, nie an die ganze Liga. Nur von Hand startbar.
+on:
+  workflow_dispatch:
+    inputs:
+      team:
+        description: Team, dessen Geräte die Testmeldung bekommen
+        type: choice
+        required: true
+        options: [Apukalypse Now, Buhaaner, Hopp Schwiiz, Queen of Chaos, Run CMC, Saints of Anarchy, Sherlock Mahomes, TM06, Tackleberry Finn, Zurich City Ravens]
+      site:
+        description: Angemeldet auf der Live-Seite oder auf der Testseite
+        type: choice
+        default: live
+        options: [live, test]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - env:
+          PUSH_PRIVATE_KEY: ${{ secrets.PUSH_PRIVATE_KEY }}
+          TEAM: ${{ inputs.team }}
+          SITE: ${{ inputs.site }}
+        run: node scripts/send-push.mjs --test "$TEAM" "$SITE"
