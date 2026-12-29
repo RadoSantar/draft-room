@@ -173,13 +173,29 @@
   .sched-week-meta{display:flex;align-items:baseline;gap:8px;}
   .sched-week-date{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--ink-soft);}
   .sched-week-type{font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--hash);text-transform:uppercase;letter-spacing:.05em;}
-  details.sched-week-collapsed{margin-bottom:16px;}
-  details.sched-week-collapsed > summary{cursor:pointer;list-style:none;}
-  details.sched-week-collapsed > summary::-webkit-details-marker{display:none;}
-  details.sched-week-collapsed > summary:hover .sched-week-num{opacity:.85;}
-  .sched-week-arrow{font-size:13px;color:var(--amber);margin-left:2px;transition:transform .15s ease;flex:0 0 auto;}
-  details.sched-week-collapsed[open] .sched-week-arrow{transform:rotate(90deg);}
-  details.sched-week-collapsed:not([open]) .sched-week-head{margin-bottom:0;}
+  /* Abgeschlossene Wochen und Playoff-Abschnitte: der ganze Kopf ist ein Button. Rahmen und Farbe sitzen auf dem summary
+     und nicht auf dem details, weil die Aufklapp-Animation in shared.js mit dessen Höhe rechnet. */
+  details.fold-btn{margin-bottom:10px;}
+  details.fold-btn[open]{margin-bottom:20px;}
+  details.fold-btn > summary{
+    cursor:pointer;list-style:none;min-height:56px;display:flex;align-items:center;padding:8px 12px 8px 14px;
+    background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;
+    -webkit-tap-highlight-color:transparent;transition:background-color .15s ease,border-color .15s ease;
+  }
+  details.fold-btn > summary::-webkit-details-marker{display:none;}
+  details.fold-btn > summary:hover{border-color:var(--amber);}
+  details.fold-btn > summary:focus-visible{outline:2px solid var(--amber);outline-offset:-4px;}
+  details.fold-btn > summary:active{border-bottom-width:1px;padding-top:10px;}
+  details.fold-btn .sched-week-head{flex:1;min-width:0;flex-wrap:nowrap;align-items:center;margin:0;}
+  details.fold-btn .sched-week-meta{flex:0 0 auto;flex-direction:column;gap:0;line-height:1.35;white-space:nowrap;}
+  details.fold-btn .sched-week-type{text-align:right;flex:1 1 0;min-width:0;line-height:1.3;color:var(--ink-soft);}
+  .sched-week-arrow{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--turf);display:flex;align-items:center;justify-content:center;}
+  .sched-week-arrow::before{content:'';width:8px;height:8px;border:solid var(--amber);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s ease;}
+  details.fold-btn[open] > summary{background:var(--turf);border-color:var(--turf);}
+  details.fold-btn[open] > summary .sched-week-num, details.fold-btn[open] > summary .sched-week-date, details.fold-btn[open] > summary .sched-week-type{color:var(--chalk);}
+  details.fold-btn[open] .sched-week-arrow{background:var(--amber);}
+  details.fold-btn[open] .sched-week-arrow::before{border-color:var(--turf);transform:translateY(2px) rotate(225deg);}
+  details.fold-btn > .details-content{padding-top:10px;}
 
   .sched-games{background:var(--turf);border-radius:10px;overflow:hidden;color:var(--chalk);}
   .sched-game-wrap{border-bottom:1px solid rgba(255,255,255,0.08);}
@@ -283,58 +299,75 @@
   .note-text a{color:var(--turf);text-decoration:underline;text-decoration-color:var(--hash);text-decoration-thickness:1px;text-underline-offset:2px;}
   .note-text a:hover{text-decoration-color:var(--amber);}
 
-  /* Playoff / consolation bracket - Runden nebeneinander, ein Kärtchen pro Match, im selben
-     dunklen Turf-Look wie Standings/Spielplan-Zeilen (.sched-game/.standings-row). */
-  .bracket-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0 22px;}
-  .bracket-col{display:flex;flex-direction:column;height:100%;}
-  .bracket-col-label{font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--hash);letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px;}
-  .bracket-col-cards{display:flex;flex-direction:column;justify-content:center;flex:1;}
-  .bracket-card{background:var(--turf);border-radius:8px;overflow:hidden;margin-bottom:10px;}
-  .bracket-card:last-child{margin-bottom:0;}
-  .bracket-team-row{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    padding:9px 12px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    border-bottom:1px solid rgba(255,255,255,0.08);
+  /* Playoff-Ansicht: Turnierbaum (Halbfinals -> Finale), Spiel um Platz 3 und Consolation Bracket.
+     Links immer Woche 16, rechts Woche 17. Alle Teamzeilen sind gleich hoch, damit nichts verrutscht. */
+  #standingsBracketWrap{margin-top:14px;}
+  .bk-weeks, .bk-tree, .bk-pairs{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);}
+  .bk-weeks{font-family:'IBM Plex Mono', monospace;font-size:10.5px;color:var(--ink-soft);margin-bottom:4px;}
+  .bk-weeks span:last-child{grid-column:3;}
+  .bk-tree{grid-template-rows:1fr 1fr;}
+  .bk-tree .bk-card{align-self:center;margin:5px 0;}
+  .bk-tree .bk-final{grid-column:3;grid-row:1 / 3;}
+  .bk-join{grid-column:2;position:relative;}
+  .bk-join::before{content:'';position:absolute;left:0;width:50%;border-right:2px solid var(--amber);}
+  .bk-join.is-top::before{top:50%;bottom:0;border-top:2px solid var(--amber);border-top-right-radius:6px;}
+  .bk-join.is-bottom::before{top:0;bottom:50%;border-bottom:2px solid var(--amber);border-bottom-right-radius:6px;}
+  .bk-join.is-top::after{content:'';position:absolute;left:50%;right:0;bottom:-1px;border-top:2px solid var(--amber);}
+  .bk-pairs{row-gap:10px;}
+  .bk-pairs .bk-card:nth-child(even){grid-column:3;}
+  .bk-card{background:var(--turf);color:var(--chalk);border-radius:8px;overflow:hidden;min-width:0;}
+  .bk-card.bk-final{border:2px solid var(--amber);box-shadow:0 4px 14px rgba(233,167,59,0.25);}
+  .bk-tag{font-family:'IBM Plex Mono', monospace;font-size:10px;font-weight:600;letter-spacing:.02em;line-height:1.3;padding:5px 9px 0;opacity:.8;}
+  .bk-final .bk-tag{background:var(--amber);color:var(--turf);padding:4px 9px;opacity:1;}
+  .bk-team{display:grid;grid-template-columns:17px minmax(0,1fr) auto;align-items:center;gap:5px;height:38px;padding:0 9px;}
+  .bk-pairs .bk-team, .bk-single .bk-team, .bk-final .bk-team{height:46px;}
+  .bk-team + .bk-team{border-top:1px solid rgba(255,255,255,0.12);}
+  .bk-seed{font-family:'IBM Plex Mono', monospace;font-size:11px;text-align:right;opacity:.7;}
+  .bk-name{font-size:14px;line-height:1.15;min-width:0;}
+  .bk-from{display:block;font-family:'IBM Plex Mono', monospace;font-size:9.5px;line-height:1.2;opacity:.75;}
+  .bk-score{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;}
+  .bk-team.is-winner .bk-name{font-weight:700;color:var(--amber);}
+  .bk-team.is-winner .bk-from{font-weight:500;color:var(--chalk);}
+  .bk-team.is-winner .bk-score{color:var(--amber);}
+  .bk-team.is-tbd .bk-name{grid-column:1 / -1;font-style:italic;font-size:13px;opacity:.8;}
+  .bk-single{max-width:calc(50% - 12px);}
+  @media (max-width:480px){
+    .bk-weeks, .bk-tree, .bk-pairs{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);}
+    .bk-team{padding:0 7px;gap:4px;grid-template-columns:14px minmax(0,1fr) auto;}
+    .bk-tag{padding-left:7px;padding-right:7px;}
+    .bk-name{font-size:12.5px;}
+    .bk-score{font-size:11px;}
+    .bk-single{max-width:none;}
   }
-  .bracket-team-row:last-child{border-bottom:none;}
-  .bracket-team-row .seed{flex:0 0 auto;display:inline-block;min-width:22px;box-sizing:border-box;text-align:center;font-size:10px;color:var(--turf);background:var(--amber);border-radius:4px;padding:1px 5px;}
-  .bracket-team-row .name{flex:1;font-family:'Source Serif 4', serif;font-size:14px;color:var(--chalk);min-width:0;}
-  .bracket-team-row .score{flex:0 0 auto;color:var(--amber);font-weight:600;font-size:12px;}
-  .bracket-team-row.is-winner .name{font-weight:600;}
-  .bracket-team-row.is-tbd{color:var(--chalk);font-style:italic;opacity:.75;}
-  .bracket-team-row.is-tbd .name{color:inherit;font-family:'IBM Plex Mono', monospace;font-size:12px;}
-  .bracket-card.is-final{
-    border:2px solid var(--amber);
-    box-shadow:0 4px 14px rgba(233,167,59,0.25);
-  }
-  .bracket-final-tag{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
-    font-weight:600;
-    letter-spacing:.06em;
-    text-transform:uppercase;
-    color:var(--turf);
-    background:var(--amber);
-    padding:5px 12px;
-    text-align:center;
-  }
-  .bracket-card.is-final .bracket-team-row .name{font-size:15.5px;}
-  .bracket-card.is-final .bracket-team-row{padding:11px 12px;}
-  .bracket-card-tag{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:9.5px;
-    font-weight:600;
-    letter-spacing:.05em;
-    text-transform:uppercase;
-    color:var(--hash);
-    padding:7px 12px 0;
-  }
-  @media (max-width:720px){
-    .bracket-cols{grid-template-columns:1fr;}
+  /* Ist nur ein Abschnitt offen, bekommt er die grosse Darstellung (Klasse is-solo per JS). */
+  .is-solo .bk-weeks{font-size:13px;margin-bottom:8px;}
+  .is-solo .bk-tag{font-size:13px;padding-top:9px;padding-bottom:3px;}
+  .is-solo .bk-final .bk-tag{font-size:14px;padding-top:8px;padding-bottom:8px;}
+  .is-solo .bk-team, .is-solo .bk-pairs .bk-team{height:72px;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;}
+  .is-solo .bk-final .bk-team, .is-solo .bk-single .bk-team{height:88px;}
+  .is-solo .bk-seed{font-size:14px;}
+  .is-solo .bk-name{font-size:20px;}
+  .is-solo .bk-final .bk-name, .is-solo .bk-single .bk-name{font-size:24px;}
+  .is-solo .bk-team.is-tbd .bk-name{font-size:17px;}
+  .is-solo .bk-from{font-size:12px;margin-top:2px;}
+  .is-solo .bk-score{font-size:18px;}
+  .is-solo .bk-final .bk-score, .is-solo .bk-single .bk-score{font-size:22px;}
+  .is-solo .bk-tree .bk-card{margin:9px 0;}
+  .is-solo .bk-pairs{row-gap:18px;}
+  .is-solo .bk-single{max-width:none;}
+  .is-solo .bk-join::before{border-width:3px;}
+  .is-solo .bk-join.is-top::after{border-top-width:3px;}
+  @media (max-width:480px){
+    /* Schmal: Punkte unter den Namen, damit die Schrift wirklich grösser werden kann */
+    .is-solo .bk-tree .bk-team, .is-solo .bk-pairs .bk-team{height:82px;grid-template-columns:18px minmax(0,1fr);gap:0 6px;align-content:center;}
+    .is-solo .bk-final .bk-team{height:96px;}
+    .is-solo .bk-tree .bk-name, .is-solo .bk-pairs .bk-name{font-size:17px;}
+    .is-solo .bk-final .bk-name{font-size:20px;}
+    .is-solo .bk-team.is-tbd .bk-name{font-size:15px;}
+    .is-solo .bk-tree .bk-score, .is-solo .bk-pairs .bk-score{grid-column:2;font-size:15px;}
+    .is-solo .bk-seed{font-size:12px;}
+    .is-solo .bk-from{font-size:11px;}
+    .is-solo .bk-tree .bk-score:empty, .is-solo .bk-pairs .bk-score:empty{display:none;}
   }
 
   @media (max-width:640px){
@@ -381,10 +414,18 @@
     <div class="standings-table" id="standingsTableAFC"></div>
   </div>
   <div id="standingsBracketWrap" style="display:none">
-    <div class="standings-div-label mono">Playoffs um den Titel (Platz 1–4)</div>
-    <div id="bracketChampSection"></div>
-    <div class="standings-div-label mono">Consolation Bracket (Platz 5–10)</div>
-    <div id="bracketConsSection"></div>
+    <details class="bk-section fold-btn js-animatable" id="bracketChampWrap" open>
+      <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Playoffs</span><span class="sched-week-date">Platz 1 und 2 · Woche 16–17</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="details-content" id="bracketChampSection"></div>
+    </details>
+    <details class="bk-section fold-btn js-animatable" id="bracketThirdWrap" open>
+      <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Spiel um Platz 3</span><span class="sched-week-date">Platz 3 und 4 · Woche 17</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="details-content" id="bracketThirdSection"></div>
+    </details>
+    <details class="bk-section fold-btn js-animatable" id="bracketConsWrap" open>
+      <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Consolation Bracket</span><span class="sched-week-date">Platz 5 bis 10 · Woche 16–17</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="details-content" id="bracketConsSection"></div>
+    </details>
   </div>
   <p class="note-text" id="standingsNote"></p>
 
@@ -540,7 +581,7 @@
       var recap = isFinal ? findRecap(wk, t1, t2) : null;
       var recapHtml = recap ? '<details class="game-recap js-animatable"' + (recap.key ? ' id="game-recap-' + recap.key + '"' : '') + '><summary>Recap lesen</summary><p class="details-content">' + recap.recap + '</p></details>' : '';
       return '<div class="sched-game-wrap"' + (recap ? ' data-hash-anchor' : '') + '>' +
-        (g[6] ? '<div class="sched-game-label mono">' + g[6] + '</div>' : '') +
+        (g[6] ? '<div class="sched-game-label mono">' + (BRACKET_LABELS[bracketLabelKey(wk, t1, t2)] || g[6]) + '</div>' : '') +
         '<div class="sched-game' + (isFinal ? ' is-final' : '') + '" data-t1="' + t1 + '" data-t2="' + t2 + '" data-kind="' + kind + '" data-double="' + (double ? '1' : '0') + '">' +
           '<span class="sched-team side-a' + (winA ? ' winner' : '') + '"><span class="name">' + t1 + '</span><span class="conf-badge ' + c1.toLowerCase() + '">' + c1 + '</span></span>' +
           vsOrScore +
@@ -604,7 +645,7 @@
     }
 
     function weekHeadHtml(wk, collapsible){
-      return '<div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Woche ' + wk.w + '</span><span class="sched-week-date">' + weekDateRange(wk.w) + '</span></span><span class="sched-week-type">' + weekTypeLabel(wk.ty) + '</span>' + (collapsible ? '<span class="sched-week-arrow">▸</span>' : '') + '</div>';
+      return '<div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Woche ' + wk.w + '</span><span class="sched-week-date">' + weekDateRange(wk.w) + '</span></span><span class="sched-week-type">' + weekTypeLabel(wk.ty) + '</span>' + (collapsible ? '<span class="sched-week-arrow" aria-hidden="true"></span>' : '') + '</div>';
     }
 
     function weekBodyHtml(wk){
@@ -654,7 +695,7 @@
       var ordered = current.concat(future).concat(past);
       var html = ordered.map(function(wk){
         if(wk.w < currentWeek){
-          return '<details class="sched-week sched-week-collapsed js-animatable" id="week-' + wk.w + '"><summary>' + weekHeadHtml(wk, true) + '</summary><div class="details-content">' + weekBodyHtml(wk) + '</div></details>';
+          return '<details class="sched-week fold-btn js-animatable" id="week-' + wk.w + '"><summary>' + weekHeadHtml(wk, true) + '</summary><div class="details-content">' + weekBodyHtml(wk) + '</div></details>';
         }
         return '<div class="sched-week" id="week-' + wk.w + '">' + weekHeadHtml(wk, false) + weekBodyHtml(wk) + '</div>';
       }).join('');
@@ -811,35 +852,39 @@
       setStandingsView(btn.dataset.view);
     });
 
-    function bracketTeamRowHtml(team, placeholder, score, isWinner){
-      if(team){
-        return '<div class="bracket-team-row' + (isWinner ? ' is-winner' : '') + '">' +
-          '<span class="seed">' + team.seed + '</span>' +
-          '<span class="name">' + team.name + '</span>' +
-          (score != null ? '<span class="score">' + score.toFixed(1) + '</span>' : '') +
-        '</div>';
-      }
-      return '<div class="bracket-team-row is-tbd"><span class="name">' + (placeholder || 'TBD') + '</span></div>';
-    }
-
-    function bracketCardHtml(m, isFinal, showLabel){
-      var decided = m.winner === 'A' || m.winner === 'B';
-      var rowA = bracketTeamRowHtml(m.teamA, m.placeholderA, decided ? m.scoreA : null, m.winner === 'A');
-      var rowB = bracketTeamRowHtml(m.teamB, m.placeholderB, decided ? m.scoreB : null, m.winner === 'B');
-      var tagHtml = isFinal
-        ? '<div class="bracket-final-tag">🏆 Fantasy Super Bowl</div>'
-        : (showLabel ? '<div class="bracket-card-tag">' + m.label + '</div>' : '');
-      return '<div class="bracket-card' + (isFinal ? ' is-final' : '') + '">' +
-        tagHtml + rowA + rowB +
+    /* Eine Teamzeile. "from" sagt, woher das Team kommt ("Sieger Duell 5/6"); ist das Spiel
+       entschieden, steht dort stattdessen die Endplatzierung. */
+    function bracketTeamHtml(m, side, opts){
+      var team = m['team' + side], from = m['placeholder' + side];
+      var decided = m.winner === 'A' || m.winner === 'B', won = m.winner === side;
+      if(!team) return '<div class="bk-team is-tbd"><span class="bk-name">' + (from || 'offen') + '</span></div>';
+      var sub = '';
+      if(opts.places) sub = decided ? 'Platz ' + opts.places[won ? 0 : 1] : (opts.showFrom ? from.replace('Duell ', '') : '');
+      return '<div class="bk-team' + (won ? ' is-winner' : '') + '">' +
+        '<span class="bk-seed" title="Seed ' + team.seed + '">' + team.seed + '</span>' +
+        '<span class="bk-name">' + team.name + (sub ? '<span class="bk-from">' + sub + '</span>' : '') + '</span>' +
+        '<span class="bk-score">' + (decided ? m['score' + side].toFixed(1) : '') + '</span>' +
       '</div>';
     }
-
-    function bracketColsHtml(round1Label, round1Cards, round2Label, round2Cards){
-      return '<div class="bracket-cols">' +
-        '<div class="bracket-col"><div class="bracket-col-label">' + round1Label + '</div><div class="bracket-col-cards">' + round1Cards.join('') + '</div></div>' +
-        '<div class="bracket-col"><div class="bracket-col-label">' + round2Label + '</div><div class="bracket-col-cards">' + round2Cards.join('') + '</div></div>' +
-      '</div>';
+    function bracketCardHtml(m, opts){
+      return '<div class="bk-card ' + (opts.cls || '') + '">' + (opts.tag ? '<div class="bk-tag">' + opts.tag + '</div>' : '') +
+        bracketTeamHtml(m, 'A', opts) + bracketTeamHtml(m, 'B', opts) + '</div>';
     }
+    var BRACKET_WEEKS_HTML = '<div class="bk-weeks"><span>Woche 16</span><span>Woche 17</span></div>';
+
+    /* Genau ein Abschnitt offen: gross darstellen. */
+    var bracketWrapEl = document.getElementById('standingsBracketWrap');
+    var bracketFolds = bracketWrapEl.querySelectorAll('details.bk-section');
+    function updateBracketSolo(){
+      var open = Array.prototype.filter.call(bracketFolds, function(d){ return d.open; });
+      bracketWrapEl.classList.toggle('is-solo', open.length === 1);
+    }
+    bracketFolds.forEach(function(d){ d.addEventListener('toggle', updateBracketSolo); });
+    window.DraftRoomShared.initAnimatableDetails(bracketWrapEl);
+
+    /* "Spiel um Platz 5/6" statt nur "Platzierungsspiel" über den Partien im Spielplan */
+    var BRACKET_LABELS = {};
+    function bracketLabelKey(wk, t1, t2){ return wk + '|' + [t1, t2].sort().join('|'); }
 
     function renderBracket(){
       fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
@@ -849,20 +894,30 @@
         var hash = (location.hash || '').slice(1);
         if(hash === 'playoffs') showPlayoffs(true);
         else if(!hash && wrap.throughWeek >= 15 && cb.semiA && cb.semiA.teamA) showPlayoffs(false);
-        document.getElementById('bracketChampSection').innerHTML = bracketColsHtml(
-          'Halbfinals · Woche 16',
-          [bracketCardHtml(cb.semiA, false, false), bracketCardHtml(cb.semiB, false, false)],
-          'Finale · Woche 17',
-          [bracketCardHtml(cb.final, true, false), bracketCardHtml(cb.thirdPlace, false, true)]
-        );
-        // Consolation: direkte Platzierungsspiele 5/6, 7/8, 9/10 (keine Vorrunde)
-        document.getElementById('bracketConsSection').innerHTML =
-          '<div class="bracket-col"><div class="bracket-col-label">Platzierungsspiele</div><div class="bracket-col-cards">' +
-            [ob.place56, ob.place78, ob.place910].map(function(m){ return bracketCardHtml(m, false, true); }).join('') +
-          '</div></div>';
+        document.getElementById('bracketChampSection').innerHTML = BRACKET_WEEKS_HTML +
+          '<div class="bk-tree">' +
+            bracketCardHtml(cb.semiA, { tag: 'Halbfinale A' }) + '<span class="bk-join is-top"></span>' +
+            bracketCardHtml(cb.final, { cls: 'bk-final', tag: '🏆 Super Bowl', places: [1, 2] }) +
+            bracketCardHtml(cb.semiB, { tag: 'Halbfinale B' }) + '<span class="bk-join is-bottom"></span>' +
+          '</div>';
+        document.getElementById('bracketThirdSection').innerHTML =
+          bracketCardHtml(cb.thirdPlace, { cls: 'bk-single', places: [3, 4], showFrom: true });
+        /* Woche 17: Sieger 5/6 – Sieger 7/8 um Platz 5, Verlierer 5/6 – Sieger 9/10 um Platz 7,
+           Verlierer 7/8 – Verlierer 9/10 um Platz 9 */
+        document.getElementById('bracketConsSection').innerHTML = BRACKET_WEEKS_HTML +
+          '<div class="bk-pairs">' + [['56', [5, 6]], ['78', [7, 8]], ['910', [9, 10]]].map(function(p){
+            return bracketCardHtml(ob['duel' + p[0]], { tag: 'Duell ' + p[1].join('/') }) +
+              bracketCardHtml(ob['place' + p[0]], { tag: 'Um Platz ' + p[1].join('/'), places: p[1], showFrom: true });
+          }).join('') + '</div>';
+        Object.keys(ob).forEach(function(k){
+          var m = ob[k];
+          if(m.teamA && m.teamB) BRACKET_LABELS[bracketLabelKey(m.week, m.teamA.name, m.teamB.name)] = m.label;
+        });
+        render();
       }).catch(function(){
         document.getElementById('bracketChampSection').innerHTML = '<p class="calc-status error">Bracket konnte nicht geladen werden.</p>';
-        document.getElementById('bracketConsSection').innerHTML = '';
+        document.getElementById('bracketThirdWrap').style.display = 'none';
+        document.getElementById('bracketConsWrap').style.display = 'none';
       });
     }
 
