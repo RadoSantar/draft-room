@@ -1889,3 +1889,7 @@ Playoff-Chancen in den Wochentexten (ab Saison 2027)
 ## 2026-12-29 – `c460818` Merge pull request #7 from RadoSantar/claude/project-thread-054r0a
 
 Playoff-Bracket sauber ausrichten
+
+## 2026-12-29 – `2006cd5` Merge pull request #8 from RadoSantar/claude/project-thread-cm0mj5
+
+Profil-Seite für Team, Design und Einstellungen
