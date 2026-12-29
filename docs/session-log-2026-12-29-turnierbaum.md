@@ -17,4 +17,7 @@ Consolation Bracket fehlte im Reiter "Playoffs". Abgeschlossene Wochen sollen wi
   offen, stellt `updateBracketSolo()` ihn über die Klasse `is-solo` deutlich grösser dar.
 - `index.html` (Regeln & Guide): Beispiel zeigte noch 5–10, 6–9, 7–8, jetzt das echte Format.
 
+Nachtrag nach Andis Rückmeldung: Woher ein Team kommt ("Verlierer Halbfinale A") steht nur noch als Platzhalter, solange
+das Team offen ist. Beide Runden der Consolation Bracket heissen einheitlich "Duell um Platz 5/6" usw.
+
 Geprüft mit Playwright bei 320, 360, 412 und 1000 px, mit den Ständen vor Woche 16, heute und nach Woche 17.
