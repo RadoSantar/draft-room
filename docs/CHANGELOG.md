@@ -1897,3 +1897,7 @@ Profil-Seite für Team, Design und Einstellungen
 ## 2026-12-29 – `f2bb224` Merge pull request #9 from RadoSantar/claude/project-thread-33u4x9
 
 Playoffs als Turnierbaum, Consolation Bracket mit Woche 17
+
+## 2026-12-29 – `ff7f40a` Merge pull request #10 from RadoSantar/claude/project-thread-33u4x9
+
+Bracket-Beschriftungen vereinheitlichen
