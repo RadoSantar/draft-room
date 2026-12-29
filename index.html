@@ -431,16 +431,17 @@
   .bracket-heading{font-family:'Anton', sans-serif;font-size:15px;letter-spacing:.02em;margin-bottom:10px;}
   .bracket-heading.champ{color:var(--amber);}
   .bracket-heading.cons{color:var(--hash);}
-  .bracket{display:grid;grid-template-columns:repeat(3, 1fr);gap:14px;}
+  .bracket{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:14px;}
   .bracket.single{grid-template-columns:1fr;max-width:340px;}
   .bracket-round-label{font-size:10px;color:var(--hash);letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px;}
-  .bracket-match{background:var(--card);border:1px solid var(--card-border);border-radius:6px;padding:8px 10px;font-size:12px;color:var(--ink-soft);margin-bottom:6px;}
+  .bracket-match{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:0 8px;align-items:baseline;background:var(--card);border:1px solid var(--card-border);border-radius:6px;padding:8px 10px;font-size:12px;color:var(--ink-soft);margin-bottom:6px;}
   .bracket-match:last-child{margin-bottom:0;}
-  .bracket-match .seed{display:inline-block;font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--chalk);background:var(--turf);border-radius:4px;padding:1px 5px;margin-right:5px;}
-  .bracket-match .vs{color:var(--hash);font-size:10px;margin:0 4px;text-transform:uppercase;}
-  .bracket-match .game-tag{display:block;font-family:'IBM Plex Mono', monospace;font-size:9px;color:var(--hash);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+  .bracket-match .seed{display:inline-block;font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--chalk);background:var(--turf);border-radius:4px;padding:1px 0;width:22px;flex:0 0 auto;text-align:center;}
+  .bracket-match .side{display:flex;align-items:baseline;gap:6px;min-width:0;}
+  .bracket-match .vs{color:var(--hash);font-size:10px;text-align:center;text-transform:uppercase;}
+  .bracket-match .game-tag{grid-column:1 / -1;font-family:'IBM Plex Mono', monospace;font-size:9px;color:var(--hash);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
   .bracket-match.bye{opacity:.6;font-style:italic;}
-  .bracket-match.final{border-left:4px solid var(--amber);color:var(--ink);font-weight:600;}
+  .bracket-match.final{border-left:4px solid var(--amber);padding-left:7px;color:var(--ink);font-weight:600;}
   .bracket.cons .bracket-match.final{border-left-color:var(--hash);}
   @media (max-width:720px){
     .bracket{grid-template-columns:1fr;}
@@ -1304,13 +1305,13 @@
           <div class="bracket">
             <div>
               <div class="bracket-round-label">Woche 16 · Halbfinale · 24.–28.12.2026</div>
-              <div class="bracket-match"><span class="seed">1</span>Saints of Anarchy <span class="vs">vs</span> <span class="seed">4</span>Sherlock Mahomes <span class="game-tag">Halbfinale A</span></div>
-              <div class="bracket-match"><span class="seed">2</span>Zurich City Ravens <span class="vs">vs</span> <span class="seed">3</span>Hopp Schwiiz <span class="game-tag">Halbfinale B</span></div>
+              <div class="bracket-match"><span class="game-tag">Halbfinale A</span><span class="side"><span class="seed">1</span><span>Saints of Anarchy</span></span><span class="vs">vs</span><span class="side"><span class="seed">4</span><span>Sherlock Mahomes</span></span></div>
+              <div class="bracket-match"><span class="game-tag">Halbfinale B</span><span class="side"><span class="seed">2</span><span>Zurich City Ravens</span></span><span class="vs">vs</span><span class="side"><span class="seed">3</span><span>Hopp Schwiiz</span></span></div>
             </div>
             <div>
               <div class="bracket-round-label">Woche 17 · Finale · 31.12.2026–04.01.2027</div>
-              <div class="bracket-match final"><span class="game-tag">Finale · Platz 1/2</span>Sieger Halbfinale A <span class="vs">vs</span> Sieger Halbfinale B</div>
-              <div class="bracket-match"><span class="game-tag">Spiel um Platz 3</span>Verlierer Halbfinale A <span class="vs">vs</span> Verlierer Halbfinale B</div>
+              <div class="bracket-match final"><span class="game-tag">Finale · Platz 1/2</span><span class="side">Sieger Halbfinale A</span><span class="vs">vs</span><span class="side">Sieger Halbfinale B</span></div>
+              <div class="bracket-match"><span class="game-tag">Spiel um Platz 3</span><span class="side">Verlierer Halbfinale A</span><span class="vs">vs</span><span class="side">Verlierer Halbfinale B</span></div>
             </div>
           </div>
         </div>
@@ -1319,15 +1320,15 @@
           <div class="bracket cons">
             <div>
               <div class="bracket-round-label">Woche 16 · Runde 1 · 24.–28.12.2026</div>
-              <div class="bracket-match"><span class="seed">5</span>Tackleberry Finn <span class="vs">vs</span> <span class="seed">10</span>Apukalypse Now <span class="game-tag">Spiel 1</span></div>
-              <div class="bracket-match"><span class="seed">6</span>Run CMC <span class="vs">vs</span> <span class="seed">9</span>Queen of Chaos <span class="game-tag">Spiel 2</span></div>
-              <div class="bracket-match"><span class="seed">7</span>TM06 <span class="vs">vs</span> <span class="seed">8</span>Buhaaner <span class="game-tag">Spiel 3</span></div>
+              <div class="bracket-match"><span class="game-tag">Spiel 1</span><span class="side"><span class="seed">5</span><span>Tackleberry Finn</span></span><span class="vs">vs</span><span class="side"><span class="seed">10</span><span>Apukalypse Now</span></span></div>
+              <div class="bracket-match"><span class="game-tag">Spiel 2</span><span class="side"><span class="seed">6</span><span>Run CMC</span></span><span class="vs">vs</span><span class="side"><span class="seed">9</span><span>Queen of Chaos</span></span></div>
+              <div class="bracket-match"><span class="game-tag">Spiel 3</span><span class="side"><span class="seed">7</span><span>TM06</span></span><span class="vs">vs</span><span class="side"><span class="seed">8</span><span>Buhaaner</span></span></div>
             </div>
             <div>
               <div class="bracket-round-label">Woche 17 · Platzierungsspiele (reseeded) · 31.12.2026–04.01.2027</div>
-              <div class="bracket-match final"><span class="game-tag">Platz 5/6</span>Sieger Spiel 1 <span class="vs">vs</span> Sieger Spiel 2</div>
-              <div class="bracket-match"><span class="game-tag">Platz 7/8</span>Sieger Spiel 3 <span class="vs">vs</span> Verlierer Spiel 3</div>
-              <div class="bracket-match"><span class="game-tag">Platz 9/10</span>Verlierer Spiel 2 <span class="vs">vs</span> Verlierer Spiel 1</div>
+              <div class="bracket-match final"><span class="game-tag">Platz 5/6</span><span class="side">Sieger Spiel 1</span><span class="vs">vs</span><span class="side">Sieger Spiel 2</span></div>
+              <div class="bracket-match"><span class="game-tag">Platz 7/8</span><span class="side">Sieger Spiel 3</span><span class="vs">vs</span><span class="side">Verlierer Spiel 3</span></div>
+              <div class="bracket-match"><span class="game-tag">Platz 9/10</span><span class="side">Verlierer Spiel 2</span><span class="vs">vs</span><span class="side">Verlierer Spiel 1</span></div>
             </div>
           </div>
         </div>
