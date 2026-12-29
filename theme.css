@@ -366,37 +366,23 @@
 }
 .theme-select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
 
-/* Sync-Team-Auswahl im Header (geräteübergreifende Einstellungen über Supabase) */
-.header-sync-wrap{display:flex;align-items:center;gap:8px;}
-.header-sync-select{
-  font-family:'IBM Plex Mono', monospace;
-  font-size:12px;
-  color:var(--chalk);
-  background:rgba(243,239,228,0.08);
-  border:1px solid rgba(243,239,228,0.3);
-  border-radius:20px;
-  padding:6px 12px;
-  cursor:pointer;
-  max-width:170px;
-}
-.header-sync-select:hover{border-color:var(--amber);}
-.header-sync-select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
-.header-sync-select:disabled{opacity:.5;cursor:default;}
-.header-sync-select option{color:#1a1a1a;}
-.header-sync-status{font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--chalk);opacity:.75;white-space:nowrap;}
-@media (max-width:640px){
-  .header-sync-select{max-width:none;flex:1 1 auto;}
-}
-
-/* Header: seit der Tab-Leiste kein Menü-Button mehr – Titel links, Teamwahl immer sichtbar rechts. */
+/* Header rechts: gewähltes Team, führt zum Profil (alle Einstellungen, profil.html) */
 .nav-toggle, header.topbar .tool-nav{display:none !important;}
+.header-profile{
+  display:flex;align-items:center;gap:7px;flex:0 1 auto;min-width:0;max-width:210px;min-height:36px;
+  font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--chalk);text-decoration:none;
+  background:rgba(243,239,228,0.08);border:1px solid rgba(243,239,228,0.3);border-radius:20px;padding:5px 12px 5px 9px;
+}
+.header-profile:hover,.header-profile[aria-current]{border-color:var(--amber);}
+.header-profile:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+.header-profile svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.header-profile-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 @media (max-width:640px){
-  header.topbar:has(.header-sync-wrap){flex-wrap:nowrap;}
-  header.topbar .header-sync-wrap{display:flex;flex:0 1 auto;min-width:0;}
-  header.topbar .header-sync-select{max-width:150px;flex:0 1 auto;min-width:0;}
-  header.topbar .header-sync-status{display:none;}
+  header.topbar:has(.header-profile){flex-wrap:nowrap;}
+  header.topbar:has(.row){flex-wrap:wrap;}
   header.topbar .title{font-size:18px;white-space:nowrap;}
 }
+@media (max-width:359px){ header.topbar .title-group .title{font-size:16px;} }
 
 /* Tab-Leiste unten (alle Seiten, alle Breiten) + "Mehr"-Blatt – aufgebaut in shared.js initHeaderNav() */
 body.has-app-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px));}
@@ -443,8 +429,6 @@ body.has-app-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px));}
 .app-sheet-link.is-active{border-color:var(--amber);box-shadow:inset 3px 0 0 var(--amber);}
 .app-sheet-title{display:block;font-family:'Anton', sans-serif;font-size:16px;letter-spacing:.03em;color:var(--turf);text-transform:uppercase;}
 .app-sheet-desc{display:block;font-family:'Source Serif 4', serif;font-size:13px;color:var(--ink-soft);margin-top:2px;}
-.app-sheet-label{font-family:'IBM Plex Mono', monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--hash);margin:14px 0 8px;}
-.app-sheet-theme{margin-bottom:0;}
 
 /* Duell-der-Woche-Karte (Startseite, Mein Team) – aus shared.js matchupHtml() */
 .mu-card{
@@ -585,11 +569,10 @@ body.has-play-nav .back-to-top{bottom:calc(88px + env(safe-area-inset-bottom, 0p
   border:1px dashed rgba(243,239,228,0.45);border-radius:16px;padding:6px 11px;
 }
 .play-chip.is-active{border-style:solid;border-color:var(--amber);color:var(--amber);}
-.play-theme{margin:0 20px 0 0;}
 @media (prefers-reduced-motion: no-preference){
   .play-backdrop{animation:pageFadeIn .2s ease;}
   .play-routes li{animation:playIn .28s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i) * 45ms);}
-  .play-minor, .play-theme{animation:playIn .28s ease both;animation-delay:240ms;}
+  .play-minor{animation:playIn .28s ease both;animation-delay:240ms;}
   @keyframes playIn{from{opacity:0;transform:translate(18px, 26px) scale(.9);}to{opacity:1;transform:none;}}
 }
 
@@ -600,7 +583,6 @@ header.topbar:has(.sb-wrap){flex-wrap:wrap;row-gap:10px;padding-bottom:0;}
 header.topbar:has(.row){flex-wrap:wrap;}
 header.topbar:has(.row) .sb-wrap{flex:0 0 auto;width:calc(100% + 48px);max-width:calc(100% + 48px);}
 @media (max-width:640px){ header.topbar:has(.row) .sb-wrap{width:calc(100% + 32px);max-width:calc(100% + 32px);} }
-header.topbar:has(.sb-wrap) .header-sync-select{max-width:132px;}
 header.topbar:has(.sb-wrap) .title-group{flex:0 1 auto;min-width:0;}
 @media (max-width:640px){ .sb-wrap{margin:0 -16px;} }
 .sb-board{
@@ -638,7 +620,4 @@ header.topbar:has(.sb-wrap) .title-group{flex:0 1 auto;min-width:0;}
 .sb-tab:hover, .sb-tab:focus-visible{opacity:1;}
 .sb-tab.is-active, .sb-tab.is-open{opacity:1;color:var(--amber);border-bottom-color:var(--amber);}
 .sb-sep{color:var(--amber);opacity:.5;font-size:10px;flex:0 0 auto;}
-.sb-design{padding:0 12px 10px;background:var(--turf-2);}
-.sb-design[hidden]{display:none;}
-.sb-design .theme-picker{margin:0;}
 body.has-board-nav .hash-target{scroll-margin-top:190px;}

@@ -10,7 +10,7 @@
 
   var ADP_URL = 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leaguedefaults/3?view=kona_player_info';
   var SLOT_IDS = { QB: 0, RB: 2, WR: 4, TE: 6, K: 17, DST: 16 };
-  /* Einzige Quelle für die 10 Liga-Teamnamen (Sync-Team-Auswahl im Header) – bewusst hier zentral
+  /* Einzige Quelle für die 10 Liga-Teamnamen (Teamwahl auf profil.html) – bewusst hier zentral
      gepflegt statt pro Seite dupliziert, siehe die "Queen of Chaos"/"Apukalypse Now"-Verwechslung. */
   var TEAM_NAMES = [
     'Apukalypse Now', 'Buhaaner', 'Hopp Schwiiz', 'Queen of Chaos', 'Run CMC',
@@ -110,19 +110,17 @@
     return { applyTheme: applyTheme };
   }
 
-  /* Verdrahtet das Team-Auswahlfeld (<select>, id="syncTeamSelect") im Header mit DraftRoomSync
-     (sync.js): lädt beim Auswählen des Teams den gespeicherten Stand, liefert eine push()-Funktion
-     für spätere Änderungen zurück. config: { nameInput, statusEl, onPull } – nameInput ist Pflicht
-     (wird automatisch mit TEAM_NAMES befüllt, falls noch leer), onPull(row) wird nach jedem
-     erfolgreichen Laden mit den Server-Daten aufgerufen. Gibt null zurück, wenn Sync nicht
-     konfiguriert ist (sync.js ohne Zugangsdaten) oder kein nameInput übergeben wurde. */
+  /* Lädt den gespeicherten Stand des gewählten Teams aus DraftRoomSync (sync.js) und liefert eine
+     push()-Funktion für spätere Änderungen zurück. config: { nameInput, statusEl, onPull }, alles
+     optional. nameInput ist das Team-Auswahlfeld (nur auf profil.html, wird mit TEAM_NAMES befüllt),
+     onPull(row) wird nach jedem erfolgreichen Laden mit den Server-Daten aufgerufen. Gibt null
+     zurück, wenn Sync nicht konfiguriert ist (sync.js ohne Zugangsdaten). */
   function initSyncBar(config){
     var sync = global.DraftRoomSync;
     var nameInput = config.nameInput;
     var statusEl = config.statusEl;
-    if(!nameInput) return null;
 
-    if(nameInput.tagName === 'SELECT' && !nameInput.options.length){
+    if(nameInput && nameInput.tagName === 'SELECT' && !nameInput.options.length){
       var placeholderOpt = document.createElement('option');
       placeholderOpt.value = '';
       placeholderOpt.textContent = config.placeholder || 'Team wählen…';
@@ -137,11 +135,12 @@
 
     function setStatus(text){ if(statusEl) statusEl.textContent = text || ''; }
 
-    nameInput.value = getMyTeam();
+    var myTeam = getMyTeam();
+    if(nameInput) nameInput.value = myTeam;
 
     /* Ohne Cloud-Sync bleibt die Teamwahl trotzdem nutzbar (nur lokal auf diesem Gerät). */
     if(!sync || !sync.isConfigured()){
-      nameInput.addEventListener('change', function(){ if(sync && sync.setName) sync.setName(nameInput.value); });
+      if(nameInput) nameInput.addEventListener('change', function(){ if(sync && sync.setName) sync.setName(nameInput.value); });
       return null;
     }
 
@@ -154,7 +153,7 @@
       }).catch(function(){ setStatus('Sync-Fehler'); });
     }
 
-    nameInput.addEventListener('change', function(){
+    if(nameInput) nameInput.addEventListener('change', function(){
       sync.setName(nameInput.value);
       doPull();
     });
@@ -170,12 +169,68 @@
     };
   }
 
+  /* ---- Einstellungen anwenden (alle Seiten ausser profil.html) ----
+     Geändert wird alles nur auf profil.html. Die übrigen Seiten zeigen Logo und Team im Header,
+     übernehmen das Design aus der Cloud und können über window.__draftRoomSync eigene Felder
+     speichern. config: { statusEl, onPull }, beides optional. */
+  function initSettings(config){
+    config = config || {};
+    var headerLogo = document.getElementById('headerLogo');
+    var root = document.documentElement;
+    syncHeaderLogo(headerLogo, root.getAttribute('data-team-theme') || '');
+    renderHeaderProfile();
+    global.__draftRoomSync = initSyncBar({
+      statusEl: config.statusEl,
+      onPull: function(row){
+        if(row.theme !== undefined && row.theme !== null){
+          if(row.theme) root.setAttribute('data-team-theme', row.theme);
+          else root.removeAttribute('data-team-theme');
+          syncHeaderLogo(headerLogo, row.theme);
+          try { localStorage.setItem(THEME_KEY, row.theme); } catch(e){}
+        }
+        if(config.onPull) config.onPull(row);
+      }
+    });
+    /* Mit "Zurück" vom Profil holt der Browser die Seite unverändert aus dem Speicher. Wurden dort
+       Einstellungen geändert, einmal neu laden. */
+    var before = settingsStamp();
+    global.addEventListener('pagehide', function(){ before = settingsStamp(); });
+    global.addEventListener('pageshow', function(e){ if(e.persisted && settingsStamp() !== before) global.location.reload(); });
+  }
+  function settingsStamp(){
+    try { return [getMyTeam(), localStorage.getItem(THEME_KEY) || '', localStorage.getItem(VALUE_MODE_KEY) || ''].join('|'); } catch(e){ return ''; }
+  }
+  function renderHeaderProfile(){
+    var link = document.getElementById('headerProfile');
+    if(link) link.querySelector('.header-profile-name').textContent = getMyTeam() || 'Team wählen';
+  }
+
+  /* Bewertungs-Basis auf "Mein Team": 'live' (Punkteschnitt) oder 'proj' (Saison-Projektion). */
+  var VALUE_MODE_KEY = 'draftroom-value-mode';
+  function getValueMode(){
+    try { return localStorage.getItem(VALUE_MODE_KEY) === 'proj' ? 'proj' : 'live'; } catch(e){ return 'live'; }
+  }
+  function setValueMode(mode){ try { localStorage.setItem(VALUE_MODE_KEY, mode); } catch(e){} }
+
+  /* Seite, die beim Öffnen der App erscheint. Ausgewertet ganz oben in start.html, bevor etwas
+     gezeichnet wird: dort stehen die erlaubten Ziele nochmals, bei Änderungen beide anpassen. */
+  var START_PAGE_KEY = 'draftroom-start-page';
+  var START_PAGES = [
+    { href: '', label: 'Start' },
+    { href: 'my-team.html', label: 'Mein Team' },
+    { href: 'schedule.html', label: 'Spielplan' },
+    { href: 'power-rankings.html?view=transfers', label: 'Transfers' },
+    { href: 'power-rankings.html', label: 'Power Rankings' }
+  ];
+  function getStartPage(){ try { return localStorage.getItem(START_PAGE_KEY) || ''; } catch(e){ return ''; } }
+  function setStartPage(href){
+    try { if(href) localStorage.setItem(START_PAGE_KEY, href); else localStorage.removeItem(START_PAGE_KEY); } catch(e){}
+  }
+
   /* ---- Einheitliche App-Navigation (Tab-Leiste unten + "Mehr"-Blatt) ----
      Wird auf jeder Seite über initHeaderNav() eingehängt, damit Reihenfolge und Beschriftung überall
      gleich sind und die aktive Seite markiert ist. Das "Mehr"-Blatt enthält die seltener gebrauchten
-     Seiten und – auf Seiten ohne eigene Design-Auswahl – den Design-Picker (gleiche IDs wie früher
-     auf den Unterseiten: themeSelect/themePreviewBall/themePreviewLogo, damit der Seiten-Code
-     unverändert weiterläuft). */
+     Seiten und das Profil mit allen Einstellungen. */
   var ICONS = {
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
     team: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/>',
@@ -194,7 +249,8 @@
     { id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', desc: 'Ranking, Verlauf und Strength of Schedule' },
     { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
     { id: 'guide', href: 'index.html#basics', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
-    { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig' }
+    { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig' },
+    { id: 'profile', href: 'profil.html', label: 'Profil', desc: 'Mein Team, Design und Einstellungen' }
   ];
   function currentPageId(){
     var file = (global.location.pathname.split('/').pop() || 'index.html').toLowerCase();
@@ -204,6 +260,7 @@
     if(file === 'power-rankings.html') return isTransfersView() ? 'transfers' : 'rankings';
     if(file === 'hall-of-fame.html') return 'hof';
     if(file === 'draft-board.html') return 'draft';
+    if(file === 'profil.html') return 'profile';
     if(file === 'index.html') return 'guide';
     return '';
   }
@@ -212,7 +269,6 @@
   function isTransfersView(){
     return /[?&]view=transfers\b/.test(global.location.search) || /^#tx-/.test(global.location.hash);
   }
-  var BALL_SVG = '<svg class="theme-preview-ball" id="themePreviewBall" viewBox="0 0 24 34" width="20" height="28" aria-hidden="true"><ellipse cx="12" cy="17" rx="8.5" ry="16" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/><line x1="12" y1="7" x2="12" y2="27" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="12" x2="15" y2="12" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="17" x2="15" y2="17" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="22" x2="15" y2="22" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
   /* Navigationsvariante: 'play' = schwebender Spielzug-Button (live seit 18.12.2026),
      'board' = Anzeigetafel im Header mit Ticker-Reitern, 'tabs' = feste Tab-Leiste unten.
@@ -236,7 +292,6 @@
     }).join('') +
       '<button type="button" class="app-tab' + (moreActive ? ' is-active' : '') + '" id="appMoreBtn" aria-haspopup="dialog" aria-expanded="false">' + icon('more') + '<span>Mehr</span></button>';
 
-    var hasThemePicker = !!document.getElementById('themeSelect');
     var sheet = document.createElement('div');
     sheet.className = 'app-sheet';
     sheet.id = 'appSheet';
@@ -247,12 +302,6 @@
         MORE_LINKS.map(function(l){
           return '<a class="app-sheet-link' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '"><span class="app-sheet-title">' + l.label + '</span><span class="app-sheet-desc">' + l.desc + '</span></a>';
         }).join('') +
-        (hasThemePicker ? '' :
-          '<div class="app-sheet-label">Design</div>' +
-          '<div class="theme-picker app-sheet-theme" role="group" aria-label="Team-Design wählen"><div class="theme-select-wrap">' + BALL_SVG +
-            '<img class="theme-preview-logo is-hidden" id="themePreviewLogo" src="" alt="">' +
-            '<select class="theme-select" id="themeSelect" aria-label="Team-Design auswählen"></select>' +
-          '</div></div>') +
       '</div>';
 
     document.body.appendChild(sheet);
@@ -271,12 +320,10 @@
   }
 
   /* ---- Spielzug-Button: Football unten rechts, fächert die Seiten wie einen Spielzug auf ----
-     Hauptseiten als grosse Routen, seltenere Seiten kleiner darunter, oben das Design (falls die
-     Seite keine eigene Auswahl hat). Gleiche IDs wie bei der Tab-Variante (themeSelect usw.). */
+     Hauptseiten als grosse Routen, seltenere Seiten und das Profil kleiner darüber. */
   var BALL_FAB = '<svg class="play-fab-ball" viewBox="0 0 34 20" aria-hidden="true"><ellipse cx="17" cy="10" rx="15.5" ry="8.5" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/><path d="M4.5 6.2c1.6.5 1.6 7.1 0 7.6M29.5 6.2c-1.6.5-1.6 7.1 0 7.6" stroke="#F3EFE4" stroke-width="1.2" fill="none" stroke-linecap="round"/><line x1="10" y1="10" x2="24" y2="10" stroke="#F3EFE4" stroke-width="1.5" stroke-linecap="round"/><line x1="13" y1="7.6" x2="13" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/><line x1="17" y1="7.6" x2="17" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/><line x1="21" y1="7.6" x2="21" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/></svg>';
   function initPlayNav(){
     var cur = currentPageId();
-    var hasThemePicker = !!document.getElementById('themeSelect');
     var main = TABS.concat([{ id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', icon: 'more' }]);
     var minor = MORE_LINKS.filter(function(l){ return l.id !== 'rankings'; });
     var marks = ['X', 'O', 'X', 'O', 'X'];
@@ -286,11 +333,6 @@
     wrap.innerHTML =
       '<div class="play-backdrop" data-close hidden></div>' +
       '<nav class="play-menu" id="playMenu" aria-label="Hauptnavigation" hidden>' +
-        (hasThemePicker ? '' :
-          '<div class="play-theme theme-picker" role="group" aria-label="Team-Design wählen"><div class="theme-select-wrap">' + BALL_SVG +
-            '<img class="theme-preview-logo is-hidden" id="themePreviewLogo" src="" alt="">' +
-            '<select class="theme-select" id="themeSelect" aria-label="Team-Design auswählen"></select>' +
-          '</div></div>') +
         '<div class="play-minor">' + minor.map(function(l){
           return '<a class="play-chip' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '">' + l.label + '</a>';
         }).join('') + '</div>' +
@@ -325,12 +367,12 @@
     var header = document.querySelector('header.topbar');
     if(!header) return;
     var cur = currentPageId();
-    var hasThemePicker = !!document.getElementById('themeSelect');
     var items = TABS.concat([
       { id: 'rankings', href: 'power-rankings.html', label: 'Rankings' },
       { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame' },
       { id: 'guide', href: 'index.html#basics', label: 'Regeln' },
-      { id: 'draft', href: 'draft-board.html', label: 'Draft' }
+      { id: 'draft', href: 'draft-board.html', label: 'Draft' },
+      { id: 'profile', href: 'profil.html', label: 'Profil' }
     ]);
     var board = document.createElement('div');
     board.className = 'sb-wrap';
@@ -340,13 +382,7 @@
         var active = t.id === cur;
         return '<a class="sb-tab' + (active ? ' is-active' : '') + '" href="' + t.href + '"' + (active ? ' aria-current="page"' : '') + '>' + t.label + '</a>';
       }).join('<span class="sb-sep" aria-hidden="true">•</span>') +
-      (hasThemePicker ? '' : '<span class="sb-sep" aria-hidden="true">•</span><button type="button" class="sb-tab sb-design-btn" id="sbDesignBtn" aria-expanded="false">Design</button>') +
-      '</nav>' +
-      (hasThemePicker ? '' :
-        '<div class="sb-design" id="sbDesign" hidden><div class="theme-picker" role="group" aria-label="Team-Design wählen"><div class="theme-select-wrap">' + BALL_SVG +
-          '<img class="theme-preview-logo is-hidden" id="themePreviewLogo" src="" alt="">' +
-          '<select class="theme-select" id="themeSelect" aria-label="Team-Design auswählen"></select>' +
-        '</div></div></div>');
+      '</nav>';
     header.appendChild(board);
     document.body.classList.add('has-board-nav');
 
@@ -355,14 +391,6 @@
       var ticker = board.querySelector('.sb-ticker');
       ticker.scrollLeft = Math.max(0, activeTab.offsetLeft - (ticker.clientWidth - activeTab.offsetWidth) / 2);
     }
-    var designBtn = document.getElementById('sbDesignBtn');
-    if(designBtn) designBtn.addEventListener('click', function(){
-      var panel = document.getElementById('sbDesign');
-      panel.hidden = !panel.hidden;
-      designBtn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
-      designBtn.classList.toggle('is-open', !panel.hidden);
-    });
-
     function renderBoard(){
       var el = document.getElementById('sbBoard');
       var team = getMyTeam();
@@ -381,12 +409,10 @@
       });
     }
     renderBoard();
-    var sel = document.getElementById('syncTeamSelect');
-    if(sel) sel.addEventListener('change', function(){ setTimeout(renderBoard, 0); });
   }
 
   /* ---- Eine einzige Teamwahl für alle Seiten ----
-     Massgeblich ist der Name aus sync.js (draftroom-my-name), den die Header-Auswahl setzt. Der
+     Massgeblich ist der Name aus sync.js (draftroom-my-name), den die Teamwahl auf profil.html setzt. Der
      frühere separate Spielplan-Wert (draftroom-my-team) wird einmalig übernommen. */
   var LEGACY_MY_TEAM_KEY = 'draftroom-my-team';
   function getMyTeam(){
@@ -400,16 +426,6 @@
       }
     }
     return TEAM_NAMES.indexOf(name) >= 0 ? name : '';
-  }
-  function setMyTeam(name){
-    var sync = global.DraftRoomSync;
-    if(sync && sync.setName) sync.setName(name || '');
-    try { localStorage.removeItem(LEGACY_MY_TEAM_KEY); } catch(e){}
-    var sel = document.getElementById('syncTeamSelect');
-    if(sel && sel.value !== (name || '')){
-      sel.value = name || '';
-      sel.dispatchEvent(new Event('change'));
-    }
   }
 
   /* ---- Duell der Woche (Startseite + Mein Team) ----
@@ -695,10 +711,16 @@
     syncHeaderLogo: syncHeaderLogo,
     initThemePicker: initThemePicker,
     initSyncBar: initSyncBar,
+    initSettings: initSettings,
+    renderHeaderProfile: renderHeaderProfile,
+    getValueMode: getValueMode,
+    setValueMode: setValueMode,
+    START_PAGES: START_PAGES,
+    getStartPage: getStartPage,
+    setStartPage: setStartPage,
     initHeaderNav: initHeaderNav,
     isTransfersView: isTransfersView,
     getMyTeam: getMyTeam,
-    setMyTeam: setMyTeam,
     loadMatchup: loadMatchup,
     matchupHtml: matchupHtml,
     initAnimatableDetails: initAnimatableDetails,

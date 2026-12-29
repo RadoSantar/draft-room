@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261218d">
+<link rel="stylesheet" href="theme.css?v=20261229a">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261218d"></script>
+<script src="shared.js?v=20261229a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -361,10 +361,7 @@
     <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
     <span class="title">Fantasy Playbook</span>
   </a>
-  <div class="header-sync-wrap">
-    <select class="header-sync-select" id="syncTeamSelect" aria-label="Dein Team für geräteübergreifenden Sync"></select>
-    <span class="header-sync-status mono" id="syncStatus"></span>
-  </div>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
 </header>
 
 <main>
@@ -372,7 +369,7 @@
   <h1>Mein Team</h1>
   <p class="copy">Dein Duell der Woche, dein Kader mit bester Aufstellung, Free-Agent- und Trade-Ideen für deine schwächsten Positionen.</p>
 
-  <div class="calc-status" id="mainStatus">Wähle oben rechts dein Team, um deine Analyse zu sehen.</div>
+  <div class="calc-status" id="mainStatus">Wähle im <a href="profil.html">Profil</a> dein Team, um deine Analyse zu sehen.</div>
 
   <div id="mtContent" hidden>
     <h2 class="section-head">Diese Woche</h2>
@@ -445,24 +442,7 @@
 (function(){
   window.DraftRoomShared.initHeaderNav();
 
-  var themePicker = window.DraftRoomShared.initThemePicker({
-    select: document.getElementById('themeSelect'),
-    headerLogo: document.getElementById('headerLogo'),
-    previewBall: document.getElementById('themePreviewBall'),
-    previewLogo: document.getElementById('themePreviewLogo')
-  });
-
-  window.__draftRoomSync = window.DraftRoomShared.initSyncBar({
-    nameInput: document.getElementById('syncTeamSelect'),
-    statusEl: document.getElementById('syncStatus'),
-    onPull: function(row){
-      if(row.theme !== undefined && row.theme !== null && themePicker) themePicker.applyTheme(row.theme || '');
-    }
-  });
-
-  document.getElementById('themeSelect').addEventListener('change', function(e){
-    if(window.__draftRoomSync) window.__draftRoomSync.push({ theme: e.target.value });
-  });
+  window.DraftRoomShared.initSettings();
 })();
 </script>
 
@@ -526,12 +506,9 @@
   // damit beide Modi direkt vergleichbar bleiben und Spieler ohne genug echte Daten (Rookies, frisch
   // geholte Free Agents) im "live"-Modus trotzdem sinnvoll auf proj zurückfallen, statt undefiniert
   // zu bleiben.
-  var VALUE_MODE_KEY = 'draftroom-value-mode';
   var MIN_GAMES_FOR_REAL = 1;
   var TOTAL_SEASON_WEEKS = 15;
-  var VALUE_MODE = 'live';
-  try { VALUE_MODE = localStorage.getItem(VALUE_MODE_KEY) || 'live'; } catch(e){}
-  if(VALUE_MODE !== 'proj' && VALUE_MODE !== 'live') VALUE_MODE = 'live';
+  var VALUE_MODE = window.DraftRoomShared.getValueMode();
 
   function playerValue(p, modeOverride){
     var mode = modeOverride || VALUE_MODE;
@@ -1149,7 +1126,7 @@
   function setValueMode(mode){
     if(mode === VALUE_MODE) return;
     VALUE_MODE = mode;
-    try { localStorage.setItem(VALUE_MODE_KEY, mode); } catch(e){}
+    window.DraftRoomShared.setValueMode(mode);
     updateModeCopy();
     if(CURRENT_TEAM) showTeam(CURRENT_TEAM);
   }
@@ -1228,21 +1205,15 @@
   function initTeamSelection(){
     updateModeCopy();
 
-    var headerTeamSelect = document.getElementById('syncTeamSelect');
     var preselect = shared.getMyTeam();
     if(preselect && shared.TEAM_NAMES.indexOf(preselect) !== -1){
       showTeam(preselect);
     }
-
-    headerTeamSelect.addEventListener('change', function(){
-      if(headerTeamSelect.value && shared.TEAM_NAMES.indexOf(headerTeamSelect.value) !== -1) showTeam(headerTeamSelect.value);
-      else { CURRENT_TEAM = ''; contentEl.hidden = true; mainStatusEl.textContent = 'Wähle oben rechts dein Team, um deine Analyse zu sehen.'; mainStatusEl.classList.remove('error'); }
-    });
   }
 
   function loadInitialData(){
     statusKickerEl.textContent = 'Wird geladen…';
-    mainStatusEl.innerHTML = 'Wähle oben rechts dein Team, um deine Analyse zu sehen.';
+    mainStatusEl.innerHTML = 'Wähle im <a href="profil.html">Profil</a> dein Team, um deine Analyse zu sehen.';
     mainStatusEl.classList.remove('error');
     Promise.all([
       fetch('data/power-rankings.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),

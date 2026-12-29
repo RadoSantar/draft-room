@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261218d">
+<link rel="stylesheet" href="theme.css?v=20261229a">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261218d"></script>
+<script src="shared.js?v=20261229a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -151,7 +151,6 @@
   .sched-toggle input{accent-color:var(--amber);width:14px;height:14px;cursor:pointer;}
   .sched-toggle:has(input:checked){border-color:var(--amber);color:var(--amber);}
   button.sched-toggle{font-family:'IBM Plex Mono', monospace;}
-  button.sched-toggle.active{border-color:var(--amber);color:var(--amber);}
   button.sched-toggle:disabled{opacity:.4;cursor:default;}
   .sched-legend{font-size:12px;color:var(--ink-soft);}
   .sched-legend .conf-badge{margin:0 3px;}
@@ -354,10 +353,7 @@
     <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
     <span class="title">Fantasy Playbook</span>
   </a>
-  <div class="header-sync-wrap">
-    <select class="header-sync-select" id="syncTeamSelect" aria-label="Dein Team für geräteübergreifenden Sync"></select>
-    <span class="header-sync-status mono" id="syncStatus"></span>
-  </div>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
 </header>
 
 <main>
@@ -397,7 +393,6 @@
     <select class="sched-select" id="teamFilter" aria-label="Team filtern">
       <option value="">Alle Teams – kompletter Spielplan</option>
     </select>
-    <button class="sched-toggle" id="myTeamBtn" type="button">☆ Als mein Team merken</button>
     <label class="sched-toggle"><input type="checkbox" id="doubleOnlyToggle"> Nur Doppel-Duelle (10 Paarungen)</label>
     <label class="sched-toggle"><input type="checkbox" id="confOnlyToggle"> Nur Conference-Duelle</label>
     <span class="sched-legend"><span class="conf-badge nfc">NFC</span><span class="conf-badge afc">AFC</span></span>
@@ -418,25 +413,7 @@
 (function(){
   window.DraftRoomShared.initHeaderNav();
 
-  var themePicker = window.DraftRoomShared.initThemePicker({
-    select: document.getElementById('themeSelect'),
-    headerLogo: document.getElementById('headerLogo'),
-    previewBall: document.getElementById('themePreviewBall'),
-    previewLogo: document.getElementById('themePreviewLogo')
-  });
-
-  window.__draftRoomSync = window.DraftRoomShared.initSyncBar({
-    nameInput: document.getElementById('syncTeamSelect'),
-    statusEl: document.getElementById('syncStatus'),
-    onPull: function(row){
-      if(row.theme !== undefined && row.theme !== null && themePicker) themePicker.applyTheme(row.theme || '');
-      if(row.my_team && window.__applyRemoteMyTeam) window.__applyRemoteMyTeam(row.my_team);
-    }
-  });
-
-  document.getElementById('themeSelect').addEventListener('change', function(e){
-    if(window.__draftRoomSync) window.__draftRoomSync.push({ theme: e.target.value });
-  });
+  window.DraftRoomShared.initSettings();
 })();
 </script>
 
@@ -462,17 +439,6 @@
     var filterEl = document.getElementById('teamFilter');
     var doubleOnlyEl = document.getElementById('doubleOnlyToggle');
     var confOnlyEl = document.getElementById('confOnlyToggle');
-    var myTeamBtn = document.getElementById('myTeamBtn');
-
-    /* Eine Teamwahl für alle Seiten: "Mein Team" hier = Team in der Header-Auswahl (shared.js). */
-    function loadMyTeam(){ return window.DraftRoomShared.getMyTeam(); }
-    function saveMyTeam(name){ window.DraftRoomShared.setMyTeam(name); }
-    function updateMyTeamBtn(){
-      var isMine = !!filterEl.value && filterEl.value === loadMyTeam();
-      myTeamBtn.classList.toggle('active', isMine);
-      myTeamBtn.textContent = isMine ? '★ Mein Team' : '☆ Als mein Team merken';
-      myTeamBtn.disabled = !filterEl.value;
-    }
 
     var teams = {};
     SCHEDULE.forEach(function(wk){
@@ -492,24 +458,9 @@
       filterEl.appendChild(opt);
     });
 
-    var savedMyTeam = loadMyTeam();
+    /* Vorausgewählt ist das eigene Team aus dem Profil. */
+    var savedMyTeam = window.DraftRoomShared.getMyTeam();
     if(savedMyTeam && teams[savedMyTeam]) filterEl.value = savedMyTeam;
-
-    var headerTeamEl = document.getElementById('syncTeamSelect');
-    if(headerTeamEl) headerTeamEl.addEventListener('change', function(){
-      var t = headerTeamEl.value;
-      if(t && teams[t] && filterEl.value !== t){ filterEl.value = t; applyFilter(); }
-      updateMyTeamBtn();
-    });
-
-    window.__applyRemoteMyTeam = function(remoteTeam){
-      if(remoteTeam && teams[remoteTeam] && filterEl.value !== remoteTeam){
-        filterEl.value = remoteTeam;
-        saveMyTeam(remoteTeam);
-        applyFilter();
-        updateMyTeamBtn();
-      }
-    };
 
     function weekTypeLabel(ty){
       if(ty === 'semis') return 'Playoffs · Halbfinals';
@@ -940,7 +891,6 @@
 
     filterEl.addEventListener('change', function(){
       applyFilter();
-      updateMyTeamBtn();
     });
     doubleOnlyEl.addEventListener('change', function(){
       if(doubleOnlyEl.checked) confOnlyEl.checked = false;
@@ -950,15 +900,7 @@
       if(confOnlyEl.checked) doubleOnlyEl.checked = false;
       applyFilter();
     });
-    myTeamBtn.addEventListener('click', function(){
-      if(!filterEl.value) return;
-      var newValue = filterEl.value === loadMyTeam() ? '' : filterEl.value;
-      saveMyTeam(newValue);
-      updateMyTeamBtn();
-      if(window.__draftRoomSync) window.__draftRoomSync.push({ my_team: newValue });
-    });
     render();
-    updateMyTeamBtn();
     loadScores();
     loadRecaps();
     loadWeekRecaps();
