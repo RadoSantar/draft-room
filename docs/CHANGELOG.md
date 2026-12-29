@@ -1893,3 +1893,7 @@ Playoff-Bracket sauber ausrichten
 ## 2026-12-29 – `2006cd5` Merge pull request #8 from RadoSantar/claude/project-thread-cm0mj5
 
 Profil-Seite für Team, Design und Einstellungen
+
+## 2026-12-29 – `f2bb224` Merge pull request #9 from RadoSantar/claude/project-thread-33u4x9
+
+Playoffs als Turnierbaum, Consolation Bracket mit Woche 17
