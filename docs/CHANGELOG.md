@@ -1933,3 +1933,7 @@ Seite offline lesbar mit dem letzten Stand
 ## 2026-12-30 – `0995e3f` Merge pull request #21 from RadoSantar/claude/project-thread-72o5gx
 
 Offline-Hinweis: «Offline-Modus», Neuladen erst bei echter Verbindung
+
+## 2026-12-30 – `02fa954` Merge pull request #20 from RadoSantar/claude/project-thread-k4msea
+
+Wrapped, Team-Vergleich, perfekte Aufstellung, Team der Woche, Kalender
