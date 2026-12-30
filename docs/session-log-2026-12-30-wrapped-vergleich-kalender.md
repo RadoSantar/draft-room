@@ -22,3 +22,7 @@ Aus Andis zweiter Ideenliste: A, B, C, I, J, L, M. Mit Andis Freigabe am 30.12. 
 
 Geprüft: Playwright 320/390/1100, mit und ohne Team, simuliertes Saisonende und simulierter
 Draft-Termin. Nicht geprüft: Teilen-Menü, Installieren und Kalender-Abo auf echten Handys.
+
+**Nachtrag 30.12.2026 (Andi):** Der Kalender-Knopf auf der Countdown-Kachel brauchte zu viel Platz.
+Neu ist die ganze Kachel antippbar (kleines Kalender-Symbol neben dem Titel) und fragt in einem
+Pop-up «In Kalender eintragen?».
