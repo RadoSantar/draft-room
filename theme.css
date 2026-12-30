@@ -578,6 +578,7 @@ body.has-play-nav .back-to-top{bottom:calc(88px + env(safe-area-inset-bottom, 0p
 .play-pin{text-decoration:none;white-space:nowrap;padding:0 8px;background:rgba(243,239,228,0.08);border-color:rgba(243,239,228,0.28);}
 .play-group.is-active{border-color:var(--amber);color:var(--amber);}
 .play-pin.is-needed{background:var(--amber);border-color:var(--amber);color:var(--turf-2);}
+.play-pin.is-needed svg{display:none;} /* sonst zu eng auf schmalen Handys */
 .play-group[aria-expanded="true"]{background:var(--chalk);border-color:var(--chalk);color:var(--turf-2);}
 .play-group[aria-expanded="true"] svg{transform:rotate(180deg);}
 .play-group:focus-visible,.play-chip:focus-visible{outline:2px solid var(--amber);outline-offset:-3px;}
