@@ -5,7 +5,48 @@
   if('serviceWorker' in navigator){
     window.addEventListener('load', function(){
       navigator.serviceWorker.register('sw.js').catch(function(){});
+      navigator.serviceWorker.ready.then(function(reg){
+        // Beim allerersten Besuch lädt die Seite Schriften und Logo noch am Service Worker vorbei, darum mitgeben.
+        var loaded = performance.getEntriesByType('resource').map(function(r){ return r.name; });
+        if(reg.active) reg.active.postMessage({ type: 'refresh', loaded: loaded });
+      });
     });
+    initOfflineHint();
+  }
+
+  /* ---- Offline-Hinweis: sagt unten links, von wann der gezeigte Stand ist (siehe sw.js) ---- */
+  function initOfflineHint(){
+    var oldest = 0, pill = null;
+    function stamp(ms){
+      var d = new Date(ms), now = new Date();
+      var time = d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+      return (d.toDateString() === now.toDateString() ? 'heute' : d.toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' })) + ', ' + time;
+    }
+    function show(){
+      if(!document.body) return document.addEventListener('DOMContentLoaded', show);
+      if(!pill){
+        pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'offline-pill';
+        pill.addEventListener('click', function(){ window.location.reload(); });
+        document.body.appendChild(pill);
+      }
+      pill.hidden = false;
+      pill.disabled = !navigator.onLine;
+      pill.setAttribute('role', 'status');
+      pill.textContent = navigator.onLine ? 'Neu laden für den neuesten Stand' : 'Offline' + (oldest ? ' · Stand ' + stamp(oldest) : '');
+    }
+    navigator.serviceWorker.addEventListener('message', function(e){
+      if(!e.data || e.data.type !== 'offline-copy') return;
+      if(e.data.saved && (!oldest || e.data.saved < oldest)) oldest = e.data.saved;
+      show();
+    });
+    window.addEventListener('offline', show);
+    window.addEventListener('online', function(){
+      if(oldest) show();
+      else if(pill) pill.hidden = true;
+    });
+    if(!navigator.onLine) show();
   }
 
   var ADP_URL = 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leaguedefaults/3?view=kona_player_info';
@@ -144,10 +185,31 @@
       return null;
     }
 
+    /* Was offline nicht gespeichert werden konnte, wird vor dem nächsten Laden nachgereicht. Sonst
+       würde der ältere Stand aus der Cloud die Änderung wieder überschreiben. */
+    var PENDING_KEY = 'draftroom-unsaved';
+    function getPending(){
+      try {
+        var p = JSON.parse(localStorage.getItem(PENDING_KEY));
+        return p && p.name === sync.getName() ? p.fields : null;
+      } catch(e){ return null; }
+    }
+    function setPending(fields){
+      try {
+        if(fields) localStorage.setItem(PENDING_KEY, JSON.stringify({ name: sync.getName(), fields: fields }));
+        else localStorage.removeItem(PENDING_KEY);
+      } catch(e){}
+    }
+    function pushPending(){
+      var fields = getPending();
+      return fields ? sync.push(fields).then(function(){ setPending(null); }) : Promise.resolve();
+    }
+
     function doPull(){
       if(!sync.getName()){ setStatus(''); return; }
       setStatus('Lade…');
-      sync.pull().then(function(row){
+      pushPending().catch(function(){}).then(function(){ return sync.pull(); }).then(function(row){
+        setPending(null);
         setStatus(row ? 'Synchronisiert' : 'Neu – noch keine Daten gespeichert');
         if(row && config.onPull) config.onPull(row);
       }).catch(function(){ setStatus('Sync-Fehler'); });
@@ -164,7 +226,9 @@
       push: function(fields){
         if(!sync.getName()) return;
         setStatus('Speichere…');
-        sync.push(fields).then(function(){ setStatus('Synchronisiert'); }).catch(function(){ setStatus('Sync-Fehler'); });
+        setPending(Object.assign({}, getPending(), fields));
+        pushPending().then(function(){ setStatus('Synchronisiert'); })
+          .catch(function(){ setStatus(navigator.onLine ? 'Sync-Fehler' : 'Offline, wird später gespeichert'); });
       }
     };
   }
