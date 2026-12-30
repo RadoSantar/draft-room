@@ -1,6 +1,6 @@
 # Session-Log 30.12.2026: Wrapped, Vergleich, perfekte Aufstellung, Kalender
 
-Aus Andis zweiter Ideenliste: A, B, C, I, J, L, M. Live erst nach Andis Freigabe.
+Aus Andis zweiter Ideenliste: A, B, C, I, J, L, M. Mit Andis Freigabe am 30.12. live (PR 20).
 
 - **Saison-Wrapped** (`wrapped.html`, `wrapped.js`): Karten je Team als Canvas 1080×1350. Dieselbe
   Zeichnung wird angezeigt und geteilt. Fehlt eine Angabe in den Daten, fällt die Karte weg. Vor dem
