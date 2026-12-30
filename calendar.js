@@ -62,10 +62,10 @@
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.title) + '&dates=' + dates + '&details=' + encodeURIComponent(e.text || '');
   }
   /* Knopf je Termin: Android und Computer öffnen Google Kalender, das iPhone bekommt die Kalender-Datei */
-  function buttonHtml(e){
+  function buttonHtml(e, label){
     var ios = global.DraftRoomShared.deviceKind() === 'ios';
     var href = ios ? 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics([e])) : googleUrl(e);
-    return '<a class="cal-btn" href="' + href.replace(/&/g, '&amp;') + '"' + (ios ? ' download="' + e.id + '.ics"' : ' target="_blank" rel="noopener"') + '>In Kalender eintragen</a>';
+    return '<a class="cal-btn" href="' + href.replace(/&/g, '&amp;') + '"' + (ios ? ' download="' + e.id + '.ics"' : ' target="_blank" rel="noopener"') + '>' + (label || 'In Kalender eintragen') + '</a>';
   }
 
   global.PlaybookCalendar = { events: events, ics: ics, buttonHtml: buttonHtml };
