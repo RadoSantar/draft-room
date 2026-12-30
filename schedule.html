@@ -15,13 +15,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231e">
+<link rel="stylesheet" href="theme.css?v=20261231f">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231e"></script>
-<script src="share.js?v=20261231e"></script>
-<script src="season.js?v=20261231e"></script>
-<script src="lineups.js?v=20261231e"></script>
+<script src="shared.js?v=20261231f"></script>
+<script src="share.js?v=20261231f"></script>
+<script src="season.js?v=20261231f"></script>
+<script src="lineups.js?v=20261231f"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -785,7 +785,7 @@
           var mine = g.home === my ? g.hp : g.ap, them = g.home === my ? g.ap : g.hp;
           return '<li>Woche ' + g.week + ' gegen ' + (g.home === my ? g.away : g.home) + ': ' + mine.toFixed(1) + ' – ' + them.toFixed(1) + (mine > them ? ', <strong class="fx-pos">Sieg statt Niederlage</strong>' : ', <strong class="fx-neg">Niederlage statt Sieg</strong>') + '</li>';
         });
-        el.innerHTML = '<p class="fx-note">So sähe die Liga-Phase aus, wenn alle Teams jede Woche ihre elf Besten aufgestellt hätten. Es zählt immer der Kader der jeweiligen Woche. «Verschenkt» sind die Punkte, die auf der Bank blieben.</p>' +
+        el.innerHTML = '<p class="fx-note">So sähe die Liga-Phase aus, wenn alle Teams jede Woche ihre elf Besten aufgestellt hätten. Es zählt immer der Kader der jeweiligen Woche. «Verschenkt» sind die Punkte, die in der Liga-Phase (Woche 1 bis ' + S.REGULAR_WEEKS + ') auf der Bank blieben.</p>' +
           '<table class="fx-table"><thead><tr><th>Team</th><th class="num">Perfekt</th><th class="num">Echt</th><th class="num">Verschenkt</th></tr></thead><tbody>' + p.rows.map(function(r){
             return '<tr' + (r.team === my ? ' class="is-mine"' : '') + '><td>' + shared.teamLinkHtml(r.team) + '</td><td class="num">' + rec(r.wins, r.losses, r.ties) + '</td><td class="num">' + rec(r.realWins, r.realLosses, r.realTies) + '</td><td class="num">' + (r.points - r.realPoints).toFixed(1) + '</td></tr>';
           }).join('') + '</tbody></table>' +
@@ -793,7 +793,7 @@
           (flips.length ? '<h3 class="fx-sub">Andere Resultate für dein Team</h3><ul class="pf-list">' + flips.join('') + '</ul>' : (my ? '<p class="fx-note">Für dein Team hätte sich kein Resultat geändert.</p>' : '')) +
           window.PlaybookShare.buttonHtml('perfect', 'Perfekte Aufstellung', 'schedule.html#perfekte-aufstellung');
         window.PlaybookShare.register('perfect', function(){
-          return { title: 'Wenn alle perfekt aufgestellt hätten', kicker: 'Was wäre wenn', note: 'Gerechnet mit dem Kader der jeweiligen Woche. Verschenkt sind die Punkte, die auf der Bank blieben.',
+          return { title: 'Wenn alle perfekt aufgestellt hätten', kicker: 'Was wäre wenn', note: 'Gerechnet mit dem Kader der jeweiligen Woche. Verschenkt sind die Punkte, die in der Liga-Phase auf der Bank blieben.',
             cols: [{ label: '#', width: 64, align: 'center' }, { label: 'Team', serif: true }, { label: 'Perfekt', width: 150, align: 'right' }, { label: 'Echt', width: 130, align: 'right' }, { label: 'Verschenkt', width: 190, align: 'right' }],
             groups: [{ rows: p.rows.map(function(r, i){ return { mine: r.team === my, cells: [i + 1, r.team, rec(r.wins, r.losses, r.ties), rec(r.realWins, r.realLosses, r.realTies), (r.points - r.realPoints).toFixed(1)] }; }) }] };
         });
