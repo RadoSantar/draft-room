@@ -1941,3 +1941,7 @@ Wrapped, Team-Vergleich, perfekte Aufstellung, Team der Woche, Kalender
 ## 2026-12-30 – `a16c138` Merge pull request #18 from RadoSantar/claude/project-thread-bplxsq
 
 Playoff-Rechner für 2027
+
+## 2026-12-30 – `3ee9f38` Merge pull request #23 from RadoSantar/claude/project-thread-k4msea
+
+Countdown-Kachel: Kalender-Frage als Pop-up
