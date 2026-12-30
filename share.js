@@ -14,7 +14,7 @@
     var box = btn.closest('.details-content');
     if(!box) return '';
     var copy = box.cloneNode(true);
-    copy.querySelectorAll('.share-btn, .start-news-link, .tx-an-label, details').forEach(function(n){ n.remove(); });
+    copy.querySelectorAll('.share-btn, .react, .start-news-link, .tx-an-label, details').forEach(function(n){ n.remove(); });
     copy.querySelectorAll('br').forEach(function(n){ n.replaceWith('\n'); });
     copy.querySelectorAll('p, h3, div').forEach(function(n){ n.append('\n\n'); });
     return copy.textContent.replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').trim();

@@ -26,11 +26,12 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230i">
+<link rel="stylesheet" href="theme.css?v=20261230m">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="sync.js"></script>
-<script src="shared.js?v=20261230i"></script>
-<script src="share.js?v=20261230i"></script>
+<script src="sync.js?v=20261230m"></script>
+<script src="liga.js?v=20261230m"></script>
+<script src="shared.js?v=20261230m"></script>
+<script src="share.js?v=20261230m"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -192,6 +193,7 @@ try {
   .start-card:hover, .start-card:focus-visible{border-color:var(--amber);}
   .start-card:active{transform:scale(0.99);}
   .start-card .start-card-body{flex:1;min-width:0;}
+  #pollNote{margin:14px 0 20px;}
   .start-card-title{
     display:block;
     font-family:'Anton', sans-serif;
@@ -235,6 +237,8 @@ try {
   <h1 id="welcomeHead">Willkommen</h1>
 
   <div class="cd-card" id="countdown" role="timer" hidden></div>
+
+  <div id="pollNote" hidden></div>
 
   <div class="start-section" id="cockpitSection">
     <h2 class="section-head" id="cockpitHead">Diese Woche</h2>
@@ -306,6 +310,13 @@ try {
         </div>
         <span class="start-card-arrow" aria-hidden="true">→</span>
       </a>
+      <a class="start-card" href="abstimmungen.html">
+        <div class="start-card-body">
+          <span class="start-card-title">Abstimmungen</span>
+          <span class="start-card-desc">Draft-Termin, Regeln und was die Liga sonst entscheidet.</span>
+        </div>
+        <span class="start-card-arrow" aria-hidden="true">→</span>
+      </a>
       <a class="start-card" href="suche.html">
         <div class="start-card-body">
           <span class="start-card-title">Suche</span>
@@ -337,6 +348,17 @@ try {
 (function(){
   window.DraftRoomShared.initHeaderNav();
   window.DraftRoomShared.initSettings();
+
+  /* ---------- Hinweis auf offene Abstimmungen, bis das eigene Team abgestimmt hat ---------- */
+  window.DraftRoomLiga.read('liga_polls_list').then(function(polls){
+    var me = window.DraftRoomShared.getMyTeam();
+    var open = polls.filter(function(p){ return p.open && !p.votes[me]; });
+    if(!me || !open.length) return;
+    var note = document.getElementById('pollNote');
+    note.innerHTML = '<a class="start-card" href="abstimmungen.html"><div class="start-card-body"><span class="start-news-tag">🗳️ ' + (open.length > 1 ? open.length + ' offene Abstimmungen' : 'Offene Abstimmung') + '</span>' +
+      '<span class="start-card-title">' + esc(open[0].question) + '</span><span class="start-card-desc">Du hast noch nicht abgestimmt.</span></div><span class="start-card-arrow" aria-hidden="true">→</span></a>';
+    note.hidden = false;
+  }).catch(function(){});
 
   /* ---------- Schlagzeilen ---------- */
   var news = { week: null, trades: null, games: null, scores: null, season: null, previews: null };
