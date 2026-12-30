@@ -1945,3 +1945,7 @@ Playoff-Rechner für 2027
 ## 2026-12-30 – `3ee9f38` Merge pull request #23 from RadoSantar/claude/project-thread-k4msea
 
 Countdown-Kachel: Kalender-Frage als Pop-up
+
+## 2026-12-30 – `a01abeb` Merge pull request #24 from RadoSantar/claude/project-thread-k4msea
+
+Bankpunkte: Wrapped und Bank-Krone zeigen dieselbe Saisonsumme
