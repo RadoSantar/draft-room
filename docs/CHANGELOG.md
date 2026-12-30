@@ -1929,3 +1929,27 @@ Aufstellungen, Team-Seiten und Regeln & Guide als Kapitel
 ## 2026-12-30 – `0063163` Merge pull request #17 from RadoSantar/claude/project-thread-72o5gx
 
 Seite offline lesbar mit dem letzten Stand
+
+## 2026-12-30 – `0995e3f` Merge pull request #21 from RadoSantar/claude/project-thread-72o5gx
+
+Offline-Hinweis: «Offline-Modus», Neuladen erst bei echter Verbindung
+
+## 2026-12-30 – `02fa954` Merge pull request #20 from RadoSantar/claude/project-thread-k4msea
+
+Wrapped, Team-Vergleich, perfekte Aufstellung, Team der Woche, Kalender
+
+## 2026-12-30 – `a16c138` Merge pull request #18 from RadoSantar/claude/project-thread-bplxsq
+
+Playoff-Rechner für 2027
+
+## 2026-12-30 – `3ee9f38` Merge pull request #23 from RadoSantar/claude/project-thread-k4msea
+
+Countdown-Kachel: Kalender-Frage als Pop-up
+
+## 2026-12-30 – `a01abeb` Merge pull request #24 from RadoSantar/claude/project-thread-k4msea
+
+Bankpunkte: Wrapped und Bank-Krone zeigen dieselbe Saisonsumme
+
+## 2026-12-30 – `bc4eea2` Merge pull request #25 from RadoSantar/claude/project-thread-k4msea
+
+Anleitungen für Android und iPhone mit Umschalter

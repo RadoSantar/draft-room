@@ -15,11 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230k">
+<link rel="stylesheet" href="theme.css?v=20261231h">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="sync.js?v=20261230l"></script>
-<script src="push.js?v=20261230l"></script>
-<script src="shared.js?v=20261230k"></script>
+<script src="sync.js?v=20261231h"></script>
+<script src="push.js?v=20261231h"></script>
+<script src="shared.js?v=20261231h"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -87,6 +87,10 @@
   .set-switch::before{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink-soft);transition:transform .15s ease;}
   .set-switch:checked{background:var(--turf);border-color:var(--turf);}
   .set-switch:checked::before{background:#fff;transform:translateX(22px);}
+  .push-help{margin-top:10px;}
+  .push-help > summary{justify-content:space-between;gap:12px;font-size:15px;font-weight:700;color:var(--turf);}
+  .push-help[open] > summary{color:var(--chalk);}
+  .push-help > div{padding:14px 2px 0;}
   .set-row > .set-switch{justify-self:end;}
   .set-switch:disabled{opacity:.45;cursor:default;}
   .set-switch:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
@@ -97,6 +101,7 @@
     .set-row{grid-template-columns:minmax(100px,1fr) minmax(0,210px);}
   }
   @media (max-width:359px){ .set-row{grid-template-columns:minmax(0,1fr);} }
+  .set-row:has(> .set-switch){grid-template-columns:minmax(0,1fr) auto;}
 </style>
 </head>
 <body>
@@ -146,6 +151,7 @@
     </div>
   </div>
   <p class="set-status mono" id="pushStatus" role="status">Gilt nur auf diesem Gerät.</p>
+  <details class="fold-btn push-help" id="pushHelp"><summary><span>So kommen die Meldungen an</span><span class="sched-week-arrow" aria-hidden="true"></span></summary><div id="pushGuide"></div></details>
 
   <h2 class="section-head">Ansicht</h2>
   <div class="set-card">
@@ -179,7 +185,20 @@
       <div id="blockSwitches"></div>
     </div>
   </div>
+
+  <h2 class="section-head" id="app">Als App auf dem Handy</h2>
+  <div class="set-card" id="appCard" style="padding:14px 16px"></div>
 </main>
+
+<script>
+/* Anleitung, um die Seite als App auf den Startbildschirm zu legen */
+(function(){
+  var shared = window.DraftRoomShared;
+  document.getElementById('appCard').innerHTML = '<p style="margin-bottom:12px">' + (shared.isInstalled()
+    ? 'Du nutzt das Fantasy Playbook bereits als App. So geht es auf einem anderen Handy:'
+    : 'Mit einem eigenen Symbol auf dem Startbildschirm öffnet sich das Playbook wie eine App.') + '</p>' + shared.installGuideHtml();
+})();
+</script>
 
 <script>
 (function(){
@@ -211,10 +230,17 @@
   var pushStatus = document.getElementById('pushStatus');
   var PUSH_HINTS = {
     ok: 'Gilt nur auf diesem Gerät.',
-    denied: 'Benachrichtigungen sind für diese Seite gesperrt. Erlaube sie in den Website-Einstellungen deines Browsers und lade die Seite neu.',
-    'ios-install': 'Auf dem iPhone zuerst über «Teilen» und «Zum Home-Bildschirm» als App hinzufügen, dann hier einschalten.',
+    denied: 'Benachrichtigungen sind auf diesem Gerät gesperrt. So erlaubst du sie:',
+    'ios-install': 'Auf dem iPhone geht das nur in der App vom Home-Bildschirm. So richtest du sie ein:',
     unsupported: 'Dieser Browser unterstützt keine Benachrichtigungen.'
   };
+  document.getElementById('pushGuide').innerHTML = shared.osGuideHtml(
+    shared.stepsHtml(['Schalte oben ein, was dich interessiert, und tippe auf «Zulassen».',
+      'Kommt keine Frage oder ist es gesperrt: Tippe in Chrome auf das Symbol links neben der Adresse, dann auf «Berechtigungen», und erlaube die Benachrichtigungen.',
+      'Nutzt du das Playbook als App: Halte das Football-Symbol gedrückt, tippe auf «App-Info» und erlaube dort die Benachrichtigungen.']),
+    shared.stepsHtml(['Leg das Playbook als App auf den Home-Bildschirm, <a href="#app">so geht es</a>. Im Browser selbst gibt es auf dem iPhone keine Benachrichtigungen.',
+      'Öffne es über das neue Symbol, schalte hier im Profil ein, was dich interessiert, und tippe auf «Erlauben».',
+      'Ist es gesperrt: Öffne die iPhone-Einstellungen, tippe auf «Mitteilungen», dann auf «Fantasy Playbook», und erlaube die Mitteilungen.']));
   function showPush(text){
     var on = push.getTopics(), state = push.status();
     pushSwitches.forEach(function(s){
@@ -222,6 +248,7 @@
       s.disabled = state !== 'ok';
     });
     pushStatus.textContent = text || PUSH_HINTS[state];
+    if(state === 'denied' || state === 'ios-install') document.getElementById('pushHelp').open = true;
   }
   pushSwitches.forEach(function(s){
     s.addEventListener('change', function(){

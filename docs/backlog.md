@@ -26,7 +26,10 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
 ## Offen
 - **Benachrichtigungen (29.12.2026)**: nach der Einrichtung echte Zustellung testen, dann die erste Recap-Meldung nach dem
   Sync vom 5.1.2027 prüfen (siehe session-log-2026-12-29-benachrichtigungen.md).
-- **Offline lesbar (30.12.2026)**: gebaut, auf einem echten Handy im Flugmodus prüfen
+- **Wrapped, Vergleich, perfekte Aufstellung, Team der Woche, Kalender, App-Hinweis (30.12.2026)**:
+  mit Andis Freigabe am 30.12. live (siehe session-log-2026-12-30-wrapped-vergleich-kalender.md).
+  Für 2027 das Jahr in `wrapped.html` (YEAR) und den Titelzähler in `vergleich.html` nachführen.
+- **Offline lesbar (30.12.2026)**: live, Offline-Lesen auf Andis Handy bestätigt
   (siehe session-log-2026-12-30-offline.md).
 - **Aufstellungen, Team-Seiten, Regeln & Guide als Kapitel (30.12.2026)**: mit Andis Freigabe
   am 30.12. live (siehe session-log-2026-12-30-team-seiten.md).
@@ -41,3 +44,4 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
 - **Countdown (30.12.2026)**: Draft-Termin 2027 in `SEASON_EVENTS.draft` (shared.js) eintragen, sobald er feststeht. Zum
   Saisonstart 2027 dort auch `finalKickoff` ersetzen. Bis dahin zeigt die Startseite nach dem Finale «Termin steht noch nicht fest».
 - **Nach dem Finale 2026 prüfen**: Hall of Fame (Meister, Awards) und «Mein Team» (Rückblick) schalten selbst um.
+- **Playoff-Rechner (30.12.2026)**: mit Andis Freigabe live (siehe session-log-2026-12-30-playoff-rechner.md).

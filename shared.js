@@ -14,39 +14,58 @@
     initOfflineHint();
   }
 
-  /* ---- Offline-Hinweis: sagt unten links, von wann der gezeigte Stand ist (siehe sw.js) ---- */
+  /* ---- Offline-Hinweis: sagt unten links, von wann der gezeigte Stand ist (siehe sw.js) ----
+     navigator.onLine ist auf Android unzuverlässig (meldet im Flugmodus teils "online"). Zum Knopf
+     "Neu laden" wird der Hinweis darum erst, wenn eine echte Anfrage durchkommt. */
   function initOfflineHint(){
-    var oldest = 0, pill = null;
+    var CHECK_MS = 10000;
+    var oldest = 0, pill = null, timer = null;
     function stamp(ms){
       var d = new Date(ms), now = new Date();
-      var time = d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
-      return (d.toDateString() === now.toDateString() ? 'heute' : d.toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' })) + ', ' + time;
+      return d.toDateString() === now.toDateString()
+        ? d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })
+        : d.toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' });
     }
-    function show(){
-      if(!document.body) return document.addEventListener('DOMContentLoaded', show);
+    function render(online){
+      if(!document.body) return document.addEventListener('DOMContentLoaded', function(){ render(online); });
       if(!pill){
         pill = document.createElement('button');
         pill.type = 'button';
         pill.className = 'offline-pill';
+        pill.setAttribute('role', 'status');
         pill.addEventListener('click', function(){ window.location.reload(); });
         document.body.appendChild(pill);
       }
-      pill.hidden = false;
-      pill.disabled = !navigator.onLine;
-      pill.setAttribute('role', 'status');
-      pill.textContent = navigator.onLine ? 'Neu laden für den neuesten Stand' : 'Offline' + (oldest ? ' · Stand ' + stamp(oldest) : '');
+      pill.hidden = online && !oldest; // nichts Veraltetes auf der Seite, also auch nichts neu zu laden
+      pill.disabled = !online;
+      pill.textContent = online ? 'Wieder online · Neu laden' : 'Offline-Modus' + (oldest ? ' · Stand ' + stamp(oldest) : '');
     }
+    function showOffline(){
+      render(false);
+      clearTimeout(timer);
+      timer = setTimeout(check, CHECK_MS);
+    }
+    function check(){
+      clearTimeout(timer);
+      if(document.hidden) return; // weiter bei visibilitychange
+      // HEAD läuft am Service Worker vorbei, kann also nicht aus der Kopie beantwortet werden.
+      var abort = new AbortController();
+      var limit = setTimeout(function(){ abort.abort(); }, 5000);
+      fetch('manifest.json', { method: 'HEAD', cache: 'no-store', signal: abort.signal })
+        .then(function(r){ if(!r.ok) throw new Error(); render(true); })
+        .catch(showOffline)
+        .then(function(){ clearTimeout(limit); });
+    }
+    function recheck(){ if(pill && !pill.hidden && pill.disabled) check(); }
     navigator.serviceWorker.addEventListener('message', function(e){
       if(!e.data || e.data.type !== 'offline-copy') return;
       if(e.data.saved && (!oldest || e.data.saved < oldest)) oldest = e.data.saved;
-      show();
+      showOffline();
     });
-    window.addEventListener('offline', show);
-    window.addEventListener('online', function(){
-      if(oldest) show();
-      else if(pill) pill.hidden = true;
-    });
-    if(!navigator.onLine) show();
+    window.addEventListener('offline', showOffline);
+    window.addEventListener('online', recheck);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) recheck(); });
+    if(!navigator.onLine) showOffline();
   }
 
   var ADP_URL = 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leaguedefaults/3?view=kona_player_info';
@@ -345,8 +364,12 @@
   var MORE_LINKS = [
     { id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', desc: 'Ranking, Verlauf und Strength of Schedule' },
     { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
+    { id: 'playoffcalc', href: 'playoff-rechner.html', label: 'Playoff-Rechner', desc: 'Resultate antippen und sehen, wer weiterkommt' },
     { id: 'guide', href: 'index.html#guide', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
     { id: 'teams', href: 'team.html', label: 'Teams', desc: 'Alle 10 Teams mit Resultaten, Kader und Transfers' },
+    { id: 'wrapped', href: 'wrapped.html', label: 'Saison-Wrapped', desc: 'Die Saison jedes Teams als Karten zum Teilen' },
+    { id: 'compare', href: 'vergleich.html', label: 'Team-Vergleich', desc: 'Zwei Teams direkt nebeneinander' },
+    { id: 'calendar', href: 'kalender.html', label: 'Kalender', desc: 'Termine eintragen oder abonnieren' },
     { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps' },
     { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig' },
     { id: 'profile', href: 'profil.html', label: 'Profil', desc: 'Mein Team, Design und Einstellungen' }
@@ -362,6 +385,10 @@
     if(file === 'profil.html') return 'profile';
     if(file === 'suche.html') return 'search';
     if(file === 'team.html') return 'teams';
+    if(file === 'playoff-rechner.html') return 'playoffcalc';
+    if(file === 'kalender.html') return 'calendar';
+    if(file === 'wrapped.html') return 'wrapped';
+    if(file === 'vergleich.html') return 'compare';
     if(file === 'index.html') return 'guide';
     return '';
   }
@@ -375,6 +402,62 @@
      'board' = Anzeigetafel im Header mit Ticker-Reitern, 'tabs' = feste Tab-Leiste unten.
      Zum Wechseln nur diesen Wert ändern. */
   var NAV_STYLE = 'play';
+
+  /* ---- Seite als App: Anleitung passend zum Gerät (Profil und Hinweis auf der Startseite) ----
+     Chrome auf Android bietet das Installieren über beforeinstallprompt direkt an, das iPhone nur von Hand. */
+  var installEvent = null;
+  global.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    installEvent = e;
+    document.querySelectorAll('[data-install]').forEach(function(b){ b.hidden = false; });
+  });
+  function isInstalled(){ return global.navigator.standalone === true || (global.matchMedia && global.matchMedia('(display-mode: standalone)').matches); }
+  function deviceKind(){
+    var ua = global.navigator.userAgent;
+    if(/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && global.navigator.maxTouchPoints > 1)) return 'ios';
+    return /Android/.test(ua) ? 'android' : 'other';
+  }
+  function stepsHtml(steps){ return '<ol class="app-steps">' + steps.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>'; }
+
+  /* Umschalter Android / iPhone für jede Anleitung auf der Seite. Beide Texte sind HTML und kommen vom
+     Aufrufer: el.innerHTML = DraftRoomShared.osGuideHtml(androidHtml, iphoneHtml). Mehr braucht es nicht,
+     die Klicks fängt der Listener unten ab. Vorgewählt ist das eigene Gerät, am Computer Android. */
+  function osGuideHtml(androidHtml, iosHtml){
+    var own = deviceKind() === 'ios' ? 'ios' : 'android';
+    function tab(os, label){ return '<button type="button" data-os-tab="' + os + '" aria-pressed="' + (os === own) + '">' + label + '</button>'; }
+    function panel(os, html){ return '<div data-os-panel="' + os + '"' + (os === own ? '' : ' hidden') + '>' + html + '</div>'; }
+    return '<div class="os-guide"><div class="os-tabs" role="group" aria-label="Anleitung für">' + tab('android', 'Android') + tab('ios', 'iPhone') + '</div>' +
+      '<div class="os-body">' + panel('android', androidHtml) + panel('ios', iosHtml) + '</div></div>';
+  }
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest && e.target.closest('[data-os-tab]');
+    if(!btn || btn.getAttribute('aria-pressed') === 'true') return;
+    var guide = btn.closest('.os-guide'), body = guide.querySelector('.os-body'), from = body.offsetHeight, next;
+    guide.querySelectorAll('[data-os-tab]').forEach(function(b){ b.setAttribute('aria-pressed', String(b === btn)); });
+    guide.querySelectorAll('[data-os-panel]').forEach(function(p){
+      p.hidden = p.dataset.osPanel !== btn.dataset.osTab;
+      if(!p.hidden) next = p;
+    });
+    if(!body.animate || (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    body.getAnimations().forEach(function(a){ a.cancel(); });
+    body.animate([{ height: from + 'px', overflow: 'hidden' }, { height: body.offsetHeight + 'px', overflow: 'hidden' }], { duration: 240, easing: 'ease' });
+    next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease' });
+  });
+
+  function installGuideHtml(){
+    return osGuideHtml(
+      stepsHtml(['Öffne diese Seite in Chrome und tippe oben rechts auf die drei Punkte.', 'Tippe auf «Installieren und Verknüpfung erstellen» und dann auf «Installieren».', 'Bestätige. Das Football-Symbol liegt danach bei deinen Apps.']) +
+        '<button type="button" class="app-install" data-install' + (installEvent ? '' : ' hidden') + '>Jetzt installieren</button>',
+      stepsHtml(['Öffne diese Seite in Safari und tippe auf «Teilen». Siehst du den Knopf nicht, steckt er im Menü neben der Adresse.', 'Scrolle nach unten und tippe auf «Zu Home-Bildschirm hinzufügen».', 'Lass «Als Web-App öffnen» eingeschaltet und tippe auf «Hinzufügen».'])
+    );
+  }
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest && e.target.closest('[data-install]');
+    if(!btn || !installEvent) return;
+    installEvent.prompt();
+    installEvent = null;
+    btn.hidden = true;
+  });
 
   /* Teamname als Link auf die Team-Seite; Teams früherer Saisons bleiben reiner Text. */
   function teamUrl(name){ return 'team.html?team=' + encodeURIComponent(name); }
@@ -921,6 +1004,11 @@
     WEEK_DATES: WEEK_DATES,
     SEASON_EVENTS: SEASON_EVENTS,
     shareButtonHtml: shareButtonHtml,
+    isInstalled: isInstalled,
+    deviceKind: deviceKind,
+    stepsHtml: stepsHtml,
+    osGuideHtml: osGuideHtml,
+    installGuideHtml: installGuideHtml,
     teamUrl: teamUrl,
     teamLinkHtml: teamLinkHtml,
     weekRevealDate: weekRevealDate,

@@ -4,6 +4,7 @@ Andi: Benachrichtigungen aufs Handy, im Profil ein- und ausschaltbar.
 
 - Profil, neuer Abschnitt "Benachrichtigungen": "Neue Recaps" (Wochen-Recap und Saison-Rückblick) und "Trades", je ein Schalter.
   Gilt pro Gerät, Standard ist Aus.
+- Anleitung für Android und iPhone im Profil mit dem gemeinsamen Umschalter (`osGuideHtml`), klappt bei Sperre automatisch auf.
 - `push.js`: An- und Abmeldung im Browser. Wird auf profil.html und start.html geladen; frischt die Anmeldung alle 3 Tage
   und bei Teamwechsel auf. `sw.js` zeigt die Meldung und öffnet beim Antippen die passende Stelle.
 - `supabase/push.sql`: Tabellen `push_subscriptions` und `push_log`, für die Website nicht lesbar. Zugriff nur über Funktionen.

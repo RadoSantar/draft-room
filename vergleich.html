@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team-Vergleich – Fantasy Playbook</title>
+<meta name="description" content="Zwei Teams der Swiss League direkt nebeneinander.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 34'%3E%3Cellipse cx='12' cy='17' rx='8.5' ry='16' fill='%237A4A2B' stroke='%234E2E19' stroke-width='1'/%3E%3Cline x1='12' y1='7' x2='12' y2='27' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='12' x2='15' y2='12' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='17' x2='15' y2='17' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='22' x2='15' y2='22' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4638">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20261231h">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js?v=20261231h"></script>
+<script src="shared.js?v=20261231h"></script>
+<script src="season.js?v=20261231h"></script>
+<script src="lineups.js?v=20261231h"></script>
+<script src="share.js?v=20261231h"></script>
+<script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.65;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--turf);
+    text-wrap:balance;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+
+  header.topbar{
+    background:var(--turf);
+    color:var(--chalk);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:3px solid var(--amber);
+  }
+  .title-group{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
+
+  main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
+  h1{font-size:clamp(38px,7vw,56px);margin-bottom:6px;}
+  p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
+  h2.section-head{font-size:20px;margin:28px 0 10px;}
+
+  h1{overflow-wrap:break-word;line-height:1.15;}
+  .kicker{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hash);}
+  .tm-pick{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:14px;color:var(--ink-soft);}
+  .tm-pick select{flex:1;min-width:0;height:46px;padding:0 10px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .tm-pick select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .vg-pick{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:0 6px;align-items:center;margin-bottom:14px;}
+  .vg-pick select{width:100%;min-width:0;height:46px;padding:0 8px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .vg-pick select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .vg-pick span{text-align:center;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--hash);}
+  .vg-score{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);gap:0 8px;align-items:center;padding:16px 14px;margin-bottom:10px;background:var(--turf);color:var(--chalk);border-radius:12px;line-height:1.25;font-weight:700;}
+  .vg-score > :last-child{text-align:right;}
+  .vg-score b{font-family:'Anton', sans-serif;font-weight:400;font-size:30px;text-align:center;color:var(--amber);white-space:nowrap;}
+  .vg-table{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:2px 12px;}
+  .vg-row{display:grid;grid-template-columns:minmax(0,1fr) 118px minmax(0,1fr);gap:0 6px;align-items:center;min-height:42px;padding:5px 0;border-top:1px solid var(--card-border);font-family:'IBM Plex Mono', monospace;font-size:14px;}
+  .vg-row:first-child{border-top:none;}
+  .vg-row > :last-child{text-align:right;}
+  .vg-row em{font-style:normal;font-size:11px;line-height:1.3;text-align:center;color:var(--ink-soft);}
+  .vg-row .is-better{font-weight:700;color:var(--turf);}
+  .vg-row .is-better::before{content:'';display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--amber);vertical-align:1px;}
+  @media (max-width:640px){
+    header.topbar{padding:12px 16px;}
+    main{padding:24px 16px 80px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="title-group" href="start.html">
+    <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
+    <span class="title">Fantasy Playbook</span>
+  </a>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
+</header>
+
+<main>
+  <div class="kicker">Swiss League</div>
+  <h1>Team-Vergleich</h1>
+  <p class="copy" id="vgIntro">Wähle zwei Teams. Der gelbe Punkt zeigt, wer in einer Zeile besser ist.</p>
+  <div class="vg-pick"><select id="vgA" aria-label="Erstes Team"></select><span>vs</span><select id="vgB" aria-label="Zweites Team"></select></div>
+  <div id="vgBody"><p class="copy">Wird geladen…</p></div>
+</main>
+
+<script>
+(function(){
+  var shared = window.DraftRoomShared, S = window.PlaybookSeason;
+  shared.initHeaderNav();
+  shared.initSettings();
+
+  var POS = [['QB', 'Quarterback'], ['RB', 'Running Back'], ['WR', 'Wide Receiver'], ['TE', 'Tight End'], ['K', 'Kicker'], ['DST', 'Defense']];
+  var body = document.getElementById('vgBody'), selA = document.getElementById('vgA'), selB = document.getElementById('vgB');
+  var names = shared.TEAM_NAMES.slice().sort(function(a, b){ return a.localeCompare(b, 'de'); });
+  var q = new URLSearchParams(location.search), D = null;
+  function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function known(n){ return names.indexOf(n) >= 0 ? n : ''; }
+  function rec(t){ return t.wins + '-' + t.losses + (t.ties ? '-' + t.ties : ''); }
+  function getJson(name){
+    return fetch('data/' + name + '.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  }
+
+  var a = known(q.get('a')) || shared.getMyTeam() || names[0];
+  var b = known(q.get('b')) || shared.getRival() || '';
+  if(!b || b === a) b = names.filter(function(n){ return n !== a; })[0];
+  [selA, selB].forEach(function(sel){
+    sel.innerHTML = names.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join('');
+  });
+  selA.value = a; selB.value = b;
+  function change(e){
+    /* Zweimal dasselbe Team gewählt: das andere Feld übernimmt das bisherige */
+    if(selA.value === selB.value){ if(e.target === selA) selB.value = a; else selA.value = b; }
+    a = selA.value; b = selB.value;
+    history.replaceState(null, '', 'vergleich.html?a=' + encodeURIComponent(a) + '&b=' + encodeURIComponent(b));
+    render();
+  }
+  selA.addEventListener('change', change);
+  selB.addEventListener('change', change);
+
+  /* Eine Zeile: Anzeige links, Bezeichnung, Anzeige rechts und wer besser ist (0, 1 oder -1 für niemand) */
+  function rows(){
+    var out = { season: [], pos: [] };
+    function row(list, label, x, y, show, lowWins){
+      if(x == null || y == null) return;
+      var win = x === y ? -1 : ((x > y) !== !!lowWins ? 0 : 1);
+      list.push({ label: label, x: show ? show(x) : String(x), y: show ? show(y) : String(y), win: win });
+    }
+    var over = S.isOver(D.bracket), place = S.placements(D.bracket);
+    function info(name){
+      var i = D.standings.findIndex(function(t){ return t.name === name; }), t = D.standings[i];
+      var g = D.games.filter(function(x){ return x.team === name; }), my = g.map(function(x){ return x.my; });
+      return { t: t, rank: over ? place[t.id] : i + 1, pct: (t.wins + t.ties / 2) / Math.max(1, t.wins + t.losses + t.ties), games: g,
+        avg: my.length ? my.reduce(function(s, n){ return s + n; }, 0) / my.length : null, max: my.length ? Math.max.apply(null, my) : null, min: my.length ? Math.min.apply(null, my) : null,
+        all: D.allPlay.filter(function(r){ return r.team === name; })[0], st: (D.stats.teams || {})[t.id] || null,
+        titles: Object.keys(D.seasons).filter(function(y){ return D.seasons[y].champion === name; }).length + (over && place[t.id] === 1 && !D.seasons[2026] ? 1 : 0) };
+    }
+    var A = info(a), B = info(b);
+    row(out.season, over ? 'Endrang' : 'Platz', A.rank, B.rank, null, true);
+    out.season.push({ label: 'Bilanz', x: rec(A.t), y: rec(B.t), win: A.pct === B.pct ? -1 : (A.pct > B.pct ? 0 : 1) });
+    row(out.season, 'Punkte', A.t.pointsFor, B.t.pointsFor, S.num);
+    row(out.season, 'Schnitt', A.avg, B.avg, S.num);
+    row(out.season, 'Beste Woche', A.max, B.max, S.num);
+    row(out.season, 'Schwächste Woche', A.min, B.min, S.num);
+    if(A.all && B.all) out.season.push({ label: 'Jede Woche gegen alle', x: rec(A.all), y: rec(B.all), win: A.all.expected === B.all.expected ? -1 : (A.all.expected > B.all.expected ? 0 : 1) });
+    if(A.st && B.st) row(out.season, 'Längste Siegesserie', A.st.longestWinStreak, B.st.longestWinStreak);
+    row(out.season, 'Meistertitel', A.titles, B.titles);
+    POS.forEach(function(p){
+      function avg(x){ var v = x.st && x.st.positions && x.st.positions[p[0]]; return v && v.games ? v.total / v.games : null; }
+      row(out.pos, p[1], avg(A), avg(B), S.num);
+    });
+    out.duels = A.games.filter(function(g){ return g.opp === b; }).sort(function(x, y){ return x.week - y.week; });
+    return out;
+  }
+  function table(list){
+    return '<div class="vg-table">' + list.map(function(r){
+      return '<div class="vg-row"><span' + (r.win === 0 ? ' class="is-better"' : '') + '>' + r.x + '</span><em>' + r.label + '</em><span' + (r.win === 1 ? ' class="is-better"' : '') + '>' + r.y + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function render(){
+    if(!D) return;
+    var r = rows();
+    var wins = r.duels.filter(function(g){ return g.my > g.them; }).length, losses = r.duels.filter(function(g){ return g.my < g.them; }).length;
+    body.innerHTML = '<div class="vg-score"><span>' + esc(a) + '</span><b>' + wins + ' : ' + losses + '</b><span>' + esc(b) + '</span></div>' +
+      (r.duels.length ? '<div class="vg-table">' + r.duels.map(function(g){
+        return '<div class="vg-row"><span' + (g.my > g.them ? ' class="is-better"' : '') + '>' + S.num(g.my) + '</span><em>Woche ' + g.week + '</em><span' + (g.them > g.my ? ' class="is-better"' : '') + '>' + S.num(g.them) + '</span></div>';
+      }).join('') + '</div>' : '<p class="copy">Diese Saison gab es noch kein direktes Duell.</p>') +
+      '<h2 class="section-head">Saison</h2>' + table(r.season) +
+      (r.pos.length ? '<h2 class="section-head">Punkte pro Woche je Position</h2>' + table(r.pos) : '') +
+      window.PlaybookShare.buttonHtml('compare', a + ' gegen ' + b, 'vergleich.html?a=' + encodeURIComponent(a) + '&b=' + encodeURIComponent(b)) +
+      '<p class="copy" style="margin-top:14px">Mehr zu ' + shared.teamLinkHtml(a) + ' oder ' + shared.teamLinkHtml(b) + '</p>';
+  }
+  window.PlaybookShare.register('compare', function(){
+    var r = rows();
+    function lines(list){ return list.map(function(x){ return { cells: [x.x, x.label, x.y], win: x.win === 0 ? 0 : (x.win === 1 ? 2 : -1), better: x.win }; }); }
+    var duels = r.duels.map(function(g){ return { x: S.num(g.my), y: S.num(g.them), label: 'Woche ' + g.week, win: g.my > g.them ? 0 : (g.my < g.them ? 1 : -1) }; });
+    var groups = [];
+    if(duels.length) groups.push({ label: 'Direkte Duelle', rows: lines(duels) });
+    groups.push({ label: 'Saison', rows: lines(r.season) });
+    if(r.pos.length) groups.push({ label: 'Punkte pro Woche', rows: lines(r.pos) });
+    return { title: a + ' gegen ' + b, kicker: 'Team-Vergleich', cols: [{ label: a }, { label: '', width: 420, align: 'center' }, { label: b, align: 'right' }], groups: groups };
+  });
+
+  Promise.all(['standings', 'scoreboard', 'season-stats', 'playoff-bracket', 'league-history'].map(getJson)).then(function(r){
+    var standings = (r[0] && r[0].data) || [], sb = (r[1] && r[1].data) || [];
+    if(!standings.length){ body.innerHTML = '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
+    D = { standings: standings, games: S.teamGames(sb), allPlay: S.allPlay(sb), stats: r[2] || {}, bracket: r[3], seasons: (r[4] && r[4].seasons) || {} };
+    render();
+  });
+})();
+</script>
+
+</body>
+</html>

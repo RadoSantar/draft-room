@@ -26,12 +26,13 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230k">
+<link rel="stylesheet" href="theme.css?v=20261231h">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="sync.js?v=20261230l"></script>
-<script src="push.js?v=20261230l"></script>
-<script src="shared.js?v=20261230k"></script>
-<script src="share.js?v=20261230k"></script>
+<script src="sync.js?v=20261231h"></script>
+<script src="push.js?v=20261231h"></script>
+<script src="shared.js?v=20261231h"></script>
+<script src="calendar.js?v=20261231h"></script>
+<script src="share.js?v=20261231h"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -163,6 +164,25 @@ try {
   .cd-card[hidden]{display:none;}
   .cd-title{font-weight:700;color:var(--turf);line-height:1.3;}
   .cd-sub{font-size:13px;line-height:1.4;color:var(--ink-soft);}
+  /* Die ganze Kachel ist antippbar: der Knopf mit dem Kalender-Symbol spannt sich über sie */
+  .cd-card.is-open{position:relative;border-bottom-width:3px;transition:transform .12s ease;}
+  .cd-card.is-open:active{transform:translateY(1px);}
+  .cd-open{display:inline-flex;margin-left:7px;padding:0;color:var(--ink-soft);background:none;border:none;vertical-align:-2px;cursor:pointer;}
+  .cd-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .cd-open::after{content:'';position:absolute;inset:0;border-radius:12px;}
+  .cd-open:focus-visible{outline:none;}
+  .cd-open:focus-visible::after{outline:2px solid var(--amber);outline-offset:2px;}
+  @media (max-width:360px){.cd-card{column-gap:6px;padding:12px;}.cd-units{gap:5px;}.cd-open{margin-left:5px;}}
+  .cal-ask{width:min(88vw,360px);padding:20px;}
+  .cal-ask[open]{animation:calAsk .22s ease;}
+  .cal-ask[open]::backdrop{animation:calFade .22s ease;}
+  .cal-ask h2{font-size:22px;line-height:1.25;color:var(--turf);}
+  .cal-ask p{font-size:15px;line-height:1.5;color:var(--ink-soft);}
+  .cal-ask-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;}
+  .cal-ask .cal-btn[href]{color:var(--turf-2);background:var(--amber);}
+  @keyframes calAsk{from{opacity:0;transform:translateY(14px) scale(.97);}}
+  @keyframes calFade{from{opacity:0;}}
+  @media (prefers-reduced-motion:reduce){.cal-ask[open],.cal-ask[open]::backdrop{animation:none;}}
   .cd-units{display:flex;gap:12px;}
   .cd-unit{min-width:30px;text-align:center;font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--ink-soft);}
   .cd-unit b{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:24px;line-height:1.15;color:var(--turf);}
@@ -220,6 +240,13 @@ try {
     header.topbar{padding:12px 16px;flex-wrap:wrap;}
     main{padding:24px 16px 80px;}
   }
+  .app-hint{display:flex;align-items:stretch;margin:10px 0 18px;background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .app-hint[hidden]{display:none;}
+  .app-hint a{flex:1;min-width:0;padding:10px 14px;color:var(--ink);text-decoration:none;line-height:1.35;}
+  .app-hint strong{display:block;color:var(--turf);}
+  .app-hint span{font-size:13.5px;color:var(--ink-soft);}
+  .app-hint button{flex:0 0 48px;font-size:16px;color:var(--ink-soft);background:none;border:none;cursor:pointer;}
+  .app-hint a:focus-visible,.app-hint button:focus-visible{outline:2px solid var(--amber);outline-offset:-3px;border-radius:12px;}
 </style>
 </head>
 <body>
@@ -236,6 +263,8 @@ try {
   <h1 id="welcomeHead">Willkommen</h1>
 
   <div class="cd-card" id="countdown" role="timer" hidden></div>
+
+  <div class="app-hint" id="appHint" hidden><a href="profil.html#app"><strong>Playbook als App</strong><span>So kommt es auf deinen Startbildschirm.</span></a><button type="button" id="appHintClose" aria-label="Hinweis schliessen">✕</button></div>
 
   <div class="start-section" id="cockpitSection">
     <h2 class="section-head" id="cockpitHead">Diese Woche</h2>
@@ -293,6 +322,20 @@ try {
         </div>
         <span class="start-card-arrow" aria-hidden="true">→</span>
       </a>
+      <a class="start-card" href="wrapped.html">
+        <div class="start-card-body">
+          <span class="start-card-title">Saison-Wrapped</span>
+          <span class="start-card-desc">Die Saison jedes Teams als Karten zum Durchwischen und Teilen.</span>
+        </div>
+        <span class="start-card-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="start-card" href="vergleich.html">
+        <div class="start-card-body">
+          <span class="start-card-title">Team-Vergleich</span>
+          <span class="start-card-desc">Zwei Teams direkt nebeneinander, mit allen Duellen der Saison.</span>
+        </div>
+        <span class="start-card-arrow" aria-hidden="true">→</span>
+      </a>
       <a class="start-card" href="hall-of-fame.html">
         <div class="start-card-body">
           <span class="start-card-title">Hall of Fame</span>
@@ -333,6 +376,20 @@ try {
 
   <div class="start-news-empty" id="allHidden">Du hast alle Blöcke ausgeblendet. Im <a href="profil.html#startseite">Profil</a> blendest du sie wieder ein.</div>
 </main>
+
+<script>
+/* Hinweis «als App»: nur auf dem Handy, nur im Browser und nur bis man ihn schliesst oder antippt */
+(function(){
+  var KEY = 'draftroom-app-hint', shared = window.DraftRoomShared, el = document.getElementById('appHint');
+  var done = false;
+  try { done = !!localStorage.getItem(KEY); } catch(e){}
+  if(done || shared.isInstalled() || shared.deviceKind() === 'other') return;
+  el.hidden = false;
+  function stop(){ try { localStorage.setItem(KEY, '1'); } catch(e){} el.hidden = true; }
+  document.getElementById('appHintClose').addEventListener('click', stop);
+  el.querySelector('a').addEventListener('click', stop);
+})();
+</script>
 
 <script>
 (function(){
@@ -529,7 +586,26 @@ try {
     var pair = final && final.teamA && final.teamB ? final.teamA.name + ' – ' + final.teamB.name : '';
     var kickoff = new Date(ev.finalKickoff), draft = ev.draft ? new Date(ev.draft) : null, now = new Date();
     function when(d){ return d.toLocaleString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr'; }
-    function card(title, sub, target){
+    /* Tippen auf die Kachel fragt, ob der angezeigte Termin (Finale oder Draft) in den Kalender soll */
+    function askCalendar(id){
+      var C = window.PlaybookCalendar;
+      var game = pair ? [{ week: 17, games: [{ homeName: final.teamA.name, awayName: final.teamB.name, playoffTier: 'WINNERS_BRACKET' }] }] : [];
+      var e = C.events(window.DraftRoomShared.WEEK_DATES, ev, game).filter(function(x){ return x.id.endsWith(id); })[0];
+      if(!e) return;
+      function day(ymd){ return new Date(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6)).toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric' }); }
+      var dlg = document.createElement('dialog');
+      dlg.className = 'share-dialog cal-ask';
+      dlg.setAttribute('aria-labelledby', 'calAskTitle');
+      dlg.innerHTML = '<h2 id="calAskTitle">In Kalender eintragen?</h2><p><strong>' + esc(e.title) + '</strong><br>' + (e.days ? day(e.days[0]) + ' bis ' + day(e.days[1]) : when(e.at)) + '</p>' +
+        '<div class="cal-ask-actions"><button type="button" class="cal-btn">Nein</button>' + C.buttonHtml(e, 'Eintragen') + '</div>';
+      dlg.addEventListener('click', function(x){
+        if(x.target === dlg || x.target.closest('.cal-btn')) setTimeout(function(){ dlg.close(); }, 0);
+      });
+      dlg.addEventListener('close', function(){ dlg.remove(); });
+      document.body.appendChild(dlg);
+      dlg.showModal();
+    }
+    function card(title, sub, target, id){
       var units = '';
       if(target){
         var min = Math.max(0, Math.ceil((target - now) / 60000));
@@ -537,13 +613,20 @@ try {
           return '<span class="cd-unit"><b>' + u[0] + '</b>' + u[1] + '</span>';
         }).join('') + '</div>';
       }
-      el.innerHTML = '<div><div class="cd-title">' + title + '</div><div class="cd-sub">' + sub + '</div></div>' + units;
+      var open = id ? '<button type="button" class="cd-open" aria-label="In Kalender eintragen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4M12 13v4M10 15h4"/></svg></button>' : '';
+      var hadFocus = el.contains(document.activeElement);
+      el.innerHTML = '<div><div class="cd-title">' + title + open + '</div><div class="cd-sub">' + sub + '</div></div>' + units;
+      el.classList.toggle('is-open', !!id);
+      if(id){
+        el.querySelector('.cd-open').addEventListener('click', function(){ askCalendar(id); });
+        if(hadFocus) el.querySelector('.cd-open').focus();
+      }
       el.hidden = false;
     }
     if(!(final && final.winner)){
-      if(now < kickoff) card('Bis zum Finale', (pair ? esc(pair) + '<br>' : '') + when(kickoff), kickoff);
+      if(now < kickoff) card('Bis zum Finale', (pair ? esc(pair) + '<br>' : '') + when(kickoff), kickoff, '-woche-17');
       else card('Das Finale läuft', (pair ? esc(pair) + '. ' : '') + 'Das Ergebnis steht nach dem Sync am Dienstag fest.');
-    } else if(draft && now < draft) card('Bis zum Draft ' + ev.draftYear, when(draft), draft);
+    } else if(draft && now < draft) card('Bis zum Draft ' + ev.draftYear, when(draft), draft, '-draft');
     else if(!draft) card('Draft ' + ev.draftYear, 'Der Termin steht noch nicht fest.');
     else el.hidden = true;
   }
