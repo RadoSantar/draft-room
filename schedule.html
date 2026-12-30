@@ -15,13 +15,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230h">
+<link rel="stylesheet" href="theme.css?v=20261230i">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230h"></script>
-<script src="share.js?v=20261230h"></script>
-<script src="season.js?v=20261230h"></script>
-<script src="lineups.js?v=20261230h"></script>
+<script src="shared.js?v=20261230i"></script>
+<script src="share.js?v=20261230i"></script>
+<script src="season.js?v=20261230i"></script>
+<script src="lineups.js?v=20261230i"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -193,7 +193,9 @@
   .sched-game-label{padding:9px 14px 0;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--amber);}
   .game-actions{display:flex;flex-wrap:wrap;gap:0 8px;padding:0 14px 10px;}
   .game-recap{max-width:100%;padding:0 0 4px;}
+  .game-panels{position:relative;}
   .game-panel{margin:0 14px 14px;}
+  .game-panel.is-leaving{position:absolute;top:0;left:0;right:0;pointer-events:none;}
   .game-panel .lu-note{color:var(--chalk);}
   .game-recap > summary{
     cursor:pointer;
@@ -586,7 +588,7 @@
           vsOrScore +
           '<span class="sched-team side-b' + (winB ? ' winner' : '') + '"><span class="conf-badge ' + c2.toLowerCase() + '">' + c2 + '</span><span class="name">' + link(t2) + '</span></span>' +
         '</div>' +
-        (buttons ? '<div class="game-actions">' + buttons + '</div>' + panels : '') +
+        (buttons ? '<div class="game-actions">' + buttons + '</div><div class="game-panels">' + panels + '</div>' : '') +
       '</div>';
     }
 
@@ -947,7 +949,7 @@
 
     /* Felder unter den Knöpfen eines Duells klappen weich auf und zu; die Knöpfe selbst bewegen sich nicht. */
     var calmMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function slidePanel(panel, from, to, done){
+    function slidePanel(panel, from, to, done, ms){
       if(panel._slide) panel._slide.cancel();
       panel._slide = null;
       if(calmMotion || !panel.animate || from === to){ if(done) done(); return; }
@@ -955,40 +957,59 @@
       panel.style.overflow = 'hidden';
       var anim = panel._slide = panel.animate(
         [{ height: from + 'px', marginBottom: from ? gap : '0px' }, { height: to + 'px', marginBottom: to ? gap : '0px' }],
-        { duration: 240, easing: 'ease-out' });
+        { duration: ms || 240, easing: 'ease-out' });
       anim.onfinish = function(){ panel._slide = null; panel.style.overflow = ''; if(done) done(); };
     }
     function hidePanel(panel){
       if(panel._slide) panel._slide.cancel();
-      panel._slide = null; panel.style.overflow = ''; panel.hidden = true;
+      if(panel._fade) panel._fade.cancel();
+      panel._slide = panel._fade = null; panel.style.overflow = ''; panel.hidden = true; panel.classList.remove('is-leaving');
     }
-    /* Höchstens ein Feld ist offen; beim Wechsel wächst das neue aus der Höhe des alten heraus.
+    /* Wechsel zwischen Recap und Aufstellungen: das alte Feld liegt über dem neuen und blendet aus, das neue ein. */
+    var SWITCH_MS = 340;
+    function crossFade(oldPanel, panel){
+      if(calmMotion || !panel.animate){ hidePanel(oldPanel); return; }
+      var box = panel.parentElement;
+      if(oldPanel._slide){ oldPanel._slide.cancel(); oldPanel._slide = null; oldPanel.style.overflow = ''; }
+      var start = getComputedStyle(oldPanel).opacity;
+      if(oldPanel._fade) oldPanel._fade.cancel();
+      oldPanel.classList.add('is-leaving');
+      box.style.overflow = 'hidden';
+      var out = oldPanel._fade = oldPanel.animate([{ opacity: start }, { opacity: 0 }], { duration: SWITCH_MS * 0.6, easing: 'ease-out', fill: 'forwards' });
+      out.onfinish = function(){ if(oldPanel._fade === out) hidePanel(oldPanel); };
+      var fadeIn = panel._fade = panel.animate([{ opacity: 0 }, { opacity: getComputedStyle(panel).opacity }], { duration: SWITCH_MS, easing: 'ease-in-out' });
+      fadeIn.onfinish = function(){ if(panel._fade !== fadeIn) return; panel._fade = null; box.style.overflow = ''; };
+    }
+    /* Höchstens ein Feld ist offen; beim Wechsel blenden die beiden ineinander über.
        Aufstellungen laden erst beim Öffnen. toggle steigt nicht auf, darum in der Capture-Phase. */
     weeksEl.addEventListener('toggle', function(e){
       var d = e.target;
       if(!d.classList.contains('game-recap')) return;
       var panel = document.getElementById('panel-' + d.id);
       if(!d.open){
-        if(!panel.hidden) slidePanel(panel, panel.offsetHeight, 0, function(){ panel.hidden = true; });
+        if(!panel.hidden && !panel.classList.contains('is-leaving')) slidePanel(panel, panel.offsetHeight, 0, function(){ hidePanel(panel); });
         return;
       }
-      var from = panel.hidden ? 0 : panel.offsetHeight;
+      window.PlaybookLineups.load();
+      var from = panel.hidden || panel.classList.contains('is-leaving') ? 0 : panel.offsetHeight, leaving = null;
+      if(panel._fade){ panel._fade.cancel(); panel._fade = null; }
+      panel.classList.remove('is-leaving');
       d.parentElement.querySelectorAll('.game-recap').forEach(function(o){
         if(o === d) return;
         var other = document.getElementById('panel-' + o.id);
-        from = Math.max(from, other.hidden ? 0 : other.offsetHeight);
+        if(!other.hidden && !other.classList.contains('is-leaving')){ leaving = other; from = Math.max(from, other.offsetHeight); }
         o.open = false;
-        hidePanel(other);
       });
       if(panel._slide){ panel._slide.cancel(); panel._slide = null; }
       panel.hidden = false;
+      if(leaving) crossFade(leaving, panel);
       if(d.classList.contains('game-lineup')) window.PlaybookLineups.fill(panel, d.dataset.week, { id: Number(d.dataset.id1), name: d.dataset.t1 }, { id: Number(d.dataset.id2), name: d.dataset.t2 }, function(put){
         var before = panel.offsetHeight;
         if(panel._slide){ panel._slide.cancel(); panel._slide = null; }
         put();
         if(d.open) slidePanel(panel, before, panel.offsetHeight); else hidePanel(panel);
       });
-      slidePanel(panel, from, panel.offsetHeight);
+      slidePanel(panel, from, panel.offsetHeight, null, leaving ? SWITCH_MS : 0);
     }, true);
 
     filterEl.addEventListener('change', function(){

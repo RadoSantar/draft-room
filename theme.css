@@ -716,7 +716,8 @@ details.fold-btn > .details-content{padding-top:10px;}
 .lu-head{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);font-weight:700;color:var(--turf);}
 .lu-total{font-weight:700;color:var(--turf);border-top:2px solid var(--turf);}
 .lu-row.win-a .lu-pts:nth-child(2),.lu-row.win-b .lu-pts:nth-child(4){font-weight:700;color:var(--turf);}
-.lu-bench > summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;margin-top:6px;cursor:pointer;list-style:none;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;color:var(--turf);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:10px;}
+.lu-bench > summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;cursor:pointer;list-style:none;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;color:var(--turf);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:10px;}
+.lu-bench{margin-top:6px;}
 .lu-bench > summary::-webkit-details-marker{display:none;}
 .lu-bench > summary::after{content:'▾';color:var(--hash);}
 .lu-bench[open] > summary::after{content:'▴';}

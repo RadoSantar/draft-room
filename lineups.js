@@ -71,7 +71,7 @@
     return '<div class="lu"><div class="lu-row lu-head"><span class="lu-name lu-a">' + esc(a.name) + '</span><span class="lu-slot">vs</span><span class="lu-name lu-b">' + esc(b.name) + '</span></div>' +
       A.rows.map(function(r, i){ return row(r.p, B.rows[i].p, r.slot); }).join('') +
       '<div class="lu-row lu-total"><span class="lu-name lu-a">Total</span><span class="lu-pts">' + A.total.toFixed(1) + '</span><span class="lu-slot"></span><span class="lu-pts">' + B.total.toFixed(1) + '</span><span class="lu-name lu-b">Total</span></div>' +
-      '<details class="lu-bench"><summary>Bank</summary>' + bench + '</details></div>';
+      '<details class="lu-bench js-animatable"><summary>Bank</summary><div class="details-content">' + bench + '</div></details></div>';
   }
   /* Füllt el beim ersten Aufruf; weitere Aufrufe tun nichts. swap(put) ist optional und bestimmt,
      wie der geladene Inhalt eingesetzt wird (z.B. animiert). */
@@ -80,7 +80,7 @@
     el.dataset.lineup = '1';
     el.innerHTML = '<p class="lu-note">Aufstellungen werden geladen…</p>';
     load().then(function(data){
-      function put(){ el.innerHTML = html(data, week, a, b); }
+      function put(){ el.innerHTML = html(data, week, a, b); global.DraftRoomShared.initAnimatableDetails(el); }
       if(swap) swap(put); else put();
       if(!data) delete el.dataset.lineup;
     });
