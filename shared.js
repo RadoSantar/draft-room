@@ -232,6 +232,7 @@
      als data-hide an <html> und blendet per CSS aus, damit beim Laden nichts aufblitzt. */
   var HIDDEN_BLOCKS_KEY = 'draftroom-home-hidden';
   var HOME_BLOCKS = [
+    { id: 'countdown', label: 'Countdown' },
     { id: 'matchup', label: 'Duell der Woche' },
     { id: 'table', label: 'Playoffs und Tabelle' },
     { id: 'news', label: 'Schlagzeilen' },
@@ -280,7 +281,9 @@
   var MORE_LINKS = [
     { id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', desc: 'Ranking, Verlauf und Strength of Schedule' },
     { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
-    { id: 'guide', href: 'index.html#basics', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
+    { id: 'guide', href: 'index.html#guide', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
+    { id: 'teams', href: 'team.html', label: 'Teams', desc: 'Alle 10 Teams mit Resultaten, Kader und Transfers' },
+    { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps' },
     { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig' },
     { id: 'profile', href: 'profil.html', label: 'Profil', desc: 'Mein Team, Design und Einstellungen' }
   ];
@@ -293,6 +296,8 @@
     if(file === 'hall-of-fame.html') return 'hof';
     if(file === 'draft-board.html') return 'draft';
     if(file === 'profil.html') return 'profile';
+    if(file === 'suche.html') return 'search';
+    if(file === 'team.html') return 'teams';
     if(file === 'index.html') return 'guide';
     return '';
   }
@@ -307,10 +312,35 @@
      Zum Wechseln nur diesen Wert ändern. */
   var NAV_STYLE = 'play';
 
+  /* Teamname als Link auf die Team-Seite; Teams früherer Saisons bleiben reiner Text. */
+  function teamUrl(name){ return 'team.html?team=' + encodeURIComponent(name); }
+  function teamLinkHtml(name){
+    return TEAM_NAMES.indexOf(name) >= 0 ? '<a class="team-link" href="' + teamUrl(name) + '">' + escHtml(name) + '</a>' : escHtml(name);
+  }
+
+  /* Lupe im Header, auf jeder Seite links neben dem Profil */
+  function initHeaderSearch(){
+    var profile = document.getElementById('headerProfile');
+    if(!profile) return;
+    var tools = document.createElement('div');
+    tools.className = 'header-tools';
+    profile.parentNode.insertBefore(tools, profile);
+    tools.innerHTML = '<a class="header-search" href="suche.html" aria-label="Suche"' + (currentPageId() === 'search' ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a>';
+    tools.appendChild(profile);
+  }
+
+  /* ---- Teilen-Knopf. Was beim Antippen passiert, steht in share.js. ----
+     kicker ist die Rubrik im Zeitungsartikel, url ist relativ zur Seite. */
+  function shareButtonHtml(title, url, kicker){
+    return '<button type="button" class="share-btn" data-share-title="' + escHtml(title) + '" data-share-url="' + escHtml(url) + '" data-share-kicker="' + escHtml(kicker || '') + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span>Teilen</span></button>';
+  }
+
   var appNavReady = false;
   function initHeaderNav(){
     if(appNavReady || !document.body) return;
     appNavReady = true;
+    initHeaderSearch();
     if(NAV_STYLE === 'play') return initPlayNav();
     if(NAV_STYLE === 'board') return initBoardNav();
     var cur = currentPageId();
@@ -402,7 +432,7 @@
     var items = TABS.concat([
       { id: 'rankings', href: 'power-rankings.html', label: 'Rankings' },
       { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame' },
-      { id: 'guide', href: 'index.html#basics', label: 'Regeln' },
+      { id: 'guide', href: 'index.html#guide', label: 'Regeln' },
       { id: 'draft', href: 'draft-board.html', label: 'Draft' },
       { id: 'profile', href: 'profil.html', label: 'Profil' }
     ]);
@@ -471,6 +501,13 @@
     10: '12.11.–16.11.2026', 11: '19.11.–23.11.2026', 12: '25.11.–30.11.2026',
     13: '03.12.–07.12.2026', 14: '10.12.–14.12.2026', 15: '17.12.–21.12.2026',
     16: '24.12.–28.12.2026', 17: '31.12.2026–04.01.2027'
+  };
+  /* Termine für den Countdown auf der Startseite, mit Zeitzone. Jede Saison ersetzen.
+     finalKickoff: erstes NFL-Spiel der Woche 17. draft: null, solange der Termin nicht feststeht. */
+  var SEASON_EVENTS = {
+    finalKickoff: '2026-12-31T20:15:00-05:00',
+    draftYear: 2027,
+    draft: null
   };
   /* Ab diesem Tag (Mittwoch) gilt die Woche als aktuell, und ihre Vorschau wird sichtbar. */
   function weekRevealDate(w){
@@ -818,6 +855,10 @@
     isTransfersView: isTransfersView,
     getMyTeam: getMyTeam,
     WEEK_DATES: WEEK_DATES,
+    SEASON_EVENTS: SEASON_EVENTS,
+    shareButtonHtml: shareButtonHtml,
+    teamUrl: teamUrl,
+    teamLinkHtml: teamLinkHtml,
     weekRevealDate: weekRevealDate,
     loadMatchup: loadMatchup,
     matchupHtml: matchupHtml,

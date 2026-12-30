@@ -1917,3 +1917,11 @@ Falsche Angaben in der Vorschau korrigieren, Serien inkl. Playoffs
 ## 2026-12-30 – `ccba13b` Merge pull request #14 from RadoSantar/claude/project-thread-4t9qzq
 
 Schlagzeilen: immer die drei neuesten
+
+## 2026-12-30 – `f9944d2` Merge pull request #15 from RadoSantar/claude/project-thread-k4msea
+
+Teilen, Suche, Saison-Awards, Draft-Rückschau und weitere Verbesserungen
+
+## 2026-12-30 – `c17401a` Merge pull request #16 from RadoSantar/claude/project-thread-k4msea
+
+Aufstellungen, Team-Seiten und Regeln & Guide als Kapitel

@@ -15,10 +15,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230a">
+<link rel="stylesheet" href="theme.css?v=20261230i">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230a"></script>
+<script src="shared.js?v=20261230i"></script>
+<script src="share.js?v=20261230i"></script>
+<script src="season.js?v=20261230i"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -529,6 +531,10 @@
   <h2 class="section-head">Strength-of-Schedule-Verlauf</h2>
   <div class="history-scroll"><div id="sosHistoryTable"></div></div>
 
+  <h2 class="section-head" id="draft-rueckschau">Draft-Rückschau</h2>
+  <p class="copy">Welche Picks sich gelohnt haben: Wer als zwölfter RB gedraftet wurde, müsste so viele Punkte bringen wie der zwölftbeste gedraftete RB. Die Zahl zeigt, wie weit ein Spieler darüber oder darunter liegt.</p>
+  <div id="draftReview"></div>
+
   <details class="team-cards-wrap js-animatable">
     <summary>Draft Recap</summary>
     <div class="details-content">
@@ -643,7 +649,7 @@
   }
 
   function rankItemHtml(t){
-    return '<a class="rank-item" href="#team-' + t.id + '">' +
+    return '<a class="rank-item" href="' + window.DraftRoomShared.teamUrl(t.name) + '">' +
       '<span class="rank-num mono">' + t.rank + '</span>' +
       '<span class="rank-info">' +
         '<span class="rank-name">' + t.name + '</span>' +
@@ -655,7 +661,7 @@
   }
 
   function sosItemHtml(t, sosRank){
-    return '<a class="rank-item" href="#team-' + t.id + '">' +
+    return '<a class="rank-item" href="' + window.DraftRoomShared.teamUrl(t.name) + '">' +
       '<span class="rank-num mono">' + sosRank + '</span>' +
       '<span class="rank-info">' +
         '<span class="rank-name">' + t.name + '</span>' +
@@ -695,6 +701,42 @@
     }).join('');
 
     historyEl.innerHTML = '<table class="history-table"><thead>' + headerRow + '</thead><tbody>' + bodyRows + '</tbody></table>';
+  }
+
+  /* Draft-Rückschau: bester und schlechtester Pick je Position, Teamwertung, Picks des eigenen Teams */
+  function renderDraftReview(teams){
+    var S = window.PlaybookSeason, el = document.getElementById('draftReview'), myTeam = window.DraftRoomShared.getMyTeam();
+    fetch('data/season-stats.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(stats){
+      if(!stats.players || !Object.keys(stats.players).length){ el.innerHTML = '<p class="fx-note">Startet nach dem ersten Spieltag.</p>'; return; }
+      var review = S.draftReview(teams, stats);
+      function val(v){ return '<td class="num ' + (v > 0 ? 'fx-pos' : (v < 0 ? 'fx-neg' : '')) + '">' + S.signed(v) + '</td>'; }
+      function ranks(p){ return POS_LABEL[p.pos] + p.draftRank + ' → ' + POS_LABEL[p.pos] + p.finishRank; }
+      function pickTable(list, withTeam){
+        return '<table class="fx-table"><thead><tr><th class="num">Rd</th><th>Spieler</th><th class="num">Gedraftet → Ende</th><th class="num">Punkte ±</th></tr></thead><tbody>' + list.map(function(p){
+          return '<tr' + (withTeam && p.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + p.round + '</td><td>' + p.name + (withTeam ? '<small>' + p.team + '</small>' : '') + '</td><td class="num">' + ranks(p) + '</td>' + val(p.value) + '</tr>';
+        }).join('') + '</tbody></table>';
+      }
+      function fold(id, title, sub, body){
+        return '<details class="fold-btn js-animatable" id="' + id + '"><summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">' + title + '</span><span class="sched-week-date">' + sub + '</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary><div class="details-content">' + body + '</div></details>';
+      }
+      var best = [], worst = [];
+      ['QB', 'RB', 'WR', 'TE'].forEach(function(pos){
+        var list = review.picks.filter(function(p){ return p.pos === pos; }).sort(function(a, b){ return b.value - a.value; });
+        best = best.concat(list.slice(0, 2));
+        worst = worst.concat(list.slice(-2).reverse());
+      });
+      var teamTable = '<table class="fx-table"><thead><tr><th class="num">#</th><th>Team</th><th class="num">Punkte ±</th></tr></thead><tbody>' + review.teams.map(function(t, i){
+        return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + t.team + '</td>' + val(t.value) + '</tr>';
+      }).join('') + '</tbody></table>';
+      var mine = review.picks.filter(function(p){ return p.team === myTeam; }).sort(function(a, b){ return a.round - b.round; });
+      el.innerHTML = fold('draft-volltreffer', 'Volltreffer', 'Die zwei besten je Position', pickTable(best, true)) +
+        fold('draft-fehlgriffe', 'Fehlgriffe', 'Die zwei schwächsten je Position', pickTable(worst, true)) +
+        fold('draft-teams', 'Wer am besten gedraftet hat', 'Alle Picks ohne K und DEF', teamTable) +
+        (mine.length ? fold('draft-meine', 'Deine Picks', myTeam, pickTable(mine, false)) : '') +
+        '<p class="fx-note">Punkte zählen nur in Wochen, in denen ein Spieler in unserer Liga in einem Kader stand. Verletzungen sind nicht herausgerechnet.</p>';
+      window.DraftRoomShared.initAnimatableDetails(el);
+      window.DraftRoomShared.openHashTarget();
+    }).catch(function(){ el.innerHTML = '<p class="fx-note">Die Draft-Rückschau konnte nicht geladen werden.</p>'; });
   }
 
   function sosRankByIdForSnapshot(snapTeams){
@@ -855,6 +897,7 @@
         html += '<details class="tx-an-check js-animatable"><summary>' + checkLabel(key) + (nets ? ' · ' + nets : '') + '</summary>' +
           '<p class="tx-an-text details-content">' + paragraphs(e.text) + '</p></details>';
       });
+      html += window.DraftRoomShared.shareButtonHtml(t.title, 'power-rankings.html?view=transfers#tx-item-' + encodeURIComponent(t.id), 'Transfermarkt · Woche ' + t.week);
       return '<details class="tx-analysis js-animatable"><summary>Analyse lesen</summary><div class="tx-an-body details-content">' + html + '</div></details>';
     }
     function weekColumnHtml(wk){
@@ -863,7 +906,7 @@
       return '<details class="tx-col js-animatable" id="tx-col-' + wk + '"><summary>' +
           '<span class="tx-col-tag">🗞️ ' + (c.focus === 'trades' ? 'Trade-Kolumne der Woche' : 'Transfer-Kolumne der Woche') + '</span>' +
           '<span class="tx-col-head"><span class="tx-col-headline">' + esc(c.headline) + '</span><span class="tx-col-arrow">▸</span></span>' +
-        '</summary><p class="tx-col-body details-content">' + paragraphs(c.recap) + '</p></details>';
+        '</summary><p class="tx-col-body details-content">' + paragraphs(c.recap) + '<br>' + window.DraftRoomShared.shareButtonHtml(c.headline, 'power-rankings.html?view=transfers#tx-col-' + wk, 'Transfer-Kolumne · Woche ' + wk) + '</p></details>';
     }
     function crownCardHtml(c){
       if (!c) return '';
@@ -895,7 +938,7 @@
 
     txWeeksEl.innerHTML = weekNums.map(function(wk){
       var items = byWeek[wk].map(function(t){
-        return '<div class="tx-item">' +
+        return '<div class="tx-item" id="tx-item-' + esc(t.id) + '">' +
           '<div class="tx-date mono">' + t.date + '</div>' +
           '<div class="tx-body">' +
             '<span class="tx-badge ' + t.type + '">' + TX_BADGE_LABEL[t.type] + '</span>' +
@@ -910,6 +953,7 @@
     }).join('');
 
     renderHistory(historyWrap, TEAMS);
+    renderDraftReview(TEAMS);
     renderSosHistory(historyWrap, TEAMS);
     window.DraftRoomShared.initAnimatableDetails();
     window.DraftRoomShared.openHashTarget();
