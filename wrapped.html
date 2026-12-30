@@ -15,14 +15,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231g">
+<link rel="stylesheet" href="theme.css?v=20261231h">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231g"></script>
-<script src="season.js?v=20261231g"></script>
-<script src="lineups.js?v=20261231g"></script>
-<script src="share.js?v=20261231g"></script>
-<script src="wrapped.js?v=20261231g"></script>
+<script src="shared.js?v=20261231h"></script>
+<script src="season.js?v=20261231h"></script>
+<script src="lineups.js?v=20261231h"></script>
+<script src="share.js?v=20261231h"></script>
+<script src="wrapped.js?v=20261231h"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -68,6 +68,7 @@
   h1{overflow-wrap:break-word;line-height:1.15;}
   .kicker{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hash);}
   .tm-pick{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:14px;color:var(--ink-soft);}
+  .tm-pick[hidden]{display:none;}
   .tm-pick select{flex:1;min-width:0;height:46px;padding:0 10px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
   .tm-pick select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .wr-track{display:flex;gap:12px;margin:0 -16px;padding:4px 16px 10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
@@ -169,6 +170,11 @@
   Promise.all([Promise.all(['standings', 'scoreboard', 'season-stats', 'playoff-bracket', 'power-rankings', 'transaction-analyses'].map(getJson)), window.PlaybookLineups.load(), window.PlaybookShare.ready()]).then(function(res){
     var r = res[0];
     if(!r[0]){ body.innerHTML = '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
+    if(!window.PlaybookSeason.isOver(r[3])){
+      document.querySelector('main > .copy').hidden = document.querySelector('.tm-pick').hidden = true;
+      body.innerHTML = '<p class="copy">Das Saison-Wrapped öffnet nach dem letzten Spieltag, sobald die Resultate aus Woche 17 da sind.</p>';
+      return;
+    }
     D = { standings: r[0].data, scoreboard: (r[1] && r[1].data) || [], seasonStats: r[2], bracket: r[3], power: r[4] && r[4].data, analyses: r[5], lineups: res[1] };
     render();
   });

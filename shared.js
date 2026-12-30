@@ -367,7 +367,7 @@
     { id: 'playoffcalc', href: 'playoff-rechner.html', label: 'Playoff-Rechner', desc: 'Resultate antippen und sehen, wer weiterkommt' },
     { id: 'guide', href: 'index.html#guide', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
     { id: 'teams', href: 'team.html', label: 'Teams', desc: 'Alle 10 Teams mit Resultaten, Kader und Transfers' },
-    { id: 'wrapped', href: 'wrapped.html', label: 'Saison-Wrapped', desc: 'Die Saison jedes Teams als Karten zum Teilen' },
+    { id: 'wrapped', href: 'wrapped.html', label: 'Saison-Wrapped', desc: 'Die Saison jedes Teams als Karten zum Teilen', afterSeason: true },
     { id: 'compare', href: 'vergleich.html', label: 'Team-Vergleich', desc: 'Zwei Teams direkt nebeneinander' },
     { id: 'calendar', href: 'kalender.html', label: 'Kalender', desc: 'Termine eintragen oder abonnieren' },
     { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps' },
@@ -483,11 +483,21 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span>Teilen</span></button>';
   }
 
+  /* Alles mit data-after-season hidden (Wrapped) erscheint erst, wenn das Finale in Woche 17 entschieden ist.
+     In der neuen Saison ist das Bracket wieder leer, dann verschwindet es von selbst. */
+  function showAfterSeason(){
+    fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(b){
+      if(!(b && b.champBracket && b.champBracket.final && b.champBracket.final.winner)) return;
+      document.querySelectorAll('[data-after-season]').forEach(function(el){ el.hidden = false; });
+    }).catch(function(){});
+  }
+
   var appNavReady = false;
   function initHeaderNav(){
     if(appNavReady || !document.body) return;
     appNavReady = true;
     initHeaderSearch();
+    showAfterSeason();
     if(NAV_STYLE === 'play') return initPlayNav();
     if(NAV_STYLE === 'board') return initBoardNav();
     var cur = currentPageId();
@@ -509,7 +519,7 @@
       '<div class="app-sheet-panel" role="dialog" aria-label="Weitere Seiten">' +
         '<div class="app-sheet-grip" aria-hidden="true"></div>' +
         MORE_LINKS.map(function(l){
-          return '<a class="app-sheet-link' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '"><span class="app-sheet-title">' + l.label + '</span><span class="app-sheet-desc">' + l.desc + '</span></a>';
+          return '<a class="app-sheet-link' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '"' + (l.afterSeason ? ' data-after-season hidden' : '') + '><span class="app-sheet-title">' + l.label + '</span><span class="app-sheet-desc">' + l.desc + '</span></a>';
         }).join('') +
       '</div>';
 
@@ -543,7 +553,7 @@
       '<div class="play-backdrop" data-close hidden></div>' +
       '<nav class="play-menu" id="playMenu" aria-label="Hauptnavigation" hidden>' +
         '<div class="play-minor">' + minor.map(function(l){
-          return '<a class="play-chip' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '">' + l.label + '</a>';
+          return '<a class="play-chip' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '"' + (l.afterSeason ? ' data-after-season hidden' : '') + '>' + l.label + '</a>';
         }).join('') + '</div>' +
         '<ol class="play-routes">' + main.slice().reverse().map(function(t, i){
           var mark = marks[i % marks.length];

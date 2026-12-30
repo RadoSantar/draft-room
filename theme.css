@@ -750,3 +750,6 @@ details.fold-btn > .details-content{padding-top:10px;}
 .offline-pill:disabled{cursor:default;opacity:1;}
 .offline-pill:focus-visible{outline:3px solid var(--amber);outline-offset:3px;}
 .offline-pill[hidden]{display:none;}
+
+/* Erst nach dem Finale sichtbar, siehe showAfterSeason() in shared.js */
+[data-after-season][hidden]{display:none !important;}

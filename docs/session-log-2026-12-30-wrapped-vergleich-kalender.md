@@ -37,3 +37,6 @@ nachgerechnet. Der Titel ändert sich nicht. Die Tabelle «Perfekte Aufstellung�
 beide Systeme ab, mit Umschalter: `DraftRoomShared.osGuideHtml(androidHtml, iphoneHtml)` in shared.js,
 Stil `.os-guide` in theme.css. Das eigene Gerät ist vorgewählt. Genutzt im Profil («Als App») und beim
 Kalender-Abo. Neue Anleitungen immer damit bauen. Wortlaut nach Apple- und Google-Hilfe.
+
+## Nachtrag: Wrapped erst nach dem letzten Spieltag (30.12.2026)
+- Andi: Wrapped soll erst nach dem letzten Spieltag sichtbar sein. Menü, Startseite und Team-Seite zeigen es erst, wenn das Finale in `data/playoff-bracket.json` einen Sieger hat (`data-after-season` in `shared.js`). Direkt aufgerufen zeigt `wrapped.html` bis dahin einen Hinweis. In der neuen Saison verschwindet es von selbst.
