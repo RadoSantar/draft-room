@@ -1961,3 +1961,7 @@ Wrapped erst nach dem letzten Spieltag zeigen
 ## 2026-12-30 – `72f4bc0` Merge pull request #27 from RadoSantar/claude/project-thread-k4msea
 
 Wrapped als Story mit eigener Geschichte je Team
+
+## 2026-12-31 – `2c95511` Merge pull request #28 from RadoSantar/claude/project-thread-8m9n95
+
+Menü aufgeräumt: Hall of Fame gross, Rest unter Liga und Tools
