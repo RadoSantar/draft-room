@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261229b">
+<link rel="stylesheet" href="theme.css?v=20261230a">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261229b"></script>
+<script src="shared.js?v=20261230a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -510,18 +510,7 @@
       return ty === 'max' ? 'Max. Conference-intern' : 'Gemischt';
     }
 
-    /* Echte Termine der NFL-Saison 2026 (offizieller Spielplan, Stand: ESPN-Schedule-API).
-       Unsere Liga-Woche N = NFL-Woche N, 1:1 – daher hier direkt übernommen statt berechnet
-       (die NFL-Wochen sind nicht immer exakt Do–Mo, z.B. Woche 1 startet 2026 an einem Mittwoch,
-       Woche 12 wegen Thanksgiving ebenfalls). */
-    var WEEK_DATES = {
-      1: '09.09.–14.09.2026', 2: '17.09.–21.09.2026', 3: '24.09.–28.09.2026',
-      4: '01.10.–05.10.2026', 5: '08.10.–12.10.2026', 6: '15.10.–19.10.2026',
-      7: '22.10.–26.10.2026', 8: '29.10.–02.11.2026', 9: '05.11.–09.11.2026',
-      10: '12.11.–16.11.2026', 11: '19.11.–23.11.2026', 12: '25.11.–30.11.2026',
-      13: '03.12.–07.12.2026', 14: '10.12.–14.12.2026', 15: '17.12.–21.12.2026',
-      16: '24.12.–28.12.2026', 17: '31.12.2026–04.01.2027'
-    };
+    var WEEK_DATES = window.DraftRoomShared.WEEK_DATES;
     function weekDateRange(w){ return WEEK_DATES[w] || ''; }
 
     /* Playoff-Wochen (16+17) stehen nicht im festen Liga-Spielplan: die Paarungen kommen aus dem
@@ -609,7 +598,7 @@
       if(!wp) return '';
       var revealDate = weekRevealDate(wk.w);
       if(revealDate && new Date() < revealDate) return '';
-      return '<details class="week-preview js-animatable"><summary>' +
+      return '<details class="week-preview js-animatable" id="week-preview-' + wk.w + '"><summary>' +
           '<span class="week-preview-tag">🔮 Vorschau auf die Woche</span>' +
           '<span class="week-preview-head"><span class="week-preview-headline">' + wp.headline + '</span><span class="week-preview-arrow">▸</span></span>' +
         '</summary>' +
@@ -620,19 +609,7 @@
        "aktuellen" Woche befördert – sie rutscht nach oben, vergangene Wochen werden
        eingeklappt, damit man bei fortschreitender Saison nicht durch 15 Wochen scrollen muss.
        Dieselbe Mittwoch-Schwelle steuert auch, ab wann die Wochen-Vorschau sichtbar wird. */
-    function weekRevealDate(w){
-      var range = WEEK_DATES[w];
-      if(!range) return null;
-      var startPart = range.split('–')[0];
-      var dm = startPart.split('.').filter(Boolean);
-      var yearMatch = range.match(/(\d{4})$/);
-      var year = dm[2] ? parseInt(dm[2], 10) : yearMatch ? parseInt(yearMatch[1], 10) : new Date().getFullYear();
-      var startDate = new Date(year, parseInt(dm[1], 10) - 1, parseInt(dm[0], 10));
-      var revealDate = new Date(startDate);
-      revealDate.setDate(revealDate.getDate() - 1);
-      revealDate.setHours(0, 0, 0, 0);
-      return revealDate;
-    }
+    var weekRevealDate = window.DraftRoomShared.weekRevealDate;
 
     function computeCurrentWeek(){
       var now = new Date();
