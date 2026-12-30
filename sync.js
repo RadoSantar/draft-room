@@ -62,7 +62,16 @@
     if(!res.data || !res.data.length) throw new Error('not-deleted');
   }
 
+  async function rpc(fn, args){
+    var c = getClient();
+    if(!c) throw new Error('not-configured');
+    var res = await c.rpc(fn, args);
+    if(res.error) throw res.error;
+    return res.data;
+  }
+
   global.DraftRoomSync = {
+    rpc: rpc,
     getName: getName,
     setName: setName,
     pull: pull,

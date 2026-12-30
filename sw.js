@@ -13,9 +13,9 @@ var SAVED = 'X-Playbook-Saved';     // Zeitpunkt der Kopie (ms)
 var VERSION = 'X-Playbook-Version'; // ?v= der Kopie
 var FILES = [
   'start.html', 'my-team.html', 'schedule.html', 'power-rankings.html', 'team.html', 'suche.html',
-  'hall-of-fame.html', 'draft-board.html', 'index.html', 'profil.html',
+  'hall-of-fame.html', 'draft-board.html', 'index.html', 'profil.html', 'abstimmungen.html',
   'wrapped.html', 'vergleich.html', 'kalender.html', 'playoff-rechner.html',
-  'theme.css', 'shared.js', 'sync.js', 'season.js', 'share.js', 'lineups.js', 'calendar.js', 'wrapped.js', 'playoff-calc.js',
+  'theme.css', 'shared.js', 'sync.js', 'liga.js', 'season.js', 'share.js', 'lineups.js', 'calendar.js', 'wrapped.js', 'playoff-calc.js',
   'vendor/hyphen.js', 'vendor/hyphen-de.js',
   'manifest.json', 'icons/icon-192.png', 'icons/apple-touch-icon.png'
 ].concat([

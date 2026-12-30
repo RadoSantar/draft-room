@@ -724,6 +724,33 @@ details.fold-btn > .details-content{padding-top:10px;}
 .lu-bench > summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
 .lu-note{font-size:13.5px;padding:8px 2px;}
 
+/* ---- Liga: Knöpfe, Fenster für den Liga-Code (liga.js) ---- */
+.liga-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;font-family:'IBM Plex Mono', monospace;font-size:12.5px;font-weight:600;line-height:1.3;text-align:center;text-decoration:none;color:var(--turf);background:var(--card);border:1px solid var(--hash);border-bottom-width:3px;border-radius:10px;cursor:pointer;}
+.liga-btn.is-main{color:var(--turf-2);background:var(--amber);border-color:var(--amber);}
+.liga-btn[hidden]{display:none;}
+.liga-btn:disabled{opacity:.5;cursor:default;}
+.liga-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+.liga-dialog{width:min(92vw,400px);margin:auto;padding:20px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-radius:14px;}
+.liga-dialog::backdrop{background:rgba(0,0,0,.6);}
+.liga-dialog h3{font-size:22px;margin-bottom:6px;}
+.liga-dialog p{font-size:15px;line-height:1.5;margin-bottom:12px;}
+.liga-dialog label{display:block;font-weight:700;color:var(--turf);}
+.liga-dialog input{width:100%;height:48px;padding:0 12px;font-family:'IBM Plex Mono', monospace;font-size:18px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--chalk);border:1px solid var(--hash);border-radius:10px;}
+.liga-dialog input:focus-visible{outline:2px solid var(--amber);outline-offset:1px;}
+.liga-dialog .liga-error{min-height:22px;margin:4px 0 8px;font-size:14px;color:var(--endzone);}
+.liga-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+/* ---- Reaktionen: Knöpfe mit fester Breite, damit beim Antippen nichts verspringt ---- */
+.react{display:block;margin-top:12px;}
+.react[hidden]{display:none;}
+.react-btns{display:flex;gap:8px;}
+.react-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:62px;height:40px;padding:0;font-size:18px;line-height:1;color:inherit;background:color-mix(in srgb, currentColor 7%, transparent);border:1px solid color-mix(in srgb, currentColor 28%, transparent);border-radius:20px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.react-btn.is-on{color:var(--turf-2);background:var(--amber);border-color:var(--amber);}
+.react-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+.react-n{font-family:'IBM Plex Mono', monospace;font-size:12.5px;font-weight:600;font-style:normal;}
+.react-n:empty{display:none;}
+.react-who{display:block;min-height:20px;margin-top:5px;font-family:'IBM Plex Mono', monospace;font-size:11px;font-style:normal;line-height:1.5;opacity:.85;}
+
 /* ---- Seite als App (Profil, Startseite) ---- */
 .app-steps{margin:0 0 0 20px;font-size:14.5px;line-height:1.5;}
 .app-steps li{padding:3px 0;}

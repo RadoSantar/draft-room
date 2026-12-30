@@ -367,6 +367,7 @@
     { id: 'playoffcalc', href: 'playoff-rechner.html', label: 'Playoff-Rechner', desc: 'Resultate antippen und sehen, wer weiterkommt' },
     { id: 'guide', href: 'index.html#guide', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
     { id: 'teams', href: 'team.html', label: 'Teams', desc: 'Alle 10 Teams mit Resultaten, Kader und Transfers' },
+    { id: 'polls', href: 'abstimmungen.html', label: 'Abstimmungen', desc: 'Draft-Termin, Regeln und was die Liga sonst entscheidet' },
     { id: 'wrapped', href: 'wrapped.html', label: 'Saison-Wrapped', desc: 'Die Saison jedes Teams als Karten zum Teilen' },
     { id: 'compare', href: 'vergleich.html', label: 'Team-Vergleich', desc: 'Zwei Teams direkt nebeneinander' },
     { id: 'calendar', href: 'kalender.html', label: 'Kalender', desc: 'Termine eintragen oder abonnieren' },
@@ -385,6 +386,7 @@
     if(file === 'profil.html') return 'profile';
     if(file === 'suche.html') return 'search';
     if(file === 'team.html') return 'teams';
+    if(file === 'abstimmungen.html') return 'polls';
     if(file === 'playoff-rechner.html') return 'playoffcalc';
     if(file === 'kalender.html') return 'calendar';
     if(file === 'wrapped.html') return 'wrapped';
@@ -449,9 +451,11 @@
   }
 
   /* ---- Teilen-Knopf. Was beim Antippen passiert, steht in share.js. ----
-     kicker ist die Rubrik im Zeitungsartikel, url ist relativ zur Seite. */
+     kicker ist die Rubrik im Zeitungsartikel, url ist relativ zur Seite. Bei Recaps und Transfers stehen
+     die Reaktionen davor (liga.js). */
   function shareButtonHtml(title, url, kicker){
-    return '<button type="button" class="share-btn" data-share-title="' + escHtml(title) + '" data-share-url="' + escHtml(url) + '" data-share-kicker="' + escHtml(kicker || '') + '">' +
+    var react = global.DraftRoomLiga ? global.DraftRoomLiga.reactionsHtml(url) : '';
+    return react + '<button type="button" class="share-btn" data-share-title="' + escHtml(title) + '" data-share-url="' + escHtml(url) + '" data-share-kicker="' + escHtml(kicker || '') + '">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span>Teilen</span></button>';
   }
 

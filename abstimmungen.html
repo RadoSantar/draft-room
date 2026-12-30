@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abstimmungen – Fantasy Playbook</title>
+<meta name="description" content="Worüber die Liga gerade abstimmt: Draft-Termin, Regeln und mehr.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 34'%3E%3Cellipse cx='12' cy='17' rx='8.5' ry='16' fill='%237A4A2B' stroke='%234E2E19' stroke-width='1'/%3E%3Cline x1='12' y1='7' x2='12' y2='27' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='12' x2='15' y2='12' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='17' x2='15' y2='17' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='22' x2='15' y2='22' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4638">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20261231m">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js?v=20261231m"></script>
+<script src="liga.js?v=20261231m"></script>
+<script src="shared.js?v=20261231m"></script>
+<script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.65;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--turf);
+    text-wrap:balance;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+
+  header.topbar{
+    background:var(--turf);
+    color:var(--chalk);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:3px solid var(--amber);
+  }
+  .title-group{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
+
+  main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
+  h1{font-size:clamp(32px,10vw,56px);margin-bottom:6px;}
+  p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
+  h2.section-head{font-size:20px;margin:28px 0 10px;}
+
+  .pl-draft{padding:12px 16px;margin:4px 0 14px;background:var(--card);border:1px dashed var(--hash);border-radius:12px;font-size:14px;line-height:1.5;color:var(--ink-soft);}
+  .pl-status{min-height:22px;margin:8px 2px;font-size:14px;color:var(--ink-soft);}
+
+  /* Eine Abstimmung: jede Antwort ist ein Knopf mit Kreuz, Text und Stimmenzahl in festen Spalten, die Namen darunter */
+  .pl-card{margin-bottom:14px;padding:16px;background:var(--card);border:1px solid var(--card-border);border-radius:12px;}
+  .pl-card h3{font-size:21px;line-height:1.25;overflow-wrap:break-word;}
+  .pl-meta{margin:4px 0 12px;font-size:13px;line-height:1.45;color:var(--ink-soft);}
+  .pl-opt{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr) 28px;gap:0 10px;align-items:center;width:100%;min-height:52px;margin-bottom:8px;padding:8px 12px;overflow:hidden;text-align:left;font-family:'Source Serif 4', serif;color:var(--ink);background:var(--chalk);border:2px solid var(--card-border);border-radius:10px;}
+  button.pl-opt{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  button.pl-opt:hover{border-color:var(--hash);}
+  button.pl-opt:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .pl-opt.is-on{border-color:var(--turf);}
+  .pl-bar{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb, var(--amber) 34%, transparent);transition:width .2s ease;}
+  .pl-opt > :not(.pl-bar){position:relative;}
+  .pl-mark{width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1;color:transparent;background:var(--card);border:2px solid var(--hash);border-radius:50%;}
+  .is-multi .pl-mark{border-radius:6px;}
+  .is-on .pl-mark{color:var(--chalk);background:var(--turf);border-color:var(--turf);}
+  .pl-text{font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:break-word;}
+  .pl-n{font-family:'IBM Plex Mono', monospace;font-size:15px;font-weight:600;text-align:right;}
+  .pl-who{grid-column:2 / -1;min-height:18px;font-size:12.5px;line-height:1.45;color:var(--ink-soft);}
+  .pl-opt.is-win .pl-text::after{content:' 🏆';}
+  .pl-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:13px;line-height:1.4;color:var(--ink-soft);}
+  .pl-foot .liga-btn{flex:0 0 auto;}
+
+  .pl-form label,.pl-form legend{display:block;margin:14px 0 4px;font-size:15px;font-weight:700;color:var(--turf);}
+  .pl-form fieldset{border:none;}
+  .pl-form input:not([type=checkbox]){width:100%;height:46px;margin-bottom:8px;padding:0 12px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--chalk);border:1px solid var(--hash);border-radius:10px;}
+  .pl-form input:focus-visible{outline:2px solid var(--amber);outline-offset:1px;}
+  .pl-form .pl-check{display:flex;align-items:center;gap:10px;min-height:44px;margin:6px 0 0;cursor:pointer;}
+  .pl-check input{width:22px;height:22px;accent-color:var(--turf);}
+  .pl-form .liga-btn{width:100%;}
+  .pl-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;}
+  @media (max-width:640px){
+    header.topbar{padding:12px 16px;}
+    main{padding:24px 16px 96px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="title-group" href="start.html">
+    <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
+    <span class="title">Fantasy Playbook</span>
+  </a>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
+</header>
+
+<main>
+  <h1>Abstimmungen</h1>
+  <p class="copy">Draft-Termin, Regeln oder was die Liga sonst entscheiden will. Jedes Team hat eine Stimme und kann sie ändern, solange die Abstimmung läuft. Alle sehen, wer was gewählt hat.</p>
+  <p class="pl-draft" id="plDemo" hidden><b>Probebetrieb.</b> Der gemeinsame Speicher ist noch nicht eingerichtet. Alles bleibt auf diesem Gerät, die Abstimmung zum Draft ist ein erfundenes Beispiel.</p>
+  <button type="button" class="liga-btn is-main" id="plNew" aria-expanded="false" aria-controls="plForm" hidden>Neue Abstimmung starten</button>
+  <form class="pl-card pl-form" id="plForm" hidden>
+    <label for="plQuestion">Frage</label>
+    <input id="plQuestion" maxlength="140" autocomplete="off" placeholder="z.B. Wann machen wir den Draft?">
+    <fieldset><legend>Antworten</legend><div id="plOptions"></div>
+      <button type="button" class="liga-btn" id="plAdd">Weitere Antwort</button></fieldset>
+    <label class="pl-check"><input type="checkbox" id="plMulti"> Mehrere Antworten erlauben</label>
+    <label for="plClose">Letzter Tag (freiwillig)</label>
+    <input type="date" id="plClose">
+    <p class="pl-status" id="plFormStatus" role="alert"></p>
+    <div class="pl-actions"><button type="button" class="liga-btn" id="plCancel">Abbrechen</button><button type="submit" class="liga-btn is-main" id="plSubmit">Starten</button></div>
+  </form>
+  <p class="pl-status" id="plStatus" role="status">Wird geladen…</p>
+  <div id="plOpen"></div>
+  <div id="plDone"></div>
+</main>
+
+<script>
+(function(){
+  var shared = window.DraftRoomShared, liga = window.DraftRoomLiga;
+  shared.initHeaderNav();
+  shared.initSettings();
+
+  var polls = [], busy = false, endArmed = '';
+  function el(id){ return document.getElementById(id); }
+  function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function day(iso){ return new Date(iso).toLocaleDateString('de-CH', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'long' }); }
+
+  /* ---- Anzeige ---- */
+  function pollHtml(p){
+    var me = shared.getMyTeam(), mine = p.votes[me] || [], teams = Object.keys(p.votes).sort(function(a, b){ return a.localeCompare(b, 'de'); });
+    var counts = p.options.map(function(o, i){ return teams.filter(function(t){ return p.votes[t].indexOf(i) >= 0; }); });
+    var top = Math.max.apply(null, counts.map(function(c){ return c.length; }));
+    var when = p.open ? (p.closes_at ? 'läuft bis und mit ' + day(new Date(p.closes_at) - 1000) : 'läuft') : 'beendet am ' + day(new Date(p.closes_at) - 1000);
+    var tag = p.open ? 'button' : 'div';
+    return '<article class="pl-card' + (p.multi ? ' is-multi' : '') + '" data-poll="' + esc(p.id) + '"><h3>' + esc(p.question) + '</h3>' +
+      '<p class="pl-meta">Gestartet von ' + esc(p.created_by) + ', ' + when + (p.multi && p.open ? '. Mehrere Antworten möglich.' : '.') + '</p>' +
+      p.options.map(function(o, i){
+        var on = mine.indexOf(i) >= 0, n = counts[i].length;
+        return '<' + tag + (p.open ? ' type="button" aria-pressed="' + on + '" data-choice="' + i + '"' : '') + ' class="pl-opt' + (on ? ' is-on' : '') + (!p.open && n && n === top ? ' is-win' : '') + '">' +
+          '<span class="pl-bar" style="width:' + n / shared.TEAM_NAMES.length * 100 + '%"></span><span class="pl-mark" aria-hidden="true">✓</span>' +
+          '<span class="pl-text">' + esc(o) + '</span><span class="pl-n" aria-label="' + n + (n === 1 ? ' Stimme' : ' Stimmen') + '">' + n + '</span><span class="pl-who">' + counts[i].map(esc).join(', ') + '</span></' + tag + '>';
+      }).join('') +
+      '<div class="pl-foot"><span>' + teams.length + ' von ' + shared.TEAM_NAMES.length + ' Teams haben abgestimmt.</span>' +
+      (p.open && me && p.created_by === me ? '<button type="button" class="liga-btn" data-end>' + (endArmed === p.id ? 'Wirklich beenden?' : 'Beenden') + '</button>' : '') + '</div></article>';
+  }
+  function render(){
+    var open = polls.filter(function(p){ return p.open; }), done = polls.filter(function(p){ return !p.open; });
+    var focus = document.activeElement, card = focus && focus.closest('[data-poll]');
+    var selector = card && '[data-poll="' + card.dataset.poll + '"] ' + (focus.dataset.choice ? '[data-choice="' + focus.dataset.choice + '"]' : '[data-end]');
+    el('plOpen').innerHTML = open.length ? open.map(pollHtml).join('') : '<p class="copy">Im Moment läuft keine Abstimmung.</p>';
+    el('plDone').innerHTML = done.length ? '<h2 class="section-head">Beendet</h2>' + done.map(pollHtml).join('') : '';
+    el('plDemo').hidden = !liga.isDemo();
+    el('plNew').hidden = !el('plForm').hidden;
+    if(selector){ var again = document.querySelector(selector); if(again) again.focus({ preventScroll: true }); }
+  }
+  function say(text){ el('plStatus').textContent = text || ''; }
+  function load(){
+    return liga.read('liga_polls_list').then(function(list){ polls = list; say(''); render(); })
+      .catch(function(){ say('Die Abstimmungen konnten nicht geladen werden. Bitte später erneut versuchen.'); });
+  }
+  /* Speichern und danach den Stand aller Teams neu holen. Fehler stehen im Statusfeld target. */
+  function save(fn, args, target){
+    if(busy) return Promise.resolve(false);
+    busy = true;
+    return liga.write(fn, args).then(function(){ return load(); }).then(function(){ return true; }, function(e){
+      return load().then(function(){ (target || el('plStatus')).textContent = liga.errorText(e); return false; });
+    }).then(function(ok){ busy = false; return ok; });
+  }
+
+  document.querySelector('main').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-choice], [data-end]');
+    if(!btn || busy) return;
+    var poll = polls.filter(function(p){ return p.id === btn.closest('[data-poll]').dataset.poll; })[0];
+    if(btn.hasAttribute('data-end')){
+      if(endArmed !== poll.id){ endArmed = poll.id; render(); return; }
+      endArmed = '';
+      save('liga_poll_end', { p_poll: poll.id });
+      return;
+    }
+    var i = Number(btn.dataset.choice), me = shared.getMyTeam(), mine = poll.votes[me] || [];
+    var next = mine.indexOf(i) >= 0 ? mine.filter(function(c){ return c !== i; }) : (poll.multi ? mine.concat(i) : [i]);
+    if(liga.isMember()){ if(next.length) poll.votes[me] = next; else delete poll.votes[me]; render(); }
+    save('liga_poll_vote', { p_poll: poll.id, p_choices: next });
+  });
+
+  /* ---- Neue Abstimmung ---- */
+  function addOption(){
+    var n = el('plOptions').children.length + 1, input = document.createElement('input');
+    input.maxLength = 80;
+    input.autocomplete = 'off';
+    input.setAttribute('aria-label', 'Antwort ' + n);
+    input.placeholder = 'Antwort ' + n;
+    el('plOptions').appendChild(input);
+    el('plAdd').hidden = n >= 8;
+    return input;
+  }
+  function toggleForm(open){
+    el('plForm').hidden = !open;
+    el('plNew').hidden = open;
+    el('plNew').setAttribute('aria-expanded', open);
+    if(!open){ el('plNew').focus({ preventScroll: true }); return; }
+    el('plForm').reset();
+    el('plOptions').replaceChildren();
+    addOption(); addOption();
+    el('plFormStatus').textContent = '';
+    el('plClose').min = new Date().toLocaleDateString('sv-SE');
+    el('plQuestion').focus();
+  }
+  el('plNew').addEventListener('click', function(){ toggleForm(true); });
+  el('plCancel').addEventListener('click', function(){ toggleForm(false); });
+  el('plAdd').addEventListener('click', function(){ addOption().focus(); });
+  el('plForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var question = el('plQuestion').value.trim(), status = el('plFormStatus');
+    var options = Array.prototype.map.call(el('plOptions').children, function(i){ return i.value.trim(); }).filter(Boolean);
+    var closes = el('plClose').value ? new Date(el('plClose').value + 'T00:00:00') : null;
+    if(closes) closes.setDate(closes.getDate() + 1); /* der letzte Tag zählt noch ganz */
+    if(question.length < 3){ status.textContent = 'Bitte gib eine Frage ein.'; return; }
+    if(options.length < 2){ status.textContent = 'Es braucht mindestens zwei Antworten.'; return; }
+    if(new Set(options.map(function(o){ return o.toLowerCase(); })).size < options.length){ status.textContent = 'Zwei Antworten sind gleich.'; return; }
+    if(closes && closes <= new Date()){ status.textContent = 'Der letzte Tag liegt in der Vergangenheit.'; return; }
+    status.textContent = '';
+    el('plSubmit').disabled = true;
+    save('liga_poll_create', { p_question: question, p_options: options, p_multi: el('plMulti').checked, p_closes_at: closes && closes.toISOString() }, status)
+      .then(function(ok){ el('plSubmit').disabled = false; if(ok) toggleForm(false); });
+  });
+
+  load();
+})();
+</script>
+
+</body>
+</html>

@@ -24,6 +24,8 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
   Dienstag 05:00 UTC ein erfolgreicher Sync lief, und startet keinen zweiten, wenn gerade einer läuft.
 
 ## Offen
+- **Reaktionen und Abstimmungen (30.12.2026)**: gebaut auf claude/project-thread-7hd16a, noch nicht live. Vor dem Merge
+  führt Andi `supabase/liga.sql` aus und verteilt die Liga-Codes (siehe session-log-2026-12-30-reaktionen-abstimmungen.md).
 - **Wrapped, Vergleich, perfekte Aufstellung, Team der Woche, Kalender, App-Hinweis (30.12.2026)**:
   mit Andis Freigabe am 30.12. live (siehe session-log-2026-12-30-wrapped-vergleich-kalender.md).
   Für 2027 das Jahr in `wrapped.html` (YEAR) und den Titelzähler in `vergleich.html` nachführen.
