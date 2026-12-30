@@ -32,3 +32,8 @@ die Bank-Krone alle gespielten Wochen (485.0). Wrapped nutzt jetzt dieselbe Sais
 (`season-stats.json`, `benchGapTotal`). Diese Summe liess bisher Wochen unter 3 Punkten Unterschied
 weg; sie ist neu exakt (`minGap = 0` im Sync) und für die Wochen 1–16 aus `weekly-lineups.json`
 nachgerechnet. Der Titel ändert sich nicht. Die Tabelle «Perfekte Aufstellung» bleibt bei der Liga-Phase.
+
+**Nachtrag 30.12.2026 (Andi): Anleitungen für Android und iPhone.** Jede Anleitung auf der Seite deckt
+beide Systeme ab, mit Umschalter: `DraftRoomShared.osGuideHtml(androidHtml, iphoneHtml)` in shared.js,
+Stil `.os-guide` in theme.css. Das eigene Gerät ist vorgewählt. Genutzt im Profil («Als App») und beim
+Kalender-Abo. Neue Anleitungen immer damit bauen. Wortlaut nach Apple- und Google-Hilfe.

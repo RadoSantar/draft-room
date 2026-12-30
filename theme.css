@@ -725,6 +725,11 @@ details.fold-btn > .details-content{padding-top:10px;}
 .lu-note{font-size:13.5px;padding:8px 2px;}
 
 /* ---- Seite als App (Profil, Startseite) ---- */
+.os-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:320px;margin-bottom:12px;padding:4px;background:var(--chalk);border:1px solid var(--card-border);border-radius:12px;}
+.os-tabs button{min-height:40px;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;color:var(--ink-soft);background:none;border:none;border-radius:9px;cursor:pointer;transition:background-color .2s ease,color .2s ease;}
+.os-tabs button[aria-pressed="true"]{color:var(--chalk);background:var(--turf);}
+.os-tabs button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+.os-guide [data-os-panel][hidden]{display:none;}
 .app-steps{margin:0 0 0 20px;font-size:14.5px;line-height:1.5;}
 .app-steps li{padding:3px 0;}
 .app-install{min-height:44px;margin-top:10px;padding:8px 18px;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;color:var(--turf-2);background:var(--amber);border:none;border-radius:22px;cursor:pointer;}

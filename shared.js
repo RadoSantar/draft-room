@@ -417,11 +417,39 @@
     if(/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && global.navigator.maxTouchPoints > 1)) return 'ios';
     return /Android/.test(ua) ? 'android' : 'other';
   }
-  function installStepsHtml(kind){
-    var steps = kind === 'ios'
-      ? ['Öffne diese Seite in Safari und tippe auf «Teilen». Siehst du den Knopf nicht, steckt er im Menü neben der Adresse.', 'Scrolle nach unten und tippe auf «Zu Home-Bildschirm hinzufügen».', 'Lass «Als Web-App öffnen» eingeschaltet und tippe auf «Hinzufügen».']
-      : ['Öffne diese Seite in Chrome und tippe oben rechts auf die drei Punkte.', 'Tippe auf «Installieren und Verknüpfung erstellen» und dann auf «Installieren».', 'Bestätige. Das Football-Symbol liegt danach bei deinen Apps.'];
-    return '<ol class="app-steps">' + steps.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>';
+  function stepsHtml(steps){ return '<ol class="app-steps">' + steps.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>'; }
+
+  /* Umschalter Android / iPhone für jede Anleitung auf der Seite. Beide Texte sind HTML und kommen vom
+     Aufrufer: el.innerHTML = DraftRoomShared.osGuideHtml(androidHtml, iphoneHtml). Mehr braucht es nicht,
+     die Klicks fängt der Listener unten ab. Vorgewählt ist das eigene Gerät, am Computer Android. */
+  function osGuideHtml(androidHtml, iosHtml){
+    var own = deviceKind() === 'ios' ? 'ios' : 'android';
+    function tab(os, label){ return '<button type="button" data-os-tab="' + os + '" aria-pressed="' + (os === own) + '">' + label + '</button>'; }
+    function panel(os, html){ return '<div data-os-panel="' + os + '"' + (os === own ? '' : ' hidden') + '>' + html + '</div>'; }
+    return '<div class="os-guide"><div class="os-tabs" role="group" aria-label="Anleitung für">' + tab('android', 'Android') + tab('ios', 'iPhone') + '</div>' +
+      '<div class="os-body">' + panel('android', androidHtml) + panel('ios', iosHtml) + '</div></div>';
+  }
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest && e.target.closest('[data-os-tab]');
+    if(!btn || btn.getAttribute('aria-pressed') === 'true') return;
+    var guide = btn.closest('.os-guide'), body = guide.querySelector('.os-body'), from = body.offsetHeight, next;
+    guide.querySelectorAll('[data-os-tab]').forEach(function(b){ b.setAttribute('aria-pressed', String(b === btn)); });
+    guide.querySelectorAll('[data-os-panel]').forEach(function(p){
+      p.hidden = p.dataset.osPanel !== btn.dataset.osTab;
+      if(!p.hidden) next = p;
+    });
+    if(!body.animate || (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    body.getAnimations().forEach(function(a){ a.cancel(); });
+    body.animate([{ height: from + 'px', overflow: 'hidden' }, { height: body.offsetHeight + 'px', overflow: 'hidden' }], { duration: 240, easing: 'ease' });
+    next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease' });
+  });
+
+  function installGuideHtml(){
+    return osGuideHtml(
+      stepsHtml(['Öffne diese Seite in Chrome und tippe oben rechts auf die drei Punkte.', 'Tippe auf «Installieren und Verknüpfung erstellen» und dann auf «Installieren».', 'Bestätige. Das Football-Symbol liegt danach bei deinen Apps.']) +
+        '<button type="button" class="app-install" data-install' + (installEvent ? '' : ' hidden') + '>Jetzt installieren</button>',
+      stepsHtml(['Öffne diese Seite in Safari und tippe auf «Teilen». Siehst du den Knopf nicht, steckt er im Menü neben der Adresse.', 'Scrolle nach unten und tippe auf «Zu Home-Bildschirm hinzufügen».', 'Lass «Als Web-App öffnen» eingeschaltet und tippe auf «Hinzufügen».'])
+    );
   }
   document.addEventListener('click', function(e){
     var btn = e.target.closest && e.target.closest('[data-install]');
@@ -978,8 +1006,9 @@
     shareButtonHtml: shareButtonHtml,
     isInstalled: isInstalled,
     deviceKind: deviceKind,
-    installStepsHtml: installStepsHtml,
-    canInstall: function(){ return !!installEvent; },
+    stepsHtml: stepsHtml,
+    osGuideHtml: osGuideHtml,
+    installGuideHtml: installGuideHtml,
     teamUrl: teamUrl,
     teamLinkHtml: teamLinkHtml,
     weekRevealDate: weekRevealDate,
