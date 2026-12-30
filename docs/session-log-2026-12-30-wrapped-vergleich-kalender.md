@@ -26,3 +26,9 @@ Draft-Termin. Nicht geprüft: Teilen-Menü, Installieren und Kalender-Abo auf ec
 **Nachtrag 30.12.2026 (Andi):** Der Kalender-Knopf auf der Countdown-Kachel brauchte zu viel Platz.
 Neu ist die ganze Kachel antippbar (kleines Kalender-Symbol neben dem Titel) und fragt in einem
 Pop-up «In Kalender eintragen?».
+
+**Nachtrag 30.12.2026 (Andi): Bankpunkte.** Wrapped zeigte nur die Liga-Phase (Tackleberry Finn 435.5),
+die Bank-Krone alle gespielten Wochen (485.0). Wrapped nutzt jetzt dieselbe Saisonsumme
+(`season-stats.json`, `benchGapTotal`). Diese Summe liess bisher Wochen unter 3 Punkten Unterschied
+weg; sie ist neu exakt (`minGap = 0` im Sync) und für die Wochen 1–16 aus `weekly-lineups.json`
+nachgerechnet. Der Titel ändert sich nicht. Die Tabelle «Perfekte Aufstellung» bleibt bei der Liga-Phase.
