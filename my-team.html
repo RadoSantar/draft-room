@@ -15,10 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230a">
+<link rel="stylesheet" href="theme.css?v=20261230b">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230a"></script>
+<script src="shared.js?v=20261230b"></script>
+<script src="season.js?v=20261230b"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -330,6 +331,8 @@
   .mt-trend-row:last-child{border-bottom:none;}
   .mt-trend-row .mt-trend-meta{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--hash);white-space:nowrap;}
 
+  .mt-review-link{display:block;margin:12px 0;padding:14px 16px;background:var(--turf);color:var(--chalk);border-left:4px solid var(--amber);border-radius:10px;text-decoration:none;font-weight:700;line-height:1.35;}
+  .mt-review-link .mono{display:block;font-size:11px;font-weight:600;color:var(--amber);margin-bottom:4px;}
   .note-text{font-size:13px;color:var(--ink-soft);font-style:italic;margin-top:16px;max-width:66ch;}
 
   .mt-injury-badge{
@@ -367,14 +370,17 @@
 <main>
 
   <h1>Mein Team</h1>
-  <p class="copy">Dein Duell der Woche, dein Kader mit bester Aufstellung, Free-Agent- und Trade-Ideen für deine schwächsten Positionen.</p>
+  <p class="copy" id="mtIntro">Dein Duell der Woche, dein Kader mit bester Aufstellung, Free-Agent- und Trade-Ideen für deine schwächsten Positionen.</p>
 
   <div class="calc-status" id="mainStatus">Wähle im <a href="profil.html">Profil</a> dein Team, um deine Analyse zu sehen.</div>
 
   <div id="mtContent" hidden>
-    <h2 class="section-head">Diese Woche</h2>
-    <div id="mtMatchup" class="mt-matchup"></div>
-    <div id="mtDigest"></div>
+    <div class="mt-inseason">
+      <h2 class="section-head">Diese Woche</h2>
+      <div id="mtMatchup" class="mt-matchup"></div>
+      <div id="mtDigest"></div>
+    </div>
+    <div id="mtReview" hidden></div>
 
     <h2 class="section-head">Mein Roster</h2>
     <div class="mt-mode-picker">
@@ -387,6 +393,7 @@
     <p class="copy" id="mtRosterCopy"></p>
     <div class="mt-roster" id="mtRoster"></div>
 
+    <div class="mt-inseason">
     <h2 class="section-head">Team-Analyse</h2>
     <p class="copy" id="mtAnalysisCopy"></p>
     <table class="mt-analysis-table" id="mtAnalysisTable"></table>
@@ -409,8 +416,9 @@
         <div id="mtTrades"></div>
       </div>
     </details>
+    </div>
 
-    <h2 class="section-head">Deine Saison bisher</h2>
+    <h2 class="section-head" id="mtStatsHead">Deine Saison bisher</h2>
     <p class="copy" id="mtSeasonStatsCopy"></p>
     <div id="mtSeasonStats"></div>
 
@@ -494,7 +502,7 @@
   var trackRecordCopyEl = document.getElementById('mtTrackRecordCopy');
   var trackRecordEl = document.getElementById('mtTrackRecord');
 
-  var POWER = null, ROSTER = null, ROSTERED_IDS = null, LEAGUE_AVG = null, SEASON_STATS = null, LAST_COMPLETED_WEEK = 0, PLAYOFF_PICTURE = null, SUGGESTION_HISTORY = null;
+  var POWER = null, ROSTER = null, ROSTERED_IDS = null, LEAGUE_AVG = null, SEASON_STATS = null, LAST_COMPLETED_WEEK = 0, PLAYOFF_PICTURE = null, BRACKET = null, SUGGESTION_HISTORY = null;
   var faRequestToken = 0;
 
   // Bewertungs-Basis, vom Nutzer per Toggle wählbar (siehe .mt-mode-picker): "proj" erzwingt für
@@ -1159,6 +1167,54 @@
     '</div>';
   }
 
+  /* ---- Nach dem Finale: Rückblick statt Tipps für die nächste Woche ----
+     Zum Testen vor dem Finale: my-team.html?saisonende */
+  var forceReview = /[?&]saisonende\b/.test(window.location.search);
+  function renderReview(teamName, teamId){
+    var S = window.PlaybookSeason, el = document.getElementById('mtReview');
+    function getJson(url){ return fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
+    function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    Promise.all(['scoreboard', 'weekly-lineups', 'transaction-analyses', 'season-recap', 'standings'].map(function(n){ return getJson('data/' + n + '.json'); })).then(function(res){
+      if(CURRENT_TEAM !== teamName) return;
+      var games = S.teamGames(res[0] && res[0].data).filter(function(g){ return g.team === teamName; }).sort(function(a, b){ return b.week - a.week; });
+      var place = S.isOver(BRACKET) ? S.placements(BRACKET)[teamId] : null;
+      var standing = ((res[4] && res[4].data) || []).filter(function(t){ return t.id === teamId; })[0];
+      var recap = ((res[3] && res[3].teams) || {})[teamId];
+      var tiles = [];
+      if(place) tiles.push(statTileHtml('Endplatzierung', 'Platz ' + place, 'von ' + POWER.length + ' Teams'));
+      if(standing) tiles.push(statTileHtml('Liga-Phase', standing.wins + '-' + standing.losses + (standing.ties ? '-' + standing.ties : ''), fmt(standing.pointsFor) + ' Punkte'));
+      if(games.length){
+        var byScore = games.slice().sort(function(a, b){ return b.my - a.my; }), worst = byScore[byScore.length - 1];
+        tiles.push(statTileHtml('Beste Woche', fmt(byScore[0].my), 'Woche ' + byScore[0].week + ' gegen ' + byScore[0].opp));
+        tiles.push(statTileHtml('Schwächste Woche', fmt(worst.my), 'Woche ' + worst.week + ' gegen ' + worst.opp));
+      }
+      /* Bester Spieler: nur Punkte, die er als Starter für dieses Team geholt hat */
+      var names = {}, points = {}, weeks = (res[1] && res[1].weeks) || {};
+      POWER.forEach(function(t){ (t.board || []).forEach(function(p){ names[p.id] = p.name; }); });
+      ROSTER.forEach(function(t){ t.starters.concat(t.bench).forEach(function(p){ names[p.playerId] = p.name; }); });
+      Object.keys(weeks).forEach(function(w){
+        Object.keys(weeks[w]).forEach(function(id){
+          var l = weeks[w][id];
+          if(l[0] === teamId && l[1]) points[id] = (points[id] || 0) + (l[2] || 0);
+        });
+      });
+      var mvp = Object.keys(points).sort(function(a, b){ return points[b] - points[a]; })[0];
+      if(mvp && names[mvp]) tiles.push(statTileHtml('Dein bester Spieler', names[mvp], fmt(points[mvp]) + ' Punkte als Starter'));
+      var waiver = ((res[2] && res[2].waiverBalance) || []).filter(function(t){ return t.teamId === teamId; })[0];
+      var pickup = waiver && waiver.best && waiver.best.net > 0 && /(?:sichert sich| holt) (.+)$/.exec(waiver.best.title);
+      if(pickup) tiles.push(statTileHtml('Bester Pickup', pickup[1], S.signed(waiver.best.net) + ' Punkte'));
+
+      el.innerHTML = '<h2 class="section-head">Dein Saison-Rückblick</h2>' +
+        (recap && recap.headline ? '<a class="mt-review-link" href="schedule.html#season-recap-team-' + teamId + '"><span class="mono">📖 Rückblick lesen</span>' + esc(recap.headline) + ' →</a>' : '') +
+        '<div class="mt-stat-grid">' + tiles.join('') + '</div>' +
+        '<h3 class="fx-sub">Alle Resultate</h3><table class="fx-table"><thead><tr><th class="num">Wo.</th><th></th><th>Gegner</th><th class="num">Resultat</th></tr></thead><tbody>' +
+        games.map(function(g){
+          var r = g.my > g.them ? ['S', 'fx-pos'] : (g.my < g.them ? ['N', 'fx-neg'] : ['U', '']);
+          return '<tr><td class="num">' + g.week + '</td><td class="' + r[1] + '"><strong>' + r[0] + '</strong></td><td>' + g.opp + '</td><td class="num">' + fmt(g.my) + ' – ' + fmt(g.them) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    });
+  }
+
   function renderMatchup(teamName){
     var el = document.getElementById('mtMatchup');
     el.innerHTML = '';
@@ -1184,16 +1240,25 @@
     contentEl.classList.add('is-refreshing');
 
     var roster = liveOptimizedTeam(rawRoster);
-    renderMatchup(teamName);
+    var over = forceReview || window.PlaybookSeason.isOver(BRACKET);
+    document.querySelectorAll('.mt-inseason').forEach(function(n){ n.hidden = over; });
+    document.getElementById('mtReview').hidden = !over;
     renderRoster(roster);
     renderSeasonStats(power.id);
     renderPlayoffPicture(power.id);
-    var myPosTotals = VALUE_MODE === 'live' ? posTotalsForRoster(roster) : (power.posTotals || {});
-    var avg = VALUE_MODE === 'live' ? computeLeagueAvgLive() : LEAGUE_AVG;
-    var weakPositions = renderAnalysis(myPosTotals, avg);
-    renderDigest(rawRoster, weakPositions);
-    renderFreeAgents(roster, weakPositions);
-    renderTrades(power.id, roster, weakPositions);
+    if(over){
+      document.getElementById('mtIntro').textContent = 'Deine Saison im Rückblick, mit allen Resultaten und deinem Kader zum Saisonende.';
+      document.getElementById('mtStatsHead').textContent = 'Deine Saison in Zahlen';
+      renderReview(teamName, power.id);
+    } else {
+      renderMatchup(teamName);
+      var myPosTotals = VALUE_MODE === 'live' ? posTotalsForRoster(roster) : (power.posTotals || {});
+      var avg = VALUE_MODE === 'live' ? computeLeagueAvgLive() : LEAGUE_AVG;
+      var weakPositions = renderAnalysis(myPosTotals, avg);
+      renderDigest(rawRoster, weakPositions);
+      renderFreeAgents(roster, weakPositions);
+      renderTrades(power.id, roster, weakPositions);
+    }
     renderTrackRecord(power.id);
     shared.initAnimatableDetails(contentEl);
 
@@ -1222,7 +1287,8 @@
       fetch('data/season-stats.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { players: {}, weeksArchived: [] }; }),
       fetch('data/waiver-trends.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { added: [], dropped: [] }; }),
       fetch('data/playoff-picture.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { teams: [] }; }),
-      fetch('data/suggestion-history.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { entries: [] }; })
+      fetch('data/suggestion-history.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { entries: [] }; }),
+      fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; })
     ]).then(function(results){
       POWER = results[0].data;
       ROSTER = results[1].data;
@@ -1232,6 +1298,7 @@
       LEAGUE_AVG = computeLeagueAvg(POWER);
       PLAYOFF_PICTURE = results[5];
       SUGGESTION_HISTORY = results[6];
+      BRACKET = results[7];
       statusKickerEl.textContent = 'Stand ' + new Date(results[0].lastUpdated).toLocaleDateString('de-CH');
       renderTrending(results[4]);
       initTeamSelection();
