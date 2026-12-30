@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Saison-Wrapped – Fantasy Playbook</title>
-<meta name="description" content="Die Saison jedes Teams der Swiss League als Karten zum Durchwischen und Teilen.">
+<meta name="description" content="Die Saison jedes Teams der Swiss League als Story zum Durchtippen und Teilen.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 34'%3E%3Cellipse cx='12' cy='17' rx='8.5' ry='16' fill='%237A4A2B' stroke='%234E2E19' stroke-width='1'/%3E%3Cline x1='12' y1='7' x2='12' y2='27' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='12' x2='15' y2='12' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='17' x2='15' y2='17' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='22' x2='15' y2='22' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E4638">
@@ -15,14 +15,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231g">
+<link rel="stylesheet" href="theme.css?v=20261231h">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231g"></script>
-<script src="season.js?v=20261231g"></script>
-<script src="lineups.js?v=20261231g"></script>
-<script src="share.js?v=20261231g"></script>
-<script src="wrapped.js?v=20261231g"></script>
+<script src="shared.js?v=20261231h"></script>
+<script src="season.js?v=20261231h"></script>
+<script src="lineups.js?v=20261231h"></script>
+<script src="share.js?v=20261231h"></script>
+<script src="wrapped.js?v=20261231h"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -70,22 +70,41 @@
   .tm-pick{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:14px;color:var(--ink-soft);}
   .tm-pick select{flex:1;min-width:0;height:46px;padding:0 10px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
   .tm-pick select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
-  .wr-track{display:flex;gap:12px;margin:0 -16px;padding:4px 16px 10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
-  .wr-track::-webkit-scrollbar{display:none;}
-  .wr-track:focus-visible{outline:2px solid var(--amber);outline-offset:-2px;}
-  .wr-card{flex:0 0 min(84%, 400px);scroll-snap-align:center;}
-  .wr-card canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.18);}
-  .wr-nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;max-width:420px;margin:6px auto 0;}
-  .wr-nav > button{height:48px;font-size:18px;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;}
-  .wr-nav > button:disabled{opacity:.35;cursor:default;}
-  .wr-nav > button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
-  .wr-dots{display:flex;justify-content:center;gap:6px;}
-  .wr-dots i{width:8px;height:8px;border-radius:50%;background:var(--card-border);transition:background-color .2s ease,transform .2s ease;}
-  .wr-dots i.is-on{background:var(--amber);transform:scale(1.35);}
-  .wr-share{text-align:center;}
+  .wr-cover{position:relative;display:block;width:100%;max-width:420px;margin:0 auto;padding:0;border:0;border-radius:18px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .wr-cover canvas,.wr-thumb canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:inherit;}
+  .wr-cover canvas{box-shadow:0 6px 18px rgba(0,0,0,.22);}
+  .wr-play{position:absolute;left:0;right:0;bottom:17%;display:flex;justify-content:center;pointer-events:none;}
+  .wr-play span{display:flex;align-items:center;gap:10px;height:56px;padding:0 26px;font-family:'Anton',sans-serif;font-size:20px;letter-spacing:.04em;color:#1d1b16;background:var(--amber);border-radius:28px;box-shadow:0 4px 0 rgba(0,0,0,.28);transition:transform .15s ease;}
+  .wr-cover:active .wr-play span{transform:scale(.96);}
+  .wr-cover:focus-visible,.wr-thumb:focus-visible{outline:3px solid var(--amber);outline-offset:3px;}
+  .wr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+  .wr-thumb{padding:0;border:0;border-radius:8px;background:none;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);}
+
+  .wr-story{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));border:0;color:#F3EFE4;background:#12100d;overflow:hidden;}
+  .wr-story::backdrop{background:#12100d;}
+  .wr-story[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:wr-in .25s ease;}
+  @keyframes wr-in{from{opacity:0;transform:scale(.96);}to{opacity:1;transform:none;}}
+  .wr-story > *{width:min(100%,calc((100dvh - 170px) * .8),560px);}
+  .wr-bars{display:flex;gap:3px;}
+  .wr-bars i{flex:1;height:4px;border-radius:2px;background:rgba(243,239,228,.28);overflow:hidden;}
+  .wr-bars i::before{content:'';display:block;height:100%;background:#E9A73B;transform:scaleX(var(--p,0));transform-origin:left;}
+  .wr-top{display:flex;align-items:center;gap:8px;}
+  .wr-top b{flex:1;min-width:0;font-family:'Source Serif 4',serif;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .wr-top button{width:44px;height:44px;display:grid;place-items:center;color:inherit;background:rgba(243,239,228,.12);border:0;border-radius:50%;cursor:pointer;}
+  .wr-top svg{width:20px;height:20px;fill:currentColor;}
+  .wr-stage{position:relative;aspect-ratio:4/5;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  .wr-stage canvas{display:block;width:100%;height:100%;border-radius:18px;}
+  .wr-stage button{position:absolute;top:0;bottom:0;padding:0;background:none;border:0;border-radius:18px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .wr-stage [data-step="-1"]{left:0;width:33%;}
+  .wr-stage [data-step="1"]{right:0;width:67%;}
+  .wr-story button:focus-visible{outline:3px solid #E9A73B;outline-offset:-3px;}
+  .wr-share{display:flex;justify-content:center;min-height:48px;}
+  .wr-share .share-btn{margin:0;}
+  .wr-sr{position:absolute;width:1px!important;height:1px;overflow:hidden;clip-path:inset(50%);}
   @media (max-width:640px){
     header.topbar{padding:12px 16px;}
     main{padding:24px 16px 80px;}
+    .wr-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
   }
 </style>
 </head>
@@ -102,7 +121,7 @@
 <main>
   <div class="kicker">Swiss League</div>
   <h1>Saison-Wrapped</h1>
-  <p class="copy">Wische durch die Karten. Jede lässt sich einzeln als Bild teilen.</p>
+  <p class="copy">Eure Saison als Geschichte: Heldentaten, Pannen und ein paar freche Bemerkungen.</p>
   <label class="tm-pick"><span>Team</span><select id="wrTeam"></select></label>
   <div id="wrBody"><p class="copy">Wird geladen…</p></div>
 </main>
@@ -117,7 +136,7 @@
   var names = shared.TEAM_NAMES.slice().sort(function(a, b){ return a.localeCompare(b, 'de'); });
   var asked = new URLSearchParams(location.search).get('team');
   var team = names.indexOf(asked) >= 0 ? asked : (shared.getMyTeam() || names[0]);
-  var D = null, cards = [], current = 0;
+  var D = null, story = null, cards = [], current = 0;
   sel.innerHTML = names.map(function(n){ return '<option' + (n === team ? ' selected' : '') + '>' + n + '</option>'; }).join('');
   sel.addEventListener('change', function(){
     team = sel.value;
@@ -129,46 +148,120 @@
     return fetch('data/' + name + '.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
 
+  function label(c){
+    var more = c.stars ? c.stars.concat(c.stats).map(function(r){ return r.join(' '); }).join(', ') : c.fact + ' ' + c.text;
+    return c.kicker + ': ' + c.big + (/[!?]$/.test(c.big) ? ' ' : '. ') + more.trim();
+  }
+
   function render(){
-    cards = W.cards(D, team, YEAR);
+    cards = W.cards(D, team, YEAR, story);
+    current = 0;
     if(!cards.length){ body.innerHTML = '<p class="copy">Für dieses Team gibt es noch keine Daten.</p>'; return; }
-    body.innerHTML = '<div class="wr-track" tabindex="0" role="group" aria-label="Karten">' + cards.map(function(c){
-        return '<div class="wr-card"><canvas role="img" aria-label="' + esc(c.kicker + ': ' + c.big + '. ' + c.text) + '"></canvas></div>';
-      }).join('') + '</div>' +
-      '<div class="wr-nav"><button type="button" data-step="-1" aria-label="Vorherige Karte">←</button><div class="wr-dots" aria-hidden="true">' + cards.map(function(){ return '<i></i>'; }).join('') + '</div><button type="button" data-step="1" aria-label="Nächste Karte">→</button></div>' +
-      '<div class="wr-share">' + window.PlaybookShare.buttonHtml('wrapped', 'Saison-Wrapped ' + team, 'wrapped.html?team=' + encodeURIComponent(team), 'Diese Karte teilen') + '</div>';
-    var track = body.querySelector('.wr-track');
-    track.querySelectorAll('canvas').forEach(function(c, i){ W.draw(c, cards[i], i, cards.length, team, YEAR, 0.7); });
+    body.innerHTML = '<button type="button" class="wr-cover" data-open="0" aria-label="Story von ' + esc(team) + ' starten"><canvas></canvas><span class="wr-play"><span>▶ Story starten</span></span></button>' +
+      '<h2 class="section-head">Alle Karten</h2><div class="wr-grid">' + cards.map(function(c, i){
+        return '<button type="button" class="wr-thumb" data-open="' + i + '" aria-label="' + esc(label(c)) + '"><canvas></canvas></button>';
+      }).join('') + '</div>';
+    /* Titelbild ohne Text, dort steht der Startknopf */
+    var cover = { icon: cards[0].icon, kicker: cards[0].kicker, big: cards[0].big, fact: '', text: '' };
+    W.draw(body.querySelector('.wr-cover canvas'), cover, 0, cards.length, team, YEAR, 0.7);
+    body.querySelectorAll('.wr-thumb canvas').forEach(function(c, i){ W.draw(c, cards[i], i, cards.length, team, YEAR, 0.3); });
+  }
+  body.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-open]');
+    if(btn) openStory(Number(btn.dataset.open));
+  });
+
+  /* Story im Vollbild: läuft von selbst, Tippen rechts/links blättert, Halten oder der Knopf hält an. */
+  function openStory(start){
+    var IN = 1500, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var icon = { pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>', play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>' };
+    var dlg = document.createElement('dialog');
+    dlg.className = 'wr-story';
+    dlg.setAttribute('aria-label', 'Saison-Wrapped ' + team);
+    dlg.innerHTML = '<div class="wr-bars" aria-hidden="true">' + cards.map(function(){ return '<i></i>'; }).join('') + '</div>' +
+      '<div class="wr-top"><b>' + esc(team) + '</b><button type="button" data-do="pause"></button><button type="button" data-do="close" aria-label="Schliessen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 4.2L12 10.6l6.4-6.4 1.4 1.4L13.4 12l6.4 6.4-1.4 1.4L12 13.4l-6.4 6.4-1.4-1.4L10.6 12 4.2 5.6z"/></svg></button></div>' +
+      '<div class="wr-stage"><canvas aria-hidden="true"></canvas><button type="button" data-step="-1" aria-label="Vorherige Karte"></button><button type="button" data-step="1" aria-label="Nächste Karte"></button></div>' +
+      '<div class="wr-share">' + window.PlaybookShare.buttonHtml('wrapped', 'Saison-Wrapped ' + team, 'wrapped.html?team=' + encodeURIComponent(team), 'Diese Karte teilen') + '</div><div class="wr-sr" aria-live="polite"></div>';
+    document.body.appendChild(dlg);
+    var canvas = dlg.querySelector('canvas'), bars = dlg.querySelectorAll('.wr-bars i'), pauseBtn = dlg.querySelector('[data-do="pause"]'), sr = dlg.querySelector('.wr-sr');
+    var paused = still, held = false, time = 0, before = 0, length = 0, drawn = -1, down = null, swiped = false;
+
+    function setPaused(p){ paused = p; pauseBtn.innerHTML = p ? icon.play : icon.pause; pauseBtn.setAttribute('aria-label', p ? 'Weiterlaufen lassen' : 'Anhalten'); }
+    function bar(){ bars[current].style.setProperty('--p', Math.min(1, time / length)); }
     function show(i){
-      current = i;
-      body.querySelectorAll('.wr-dots i').forEach(function(d, k){ d.classList.toggle('is-on', k === i); });
-      body.querySelector('[data-step="-1"]').disabled = i === 0;
-      body.querySelector('[data-step="1"]').disabled = i === cards.length - 1;
+      current = i; time = 0; drawn = -1;
+      var c = cards[i];
+      length = IN + 2200 + (c.stars ? 5000 : (c.fact + c.text).length * 48);
+      bars.forEach(function(b, k){ b.style.setProperty('--p', k < i ? 1 : 0); });
+      dlg.querySelector('[data-step="-1"]').disabled = i === 0;
+      sr.textContent = label(c);
     }
-    function centerOf(el){ return el.offsetLeft + el.offsetWidth / 2; }
-    track.addEventListener('scroll', function(){
-      var mid = track.scrollLeft + track.offsetLeft + track.clientWidth / 2, best = 0;
-      Array.prototype.forEach.call(track.children, function(el, i){ if(Math.abs(centerOf(el) - mid) < Math.abs(centerOf(track.children[best]) - mid)) best = i; });
-      if(best !== current) show(best);
-    }, { passive: true });
     function go(step){
-      var el = track.children[current + step];
-      if(el) track.scrollTo({ left: centerOf(el) - track.offsetLeft - track.clientWidth / 2, behavior: 'smooth' });
+      var to = current + step;
+      if(to < 0) return;
+      if(to < cards.length) show(to); else dlg.close();
     }
-    body.querySelectorAll('[data-step]').forEach(function(b){ b.addEventListener('click', function(){ go(Number(b.dataset.step)); }); });
-    track.addEventListener('keydown', function(e){
+    function frame(now){
+      if(!dlg.open) return;
+      var dt = Math.min(100, now - before);
+      before = now;
+      var t = still ? 1 : Math.min(1, time / IN);
+      if(t !== drawn){ W.draw(canvas, cards[current], current, cards.length, team, YEAR, 0.8, t); drawn = t; }
+      /* Eine angefangene Einblendung läuft immer zu Ende, sonst stünde beim Anhalten eine halbe Karte da */
+      if(!document.querySelector('.share-dialog') && ((!paused && !held) || time < IN)){
+        time += dt;
+        if(paused || held) time = Math.min(time, IN);
+        if(time >= length){ if(current < cards.length - 1) show(current + 1); else { time = length; setPaused(true); } }
+        bar();
+      }
+      requestAnimationFrame(frame);
+    }
+    dlg.addEventListener('click', function(e){
+      var btn = e.target.closest('[data-step],[data-do]');
+      if(!btn) return;
+      if(btn.dataset.do === 'close') dlg.close();
+      else if(btn.dataset.do === 'pause'){ if(paused && time >= length) show(0); setPaused(!paused); }
+      else if(swiped) swiped = false;
+      else go(Number(btn.dataset.step));
+    });
+    var stage = dlg.querySelector('.wr-stage');
+    stage.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    stage.addEventListener('pointerdown', function(e){ down = { x: e.clientX, y: e.clientY, at: Date.now() }; held = true; swiped = false; });
+    function release(e){
+      if(!down) return;
+      var dx = e.clientX - down.x, dy = e.clientY - down.y, long = Date.now() - down.at > 350;
+      down = null; held = false;
+      if(e.type !== 'pointerup') return;
+      if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){ swiped = true; go(dx < 0 ? 1 : -1); }
+      else if(dy > 90){ swiped = true; dlg.close(); }
+      else swiped = long;
+    }
+    addEventListener('pointerup', release);
+    addEventListener('pointercancel', release);
+    dlg.addEventListener('keydown', function(e){
       if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); }
     });
-    show(0);
+    dlg.addEventListener('close', function(){
+      removeEventListener('pointerup', release); removeEventListener('pointercancel', release);
+      document.documentElement.style.overflow = '';
+      dlg.remove();
+    });
+    setPaused(still);
+    show(start);
+    document.documentElement.style.overflow = 'hidden';
+    dlg.showModal();
+    dlg.querySelector('[data-step="1"]').focus({ preventScroll: true });
+    requestAnimationFrame(function(now){ before = now; frame(now); });
   }
   window.PlaybookShare.register('wrapped', function(){
     var c = cards[current];
     return { title: team + ': ' + (current ? c.kicker + ' ' + c.big : 'Saison-Wrapped ' + YEAR), canvas: W.draw(document.createElement('canvas'), c, current, cards.length, team, YEAR, 1) };
   });
 
-  Promise.all([Promise.all(['standings', 'scoreboard', 'season-stats', 'playoff-bracket', 'power-rankings', 'transaction-analyses'].map(getJson)), window.PlaybookLineups.load(), window.PlaybookShare.ready()]).then(function(res){
+  Promise.all([Promise.all(['standings', 'scoreboard', 'season-stats', 'playoff-bracket', 'power-rankings', 'transaction-analyses', 'wrapped-story'].map(getJson)), window.PlaybookLineups.load(), window.PlaybookShare.ready()]).then(function(res){
     var r = res[0];
     if(!r[0]){ body.innerHTML = '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
+    story = r[6];
     D = { standings: r[0].data, scoreboard: (r[1] && r[1].data) || [], seasonStats: r[2], bracket: r[3], power: r[4] && r[4].data, analyses: r[5], lineups: res[1] };
     render();
   });
