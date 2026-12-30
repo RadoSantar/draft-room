@@ -1953,3 +1953,7 @@ Bankpunkte: Wrapped und Bank-Krone zeigen dieselbe Saisonsumme
 ## 2026-12-30 – `bc4eea2` Merge pull request #25 from RadoSantar/claude/project-thread-k4msea
 
 Anleitungen für Android und iPhone mit Umschalter
+
+## 2026-12-30 – `b67200e` Merge pull request #26 from RadoSantar/claude/project-thread-k4msea
+
+Wrapped erst nach dem letzten Spieltag zeigen
