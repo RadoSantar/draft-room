@@ -21,6 +21,8 @@ Auftrag von Andi: Punkte 8, 10 und 11 der Ideenliste bauen, zuerst nur auf der T
 - **Teilen als Zeitungsartikel** (`share.js`, neu; ersetzt den reinen Text aus PR 15): Der Artikel wird auf ein Canvas
   gesetzt (Zeitungskopf, Schlagzeile, zwei Spalten), als Vorschau gezeigt und als PNG mit Titel und Link geteilt. Ohne
   Datei-Teilen gibt es «Bild speichern» und «Link kopieren». Sehr lange Texte enden nach einem ganzen Satz.
+  Blocksatz ohne Löcher: `justify` wählt die Umbrüche für den ganzen Absatz, Silbentrennung aus `vendor/`
+  (npm-Paket hyphen 1.14.1, ISC, Muster de-1996, lädt erst beim Teilen), Zeilen dürfen bis 4 % breiter laufen.
 
 Geprüft mit Playwright bei 320, 390 und 1100 px: alle Seiten ohne Skriptfehler und ohne seitliches Überlaufen,
 alle 80 gespielten Duelle mit Summe gleich Spielstand. Einzige Lücke in den Daten: Woche 2, ein Team mit 10 Startern.
