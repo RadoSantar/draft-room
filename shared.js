@@ -22,8 +22,9 @@
     var oldest = 0, pill = null, timer = null;
     function stamp(ms){
       var d = new Date(ms), now = new Date();
-      var time = d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
-      return (d.toDateString() === now.toDateString() ? 'heute' : d.toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' })) + ', ' + time;
+      return d.toDateString() === now.toDateString()
+        ? d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })
+        : d.toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' });
     }
     function render(online){
       if(!document.body) return document.addEventListener('DOMContentLoaded', function(){ render(online); });
