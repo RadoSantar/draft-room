@@ -1949,3 +1949,7 @@ Countdown-Kachel: Kalender-Frage als Pop-up
 ## 2026-12-30 – `a01abeb` Merge pull request #24 from RadoSantar/claude/project-thread-k4msea
 
 Bankpunkte: Wrapped und Bank-Krone zeigen dieselbe Saisonsumme
+
+## 2026-12-30 – `bc4eea2` Merge pull request #25 from RadoSantar/claude/project-thread-k4msea
+
+Anleitungen für Android und iPhone mit Umschalter
