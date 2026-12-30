@@ -329,37 +329,12 @@
     tools.appendChild(profile);
   }
 
-  /* ---- Teilen: öffnet auf dem Handy das Teilen-Menü mit Titel, Text und Link, sonst wird alles kopiert ----
-     Der Text kommt beim Antippen aus dem umgebenden Aufklapp-Inhalt. url ist relativ zur Seite. */
-  function shareButtonHtml(title, url){
-    return '<button type="button" class="share-btn" data-share-title="' + escHtml(title) + '" data-share-url="' + escHtml(url) + '">' +
+  /* ---- Teilen-Knopf. Was beim Antippen passiert, steht in share.js. ----
+     kicker ist die Rubrik im Zeitungsartikel, url ist relativ zur Seite. */
+  function shareButtonHtml(title, url, kicker){
+    return '<button type="button" class="share-btn" data-share-title="' + escHtml(title) + '" data-share-url="' + escHtml(url) + '" data-share-kicker="' + escHtml(kicker || '') + '">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span>Teilen</span></button>';
   }
-  function shareText(btn){
-    var box = btn.closest('.details-content');
-    if(!box) return '';
-    var copy = box.cloneNode(true);
-    copy.querySelectorAll('.share-btn, .start-news-link, details').forEach(function(n){ n.remove(); });
-    copy.querySelectorAll('br').forEach(function(n){ n.replaceWith('\n'); });
-    copy.querySelectorAll('p, h3, div').forEach(function(n){ n.append('\n\n'); });
-    return copy.textContent.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-  }
-  function copyText(text){
-    if(global.navigator.clipboard && global.isSecureContext) return global.navigator.clipboard.writeText(text);
-    return Promise.reject(new Error('Zwischenablage nicht verfügbar'));
-  }
-  document.addEventListener('click', function(e){
-    var btn = e.target.closest && e.target.closest('.share-btn');
-    if(!btn) return;
-    e.preventDefault();
-    var title = btn.dataset.shareTitle, url = new URL(btn.dataset.shareUrl, global.location.href).href;
-    var body = shareText(btn), text = title + (body ? '\n\n' + body : '');
-    var label = btn.querySelector('span');
-    function say(msg){ label.textContent = msg; setTimeout(function(){ label.textContent = 'Teilen'; }, 2500); }
-    function copy(){ copyText(text + '\n\n' + url).then(function(){ say('Kopiert ✓'); }, function(){ say('Teilen geht hier nicht'); }); }
-    if(!global.navigator.share){ copy(); return; }
-    global.navigator.share({ title: title, text: text, url: url }).catch(function(err){ if(!err || err.name !== 'AbortError') copy(); });
-  });
 
   var appNavReady = false;
   function initHeaderNav(){

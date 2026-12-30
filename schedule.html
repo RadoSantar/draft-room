@@ -15,12 +15,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230d">
+<link rel="stylesheet" href="theme.css?v=20261230e">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230d"></script>
-<script src="season.js?v=20261230d"></script>
-<script src="lineups.js?v=20261230d"></script>
+<script src="shared.js?v=20261230e"></script>
+<script src="share.js?v=20261230e"></script>
+<script src="season.js?v=20261230e"></script>
+<script src="lineups.js?v=20261230e"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -192,8 +193,8 @@
   .sched-game-label{padding:9px 14px 0;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--amber);}
   .game-actions{display:flex;flex-wrap:wrap;gap:0 8px;padding:0 14px 10px;}
   .game-recap{max-width:100%;padding:0 0 4px;}
-  .game-recap[open]{flex:1 1 100%;}
-  .game-lineup .lu,.game-lineup .lu-note{margin-top:8px;}
+  .game-panel{margin:0 14px 14px;}
+  .game-panel .lu-note{color:var(--chalk);}
   .game-recap > summary{
     cursor:pointer;
     display:inline-flex;
@@ -251,13 +252,12 @@
   .week-preview-arrow{flex:0 0 auto;font-size:14px;color:var(--amber);line-height:1.4;transition:transform .15s ease;}
   .week-preview[open] .week-preview-arrow{transform:rotate(90deg);}
   .week-preview-body{font-size:13.5px;line-height:1.55;color:var(--chalk);opacity:.92;margin:0;padding:0 16px 16px;}
-  .game-recap > p{
+  p.game-panel{
     font-family:'Source Serif 4', serif;
     font-style:italic;
     font-size:13.5px;
     color:var(--chalk);
     opacity:.92;
-    margin-top:8px;
     max-width:64ch;
   }
   .sched-team{display:flex;align-items:center;gap:6px;flex:1;min-width:0;}
@@ -553,8 +553,8 @@
     }
 
     /* Knopf in einer eigenen Zeile unter dem Text */
-    function shareBtn(title, hash){
-      return '<br>' + window.DraftRoomShared.shareButtonHtml(title, 'schedule.html#' + hash);
+    function shareBtn(title, hash, kicker){
+      return '<br>' + window.DraftRoomShared.shareButtonHtml(title, 'schedule.html#' + hash, kicker);
     }
 
     function gameHtml(g, wk){
@@ -570,17 +570,23 @@
         winA = s1 > s2; winB = s2 > s1;
       }
       var recap = isFinal ? findRecap(wk, t1, t2) : null;
-      var recapHtml = recap ? '<details class="game-recap js-animatable"' + (recap.key ? ' id="game-recap-' + recap.key + '"' : '') + '><summary>Recap lesen</summary><p class="details-content">' + recap.recap + shareBtn(t1 + ' – ' + t2 + ' · Woche ' + wk, 'game-recap-' + recap.key) + '</p></details>' : '';
-      var lineupHtml = isFinal ? '<details class="game-recap game-lineup js-animatable" id="lineup-' + wk + '-' + score.homeId + '-' + score.awayId + '" data-week="' + wk + '" data-t1="' + t1 + '" data-t2="' + t2 + '" data-id1="' + (score.homeName === t1 ? score.homeId : score.awayId) + '" data-id2="' + (score.homeName === t2 ? score.homeId : score.awayId) + '"><summary>Aufstellungen</summary><div class="details-content"></div></details>' : '';
+      /* Die Knöpfe stehen fest in einer Zeile, ihr Inhalt öffnet sich im Feld darunter (siehe toggle weiter unten). */
+      var buttons = '', panels = '';
+      function addPanel(id, cls, label, attrs, tag, content){
+        buttons += '<details class="game-recap' + cls + '" id="' + id + '"' + attrs + '><summary aria-controls="panel-' + id + '">' + label + '</summary></details>';
+        panels += '<' + tag + ' class="game-panel details-content" id="panel-' + id + '" hidden>' + content + '</' + tag + '>';
+      }
+      if(recap) addPanel('game-recap-' + recap.key, '', 'Recap lesen', '', 'p', recap.recap + shareBtn(t1 + ' ' + s1.toFixed(1) + ' – ' + s2.toFixed(1) + ' ' + t2, 'game-recap-' + recap.key, 'Spielbericht · Woche ' + wk));
+      if(isFinal) addPanel('lineup-' + wk + '-' + score.homeId + '-' + score.awayId, ' game-lineup', 'Aufstellungen', ' data-week="' + wk + '" data-t1="' + t1 + '" data-t2="' + t2 + '" data-id1="' + (score.homeName === t1 ? score.homeId : score.awayId) + '" data-id2="' + (score.homeName === t2 ? score.homeId : score.awayId) + '"', 'div', '');
       var link = window.DraftRoomShared.teamLinkHtml;
-      return '<div class="sched-game-wrap"' + (recap ? ' data-hash-anchor' : '') + '>' +
+      return '<div class="sched-game-wrap"' + (isFinal ? ' data-hash-anchor' : '') + '>' +
         (g[6] ? '<div class="sched-game-label mono">' + (BRACKET_LABELS[bracketLabelKey(wk, t1, t2)] || g[6]) + '</div>' : '') +
         '<div class="sched-game' + (isFinal ? ' is-final' : '') + '" data-t1="' + t1 + '" data-t2="' + t2 + '" data-kind="' + kind + '" data-double="' + (double ? '1' : '0') + '">' +
           '<span class="sched-team side-a' + (winA ? ' winner' : '') + '"><span class="name">' + link(t1) + '</span><span class="conf-badge ' + c1.toLowerCase() + '">' + c1 + '</span></span>' +
           vsOrScore +
           '<span class="sched-team side-b' + (winB ? ' winner' : '') + '"><span class="conf-badge ' + c2.toLowerCase() + '">' + c2 + '</span><span class="name">' + link(t2) + '</span></span>' +
         '</div>' +
-        (recapHtml || lineupHtml ? '<div class="game-actions">' + recapHtml + lineupHtml + '</div>' : '') +
+        (buttons ? '<div class="game-actions">' + buttons + '</div>' + panels : '') +
       '</div>';
     }
 
@@ -592,7 +598,7 @@
           '<span class="week-recap-tag">🗞️ Gesamt-Recap der Woche</span>' +
           '<span class="week-recap-head"><span class="week-recap-headline">' + wr.headline + '</span><span class="week-recap-arrow">▸</span></span>' +
         '</summary>' +
-        '<p class="week-recap-body details-content">' + wr.recap + shareBtn(wr.headline, 'week-recap-' + wk.w) + '</p></details>';
+        '<p class="week-recap-body details-content">' + wr.recap + shareBtn(wr.headline, 'week-recap-' + wk.w, 'Spieltag · Woche ' + wk.w) + '</p></details>';
     }
 
     var WEEK_PREVIEWS_BY_WEEK = {};
@@ -605,7 +611,7 @@
           '<span class="week-preview-tag">🔮 Vorschau auf die Woche</span>' +
           '<span class="week-preview-head"><span class="week-preview-headline">' + wp.headline + '</span><span class="week-preview-arrow">▸</span></span>' +
         '</summary>' +
-        '<p class="week-preview-body details-content">' + wp.preview + shareBtn(wp.headline, 'week-preview-' + wk.w) + '</p></details>';
+        '<p class="week-preview-body details-content">' + wp.preview + shareBtn(wp.headline, 'week-preview-' + wk.w, 'Vorschau · Woche ' + wk.w) + '</p></details>';
     }
 
     /* Neue Liga-Woche wird jeweils ab Mittwoch (Tag nach dem ESPN-Sync vom Dienstag) zur
@@ -749,13 +755,13 @@
         var html = '<details class="week-recap js-animatable" id="season-recap-main"><summary>' +
             '<span class="week-recap-tag">🏆 Saison ' + esc(sr.season || '') + (sr.champion ? ' · Meister: ' + esc(sr.champion) : '') + '</span>' +
             '<span class="week-recap-head"><span class="week-recap-headline">' + esc(sr.headline) + '</span><span class="week-recap-arrow">▸</span></span>' +
-          '</summary><div class="season-recap-body details-content">' + body(sr.recap) + shareBtn(sr.headline, 'season-recap-main') + '</div></details>';
+          '</summary><div class="season-recap-body details-content">' + body(sr.recap) + shareBtn(sr.headline, 'season-recap-main', 'Saison-Rückblick') + '</div></details>';
         if(teams.length){
           html += '<div class="season-team-recaps">' + teams.map(function(t){
             return '<details class="season-team-recap js-animatable' + (t.name === myTeam ? ' is-mine' : '') + '" id="season-recap-team-' + t.id + '"><summary>' +
                 '<span class="week-recap-tag">' + (t.place ? 'Platz ' + t.place + ' · ' : '') + esc(t.name) + '</span>' +
                 '<span class="week-recap-head"><span class="week-recap-headline">' + esc(t.headline) + '</span><span class="week-recap-arrow">▸</span></span>' +
-              '</summary><div class="season-team-recap-body details-content">' + body(t.recap) + shareBtn(t.name + ': ' + t.headline, 'season-recap-team-' + t.id) + '</div></details>';
+              '</summary><div class="season-team-recap-body details-content">' + body(t.recap) + shareBtn(t.name + ': ' + t.headline, 'season-recap-team-' + t.id, 'Saison-Rückblick') + '</div></details>';
           }).join('') + '</div>';
         }
         var el = document.getElementById('seasonRecap');
@@ -939,11 +945,18 @@
       weeksEl.classList.add('fade-in');
     }
 
-    /* Aufstellungen erst laden, wenn jemand sie öffnet. toggle steigt nicht auf, darum in der Capture-Phase. */
+    /* Von den Feldern unter einem Duell ist höchstens eines offen. Aufstellungen laden erst beim Öffnen.
+       toggle steigt nicht auf, darum in der Capture-Phase. */
     weeksEl.addEventListener('toggle', function(e){
       var d = e.target;
-      if(!d.open || !d.classList.contains('game-lineup')) return;
-      window.PlaybookLineups.fill(d.querySelector('.details-content'), d.dataset.week, { id: Number(d.dataset.id1), name: d.dataset.t1 }, { id: Number(d.dataset.id2), name: d.dataset.t2 });
+      if(!d.classList.contains('game-recap')) return;
+      var panel = document.getElementById('panel-' + d.id);
+      panel.hidden = !d.open;
+      if(!d.open) return;
+      d.parentElement.querySelectorAll('.game-recap').forEach(function(o){
+        if(o !== d && o.open){ o.open = false; document.getElementById('panel-' + o.id).hidden = true; }
+      });
+      if(d.classList.contains('game-lineup')) window.PlaybookLineups.fill(panel, d.dataset.week, { id: Number(d.dataset.id1), name: d.dataset.t1 }, { id: Number(d.dataset.id2), name: d.dataset.t2 });
     }, true);
 
     filterEl.addEventListener('change', function(){

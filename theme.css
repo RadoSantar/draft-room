@@ -661,6 +661,17 @@ details.fold-btn > .details-content{padding-top:10px;}
 .share-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
 .share-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
 
+/* Vorschau des geteilten Zeitungsartikels */
+.share-dialog{width:min(94vw,460px);max-height:92vh;max-height:92dvh;margin:auto;padding:12px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-radius:14px;}
+.share-dialog[open]{display:flex;flex-direction:column;gap:12px;}
+.share-dialog::backdrop{background:rgba(0,0,0,.6);}
+.share-preview{overflow:auto;min-height:0;border:1px solid var(--card-border);}
+.share-preview img{display:block;width:100%;height:auto;}
+.share-actions{display:flex;flex-wrap:wrap;gap:8px;flex:0 0 auto;}
+.share-actions > *{flex:1 1 120px;margin:0;}
+.share-second{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;color:var(--turf);text-decoration:none;background:none;border:1px solid var(--card-border);border-radius:20px;cursor:pointer;}
+.share-second:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
 /* ---- Suche im Header ---- */
 .header-tools{display:flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;}
 .header-search{

@@ -15,11 +15,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230d">
+<link rel="stylesheet" href="theme.css?v=20261230e">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230d"></script>
-<script src="season.js?v=20261230d"></script>
+<script src="shared.js?v=20261230e"></script>
+<script src="share.js?v=20261230e"></script>
+<script src="season.js?v=20261230e"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -896,7 +897,7 @@
         html += '<details class="tx-an-check js-animatable"><summary>' + checkLabel(key) + (nets ? ' · ' + nets : '') + '</summary>' +
           '<p class="tx-an-text details-content">' + paragraphs(e.text) + '</p></details>';
       });
-      html += window.DraftRoomShared.shareButtonHtml(t.title, 'power-rankings.html?view=transfers#tx-item-' + encodeURIComponent(t.id));
+      html += window.DraftRoomShared.shareButtonHtml(t.title, 'power-rankings.html?view=transfers#tx-item-' + encodeURIComponent(t.id), 'Transfermarkt · Woche ' + t.week);
       return '<details class="tx-analysis js-animatable"><summary>Analyse lesen</summary><div class="tx-an-body details-content">' + html + '</div></details>';
     }
     function weekColumnHtml(wk){
@@ -905,7 +906,7 @@
       return '<details class="tx-col js-animatable" id="tx-col-' + wk + '"><summary>' +
           '<span class="tx-col-tag">🗞️ ' + (c.focus === 'trades' ? 'Trade-Kolumne der Woche' : 'Transfer-Kolumne der Woche') + '</span>' +
           '<span class="tx-col-head"><span class="tx-col-headline">' + esc(c.headline) + '</span><span class="tx-col-arrow">▸</span></span>' +
-        '</summary><p class="tx-col-body details-content">' + paragraphs(c.recap) + '<br>' + window.DraftRoomShared.shareButtonHtml(c.headline, 'power-rankings.html?view=transfers#tx-col-' + wk) + '</p></details>';
+        '</summary><p class="tx-col-body details-content">' + paragraphs(c.recap) + '<br>' + window.DraftRoomShared.shareButtonHtml(c.headline, 'power-rankings.html?view=transfers#tx-col-' + wk, 'Transfer-Kolumne · Woche ' + wk) + '</p></details>';
     }
     function crownCardHtml(c){
       if (!c) return '';
