@@ -24,7 +24,7 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
   Dienstag 05:00 UTC ein erfolgreicher Sync lief, und startet keinen zweiten, wenn gerade einer läuft.
 
 ## Offen
-- **Offline lesbar (30.12.2026)**: gebaut, auf einem echten Handy im Flugmodus prüfen
+- **Offline lesbar (30.12.2026)**: live, Offline-Lesen auf Andis Handy bestätigt
   (siehe session-log-2026-12-30-offline.md).
 - **Aufstellungen, Team-Seiten, Regeln & Guide als Kapitel (30.12.2026)**: mit Andis Freigabe
   am 30.12. live (siehe session-log-2026-12-30-team-seiten.md).

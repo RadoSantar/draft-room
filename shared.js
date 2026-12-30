@@ -14,39 +14,58 @@
     initOfflineHint();
   }
 
-  /* ---- Offline-Hinweis: sagt unten links, von wann der gezeigte Stand ist (siehe sw.js) ---- */
+  /* ---- Offline-Hinweis: sagt unten links, von wann der gezeigte Stand ist (siehe sw.js) ----
+     navigator.onLine ist auf Android unzuverlässig (meldet im Flugmodus teils "online"). Zum Knopf
+     "Neu laden" wird der Hinweis darum erst, wenn eine echte Anfrage durchkommt. */
   function initOfflineHint(){
-    var oldest = 0, pill = null;
+    var CHECK_MS = 10000;
+    var oldest = 0, pill = null, timer = null;
     function stamp(ms){
       var d = new Date(ms), now = new Date();
-      var time = d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
-      return (d.toDateString() === now.toDateString() ? 'heute' : d.toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' })) + ', ' + time;
+      return d.toDateString() === now.toDateString()
+        ? d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })
+        : d.toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' });
     }
-    function show(){
-      if(!document.body) return document.addEventListener('DOMContentLoaded', show);
+    function render(online){
+      if(!document.body) return document.addEventListener('DOMContentLoaded', function(){ render(online); });
       if(!pill){
         pill = document.createElement('button');
         pill.type = 'button';
         pill.className = 'offline-pill';
+        pill.setAttribute('role', 'status');
         pill.addEventListener('click', function(){ window.location.reload(); });
         document.body.appendChild(pill);
       }
-      pill.hidden = false;
-      pill.disabled = !navigator.onLine;
-      pill.setAttribute('role', 'status');
-      pill.textContent = navigator.onLine ? 'Neu laden für den neuesten Stand' : 'Offline' + (oldest ? ' · Stand ' + stamp(oldest) : '');
+      pill.hidden = online && !oldest; // nichts Veraltetes auf der Seite, also auch nichts neu zu laden
+      pill.disabled = !online;
+      pill.textContent = online ? 'Wieder online · Neu laden' : 'Offline-Modus' + (oldest ? ' · Stand ' + stamp(oldest) : '');
     }
+    function showOffline(){
+      render(false);
+      clearTimeout(timer);
+      timer = setTimeout(check, CHECK_MS);
+    }
+    function check(){
+      clearTimeout(timer);
+      if(document.hidden) return; // weiter bei visibilitychange
+      // HEAD läuft am Service Worker vorbei, kann also nicht aus der Kopie beantwortet werden.
+      var abort = new AbortController();
+      var limit = setTimeout(function(){ abort.abort(); }, 5000);
+      fetch('manifest.json', { method: 'HEAD', cache: 'no-store', signal: abort.signal })
+        .then(function(r){ if(!r.ok) throw new Error(); render(true); })
+        .catch(showOffline)
+        .then(function(){ clearTimeout(limit); });
+    }
+    function recheck(){ if(pill && !pill.hidden && pill.disabled) check(); }
     navigator.serviceWorker.addEventListener('message', function(e){
       if(!e.data || e.data.type !== 'offline-copy') return;
       if(e.data.saved && (!oldest || e.data.saved < oldest)) oldest = e.data.saved;
-      show();
+      showOffline();
     });
-    window.addEventListener('offline', show);
-    window.addEventListener('online', function(){
-      if(oldest) show();
-      else if(pill) pill.hidden = true;
-    });
-    if(!navigator.onLine) show();
+    window.addEventListener('offline', showOffline);
+    window.addEventListener('online', recheck);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) recheck(); });
+    if(!navigator.onLine) showOffline();
   }
 
   var ADP_URL = 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leaguedefaults/3?view=kona_player_info';

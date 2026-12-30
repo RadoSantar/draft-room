@@ -8,10 +8,12 @@ Andi: Idee «Offline lesbar mit dem letzten Stand» umsetzen.
   gehen darum auch Seiten, die auf dem Gerät noch nie offen waren. **Neue Seite oder Datei in `data/`: in `FILES` ergänzen.**
 - Schriften, Supabase-Bibliothek und Team-Logos werden mitgespeichert. Live-Daten von ESPN (Free Agents, Punkterechner)
   gibt es offline nicht, dort steht die übliche Fehlermeldung.
-- Hinweis unten links (`initOfflineHint` in shared.js): «Offline · Stand heute, 14:05», mit Netz wird daraus «Neu laden».
+- Hinweis unten links (`initOfflineHint` in shared.js): «Offline-Modus · Stand 14:05». Der Knopf
+  «Wieder online · Neu laden» erscheint erst, wenn eine echte Anfrage durchkommt: `navigator.onLine` meldete auf Andis
+  Android im Flugmodus fälschlich «online».
 - Design und Draft-Board: offline gemachte Änderungen werden gemerkt (`draftroom-unsaved`) und beim nächsten Laden mit
   Netz gespeichert, sonst würde der ältere Cloud-Stand sie überschreiben.
-- Cache-Busting: `?v=20261230k`.
+- Cache-Busting: `?v=20261230m`.
 
 Geprüft mit Playwright (390 px): alle Seiten offline mit gleichem Inhalt wie online, Gerät hatte vorher nur die Startseite
-offen. Neue Daten erscheinen mit Netz sofort. Nicht geprüft: echtes Handy, ESPN-Logos (Host aus der Cloud gesperrt).
+offen. Neue Daten erscheinen mit Netz sofort. Auf Andis Android funktioniert das Offline-Lesen.
