@@ -157,7 +157,7 @@ function findPositionalDominance(game, homePerf, awayPerf) {
 }
 
 // Nennenswerte Sieges-/Niederlagenserie (ab 2) unter den beiden beteiligten Teams, laut ESPNs
-// eigener Serien-Zählung (spiegelt bereits den Stand nach der soeben abgeschlossenen Woche).
+// eigener Zählung inkl. Playoffs (siehe currentStreaks(), Stand nach der soeben abgeschlossenen Woche).
 function findStreakFact(game, standingsById) {
   const candidates = [game.homeId, game.awayId]
     .map((id) => standingsById[id])
@@ -287,6 +287,33 @@ export function applyRegularSeasonRecords(standings, scoreboard, regularSeasonWe
     rec.pointsAgainst = Math.round(rec.pointsAgainst * 10) / 10;
     Object.assign(s, rec);
   });
+}
+// Aktuelle Serie je Team aus ALLEN gespielten Wochen, inkl. Playoffs und Platzierungsspielen. ESPNs
+// streakLength in record.overall bleibt nach Woche 15 stehen, dadurch meldete die Vorschau auf Woche 17
+// noch "drei Siege in Serie" für Hopp Schwiiz trotz Niederlage in Woche 16. Nur für die Texte: die
+// Tabelle (standings.json) bleibt bewusst auf dem Endstand der regulären Saison.
+export function currentStreaks(scoreboard) {
+  const streaks = {};
+  [...scoreboard].sort((a, b) => a.week - b.week).forEach((wk) => wk.games.forEach((g) => {
+    if (!['HOME', 'AWAY', 'TIE'].includes(g.winner)) return;
+    [[g.homeId, 'HOME'], [g.awayId, 'AWAY']].forEach(([id, side]) => {
+      const type = g.winner === 'TIE' ? 'TIE' : g.winner === side ? 'WIN' : 'LOSS';
+      const prev = streaks[id];
+      streaks[id] = { streakType: type, streakLength: prev?.streakType === type ? prev.streakLength + 1 : 1 };
+    });
+  }));
+  return streaks;
+}
+export function standingsByIdForTexts(standings, scoreboard) {
+  const streaks = currentStreaks(scoreboard);
+  return Object.fromEntries(standings.map((s) => [s.id, { ...s, ...streaks[s.id] }]));
+}
+// Bisherige Meister, als Grounding für die Texte (siehe championsNote() in generate-recaps.mjs).
+export function pastChampions(leagueHistory) {
+  return Object.entries(leagueHistory?.seasons || {})
+    .filter(([, s]) => s.champion)
+    .map(([year, s]) => ({ year: Number(year), team: s.champion }))
+    .sort((a, b) => a.year - b.year);
 }
 const winPct = (t) => {
   const gp = t.wins + t.losses + (t.ties || 0);
@@ -693,18 +720,21 @@ function findRematchFact(game, scoreboard) {
   const pairKey = (a, b) => [a, b].sort((x, y) => x - y).join('-');
   const thisKey = pairKey(game.homeId, game.awayId);
   let earlier = null;
+  const wins = { [game.homeId]: 0, [game.awayId]: 0 };
+  const countWin = (g) => { if (g.winner === 'HOME') wins[g.homeId]++; else if (g.winner === 'AWAY') wins[g.awayId]++; };
   scoreboard.forEach((wk) => {
     if (wk.week >= game.week) return;
     wk.games.forEach((g) => {
       if (g.winner === 'UNDECIDED') return;
-      if (pairKey(g.homeId, g.awayId) === thisKey) earlier = { ...g, week: wk.week };
+      if (pairKey(g.homeId, g.awayId) === thisKey) { earlier = { ...g, week: wk.week }; countWin(g); }
     });
   });
   if (!earlier) return null;
+  countWin(game); // zählt nur mit, wenn dieses Spiel schon entschieden ist (Recap, nicht Vorschau)
   const earlierWinner = earlier.winner === 'HOME' ? earlier.homeName : earlier.winner === 'AWAY' ? earlier.awayName : null;
   const thisWinner = game.winner === 'HOME' ? game.homeName : game.winner === 'AWAY' ? game.awayName : null;
-  // Da sich zwei Teams laut Liga-Format maximal zweimal pro Saison begegnen, gibt es innerhalb einer
-  // Saison keine "3. Sieg in Serie"-Serienzählung – als Ersatz dafür markieren wir, ob dies (weil kein
+  // In den Playoffs kann es zu einem dritten Duell kommen, deshalb die Bilanz aller direkten Duelle
+  // (h2h) mitgeben. Zusätzlich markieren wir, ob dies (weil kein
   // weiteres Duell mehr im Restspielplan steht) das letzte Aufeinandertreffen der Saison war.
   const hasFutureMeeting = scoreboard.some((wk) => wk.week > game.week && wk.games.some((g) => pairKey(g.homeId, g.awayId) === thisKey));
   return {
@@ -712,7 +742,8 @@ function findRematchFact(game, scoreboard) {
     winner: earlierWinner,
     scoreLine: `${earlier.homeName} ${earlier.homeScore.toFixed(1)} : ${earlier.awayScore.toFixed(1)} ${earlier.awayName}`,
     isRevenge: !!(earlierWinner && thisWinner && earlierWinner !== thisWinner),
-    isFinalMeeting: !hasFutureMeeting
+    isFinalMeeting: !hasFutureMeeting,
+    h2h: `${game.homeName} ${wins[game.homeId]} : ${wins[game.awayId]} ${game.awayName}`
   };
 }
 
@@ -2709,7 +2740,7 @@ async function main() {
     const starterTotalById = Object.fromEntries(teamsComputed.map((t) => [t.id, t.starterTotal]));
     const weekGames = scoreboard.find((w) => w.week === lastCompletedWeek)?.games || [];
     const keyMomentsByTeam = await fetchWeeklyKeyMomentsByTeam(lastCompletedWeek);
-    const standingsById = Object.fromEntries(standings.map((s) => [s.id, s]));
+    const standingsById = standingsByIdForTexts(standings, scoreboard);
     const existingTransactions = (await readJsonSafe('transactions.json', { data: [] })).data || [];
     const liveSnapshotData = await readJsonSafe('live-snapshots.json', { week: null, snapshots: [] });
     const liveSnapshots = liveSnapshotData.week === lastCompletedWeek ? liveSnapshotData.snapshots : null;
@@ -2722,6 +2753,7 @@ async function main() {
       const base = {
         ...g,
         week: lastCompletedWeek,
+        champions: pastChampions(leagueHistory),
         homeProj: starterTotalById[g.homeId] || 0,
         awayProj: starterTotalById[g.awayId] || 0,
         // Echte Saison-Bilanz (Stand NACH dieser Woche) mitgeben - selbes Feld wie bei den Vorschau-
@@ -2850,13 +2882,14 @@ async function main() {
     const notYetPlayed = upcomingGames.length > 0 && upcomingGames.every((g) => g.winner === 'UNDECIDED');
     if (notYetPlayed) {
       const starterTotalById = Object.fromEntries(teamsComputed.map((t) => [t.id, t.starterTotal]));
-      const standingsById = Object.fromEntries(standings.map((s) => [s.id, s]));
+      const standingsById = standingsByIdForTexts(standings, scoreboard);
       const leagueHistory = await readJsonSafe('league-history.json', { seasons: {} });
       const previewCtx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, leagueHistory, playoffOdds };
       const previewGames = upcomingGames.map((g) => {
         const base = {
           ...g,
           week: upcomingWeek,
+          champions: pastChampions(leagueHistory),
           homeProj: starterTotalById[g.homeId] || 0,
           awayProj: starterTotalById[g.awayId] || 0,
           homeRecord: standingsById[g.homeId] ? { wins: standingsById[g.homeId].wins, losses: standingsById[g.homeId].losses, ties: standingsById[g.homeId].ties } : null,

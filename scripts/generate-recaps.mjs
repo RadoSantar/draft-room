@@ -172,6 +172,17 @@ export function playoffContextText(game) {
   if (game.playoffTier) return 'Playoff-Kontext: Das ist ein Platzierungsspiel der Consolation Bracket (Plätze 5-10), beide Teams haben die Playoffs verpasst und können nicht mehr Meister werden.';
   return '';
 }
+// Bisherige Meister fest vorgeben: ohne diesen Fakt nannte die Vorschau auf Woche 17 Buhaaner frei
+// erfunden "Serienmeister", obwohl das Team noch nie einen Titel geholt hat.
+export function championsNote(champions) {
+  if (!champions?.length) return 'Titel: Zu früheren Meisterschaften liegen keine Angaben vor, schreib nichts über Titel früherer Saisons.\n';
+  const counts = {};
+  champions.forEach((c) => { counts[c.team] = (counts[c.team] || 0) + 1; });
+  const multi = Object.keys(counts).filter((t) => counts[t] > 1);
+  return `Bisherige Meister der Liga (Stand vor dieser Saison): ${champions.map((c) => `${c.team} (${c.year})`).join(', ')}. Alle anderen Teams haben noch NIE einen Titel geholt. `
+    + (multi.length ? `Mehrfach Meister: ${multi.map((t) => `${t} (${counts[t]} Titel)`).join(', ')}. ` : 'Kein Team wurde bisher mehr als einmal Meister. ')
+    + 'Nenne Teams nur dann Meister, Titelverteidiger, Serien- oder Rekordmeister, wenn das hier so steht.\n';
+}
 const PLAYOFF_WEEK_NOTE = 'WICHTIG: Die reguläre Saison ist seit Woche 15 vorbei, jetzt sind PLAYOFFS. Stell die Titelspiele (Halbfinale bzw. Finale) in den Mittelpunkt und auch in die Schlagzeile, die Platzierungsspiele nur am Rand. Schreib nicht so, als liefe die reguläre Saison, das Playoff-Rennen oder der Kampf um Tabellenplätze noch. Bilanzen und Tabellenplätze stammen aus der regulären Saison.\n';
 
 // ==== Playoff-Chancen in den Texten (Wunsch von Andi, 22.12.2026) ====
@@ -342,6 +353,7 @@ function collectFacts(game) {
       ? `Revanche: In Woche ${r.week} gab es zwischen diesen beiden Teams schon ein Duell (${r.scoreLine}), damals gewann ${r.winner} – diesmal hat sich das Blatt gewendet.`
       : `Wiederholung: In Woche ${r.week} gab es zwischen diesen beiden Teams schon ein Duell (${r.scoreLine}) – ${r.winner ? r.winner + ' gewinnt erneut' : 'auch das endete ähnlich'}.`;
     if (r.isFinalMeeting) t += ' Damit ist die Saison-Serie zwischen den beiden Teams entschieden, es steht kein weiteres Duell mehr auf dem Programm.';
+    if (r.h2h) t += ` Direkte Duelle diese Saison inklusive diesem: ${r.h2h}.`;
     facts.push({ category: 'rematch', text: t });
   }
 
@@ -1112,6 +1124,7 @@ export function buildPrompt(game, facts, categoryUsage, playoffOdds = null) {
 
   let context = `Woche ${game.week}: ${game.homeName}${homeRecordBefore ? ` (Bilanz vor diesem Spiel: ${fmtRecord(homeRecordBefore)})` : ''} gegen ${game.awayName}${awayRecordBefore ? ` (Bilanz vor diesem Spiel: ${fmtRecord(awayRecordBefore)})` : ''}. Kaderstärke-Projektion für diese Woche: ${game.homeName} ${game.homeProj.toFixed(0)}, ${game.awayName} ${game.awayProj.toFixed(0)}. `;
   if (game.playoffTier) context += playoffContextText(game) + ' Die reguläre Saison ist vorbei, Bilanzen und Tabellenplätze stammen von dort. ';
+  context += championsNote(game.champions);
   context += `Endstand: ${game.homeName} ${game.homeScore.toFixed(1)} : ${game.awayScore.toFixed(1)} ${game.awayName}. `;
   if (game.winner === 'TIE') {
     context += 'Das Spiel endete unentschieden. ';
@@ -1203,6 +1216,7 @@ export function buildWeekPrompt(games, openBeforeMonday, playoffOdds = null) {
   const categoryUsage = {};
   let context = `Woche ${week}: Hier sind alle ${games.length} Spiele dieser Woche mit ihren wichtigsten Fakten. Schreibe daraus EINEN Wochenüberblick (nicht pro Spiel einzeln):\n\n`;
   if (games.some((g) => g.playoffTier)) context += PLAYOFF_WEEK_NOTE + '\n';
+  context += championsNote(games[0].champions) + '\n';
   games.forEach((game, i) => {
     const margin = Math.abs(game.homeScore - game.awayScore);
     const winner = game.winner === 'HOME' ? game.homeName : game.winner === 'AWAY' ? game.awayName : null;
@@ -1342,7 +1356,8 @@ function collectPreviewFacts(game) {
   if (game.rematch) {
     const r = game.rematch;
     let t = `Bereits in Woche ${r.week} standen sich diese beiden Teams gegenüber (${r.scoreLine}), damals gewann ${r.winner}.`;
-    t += r.isFinalMeeting ? ' Letzte Chance in dieser Saison auf Wiedergutmachung.' : ' Die zweite Runde folgt.';
+    t += r.isFinalMeeting ? ' Letzte Chance in dieser Saison auf Wiedergutmachung.' : ' Die nächste Runde folgt.';
+    if (r.h2h) t += ` Siege in den bisherigen direkten Duellen dieser Saison: ${r.h2h}.`;
     facts.push({ category: 'rematch', text: t });
   }
 
@@ -1392,6 +1407,7 @@ export function buildWeekPreviewPrompt(games, playoffOdds = null) {
     context += `Fakt: AKTUELL IST KEIN TEAM DER LIGA MEHR UNGESCHLAGEN - jedes Team hat mindestens eine Niederlage. Nenne niemanden "ungeschlagen"/"ohne Niederlage"/"makellos", auch nicht die Tabellenführer - prüfe bei jedem Team erst die mitgelieferte Bilanz, bevor du es so beschreibst.\n`;
   }
   if (games.some((g) => g.playoffTier)) context += PLAYOFF_WEEK_NOTE;
+  context += championsNote(games[0].champions);
   context += `Schreibe daraus EINE Wochen-Vorschau:\n\n`;
   games.forEach((game, i) => {
     // Favorit = bessere aktuelle Sieg-Niederlage-Bilanz, NICHT die Kaderstärke-Projektion (siehe
