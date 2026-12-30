@@ -5,7 +5,7 @@
 // Schreibt NIE team-content.json (die handgeschriebenen Analysen/Ausblicke) – das bleibt
 // ausschliesslich manuell gepflegt.
 import { POS_MAP, TEAM_ABBR, projectedPoints, findSeasonProjection, buildOptimalLineup } from './scoring.mjs';
-import { generateRecapsForGames, generateWeekRecap, generateWeekPreview, recordBeforeGame, favoriteByRecord } from './generate-recaps.mjs';
+import { generateRecapsForGames, generateWeekRecap, generateWeekPreview, recordBeforeGame, favoriteByRecord, sameRecord } from './generate-recaps.mjs';
 import { SEASON, fetchLeague, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
 import { runTransactionAnalyses } from './transaction-analyses.mjs';
 import { runSeasonRecap } from './season-recap.mjs';
@@ -1164,6 +1164,7 @@ function findDraftValueFact(game, result, draftRoundByPlayerId) {
 // basiert, nicht Wochen-Ergebnis-basiert) – auf Wunsch fürs bissig-witzige "das Imperium ist
 // zementiert" & Co. Priorität bei mehreren zutreffenden Fällen: die dramatischste Geschichte zuerst.
 function findEmpireStorylineFact(game, standingsById) {
+  if (game.playoffTier) return null; // Bilanz ist seit Woche 15 eingefroren
   if (game.winner === 'TIE') return null;
   const classify = (teamId, teamName, isWinner) => {
     const s = standingsById[teamId];
@@ -1550,7 +1551,7 @@ async function archiveSeasonStats(week, enrichedGames, keyMomentsByTeam) {
       const awayRecordBefore = recordBeforeGame(g.awayRecord, awayWon, homeWon, false, g.playoffTier);
       const favoriteId = favoriteByRecord(g.homeId, g.awayId, homeRecordBefore, awayRecordBefore, g.homeProj, g.awayProj);
       const winnerId = g.winner === 'HOME' ? g.homeId : g.awayId;
-      const wasUpset = favoriteId !== winnerId;
+      const wasUpset = !sameRecord(homeRecordBefore, awayRecordBefore) && favoriteId !== winnerId;
       [g.homeId, g.awayId].forEach((teamId) => {
         const t = teamStat(teamId);
         t.games++;
@@ -1736,9 +1737,9 @@ function findScoringLeaderTallyFact(game, seasonStats) {
 function findIronManFact(game, homePerf, awayPerf, seasonStats, standingsById) {
   if (!seasonStats?.players) return null;
   const check = (teamId, teamName, perf) => {
-    const s = standingsById[teamId];
-    if (!s || !perf) return null;
-    const gamesPlayed = s.wins + s.losses + (s.ties || 0);
+    if (!standingsById[teamId] || !perf) return null;
+    // Jedes Team spielt jede Woche. Nicht aus der Bilanz ableiten: die ist ab Woche 16 eingefroren.
+    const gamesPlayed = game.week;
     if (gamesPlayed < 4) return null;
     const priorGames = gamesPlayed - 1;
     if (priorGames < 3) return null;
@@ -1762,6 +1763,7 @@ function findTopWeeklyPerformanceFact(result, game, seasonStats) {
 
 // D6: Team knackt diese Woche eine runde Saison-Gesamtpunkte-Marke (250er-Schritte).
 function findSeasonMilestoneFact(game, standingsById) {
+  if (game.playoffTier) return null; // pointsFor ist seit Woche 15 eingefroren
   const THRESHOLDS = [250, 500, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500];
   const check = (teamId, teamName, thisWeekScore) => {
     const s = standingsById[teamId];
@@ -1785,10 +1787,12 @@ function findSeasonDraftValueFact(game, homePerf, awayPerf, seasonStats, draftRo
       const rec = seasonStats.players[p.playerId];
       if (round == null || !rec?.gamesPlayed) continue;
       if (round >= 10 && rec.totalPoints >= 60) {
-        return { type: 'bargain', team: teamName, name: p.name, round, totalPoints: rec.totalPoints };
+        // season-stats.json kennt diese Woche noch nicht, deshalb die aktuellen Punkte dazuzählen.
+        return { type: 'bargain', team: teamName, name: p.name, round, totalPoints: rec.totalPoints + (p.points || 0) };
       }
-      if (round <= 3 && rec.gamesPlayed >= 3 && (rec.totalPoints / rec.gamesPlayed) < 8) {
-        return { type: 'bust', team: teamName, name: p.name, round, totalPoints: rec.totalPoints, avg: rec.totalPoints / rec.gamesPlayed };
+      const total = rec.totalPoints + (p.points || 0), avg = total / (rec.gamesPlayed + 1);
+      if (round <= 3 && rec.gamesPlayed >= 3 && avg < 8) {
+        return { type: 'bust', team: teamName, name: p.name, round, totalPoints: total, avg };
       }
     }
     return null;

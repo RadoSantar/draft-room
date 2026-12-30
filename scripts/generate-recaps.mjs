@@ -109,7 +109,49 @@ async function requestClaude(userPrompt, systemPrompt, maxTokens) {
   return { text, stopReason: data.stop_reason };
 }
 
-export async function callClaude(userPrompt, systemPrompt = SYSTEM_PROMPT, maxTokens = 600) {
+// ==== Grundregel für ALLE automatisch geschriebenen Texte (Wunsch von Andi, 30.12.2026) ====
+// Fakten nie erfinden, Geschichten gern ausschmücken, jeder Text anders, immer reisserisch. Wird in
+// callClaude() an jeden System-Prompt angehängt und gilt damit automatisch auch für neue Textarten.
+export const STORY_RULE = `GRUNDREGEL (geht bei Widersprüchen allen anderen Stilvorgaben vor):
+1. NICHTS ERFINDEN. Alles Nachprüfbare muss in den gelieferten Fakten stehen oder sich daraus eindeutig ausrechnen lassen: Ergebnisse, Punkte, Bilanzen, Serien, Tabellenplätze, Titel und frühere Saisons, Rekorde, direkte Duelle, Favoritenrolle, Aufstellungen, Transfers, Verletzungen, Zitate, Ereignisse und Gründe. Das gilt auch für Schlagzeilen und Beinamen: "Serienmeister", "Dauerrivale", "Angstgegner", "ungeschlagen" oder "Rekord" nur, wenn ein Fakt es belegt. Fehlt dir eine Angabe, lass sie weg. Prüfe vor dem Abgeben jede Zahl, jede Serie und jede Rolle für jedes erwähnte Team.
+2. AUSSCHMÜCKEN IST ERWÜNSCHT. Rund um die Fakten darfst du frei fabulieren, solange klar ist, dass es Bild und Meinung ist: Vergleiche, Metaphern, Übertreibungen, Spott, Stimmungsbilder, Vorahnungen. Erlaubt: "zittert sich ins Finale wie ein Seiltänzer im Föhnsturm". Verboten: ein erfundenes Ereignis, das man für wahr halten könnte.
+3. JEDER TEXT ANDERS. Wechsle Einstieg, Satzbau, Bildwelt, Aufbau und Schlusspointe. Keine Standardfloskeln, keine Schablone.
+4. IMMER REISSERISCH: grosse Boulevard-Schlagzeilen-Sprache, Tempo, Drama, Biss.`;
+
+// Erzählideen, die reihum mitgegeben werden (Start zufällig), damit in einem Lauf nicht zwei Texte
+// hintereinander gleich gebaut sind. Nur Stil, nie Inhalt.
+export const STORY_ANGLES = [
+  'Kriminalfall: wer ist Täter, wer Opfer, was ist das Beweisstück',
+  'Heldenepos mit viel Pathos und tiefem Fall',
+  'Theaterabend mit Akten, Auftritt und Abgang',
+  'Live-Kommentar mit überschlagender Stimme und kurzen, atemlosen Sätzen',
+  'Gerichtsverhandlung mit Anklage und Urteil',
+  'Wetterbericht: Sturmwarnung, Tiefdruckgebiet, Lawinengefahr',
+  'Küche: Rezept, angebrannte Pfanne, bitterer Nachgeschmack',
+  'Wilder Westen: Duell, Staub, rauchende Colts',
+  'Seifenoper mit Verrat, Tränen und Cliffhanger',
+  'Bergdrama: Gipfelsturm, dünne Luft, Absturz',
+  'Einstieg mit der bittersten Zahl, von dort die Geschichte aufrollen',
+  'Einstieg mit einer frechen Frage, die der Text am Ende beantwortet'
+];
+let angleIndex = Math.floor(Math.random() * STORY_ANGLES.length);
+export function nextStoryAngle() {
+  angleIndex = (angleIndex + 1) % STORY_ANGLES.length;
+  return `ERZÄHLIDEE FÜR DIESEN TEXT (nur Tonfall und Bildwelt, dosiert einsetzen; Format und Fakten bleiben verbindlich): ${STORY_ANGLES[angleIndex]}.`;
+}
+
+// Anfänge der letzten Texte derselben Art mitgeben, damit der neue anders einsteigt.
+export function avoidRepeatsNote(texts) {
+  const openings = (texts || []).filter(Boolean).map((t) => `- ${t.replace(/\s+/g, ' ').slice(0, 160)}`);
+  if (!openings.length) return '';
+  return '\n\nSo begannen die letzten Texte. Steig anders ein und wiederhole weder Schlagzeilen-Muster noch Bilder daraus. Das sind KEINE Fakten für den neuen Text:\n' + openings.join('\n');
+}
+const lastWeekTexts = (byWeek, field) => Object.values(byWeek || {})
+  .sort((a, b) => b.week - a.week).slice(0, 4).map((e) => `${e.headline}: ${e[field]}`);
+
+export async function callClaude(basePrompt, baseSystemPrompt = SYSTEM_PROMPT, maxTokens = 600) {
+  const systemPrompt = baseSystemPrompt + '\n\n' + STORY_RULE;
+  const userPrompt = basePrompt + '\n\n' + nextStoryAngle();
   // Bis zu 3 Versuche: wird eine Antwort bei max_tokens abgeschnitten (z.B. "...als wäre das nic"),
   // darf sie nicht als fertiger Text gecacht werden, sonst bliebe das Bruchstück für immer stehen.
   // Statt dann aufzugeben (so fiel am 1.12.2026 der komplette Wochenüberblick für Woche 12 aus),
@@ -1096,6 +1138,9 @@ export function recordBeforeGame(record, won, lost, tied, playoffTier = null) {
 // Bilanz-Daten (z.B. Woche 1, oder exakt gleiche Bilanz) fällt die Entscheidung auf die Projektion
 // zurück, rein um nie ohne Antwort dazustehen. Die ersten beiden Parameter müssen keine Namen sein -
 // die Funktion gibt nur einen davon unverändert zurück, sync-espn.mjs übergibt hier Team-IDs.
+export function sameRecord(a, b) {
+  return !!a && !!b && a.wins === b.wins && a.losses === b.losses && (a.ties || 0) === (b.ties || 0);
+}
 export function favoriteByRecord(homeName, awayName, homeRecord, awayRecord, homeProj, awayProj) {
   const winPct = (r) => {
     if (!r) return null;
@@ -1118,9 +1163,10 @@ export function buildPrompt(game, facts, categoryUsage, playoffOdds = null) {
   const homeRecordBefore = recordBeforeGame(game.homeRecord, homeWon, awayWon, tied, game.playoffTier);
   const awayRecordBefore = recordBeforeGame(game.awayRecord, awayWon, homeWon, tied, game.playoffTier);
   const favorite = favoriteByRecord(game.homeName, game.awayName, homeRecordBefore, awayRecordBefore, game.homeProj, game.awayProj);
-  const wasUpset = winner && loser && winner !== favorite;
+  const evenRecords = sameRecord(homeRecordBefore, awayRecordBefore);
+  const wasUpset = winner && loser && !evenRecords && winner !== favorite;
   const projFavorite = game.homeProj >= game.awayProj ? game.homeName : game.awayName;
-  const projDivergesFromRecord = homeRecordBefore && awayRecordBefore && projFavorite !== favorite;
+  const projDivergesFromRecord = homeRecordBefore && awayRecordBefore && !evenRecords && projFavorite !== favorite;
 
   let context = `Woche ${game.week}: ${game.homeName}${homeRecordBefore ? ` (Bilanz vor diesem Spiel: ${fmtRecord(homeRecordBefore)})` : ''} gegen ${game.awayName}${awayRecordBefore ? ` (Bilanz vor diesem Spiel: ${fmtRecord(awayRecordBefore)})` : ''}. Kaderstärke-Projektion für diese Woche: ${game.homeName} ${game.homeProj.toFixed(0)}, ${game.awayName} ${game.awayProj.toFixed(0)}. `;
   if (game.playoffTier) context += playoffContextText(game) + ' Die reguläre Saison ist vorbei, Bilanzen und Tabellenplätze stammen von dort. ';
@@ -1133,7 +1179,9 @@ export function buildPrompt(game, facts, categoryUsage, playoffOdds = null) {
     // Favorit = bessere Sieg-Niederlage-Bilanz VOR diesem Spiel, NICHT die Kaderstärke-Projektion
     // (siehe favoriteByRecord() oben - frühere Fehler kamen davon, Projektion und Favoritenstatus
     // gleichzusetzen, u.a. ein Team fälschlich als "schon vor der Saison Favorit" bezeichnet).
-    context += wasUpset
+    context += evenRecords
+      ? 'Beide Teams gingen mit exakt gleicher Bilanz in dieses Spiel, es gab KEINEN Bilanz-Favoriten und keinen Aussenseiter. '
+      : wasUpset
       ? `${favorite} ging laut Sieg-Niederlage-Bilanz als Favorit in dieses Spiel – ${winner} hat hier also den Bilanz-Außenseiter-Sieg gelandet. `
       : `${winner} ging schon laut Bilanz als Favorit in dieses Spiel und bestätigt das hier. `;
     if (projDivergesFromRecord) {
@@ -1192,7 +1240,8 @@ export async function generateRecapsForGames(games, existingByKey, playoffOdds =
       // Erwartungswert/Revanche/Waiver-Karma) unnötig Budget für Kategorien wie "Standout" oder
       // "Bank-Reue", die dadurch schneller an ihre Obergrenze stiessen als nötig.
       const facts = pickFactsForGame(game, categoryUsage, '', 2, 2);
-      const prompt = buildPrompt(game, facts, categoryUsage, playoffOdds);
+      const recentRecaps = [...Object.values(out), ...Object.values(existingByKey).sort((a, b) => b.week - a.week)].slice(0, 6).map((r) => r.recap);
+      const prompt = buildPrompt(game, facts, categoryUsage, playoffOdds) + avoidRepeatsNote(recentRecaps);
       // 900 statt 600: mit den 13 neuen Fakten-Kategorien sind Prompts im Schnitt länger, was die
       // Antwort öfter an die alte Grenze stossen liess (siehe callClaude()'s max_tokens-Truncation-
       // Check) - 2 von 5 Recaps sind deshalb im ersten Live-Lauf mit den neuen Kategorien fehlgeschlagen.
@@ -1227,9 +1276,10 @@ export function buildWeekPrompt(games, openBeforeMonday, playoffOdds = null) {
     const homeRecordBefore = recordBeforeGame(game.homeRecord, homeWon, awayWon, tied, game.playoffTier);
     const awayRecordBefore = recordBeforeGame(game.awayRecord, awayWon, homeWon, tied, game.playoffTier);
     const favorite = favoriteByRecord(game.homeName, game.awayName, homeRecordBefore, awayRecordBefore, game.homeProj, game.awayProj);
-    const wasUpset = winner && loser && winner !== favorite;
+    const evenRecords = sameRecord(homeRecordBefore, awayRecordBefore);
+  const wasUpset = winner && loser && !evenRecords && winner !== favorite;
     const projFavorite = game.homeProj >= game.awayProj ? game.homeName : game.awayName;
-    const projDivergesFromRecord = homeRecordBefore && awayRecordBefore && projFavorite !== favorite;
+    const projDivergesFromRecord = homeRecordBefore && awayRecordBefore && !evenRecords && projFavorite !== favorite;
     const homeRecord = fmtRecord(game.homeRecord);
     const awayRecord = fmtRecord(game.awayRecord);
 
@@ -1243,7 +1293,7 @@ export function buildWeekPrompt(games, openBeforeMonday, playoffOdds = null) {
       line += ` ${winner} gewinnt mit ${margin.toFixed(1)} Punkten gegen ${loser}.`;
       // Favorit = bessere Sieg-Niederlage-Bilanz VOR diesem Spiel, NICHT die Kaderstärke-Projektion
       // (siehe favoriteByRecord() weiter oben in dieser Datei).
-      line += wasUpset ? ` Aussenseiter-Sieg laut Bilanz, ${favorite} ging als Bilanz-Favorit in dieses Spiel.` : '';
+      line += wasUpset ? ` Aussenseiter-Sieg laut Bilanz, ${favorite} ging als Bilanz-Favorit in dieses Spiel.` : evenRecords ? ' Beide hatten vorher die gleiche Bilanz, es gab keinen Bilanz-Favoriten.' : '';
       if (projDivergesFromRecord) {
         line += ` Nebenfakt (nicht als Favoritenstatus framen): ${projFavorite} hatte diese Woche laut Kaderstärke-Projektion die rechnerisch stärkere Aufstellung, war aber trotzdem nicht der Bilanz-Favorit.`;
       }
@@ -1278,7 +1328,7 @@ export async function generateWeekRecap(games, existingWeeks, openBeforeMonday, 
   const week = games[0].week;
   if (existingWeeks[week]) return null;
   try {
-    const prompt = buildWeekPrompt(games, openBeforeMonday, playoffOdds);
+    const prompt = buildWeekPrompt(games, openBeforeMonday, playoffOdds) + avoidRepeatsNote(lastWeekTexts(existingWeeks, 'recap'));
     // 4000 statt 2500: am 1.12.2026 (Woche 12) wurde die Antwort bei 2500 abgeschnitten und der
     // Wochenüberblick fiel komplett aus. Das Limit ist nur eine Obergrenze - die Länge selbst
     // steuert der WEEK_SYSTEM_PROMPT, mehr Puffer kostet also nichts extra.
@@ -1415,11 +1465,11 @@ export function buildWeekPreviewPrompt(games, playoffOdds = null) {
     // awayRecord bereits der Stand VOR diesem (noch nicht gespielten) Spiel, keine Anpassung nötig.
     const favorite = favoriteByRecord(game.homeName, game.awayName, game.homeRecord, game.awayRecord, game.homeProj, game.awayProj);
     const projFavorite = game.homeProj >= game.awayProj ? game.homeName : game.awayName;
-    const projDivergesFromRecord = game.homeRecord && game.awayRecord && projFavorite !== favorite;
+    const projDivergesFromRecord = game.homeRecord && game.awayRecord && !sameRecord(game.homeRecord, game.awayRecord) && projFavorite !== favorite;
     const homeRecord = fmtRecord(game.homeRecord) || '0-0';
     const awayRecord = fmtRecord(game.awayRecord) || '0-0';
 
-    let line = `Spiel ${i + 1}: ${game.homeName} (Bilanz ${homeRecord}) gegen ${game.awayName} (Bilanz ${awayRecord}). Bilanz-Favorit: ${favorite}.`;
+    let line = `Spiel ${i + 1}: ${game.homeName} (Bilanz ${homeRecord}) gegen ${game.awayName} (Bilanz ${awayRecord}). ${sameRecord(game.homeRecord, game.awayRecord) ? 'Gleiche Bilanz, kein Bilanz-Favorit.' : `Bilanz-Favorit: ${favorite}.`}`;
     if (projDivergesFromRecord) {
       line += ` Nebenfakt (nicht als Favoritenstatus framen): ${projFavorite} hat diese Woche laut Kaderstärke-Projektion die rechnerisch stärkere Aufstellung, ist aber trotzdem nicht der Bilanz-Favorit.`;
     }
@@ -1447,7 +1497,7 @@ export async function generateWeekPreview(games, existingPreviews, playoffOdds =
   const week = games[0].week;
   if (existingPreviews[week]) return null;
   try {
-    const prompt = buildWeekPreviewPrompt(games, playoffOdds);
+    const prompt = buildWeekPreviewPrompt(games, playoffOdds) + avoidRepeatsNote(lastWeekTexts(existingPreviews, 'preview'));
     const raw = await callClaude(prompt, WEEK_PREVIEW_SYSTEM_PROMPT, 2500);
     const parts = raw.split(/\n\s*\n/);
     const headline = (parts.shift() || '').trim();
