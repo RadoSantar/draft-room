@@ -15,11 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261229a">
+<link rel="stylesheet" href="theme.css?v=20261229b">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js?v=20261229c"></script>
 <script src="push.js?v=20261229c"></script>
-<script src="shared.js?v=20261229a"></script>
+<script src="shared.js?v=20261229b"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -79,6 +79,15 @@
     font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);text-overflow:ellipsis;
   }
   .set-control select option{color:#1a1a1a;background:#fff;}
+  /* Schalter für An/Aus, rechtsbündig in derselben Spalte; die ganze Zeile ist antippbar */
+  .set-row.set-group-head{border-top:1px solid var(--card-border);}
+  .set-group-head .set-label{grid-column:1 / -1;}
+  .set-switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;border-top:1px solid var(--card-border);cursor:pointer;}
+  .set-switch{appearance:none;-webkit-appearance:none;flex:0 0 auto;position:relative;width:52px;height:30px;border-radius:15px;border:2px solid var(--ink-soft);background:var(--chalk);cursor:pointer;transition:background .15s ease;}
+  .set-switch::before{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink-soft);transition:transform .15s ease;}
+  .set-switch:checked{background:var(--turf);border-color:var(--turf);}
+  .set-switch:checked::before{background:#fff;transform:translateX(22px);}
+  .set-switch:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .set-status{font-size:11px;color:var(--ink-soft);min-height:18px;margin-top:8px;}
   @media (max-width:640px){
     header.topbar{padding:12px 16px;}
@@ -152,6 +161,22 @@
       <p class="set-desc" id="descValue">Womit «Mein Team» Aufstellung, Team-Analyse und Trade-Ideen berechnet: echte Punkte dieser Saison oder die Saison-Projektion. Gilt nur auf diesem Gerät.</p>
     </div>
   </div>
+
+  <h2 class="section-head" id="startseite">Startseite</h2>
+  <div class="set-card">
+    <div class="set-row">
+      <label class="set-label" for="rivalSelect">Lieblings&shy;rivale</label>
+      <div class="set-control"><select id="rivalSelect" aria-describedby="descRival"></select></div>
+      <p class="set-desc" id="descRival">Eure direkten Duelle dieser Saison stehen immer auf der Startseite. Gilt nur auf diesem Gerät.</p>
+    </div>
+    <div role="group" aria-labelledby="blocksLabel" aria-describedby="descBlocks">
+      <div class="set-row set-group-head">
+        <span class="set-label" id="blocksLabel">Startseite anpassen</span>
+        <p class="set-desc" id="descBlocks">Schalte aus, was du auf der Startseite nicht sehen willst. Gilt nur auf diesem Gerät.</p>
+      </div>
+      <div id="blockSwitches"></div>
+    </div>
+  </div>
 </main>
 
 <script>
@@ -218,6 +243,34 @@
   startSelect.value = shared.getStartPage();
   if(startSelect.selectedIndex < 0) startSelect.value = '';
   startSelect.addEventListener('change', function(){ shared.setStartPage(startSelect.value); });
+
+  /* Eigenes Team steht nicht zur Wahl, darum nach jedem Teamwechsel neu aufbauen. */
+  var rivalSelect = document.getElementById('rivalSelect');
+  function fillRivals(){
+    var myTeam = shared.getMyTeam();
+    rivalSelect.replaceChildren(new Option('Kein Rivale', ''));
+    shared.TEAM_NAMES.forEach(function(name){ if(name !== myTeam) rivalSelect.appendChild(new Option(name, name)); });
+    rivalSelect.value = shared.getRival();
+  }
+  fillRivals();
+  teamSelect.addEventListener('change', fillRivals);
+  rivalSelect.addEventListener('change', function(){ shared.setRival(rivalSelect.value); });
+
+  var switches = document.getElementById('blockSwitches');
+  var hiddenBlocks = shared.getHiddenBlocks();
+  shared.HOME_BLOCKS.forEach(function(block){
+    var row = document.createElement('label');
+    row.className = 'set-switch-row';
+    var input = document.createElement('input');
+    input.type = 'checkbox';
+    input.className = 'set-switch';
+    input.setAttribute('role', 'switch');
+    input.id = 'block-' + block.id;
+    input.checked = hiddenBlocks.indexOf(block.id) < 0;
+    input.addEventListener('change', function(){ shared.setBlockHidden(block.id, !input.checked); });
+    row.append(block.label, input);
+    switches.appendChild(row);
+  });
 
   var valueSelect = document.getElementById('valueModeSelect');
   valueSelect.value = shared.getValueMode();

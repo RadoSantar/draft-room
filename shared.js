@@ -198,7 +198,7 @@
     global.addEventListener('pageshow', function(e){ if(e.persisted && settingsStamp() !== before) global.location.reload(); });
   }
   function settingsStamp(){
-    try { return [getMyTeam(), localStorage.getItem(THEME_KEY) || '', localStorage.getItem(VALUE_MODE_KEY) || ''].join('|'); } catch(e){ return ''; }
+    try { return [getMyTeam(), localStorage.getItem(THEME_KEY) || '', localStorage.getItem(VALUE_MODE_KEY) || '', getRival(), getHiddenBlocks().join(' ')].join('|'); } catch(e){ return ''; }
   }
   function renderHeaderProfile(){
     var link = document.getElementById('headerProfile');
@@ -225,6 +225,38 @@
   function getStartPage(){ try { return localStorage.getItem(START_PAGE_KEY) || ''; } catch(e){ return ''; } }
   function setStartPage(href){
     try { if(href) localStorage.setItem(START_PAGE_KEY, href); else localStorage.removeItem(START_PAGE_KEY); } catch(e){}
+  }
+
+  /* Blöcke der Startseite, die sich auf profil.html ausblenden lassen. Gespeichert werden nur die
+     ausgeblendeten, neue Blöcke sind also von selbst sichtbar. start.html schreibt die Liste ganz oben
+     als data-hide an <html> und blendet per CSS aus, damit beim Laden nichts aufblitzt. */
+  var HIDDEN_BLOCKS_KEY = 'draftroom-home-hidden';
+  var HOME_BLOCKS = [
+    { id: 'matchup', label: 'Duell der Woche' },
+    { id: 'table', label: 'Playoffs und Tabelle' },
+    { id: 'news', label: 'Schlagzeilen' },
+    { id: 'areas', label: 'Alle Bereiche' }
+  ];
+  function getHiddenBlocks(){
+    var saved = '';
+    try { saved = localStorage.getItem(HIDDEN_BLOCKS_KEY) || ''; } catch(e){}
+    return HOME_BLOCKS.map(function(b){ return b.id; }).filter(function(id){ return saved.split(' ').indexOf(id) >= 0; });
+  }
+  function setBlockHidden(id, hidden){
+    var list = getHiddenBlocks().filter(function(x){ return x !== id; });
+    if(hidden) list.push(id);
+    try { if(list.length) localStorage.setItem(HIDDEN_BLOCKS_KEY, list.join(' ')); else localStorage.removeItem(HIDDEN_BLOCKS_KEY); } catch(e){}
+  }
+
+  /* Lieblingsrivale für die Startseite. Das eigene Team zählt nie als Rivale. */
+  var RIVAL_KEY = 'draftroom-rival';
+  function getRival(){
+    var name = '';
+    try { name = localStorage.getItem(RIVAL_KEY) || ''; } catch(e){}
+    return TEAM_NAMES.indexOf(name) >= 0 && name !== getMyTeam() ? name : '';
+  }
+  function setRival(name){
+    try { if(name) localStorage.setItem(RIVAL_KEY, name); else localStorage.removeItem(RIVAL_KEY); } catch(e){}
   }
 
   /* ---- Einheitliche App-Navigation (Tab-Leiste unten + "Mehr"-Blatt) ----
@@ -438,6 +470,44 @@
   function escHtml(str){
     return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  /* Live-Zwischenstand eines Spiels aus live-snapshots.json, null solange noch nichts gezählt wurde. */
+  function liveScore(live, week, g){
+    if(!live || live.week !== week || !live.snapshots || !live.snapshots.length) return null;
+    var snap = live.snapshots[live.snapshots.length - 1];
+    var s = (snap.games || []).filter(function(x){ return x.homeId === g.homeId && x.awayId === g.awayId; })[0];
+    return s && (s.homeScore || 0) + (s.awayScore || 0) > 0 ? { home: s.homeScore, away: s.awayScore, at: snap.at } : null;
+  }
+  /* Alle Duelle zweier Teams in dieser Saison, neuestes zuerst: [{ week, label, my, them, state }],
+     state wie bei loadMatchup ('open', 'live', 'final'). null, wenn der Spielplan nicht lädt. */
+  function loadRivalry(team, rival){
+    return Promise.all([
+      getJsonSafe('data/scoreboard.json'), getJsonSafe('data/live-snapshots.json'), getJsonSafe('data/playoff-bracket.json')
+    ]).then(function(res){
+      if(!res[0] || !res[0].data) return null;
+      var live = res[1], bracket = res[2] || {};
+      var playoffGames = [bracket.champBracket || {}, bracket.consBracket || {}].reduce(function(all, b){
+        return all.concat(Object.keys(b).map(function(k){ return b[k]; }));
+      }, []);
+      function label(week){
+        var pg = playoffGames.filter(function(p){
+          return p.week === week && p.teamA && p.teamB && [p.teamA.name, p.teamB.name].indexOf(team) >= 0 && [p.teamA.name, p.teamB.name].indexOf(rival) >= 0;
+        })[0];
+        return pg ? pg.label : '';
+      }
+      var duels = [];
+      res[0].data.forEach(function(wk){
+        (wk.games || []).forEach(function(g){
+          var home = g.homeName === team;
+          if(!(home && g.awayName === rival) && !(g.awayName === team && g.homeName === rival)) return;
+          var state = g.winner === 'UNDECIDED' ? 'open' : 'final', h = g.homeScore, a = g.awayScore;
+          var ls = state === 'open' ? liveScore(live, wk.week, g) : null;
+          if(ls){ state = 'live'; h = ls.home; a = ls.away; }
+          duels.push({ week: wk.week, label: label(wk.week), my: home ? h : a, them: home ? a : h, state: state });
+        });
+      });
+      return duels.sort(function(a, b){ return b.week - a.week; });
+    });
+  }
   function loadMatchup(team){
     if(!team) return Promise.resolve(null);
     return Promise.all([
@@ -459,15 +529,8 @@
       if(found){
         var g = found.g, home = g.homeName === team;
         m = { week: found.week, opp: home ? g.awayName : g.homeName, my: home ? g.homeScore : g.awayScore, them: home ? g.awayScore : g.homeScore, state: 'open' };
-        if(live && live.week === found.week && live.snapshots && live.snapshots.length){
-          var snap = live.snapshots[live.snapshots.length - 1];
-          (snap.games || []).forEach(function(s){
-            if(s.homeId === g.homeId && s.awayId === g.awayId){
-              m.my = home ? s.homeScore : s.awayScore; m.them = home ? s.awayScore : s.homeScore;
-              if((m.my || 0) + (m.them || 0) > 0){ m.state = 'live'; m.at = snap.at; }
-            }
-          });
-        }
+        var ls = liveScore(live, found.week, g);
+        if(ls){ m.my = home ? ls.home : ls.away; m.them = home ? ls.away : ls.home; m.state = 'live'; m.at = ls.at; }
       }
       /* Playoff-Spiel aus dem Bracket, falls ESPN die Woche noch nicht im Scoreboard führt */
       if(!m && bracket){
@@ -718,6 +781,12 @@
     START_PAGES: START_PAGES,
     getStartPage: getStartPage,
     setStartPage: setStartPage,
+    HOME_BLOCKS: HOME_BLOCKS,
+    getHiddenBlocks: getHiddenBlocks,
+    setBlockHidden: setBlockHidden,
+    getRival: getRival,
+    setRival: setRival,
+    loadRivalry: loadRivalry,
     initHeaderNav: initHeaderNav,
     isTransfersView: isTransfersView,
     getMyTeam: getMyTeam,

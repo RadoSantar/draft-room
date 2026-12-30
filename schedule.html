@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261229a">
+<link rel="stylesheet" href="theme.css?v=20261229b">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261229a"></script>
+<script src="shared.js?v=20261229b"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -825,8 +825,7 @@
         setStandingsView(preferPlayoffsView ? 'playoffs' : 'conf');
         statusEl.textContent = '';
         var d = new Date(wrap.lastUpdated);
-        noteEl.textContent = 'Stand: ' + d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + ' – aktualisiert sich automatisch, sobald Spiele gewertet wurden. Bei gleicher Bilanz entscheiden zuerst die direkten Duelle, dann die Punkte.' +
-          (res[1] && res[1].throughWeek >= 15 ? ' Endstand der Liga-Phase: „✓ Playoffs“ = im Halbfinale, „raus“ = spielt in der Consolation Bracket.' : Object.keys(PLAYOFF_STATUS).length ? ' „✓ Playoffs“ = rechnerisch sicher unter den Top 2 der Conference, „raus“ = Playoffs nicht mehr erreichbar – egal wie die restlichen Spiele ausgehen.' : '');
+        noteEl.textContent = 'Stand: ' + d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
       }).catch(function(){
         statusEl.textContent = 'Standings konnten nicht geladen werden.';
         statusEl.classList.add('error');

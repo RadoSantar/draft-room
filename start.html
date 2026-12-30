@@ -9,6 +9,8 @@ try {
   sessionStorage.setItem('draftroom-entered', '1');
   var startPage = localStorage.getItem('draftroom-start-page');
   if (firstVisit && !location.hash && ['my-team.html', 'schedule.html', 'power-rankings.html?view=transfers', 'power-rankings.html'].indexOf(startPage) >= 0) location.replace(startPage);
+  /* Im Profil ausgeblendete Blöcke (HOME_BLOCKS in shared.js), schon vor dem Zeichnen bekannt */
+  document.documentElement.setAttribute('data-hide', localStorage.getItem('draftroom-home-hidden') || '');
 } catch(e) {}
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,11 +26,11 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261229a">
+<link rel="stylesheet" href="theme.css?v=20261229b">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js?v=20261229c"></script>
 <script src="push.js?v=20261229c"></script>
-<script src="shared.js?v=20261229a"></script>
+<script src="shared.js?v=20261229b"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -147,6 +149,22 @@ try {
   .ck-game-line .win .ck-score{font-weight:600;}
   .ck-game-line .win{font-weight:700;color:var(--turf);}
   .ck-link{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--turf);border-bottom:2px solid var(--amber);display:inline-block;margin-top:8px;}
+  /* Lieblingsrivale: Bilanz und einzelne Duelle in denselben drei Spalten */
+  .rv-head, .rv-card .ck-game-line{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:0 8px;}
+  .rv-head{display:grid;align-items:center;padding-bottom:10px;line-height:1.25;}
+  .rv-name{min-width:0;overflow-wrap:break-word;font-size:16px;font-weight:700;color:var(--turf);}
+  .rv-tally{font-family:'Anton', sans-serif;font-size:26px;color:var(--turf);text-align:center;white-space:nowrap;}
+  .rv-card .ck-game:first-of-type{border-top:1px solid var(--card-border);}
+  .rv-card .ck-score{font-size:14px;}
+
+  /* Im Profil ausgeblendete Blöcke, siehe data-hide oben */
+  html[data-hide~="matchup"] #cockpitMatchup,
+  html[data-hide~="table"] #cockpitTable,
+  html[data-hide~="matchup"][data-hide~="table"] #cockpitSection,
+  html[data-hide~="news"] #headlinesSection,
+  html[data-hide~="areas"] #areasSection,
+  #allHidden{display:none;}
+  html[data-hide~="matchup"][data-hide~="table"][data-hide~="news"][data-hide~="areas"] #allHidden{display:block;margin-top:16px;}
   .start-grid{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
   .start-card{
     display:flex;
@@ -214,12 +232,17 @@ try {
     </div>
   </div>
 
+  <div class="start-section" id="rivalSection" hidden>
+    <h2 class="section-head">Lieblingsrivale</h2>
+    <div class="start-cockpit" id="rivalCard"></div>
+  </div>
+
   <div class="start-section" id="headlinesSection" hidden>
     <h2 class="section-head" id="headlinesHead">Schlagzeilen</h2>
     <div class="start-news" id="headlines"></div>
   </div>
 
-  <div class="start-section">
+  <div class="start-section" id="areasSection">
     <h2 class="section-head">Alle Bereiche</h2>
     <div class="start-grid">
       <a class="start-card" href="my-team.html">
@@ -280,6 +303,8 @@ try {
       </a>
     </div>
   </div>
+
+  <div class="start-news-empty" id="allHidden">Du hast alle Blöcke ausgeblendet. Im <a href="profil.html#startseite">Profil</a> blendest du sie wieder ein.</div>
 </main>
 
 <script>
@@ -402,6 +427,40 @@ try {
       el.innerHTML = m ? window.DraftRoomShared.matchupHtml(m) : '';
     });
   }
+  /* ---------- Lieblingsrivale: Bilanz und alle Duelle dieser Saison ---------- */
+  function renderRival(){
+    var rival = window.DraftRoomShared.getRival();
+    if(!rival) return;
+    var section = document.getElementById('rivalSection'), el = document.getElementById('rivalCard');
+    if(!team){
+      el.innerHTML = '<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann siehst du hier dein Duell gegen ' + esc(rival) + '.</div>';
+      section.hidden = false;
+      return;
+    }
+    window.DraftRoomShared.loadRivalry(team, rival).then(function(duels){
+      if(!duels) return;
+      var done = duels.filter(function(d){ return d.state === 'final'; });
+      var wins = done.filter(function(d){ return d.my > d.them; }).length;
+      var losses = done.filter(function(d){ return d.my < d.them; }).length;
+      function side(score, other, d){
+        var open = d.state === 'open';
+        return '<span class="ck-side' + (d.state === 'final' && score > other ? ' win' : '') + '"><span class="ck-score">' + (open ? '–' : (score || 0).toFixed(1)) + '</span></span>';
+      }
+      var rows = duels.map(function(d){
+        var state = d.state === 'live' ? ' · ● Live' : (d.state === 'open' ? ' · noch offen' : '');
+        return '<div class="ck-game"><div class="ck-game-label">Woche ' + d.week + (d.label ? ' · ' + esc(d.label) : '') + state + '</div>' +
+          '<div class="ck-game-line">' + side(d.my, d.them, d) + '<span class="ck-vs">vs</span>' + side(d.them, d.my, d) + '</div></div>';
+      }).join('');
+      var inner = '<div class="ck-kicker">⚔️ Direkte Duelle · diese Saison</div>' +
+        '<div class="rv-head"><span class="rv-name">' + esc(team) + '</span><span class="rv-tally">' + wins + ' : ' + losses + '</span><span class="rv-name">' + esc(rival) + '</span></div>' +
+        (rows || '<div class="ck-game">Diese Saison steht kein Duell im Spielplan.</div>');
+      el.innerHTML = duels.length
+        ? '<a class="ck-card rv-card" href="schedule.html#week-' + duels[0].week + '">' + inner + '<span class="ck-link">Zum Spielplan →</span></a>'
+        : '<div class="ck-card rv-card">' + inner + '</div>';
+      section.hidden = false;
+    });
+  }
+  renderRival();
   var tableData = null;
   function bracketLine(g){
     if(!g) return '';
