@@ -26,6 +26,8 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
 ## Offen
 - **Reaktionen und Abstimmungen (30.12.2026)**: gebaut auf claude/project-thread-7hd16a, noch nicht live. Vor dem Merge
   führt Andi `supabase/liga.sql` aus und verteilt die Liga-Codes (siehe session-log-2026-12-30-reaktionen-abstimmungen.md).
+- **Offline lesbar (30.12.2026)**: gebaut, auf einem echten Handy im Flugmodus prüfen
+  (siehe session-log-2026-12-30-offline.md).
 - **Aufstellungen, Team-Seiten, Regeln & Guide als Kapitel (30.12.2026)**: mit Andis Freigabe
   am 30.12. live (siehe session-log-2026-12-30-team-seiten.md).
 - **Bedienung (18.12.2026)**: Vorschläge 1–8, 11, 12 umgesetzt und seit 18.12. live

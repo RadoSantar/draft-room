@@ -1925,3 +1925,7 @@ Teilen, Suche, Saison-Awards, Draft-Rückschau und weitere Verbesserungen
 ## 2026-12-30 – `c17401a` Merge pull request #16 from RadoSantar/claude/project-thread-k4msea
 
 Aufstellungen, Team-Seiten und Regeln & Guide als Kapitel
+
+## 2026-12-30 – `0063163` Merge pull request #17 from RadoSantar/claude/project-thread-72o5gx
+
+Seite offline lesbar mit dem letzten Stand

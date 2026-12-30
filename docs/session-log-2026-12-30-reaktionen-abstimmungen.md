@@ -17,7 +17,6 @@ Auftrag von Andi: Reaktionen (🔥 😂 💀) auf Recaps und Trades, dazu Abstim
 ## Vor dem Livegang
 1. Andi führt `supabase/liga.sql` im SQL Editor aus. Am Schluss steht dort die Liste mit den Codes.
 2. Jedes Team bekommt nur den eigenen Code.
-3. Ist «Offline lesbar» auf main: `abstimmungen.html` und `liga.js` in `FILES` in sw.js ergänzen.
 
 Geprüft: liga.sql in einem lokalen Postgres (PGlite) mit der Rolle anon, die Seiten mit Playwright gegen dieses Postgres bei
 320, 390 und 1100 px. Nicht geprüft: das echte Supabase-Projekt, der Host ist aus der Cloud gesperrt.
