@@ -15,11 +15,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230i">
+<link rel="stylesheet" href="theme.css?v=20261231a">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230i"></script>
-<script src="season.js?v=20261230i"></script>
+<script src="shared.js?v=20261231a"></script>
+<script src="season.js?v=20261231a"></script>
+<script src="share.js?v=20261231a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -220,6 +221,7 @@
       <h2 class="section-head">Saison-Awards</h2>
       <p class="copy" id="hofAwardsNote"></p>
       <div id="hofAwards"></div>
+      <div id="hofAwardsShare"></div>
 
       <h2 class="section-head">Highlights</h2>
       <div id="hofHighlights"></div>
@@ -611,6 +613,12 @@
       return '<div class="hof-award' + (a.teams.indexOf(myTeam) >= 0 ? ' is-mine' : '') + '"><span class="hof-award-icon" aria-hidden="true">' + a.icon + '</span><div>' +
         '<div class="hof-award-title">' + a.title + '</div><div class="hof-award-team">' + S.joinNames(a.teams.map(window.DraftRoomShared.teamLinkHtml)) + '</div><div class="hof-award-text">' + a.text + '</div></div></div>';
     }).join('') : '<p class="copy">Noch nicht genug Daten für Awards.</p>';
+    if(!list.length) return;
+    document.getElementById('hofAwardsShare').innerHTML = window.PlaybookShare.buttonHtml('awards', 'Saison-Awards', 'hall-of-fame.html', 'Awards als Bild teilen');
+    window.PlaybookShare.register('awards', function(){
+      return { title: over ? 'Die Awards der Saison ' + CURRENT_SEASON_YEAR : 'Wer holt die Awards?', kicker: over ? 'Saison ' + CURRENT_SEASON_YEAR : 'Zwischenstand',
+        items: list.map(function(a){ return { icon: a.icon, title: a.title, name: S.joinNames(a.teams), text: a.text }; }) };
+    });
   }
 
   /* Nach dem Finale zählt die laufende Saison sofort als abgeschlossen (Meister, Endplatzierung, Rekorde),

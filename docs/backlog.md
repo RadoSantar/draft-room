@@ -24,6 +24,10 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
   Dienstag 05:00 UTC ein erfolgreicher Sync lief, und startet keinen zweiten, wenn gerade einer läuft.
 
 ## Offen
+- **Wrapped, Vergleich, perfekte Aufstellung, Team der Woche, Kalender, App-Hinweis (30.12.2026)**:
+  gebaut, wartet auf Andis Freigabe (siehe session-log-2026-12-30-wrapped-vergleich-kalender.md).
+  Beim Zusammenführen mit dem Testbranch: neue Seiten, `calendar.js`, `wrapped.js` in FILES in sw.js.
+  Für 2027 das Jahr in `wrapped.html` (YEAR) und den Titelzähler in `vergleich.html` nachführen.
 - **Aufstellungen, Team-Seiten, Regeln & Guide als Kapitel (30.12.2026)**: mit Andis Freigabe
   am 30.12. live (siehe session-log-2026-12-30-team-seiten.md).
 - **Bedienung (18.12.2026)**: Vorschläge 1–8, 11, 12 umgesetzt und seit 18.12. live

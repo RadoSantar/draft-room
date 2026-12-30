@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saison-Wrapped – Fantasy Playbook</title>
+<meta name="description" content="Die Saison jedes Teams der Swiss League als Karten zum Durchwischen und Teilen.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 34'%3E%3Cellipse cx='12' cy='17' rx='8.5' ry='16' fill='%237A4A2B' stroke='%234E2E19' stroke-width='1'/%3E%3Cline x1='12' y1='7' x2='12' y2='27' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='12' x2='15' y2='12' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='17' x2='15' y2='17' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='22' x2='15' y2='22' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4638">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20261231a">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js"></script>
+<script src="shared.js?v=20261231a"></script>
+<script src="season.js?v=20261231a"></script>
+<script src="lineups.js?v=20261231a"></script>
+<script src="share.js?v=20261231a"></script>
+<script src="wrapped.js?v=20261231a"></script>
+<script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.65;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--turf);
+    text-wrap:balance;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+
+  header.topbar{
+    background:var(--turf);
+    color:var(--chalk);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:3px solid var(--amber);
+  }
+  .title-group{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
+
+  main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
+  h1{font-size:clamp(38px,7vw,56px);margin-bottom:6px;}
+  p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
+  h2.section-head{font-size:20px;margin:28px 0 10px;}
+
+  h1{overflow-wrap:break-word;line-height:1.15;}
+  .kicker{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hash);}
+  .tm-pick{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:14px;color:var(--ink-soft);}
+  .tm-pick select{flex:1;min-width:0;height:46px;padding:0 10px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .tm-pick select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .wr-track{display:flex;gap:12px;margin:0 -16px;padding:4px 16px 10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .wr-track::-webkit-scrollbar{display:none;}
+  .wr-track:focus-visible{outline:2px solid var(--amber);outline-offset:-2px;}
+  .wr-card{flex:0 0 min(84%, 400px);scroll-snap-align:center;}
+  .wr-card canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.18);}
+  .wr-nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;max-width:420px;margin:6px auto 0;}
+  .wr-nav > button{height:48px;font-size:18px;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;}
+  .wr-nav > button:disabled{opacity:.35;cursor:default;}
+  .wr-nav > button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .wr-dots{display:flex;justify-content:center;gap:6px;}
+  .wr-dots i{width:8px;height:8px;border-radius:50%;background:var(--card-border);transition:background-color .2s ease,transform .2s ease;}
+  .wr-dots i.is-on{background:var(--amber);transform:scale(1.35);}
+  .wr-share{text-align:center;}
+  @media (max-width:640px){
+    header.topbar{padding:12px 16px;}
+    main{padding:24px 16px 80px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="title-group" href="start.html">
+    <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
+    <span class="title">Fantasy Playbook</span>
+  </a>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
+</header>
+
+<main>
+  <div class="kicker">Swiss League</div>
+  <h1>Saison-Wrapped</h1>
+  <p class="copy">Wische durch die Karten. Jede lässt sich einzeln als Bild teilen.</p>
+  <label class="tm-pick"><span>Team</span><select id="wrTeam"></select></label>
+  <div id="wrBody"><p class="copy">Wird geladen…</p></div>
+</main>
+
+<script>
+(function(){
+  var shared = window.DraftRoomShared, W = window.PlaybookWrapped, YEAR = 2026;
+  shared.initHeaderNav();
+  shared.initSettings();
+
+  var body = document.getElementById('wrBody'), sel = document.getElementById('wrTeam');
+  var names = shared.TEAM_NAMES.slice().sort(function(a, b){ return a.localeCompare(b, 'de'); });
+  var asked = new URLSearchParams(location.search).get('team');
+  var team = names.indexOf(asked) >= 0 ? asked : (shared.getMyTeam() || names[0]);
+  var D = null, cards = [], current = 0;
+  sel.innerHTML = names.map(function(n){ return '<option' + (n === team ? ' selected' : '') + '>' + n + '</option>'; }).join('');
+  sel.addEventListener('change', function(){
+    team = sel.value;
+    history.replaceState(null, '', 'wrapped.html?team=' + encodeURIComponent(team));
+    render();
+  });
+  function esc(str){ return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function getJson(name){
+    return fetch('data/' + name + '.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  }
+
+  function render(){
+    cards = W.cards(D, team, YEAR);
+    if(!cards.length){ body.innerHTML = '<p class="copy">Für dieses Team gibt es noch keine Daten.</p>'; return; }
+    body.innerHTML = '<div class="wr-track" tabindex="0" role="group" aria-label="Karten">' + cards.map(function(c){
+        return '<div class="wr-card"><canvas role="img" aria-label="' + esc(c.kicker + ': ' + c.big + '. ' + c.text) + '"></canvas></div>';
+      }).join('') + '</div>' +
+      '<div class="wr-nav"><button type="button" data-step="-1" aria-label="Vorherige Karte">←</button><div class="wr-dots" aria-hidden="true">' + cards.map(function(){ return '<i></i>'; }).join('') + '</div><button type="button" data-step="1" aria-label="Nächste Karte">→</button></div>' +
+      '<div class="wr-share">' + window.PlaybookShare.buttonHtml('wrapped', 'Saison-Wrapped ' + team, 'wrapped.html?team=' + encodeURIComponent(team), 'Diese Karte teilen') + '</div>';
+    var track = body.querySelector('.wr-track');
+    track.querySelectorAll('canvas').forEach(function(c, i){ W.draw(c, cards[i], i, cards.length, team, YEAR, 0.7); });
+    function show(i){
+      current = i;
+      body.querySelectorAll('.wr-dots i').forEach(function(d, k){ d.classList.toggle('is-on', k === i); });
+      body.querySelector('[data-step="-1"]').disabled = i === 0;
+      body.querySelector('[data-step="1"]').disabled = i === cards.length - 1;
+    }
+    function centerOf(el){ return el.offsetLeft + el.offsetWidth / 2; }
+    track.addEventListener('scroll', function(){
+      var mid = track.scrollLeft + track.offsetLeft + track.clientWidth / 2, best = 0;
+      Array.prototype.forEach.call(track.children, function(el, i){ if(Math.abs(centerOf(el) - mid) < Math.abs(centerOf(track.children[best]) - mid)) best = i; });
+      if(best !== current) show(best);
+    }, { passive: true });
+    function go(step){
+      var el = track.children[current + step];
+      if(el) track.scrollTo({ left: centerOf(el) - track.offsetLeft - track.clientWidth / 2, behavior: 'smooth' });
+    }
+    body.querySelectorAll('[data-step]').forEach(function(b){ b.addEventListener('click', function(){ go(Number(b.dataset.step)); }); });
+    track.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); }
+    });
+    show(0);
+  }
+  window.PlaybookShare.register('wrapped', function(){
+    var c = cards[current];
+    return { title: team + ': ' + (current ? c.kicker + ' ' + c.big : 'Saison-Wrapped ' + YEAR), canvas: W.draw(document.createElement('canvas'), c, current, cards.length, team, YEAR, 1) };
+  });
+
+  Promise.all([Promise.all(['standings', 'scoreboard', 'season-stats', 'playoff-bracket', 'power-rankings', 'transaction-analyses'].map(getJson)), window.PlaybookLineups.load(), window.PlaybookShare.ready()]).then(function(res){
+    var r = res[0];
+    if(!r[0]){ body.innerHTML = '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
+    D = { standings: r[0].data, scoreboard: (r[1] && r[1].data) || [], seasonStats: r[2], bracket: r[3], power: r[4] && r[4].data, analyses: r[5], lineups: res[1] };
+    render();
+  });
+})();
+</script>
+
+</body>
+</html>
