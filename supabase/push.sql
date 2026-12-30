@@ -1,5 +1,5 @@
 -- Fantasy Playbook: Benachrichtigungen (Web Push). Einmal im Supabase-Dashboard unter SQL Editor
--- einfügen und ausführen. Mehrfaches Ausführen ist unproblematisch; draftroom_settings bleibt unberührt.
+-- einfügen und ausführen (Thema 'lineup' ist für die geplante Aufstellungs-Warnung schon erlaubt). Mehrfaches Ausführen ist unproblematisch; draftroom_settings bleibt unberührt.
 --
 -- Die Tabellen sind für die Website selbst nicht lesbar (RLS ohne Policies). Sie darf nur ihr eigenes
 -- Gerät an- und abmelden. Die Geräteliste liest nur scripts/send-push.mjs (GitHub Actions) mit einem
@@ -29,7 +29,7 @@ begin
   if length(p_endpoint) > 1000 or p_endpoint !~ '^https://(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/'
      or p_p256dh !~ '^[A-Za-z0-9_-]{87}$' or p_auth !~ '^[A-Za-z0-9_-]{22}$'
      or coalesce(length(p_team), 0) > 60 or p_site not in ('live', 'test')
-     or coalesce(cardinality(p_topics), 0) = 0 or not p_topics <@ array['recap', 'trade'] then
+     or coalesce(cardinality(p_topics), 0) = 0 or not p_topics <@ array['recap', 'trade', 'lineup'] then
     raise exception 'ungültige Anmeldung';
   end if;
   if (select count(*) from public.push_subscriptions) >= 200
