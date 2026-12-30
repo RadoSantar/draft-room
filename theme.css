@@ -537,9 +537,10 @@ body.has-play-nav .back-to-top{bottom:calc(88px + env(safe-area-inset-bottom, 0p
 }
 .play-backdrop[hidden], .play-menu[hidden]{display:none;}
 .play-menu{
-  position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom, 0px));z-index:60;
+  position:fixed;right:16px;bottom:calc(68px + env(safe-area-inset-bottom, 0px));z-index:60;
   display:flex;flex-direction:column;align-items:flex-end;gap:14px;
-  max-height:calc(100vh - 120px);overflow:auto;padding:6px 2px;
+  max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px - env(safe-area-inset-bottom, 0px));overflow:auto;
+  padding:6px 2px 30px; /* unten Platz für die Laufroute, sonst scrollt das Menü ihretwegen */
 }
 .play-routes{list-style:none;margin:0;padding:0 20px 0 0;display:flex;flex-direction:column;align-items:flex-end;gap:10px;position:relative;}
 /* gestrichelte Laufroute vom Ball nach oben */
@@ -563,16 +564,42 @@ body.has-play-nav .back-to-top{bottom:calc(88px + env(safe-area-inset-bottom, 0p
 .play-route.is-active .play-mark{background:var(--amber);}
 .play-route:hover .play-label, .play-route:focus-visible .play-label{border-color:var(--amber);}
 .play-route:focus-visible{outline:none;}
-.play-minor{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:330px;padding-right:20px;}
-.play-chip{
-  font-family:'IBM Plex Mono', monospace;font-size:12px;text-decoration:none;color:var(--chalk);
-  border:1px dashed rgba(243,239,228,0.45);border-radius:16px;padding:6px 11px;
+/* Knöpfe «Liga» und «Tools», ihre Seiten klappen darüber auf */
+.play-more{width:310px;max-width:calc(100vw - 36px);padding-right:20px;box-sizing:border-box;}
+.play-groups,.play-panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.play-group{
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 14px;cursor:pointer;
+  font-family:'Anton', sans-serif;font-size:17px;letter-spacing:.04em;text-transform:uppercase;color:var(--chalk);
+  background:rgba(243,239,228,0.16);border:1px solid rgba(243,239,228,0.45);border-radius:23px;
 }
-.play-chip.is-active{border-style:solid;border-color:var(--amber);color:var(--amber);}
+.play-group svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
+.play-group.is-active{border-color:var(--amber);color:var(--amber);}
+.play-group[aria-expanded="true"]{background:var(--chalk);border-color:var(--chalk);color:var(--turf-2);}
+.play-group[aria-expanded="true"] svg{transform:rotate(180deg);}
+.play-group:focus-visible,.play-chip:focus-visible{outline:2px solid var(--amber);outline-offset:-3px;}
+.play-panel{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;}
+.play-panel.is-open{grid-template-rows:1fr;opacity:1;visibility:visible;}
+.play-panel-clip{min-height:0;overflow:hidden;}
+.play-panel-grid{padding-bottom:10px;}
+.play-chip{
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 6px;box-sizing:border-box;
+  font-family:'IBM Plex Mono', monospace;font-size:13px;text-decoration:none;color:var(--chalk);
+  background:rgba(243,239,228,0.08);border:1px solid rgba(243,239,228,0.28);border-radius:14px;
+}
+.play-chip:last-child:nth-child(odd){grid-column:1 / -1;}
+.play-chip.is-active{border-color:var(--amber);color:var(--amber);}
+@media (max-height:700px){
+  .play-menu{gap:10px;}
+  .play-routes{gap:6px;}
+  .play-label{padding:4px 16px;}
+}
 @media (prefers-reduced-motion: no-preference){
   .play-backdrop{animation:pageFadeIn .2s ease;}
   .play-routes li{animation:playIn .28s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i) * 45ms);}
-  .play-minor{animation:playIn .28s ease both;animation-delay:240ms;}
+  .play-more{animation:playIn .28s ease both;animation-delay:270ms;}
+  .play-panel{transition:grid-template-rows .26s ease, opacity .2s ease, visibility .26s;}
+  .play-group{transition:background .2s ease, color .2s ease, border-color .2s ease;}
+  .play-group svg{transition:transform .26s ease;}
   @keyframes playIn{from{opacity:0;transform:translate(18px, 26px) scale(.9);}to{opacity:1;transform:none;}}
 }
 
