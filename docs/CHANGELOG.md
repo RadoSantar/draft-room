@@ -1909,3 +1909,7 @@ Hinweis unter der Tabelle auf den Stand kürzen
 ## 2026-12-30 – `cf6f78b` Merge pull request #11 from RadoSantar/claude/project-thread-4t9qzq
 
 Startseite anpassbar, Lieblingsrivale mit direkten Duellen
+
+## 2026-12-30 – `a43d40e` Merge pull request #13 from RadoSantar/claude/project-thread-mjwr1f
+
+Falsche Angaben in der Vorschau korrigieren, Serien inkl. Playoffs
