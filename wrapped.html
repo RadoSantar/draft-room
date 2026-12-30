@@ -174,7 +174,7 @@
 
   /* Story im Vollbild: läuft von selbst, Tippen rechts/links blättert, Halten oder der Knopf hält an. */
   function openStory(start){
-    var IN = 1500, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var IN = 2200, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var icon = { pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>', play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>' };
     var dlg = document.createElement('dialog');
     dlg.className = 'wr-story';
@@ -185,11 +185,17 @@
       '<div class="wr-share">' + window.PlaybookShare.buttonHtml('wrapped', 'Saison-Wrapped ' + team, 'wrapped.html?team=' + encodeURIComponent(team), 'Diese Karte teilen') + '</div><div class="wr-sr" aria-live="polite"></div>';
     document.body.appendChild(dlg);
     var canvas = dlg.querySelector('canvas'), bars = dlg.querySelectorAll('.wr-bars i'), pauseBtn = dlg.querySelector('[data-do="pause"]'), sr = dlg.querySelector('.wr-sr');
-    var paused = still, held = false, time = 0, before = 0, length = 0, drawn = -1, down = null, swiped = false;
+    var paused = still, held = false, time = 0, before = 0, length = 0, drawn = -1, down = null, swiped = false, last = null, back = false;
 
     function setPaused(p){ paused = p; pauseBtn.innerHTML = p ? icon.play : icon.pause; pauseBtn.setAttribute('aria-label', p ? 'Weiterlaufen lassen' : 'Anhalten'); }
     function bar(){ bars[current].style.setProperty('--p', Math.min(1, time / length)); }
     function show(i){
+      if(drawn >= 0){
+        last = last || document.createElement('canvas');
+        last.width = canvas.width; last.height = canvas.height;
+        last.getContext('2d').drawImage(canvas, 0, 0);
+      }
+      back = i < current;
       current = i; time = 0; drawn = -1;
       var c = cards[i];
       length = IN + 2200 + (c.stars ? 5000 : (c.fact + c.text).length * 48);
@@ -207,7 +213,7 @@
       var dt = Math.min(100, now - before);
       before = now;
       var t = still ? 1 : Math.min(1, time / IN);
-      if(t !== drawn){ W.draw(canvas, cards[current], current, cards.length, team, YEAR, 0.8, t); drawn = t; }
+      if(t !== drawn){ W.draw(canvas, cards[current], current, cards.length, team, YEAR, 0.8, t, last, back); drawn = t; }
       /* Eine angefangene Einblendung läuft immer zu Ende, sonst stünde beim Anhalten eine halbe Karte da */
       if(!document.querySelector('.share-dialog') && ((!paused && !held) || time < IN)){
         time += dt;

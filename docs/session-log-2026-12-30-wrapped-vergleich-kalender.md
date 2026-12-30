@@ -48,3 +48,4 @@ Kalender-Abo. Neue Anleitungen immer damit bauen. Wortlaut nach Apple- und Googl
 - `data/wrapped-story.json`: von Hand geschrieben, je Team Saison-Typ, drei Kapitel, Kommentare und zwei Schlusstexte (Woche 17 gewonnen oder verloren). Jeder Kommentar trägt den Schlüssel, zu dem er passt (Woche, Spieler, Rang). Ändern sich die Zahlen, erscheint stattdessen ein neutraler Satz aus `SPARE`.
 - Zahlen in den Texten per Skript gegen Aufstellungen, Resultate und Transfers geprüft. Woche 17 mit beiden Ausgängen simuliert.
 - Neue Saison: `YEAR` in `wrapped.html` und `season` in der Datei anpassen und die Texte neu schreiben. Ohne passende Datei bleiben die berechneten Karten.
+- Übergänge (Andi: abwechslungsreicher): `MOVES` in `wrapped.js` legt je Karte Übergang und Texteinblendung fest, passend zum Thema (Niederlage zerreisst die vorige Karte, Football zieht die beste Woche herein, Kapitel werden getippt). Zurück schiebt immer gleich.

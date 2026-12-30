@@ -183,69 +183,159 @@
     return card.plan = { size: size, lines: lines, top: top, end: end, text: text, fact: fact, body: body };
   }
 
-  /* t = Fortschritt der Einblendung von 0 bis 1; ohne t kommt die fertige Karte. Während der Einblendung
-     bleibt rechts die vorige Karte stehen, bis die neue Farbe darübergewischt ist. */
-  function draw(canvas, card, index, count, team, year, scale, t){
+  /* Übergang zur Karte und Art, wie der Text hereinkommt, passend zum Thema der Karte. Nachbarn unterscheiden sich immer. */
+  var MOVES = {
+    intro: ['iris', 'rise'], record: ['stripes', 'sides'], type: ['flip', 'type'], chapter1: ['page', 'type'], mvp: ['iris', 'stamp'],
+    best: ['ball', 'rise', 1], worst: ['fall', 'drop'], win: ['zoom', 'stamp', 1], loss: ['tear', 'sides'], chapter2: ['page', 'type'],
+    rival: ['stripes', 'stamp'], strong: ['iris', 'sides'], weak: ['blocks', 'drop'], pick: ['ball', 'rise', 1], flop: ['fall', 'drop'],
+    add: ['push', 'sides'], regret: ['slant', 'drop'], moves: ['flip', 'spin'], bench: ['push', 'sides'], blown: ['tear', 'drop'],
+    luck: ['iris', 'spin'], chapter3: ['page', 'type'], awards: ['zoom', 'stamp', 1], end: ['ball', 'stamp'], summary: ['blocks', 'sides']
+  };
+  var CHANGE = 0.3;
+  function bounce(x){
+    x = Math.max(0, Math.min(1, x));
+    return x < 0.6 ? Math.pow(x / 0.6, 2) : 1 - 0.14 * (1 - Math.pow((x - 0.8) / 0.2, 2));
+  }
+
+  /* Zeichnet den Moment k (0 bis 1) zwischen der vorigen Karte (last) und der neuen (next) */
+  function change(ctx, kind, k, last, next){
+    var x, y, i, e = ease(k);
+    function old(){ ctx.drawImage(last, 0, 0, W, H); }
+    function place(paint, dx, dy, sx, sy, turn){
+      ctx.save(); ctx.translate(W / 2 + dx, H / 2 + dy); ctx.rotate(turn || 0); ctx.scale(sx, sy); ctx.translate(-W / 2, -H / 2); paint(); ctx.restore();
+    }
+    function through(path){ old(); ctx.save(); ctx.beginPath(); path(); ctx.clip(); next(); ctx.restore(); }
+    ctx.fillStyle = '#12100d'; ctx.fillRect(0, 0, W, H);
+    if(kind === 'iris') through(function(){ ctx.arc(PAD + 60, 250, e * 1550, 0, 7); });
+    else if(kind === 'stripes') through(function(){
+      for(i = 0; i < 10; i++){ var w = W * ease(k * 1.6 - i * 0.06); ctx.rect(i % 2 ? W - w : 0, i * H / 10, w, H / 10 + 1); }
+    });
+    else if(kind === 'blocks') through(function(){
+      for(y = 0; y < 5; y++) for(x = 0; x < 4; x++){ var g = ease(k * 2.1 - ((x * 7 + y * 5) % 11) * 0.1), u = W / 4, v = H / 5; ctx.rect((x + 0.5 - g / 2) * u - 1, (y + 0.5 - g / 2) * v - 1, u * g + 2, v * g + 2); }
+    });
+    else if(kind === 'slant') through(function(){ var p = e * (W + 500); ctx.moveTo(0, 0); ctx.lineTo(p, 0); ctx.lineTo(p - 500, H); ctx.lineTo(0, H); });
+    else if(kind === 'page' || kind === 'push' || kind === 'back'){
+      var dx = kind === 'page' ? 0 : kind === 'push' ? -W : W, dy = kind === 'page' ? -H : 0;
+      place(old, dx * e, dy * e, 1, 1); place(next, dx * (e - 1), dy * (e - 1), 1, 1);
+    }
+    else if(kind === 'flip'){ var c = Math.cos(k * Math.PI), z = 1 - 0.12 * Math.sin(k * Math.PI); place(c > 0 ? old : next, 0, 0, Math.max(0.01, Math.abs(c)) * z, z); }
+    else if(kind === 'fall'){ old(); place(next, 0, (bounce(k) - 1) * H, 1, 1); }
+    else if(kind === 'zoom'){ old(); ctx.globalAlpha = Math.min(1, k * 2.5); place(next, 0, 0, 2.4 - 1.4 * e, 2.4 - 1.4 * e); ctx.globalAlpha = 1; }
+    else if(kind === 'tear'){
+      next();
+      [-1, 1].forEach(function(side){
+        place(function(){
+          ctx.beginPath(); ctx.moveTo(side < 0 ? 0 : W, 0);
+          for(i = 0; i <= 18; i++) ctx.lineTo(W / 2 + (i % 2 ? 34 : -34) + ((i * 37) % 23), i * H / 18);
+          ctx.lineTo(side < 0 ? 0 : W, H); ctx.closePath(); ctx.clip(); old();
+        }, side * k * k * W * 0.75, k * k * 160, 1, 1, side * k * 0.35);
+      });
+    }
+    else { /* ball: der Football fliegt durchs Bild und zieht die neue Karte hinter sich her */
+      var bx = -160 + k * (W + 320), by = H * 0.5 - Math.sin(k * Math.PI) * 330;
+      through(function(){ ctx.rect(0, 0, Math.max(0, bx), H); });
+      ctx.save(); ctx.translate(bx, by); ctx.rotate(k * 9); ctx.font = '230px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🏈', 0, 0); ctx.restore();
+    }
+  }
+  /* Konfetti für die guten Karten; am Ende der Einblendung ist es weg, damit das geteilte Bild sauber bleibt */
+  function confetti(ctx, t){
+    if(t <= 0.3 || t >= 1) return;
+    var k = (t - 0.3) / 0.7, colors = ['#E9A73B', '#F3EFE4', '#8f3022', '#1E4638', '#6fae8f'];
+    ctx.save(); ctx.globalAlpha *= Math.min(1, (1 - k) * 3);
+    for(var i = 0; i < 70; i++){
+      ctx.save();
+      ctx.translate((i * 397) % W + Math.sin(k * 7 + i) * 40, -120 - (i * 211) % 700 + k * (H + 500) * (0.8 + (i % 5) * 0.12));
+      ctx.rotate(i + k * (i % 2 ? 9 : -9)); ctx.fillStyle = colors[i % 5]; ctx.fillRect(-13, -8, 26, 16); ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /* t = Fortschritt der Einblendung von 0 bis 1; ohne t kommt die fertige Karte. last = Bild der vorigen Karte
+     für den Übergang, back = es geht rückwärts. */
+  function draw(canvas, card, index, count, team, year, scale, t, last, back){
     var P = global.PlaybookShare, ctx = canvas.getContext('2d'), look = looks()[index % 4], inner = W - 2 * PAD;
     if(t == null) t = 1;
     if(canvas.width !== Math.round(W * scale)){ canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale); }
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.globalAlpha = 1; ctx.save();
-    if(t < 0.22){ ctx.beginPath(); ctx.rect(0, 0, W * ease(t / 0.22), H); ctx.clip(); }
-    var p = plan(ctx, card);
-    /* Zeigt etwas ab dem Zeitpunkt from, von leicht unten eingeblendet */
-    function reveal(from, paint, dy){
-      var k = ease((t - from) / 0.28);
-      if(k <= 0) return;
-      ctx.save(); ctx.globalAlpha = k; ctx.translate(0, (1 - k) * (dy == null ? 46 : dy)); paint(k); ctx.restore();
-    }
-    ctx.fillStyle = look.bg; ctx.fillRect(0, 0, W, H);
-    /* Yard-Linien wie auf dem Feld, ganz durchgezogen nur dort, wo kein Text steht */
-    ctx.fillStyle = look.line;
-    for(var y = 135; y < H; y += 135){
-      if(y === 135 || y === 1215) ctx.fillRect(0, y, W, 4);
-      else { ctx.fillRect(0, y, 60, 4); ctx.fillRect(W - 60, y, 60, 4); }
-      for(var k = 1; k < 5; k++){ ctx.fillRect(24, y + k * 27, 26, 4); ctx.fillRect(W - 50, y + k * 27, 26, 4); }
-    }
-    ctx.textAlign = 'left'; ctx.fillStyle = look.ink;
-    P.fitText(ctx, index && !card.stars ? team : 'SWISS LEAGUE', PAD, 110, inner - 130, 32, '600 $px "IBM Plex Mono", monospace', 20);
-    ctx.textAlign = 'right'; ctx.font = '600 32px "IBM Plex Mono", monospace'; ctx.fillText((index + 1) + '/' + count, W - PAD, 110);
-    ctx.textAlign = 'left';
-
-    if(card.icon) reveal(0.1, function(k){
-      ctx.translate(PAD + 60, 250); ctx.scale(0.4 + 0.6 * k, 0.4 + 0.6 * k); ctx.rotate((1 - k) * -0.5);
-      ctx.fillStyle = look.ink; ctx.font = '130px sans-serif'; ctx.fillText(card.icon, -66, 46);
-    }, 0);
-    reveal(0.18, function(){ ctx.fillStyle = look.ink; P.fitText(ctx, card.kicker.toUpperCase(), PAD, card.stars ? 220 : 396, inner, 40, '600 $px "IBM Plex Mono", monospace', 24); });
-
-    /* Zahlen zählen hoch, Wörter gleiten Zeile für Zeile herein */
-    var number = /^([+−]?)(\d+)(\.\d)?$/.exec(card.big);
-    p.lines.forEach(function(l, i){
-      reveal(0.24 + i * 0.07, function(){
-        var show = l.join(' ');
-        if(number && t < 0.8){
-          var v = parseFloat(number[2] + (number[3] || '')) * ease((t - 0.24) / 0.56);
-          show = number[1] + (number[3] ? v.toFixed(1) : Math.round(v));
-        }
-        ctx.fillStyle = look.big; ctx.font = p.size + 'px Anton, sans-serif'; ctx.fillText(show, PAD - 4, p.top + p.size + i * p.size * 1.14);
-      });
-    });
-
-    if(card.stars) table(ctx, card, p, look, reveal);
-    else {
-      var at = p.end + 96;
-      p.fact.forEach(function(l, i){
-        reveal(0.42 + i * 0.03, function(){ ctx.globalAlpha *= 0.82; ctx.fillStyle = look.ink; ctx.font = '600 ' + (p.text - 6) + 'px "Source Serif 4", Georgia, serif'; ctx.fillText(l.join(' '), PAD, at + i * (p.text - 6) * 1.3); });
-      });
-      if(p.fact.length) at += p.fact.length * (p.text - 6) * 1.3 + 34;
-      p.body.forEach(function(l, i){
-        reveal(0.52 + i * 0.03, function(){ ctx.fillStyle = look.ink; ctx.font = '600 ' + p.text + 'px "Source Serif 4", Georgia, serif'; ctx.fillText(l.join(' '), PAD, at + i * p.text * 1.32); });
-      });
-    }
-    ctx.fillStyle = look.ink; ctx.font = '700 40px "Source Serif 4", Georgia, serif'; ctx.fillText('Fantasy Playbook', PAD, H - 74);
-    ctx.textAlign = 'right'; ctx.font = '600 32px "IBM Plex Mono", monospace'; ctx.fillText('Saison ' + year, W - PAD, H - 76);
-    ctx.restore();
+    ctx.globalAlpha = 1;
+    var p = plan(ctx, card), move = MOVES[card.id] || ['push', 'rise'], style = move[1];
+    if(last && t < CHANGE) change(ctx, back ? 'back' : move[0], t / CHANGE, last, paintCard); else paintCard();
     return canvas;
+
+    /* Zeigt etwas ab dem Zeitpunkt from; how = 'big' für die grosse Zeile, sonst Zeile n des Textes */
+    function reveal(from, paint, dy, how, n){
+      var raw = (t - from) / 0.28, k = ease(raw), flat = dy === 0;
+      if(k <= 0) return;
+      ctx.save(); ctx.globalAlpha *= k;
+      if(flat || k === 1) { /* Icon und fertige Zeilen stehen still */ }
+      else if(style === 'sides') ctx.translate((1 - k) * (n % 2 ? 420 : -420), 0);
+      else if(style === 'drop') ctx.translate(0, (bounce(raw) - 1) * (how === 'big' ? 420 : 90));
+      else if((style === 'stamp' || style === 'spin') && how === 'big'){
+        var z = style === 'stamp' ? 2.6 - 1.6 * k : 0.2 + 0.8 * k, mid = p.top + p.size * 0.6;
+        ctx.translate(PAD + 200, mid); if(style === 'spin') ctx.rotate((1 - k) * -2.4); ctx.scale(z, z); ctx.translate(-PAD - 200, -mid);
+      }
+      else ctx.translate(0, (1 - k) * 46);
+      paint(k); ctx.restore();
+    }
+    /* Schreibmaschine: so viele Zeichen der Zeile sind schon getippt */
+    function typed(str, from, before, all, span){
+      if(style !== 'type' || t >= 1) return str;
+      return str.slice(0, Math.max(0, Math.round((t - from) / span * all) - before));
+    }
+    function paintCard(){
+      ctx.save();
+      ctx.fillStyle = look.bg; ctx.fillRect(0, 0, W, H);
+      /* Yard-Linien wie auf dem Feld, ganz durchgezogen nur dort, wo kein Text steht */
+      ctx.fillStyle = look.line;
+      for(var y = 135; y < H; y += 135){
+        if(y === 135 || y === 1215) ctx.fillRect(0, y, W, 4);
+        else { ctx.fillRect(0, y, 60, 4); ctx.fillRect(W - 60, y, 60, 4); }
+        for(var k = 1; k < 5; k++){ ctx.fillRect(24, y + k * 27, 26, 4); ctx.fillRect(W - 50, y + k * 27, 26, 4); }
+      }
+      ctx.textAlign = 'left'; ctx.fillStyle = look.ink;
+      P.fitText(ctx, index && !card.stars ? team : 'SWISS LEAGUE', PAD, 110, inner - 130, 32, '600 $px "IBM Plex Mono", monospace', 20);
+      ctx.textAlign = 'right'; ctx.font = '600 32px "IBM Plex Mono", monospace'; ctx.fillText((index + 1) + '/' + count, W - PAD, 110);
+      ctx.textAlign = 'left';
+
+      if(card.icon) reveal(0.1, function(k){
+        ctx.translate(PAD + 60, 250); ctx.scale(0.4 + 0.6 * k, 0.4 + 0.6 * k); ctx.rotate((1 - k) * -0.5);
+        ctx.fillStyle = look.ink; ctx.font = '130px sans-serif'; ctx.fillText(card.icon, -66, 46);
+      }, 0);
+      reveal(0.2, function(){ ctx.fillStyle = look.ink; P.fitText(ctx, card.kicker.toUpperCase(), PAD, card.stars ? 220 : 396, inner, 40, '600 $px "IBM Plex Mono", monospace', 24); });
+
+      /* Zahlen zählen hoch, Wörter gleiten Zeile für Zeile herein */
+      var number = /^([+−]?)(\d+)(\.\d)?$/.exec(card.big);
+      var bigAll = card.big.length, bigDone = 0;
+      p.lines.forEach(function(l, i){
+        var done = bigDone; bigDone += l.join(' ').length;
+        reveal(style === 'type' ? 0.24 : 0.26 + i * 0.07, function(){
+          var show = typed(l.join(' '), 0.26, done, bigAll, 0.24);
+          if(number && t < 0.8){
+            var v = parseFloat(number[2] + (number[3] || '')) * ease((t - 0.24) / 0.56);
+            show = number[1] + (number[3] ? v.toFixed(1) : Math.round(v));
+          }
+          ctx.fillStyle = look.big; ctx.font = p.size + 'px Anton, sans-serif'; ctx.fillText(show, PAD - 4, p.top + p.size + i * p.size * 1.14);
+        }, null, 'big', i);
+      });
+
+      if(card.stars) table(ctx, card, p, look, reveal);
+      else {
+        var at = p.end + 96;
+        p.fact.forEach(function(l, i){
+          reveal(0.42 + i * 0.03, function(){ ctx.globalAlpha *= 0.82; ctx.fillStyle = look.ink; ctx.font = '600 ' + (p.text - 6) + 'px "Source Serif 4", Georgia, serif'; ctx.fillText(l.join(' '), PAD, at + i * (p.text - 6) * 1.3); }, null, 'text', i);
+        });
+        if(p.fact.length) at += p.fact.length * (p.text - 6) * 1.3 + 34;
+        var bodyDone = 0;
+        p.body.forEach(function(l, i){
+          var done = bodyDone; bodyDone += l.join(' ').length;
+          reveal(style === 'type' ? 0.46 : 0.52 + i * 0.03, function(){ ctx.fillStyle = look.ink; ctx.font = '600 ' + p.text + 'px "Source Serif 4", Georgia, serif'; ctx.fillText(typed(l.join(' '), 0.5, done, card.text.length, 0.46), PAD, at + i * p.text * 1.32); }, null, 'text', i + 1);
+        });
+      }
+      ctx.fillStyle = look.ink; ctx.font = '700 40px "Source Serif 4", Georgia, serif'; ctx.fillText('Fantasy Playbook', PAD, H - 74);
+      ctx.textAlign = 'right'; ctx.font = '600 32px "IBM Plex Mono", monospace'; ctx.fillText('Saison ' + year, W - PAD, H - 76);
+      if(move[2] || (card.id === 'end' && card.icon === '🏆')) confetti(ctx, t);
+      ctx.restore();
+    }
   }
   /* Schlusskarte: die fünf besten Spieler und vier Kennzahlen */
   function table(ctx, card, p, look, reveal){
@@ -257,14 +347,14 @@
         ctx.fillStyle = look.big; ctx.font = '600 34px "IBM Plex Mono", monospace'; ctx.fillText(String(i + 1), PAD, at);
         ctx.fillStyle = look.ink; P.fitText(ctx, s[0], PAD + 54, at, inner - 230, 46, '700 $px "Source Serif 4", Georgia, serif', 28);
         ctx.textAlign = 'right'; ctx.font = '600 38px "IBM Plex Mono", monospace'; ctx.fillText(s[1], W - PAD, at); ctx.textAlign = 'left';
-      });
+      }, null, 'text', i);
     });
     card.stats.forEach(function(s, i){
       reveal(0.62 + i * 0.04, function(){
         var x = PAD + (i % 2) * (inner / 2 + 12), at = 910 + (i >> 1) * 150;
         ctx.fillStyle = look.ink; ctx.font = '600 28px "IBM Plex Mono", monospace'; ctx.fillText(s[0].toUpperCase(), x, at);
         ctx.fillStyle = look.big; P.fitText(ctx, s[1].toUpperCase(), x, at + 80, inner / 2 - 20, 68, '$px Anton, sans-serif', 24);
-      });
+      }, null, 'text', i);
     });
   }
 
