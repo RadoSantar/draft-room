@@ -1,0 +1,12 @@
+// Zweite Testseite auf Cloudflare (Workers mit statischen Dateien). Die echte Seite läuft auf
+// GitHub Pages und liest diese Datei nicht.
+{
+  // Muss gleich heissen wie der Worker im Cloudflare-Dashboard, sonst bricht der Build ab.
+  "name": "fantasy-playbook-test",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    // Adressen behalten ihr .html wie auf GitHub Pages; shared.js erkennt die Seite am Dateinamen.
+    "html_handling": "none"
+  }
+}

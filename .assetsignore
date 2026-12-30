@@ -1,0 +1,10 @@
+# Für Cloudflare: nur hochladen, was die Seite braucht (siehe wrangler.jsonc).
+/*
+!/data
+!/icons
+!/vendor
+!/*.html
+!/*.js
+!/*.css
+!/*.png
+!/manifest.json
