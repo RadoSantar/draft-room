@@ -10,6 +10,7 @@ Auftrag von Andi: Punkte 8, 10 und 11 der Ideenliste bauen, zuerst nur auf der T
 - **Team-Seiten** (`team.html`, neu): `?team=NAME`, ohne Parameter eine Liste aller Teams. Bilanz, Duelle gegen das
   eigene Team (laufende Saison), Resultate mit Aufstellungen, Kader, Transfers, Titel und frühere Saisons.
   `shared.teamLinkHtml(name)` macht aus einem aktuellen Teamnamen einen Link; Teams früherer Saisons bleiben Text.
+  Auf Andis Wunsch sind die Links nicht unterstrichen, sondern kleine Knöpfe mit Pfeil (`.team-link` in theme.css).
 - **Regeln & Guide**: Kapitel sind Aufklapp-Buttons, zu Beginn alle zu. Zwei Gruppen: «Während der Saison» und
   «Draft & Strategie». Die Buttons ersetzen das Inhaltsverzeichnis und die Tools-Karten, die Kapiteltexte sind
   unverändert. Ankerlinks öffnen das passende Kapitel (`openTarget`). Navigation verlinkt auf `index.html#guide`

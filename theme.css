@@ -674,7 +674,7 @@ details.fold-btn > .details-content{padding-top:10px;}
 /* ---- Tabellen der Auswertungen: feste Spalten, Zahlen rechtsbündig untereinander ---- */
 .fx-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.35;background:var(--card);border:1px solid var(--card-border);border-radius:10px;margin:0 0 10px;}
 .fx-table th{font-family:'IBM Plex Mono', monospace;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--hash);text-align:left;padding:9px 6px;}
-.fx-table td{padding:8px 6px;border-top:1px solid var(--card-border);vertical-align:top;}
+.fx-table td{padding:8px 6px;border-top:1px solid var(--card-border);vertical-align:middle;}
 .fx-table th:first-child,.fx-table td:first-child{padding-left:12px;}
 .fx-table th:last-child,.fx-table td:last-child{padding-right:12px;}
 .fx-table .num{text-align:right;white-space:nowrap;font-family:'IBM Plex Mono', monospace;font-size:12.5px;}
@@ -686,10 +686,12 @@ details.fold-btn > .details-content{padding-top:10px;}
 .fx-note{font-size:13px;line-height:1.5;color:var(--ink-soft);margin:0 2px 12px;max-width:66ch;}
 .fx-sub{font-size:16px;margin:16px 2px 8px;color:var(--turf);}
 
-/* ---- Teamname als Link auf die Team-Seite ---- */
-.team-link{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:1px;text-underline-offset:3px;}
-.team-link:hover{text-decoration-thickness:2px;}
-.team-link:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:2px;}
+/* ---- Teamname als kleiner Knopf mit Pfeil, führt auf die Team-Seite ---- */
+.team-link{display:inline-block;max-width:100%;padding:3px 8px;color:inherit;text-decoration:none;line-height:1.2;background:color-mix(in srgb, currentColor 7%, transparent);border:1px solid color-mix(in srgb, currentColor 24%, transparent);border-bottom-width:2px;border-radius:8px;}
+.team-link::after{content:'\00a0›';color:var(--amber);font-weight:700;}
+.team-link:hover{border-color:var(--amber);}
+.team-link:active{transform:translateY(1px);}
+.team-link:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
 
 /* ---- Aufstellungen: fünf feste Spalten, die Position steht immer genau in der Mitte ---- */
 .lu{background:var(--card);color:var(--ink);border:1px solid var(--card-border);border-radius:10px;padding:4px 10px 8px;}

@@ -15,12 +15,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230c">
+<link rel="stylesheet" href="theme.css?v=20261230d">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230c"></script>
-<script src="season.js?v=20261230c"></script>
-<script src="lineups.js?v=20261230c"></script>
+<script src="shared.js?v=20261230d"></script>
+<script src="season.js?v=20261230d"></script>
+<script src="lineups.js?v=20261230d"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -111,9 +111,14 @@
   .standings-badge{display:table;margin-top:3px;padding:1px 6px;border-radius:999px;font-family:'IBM Plex Mono', monospace;font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}
   .standings-badge.clinched{background:var(--amber);color:var(--turf);}
   .standings-badge.eliminated{border:1px solid rgba(255,255,255,0.35);color:var(--chalk);opacity:.65;}
-  .standings-row.is-eliminated .standings-name{opacity:.6;}
   @media (max-width:380px){
     .standings-row{grid-template-columns:16px minmax(0,1fr) 40px 88px 36px;column-gap:6px;padding:9px 10px;}
+  }
+  @media (max-width:360px){
+    .standings-row{grid-template-columns:12px minmax(0,1fr) 34px 84px 20px;column-gap:5px;padding:9px 8px;}
+    .standings-row .team-link{padding:3px 6px;font-size:13px;}
+    .standings-row.head .standings-streak{font-size:0;}
+    .sched-game .conf-badge{display:none;}
   }
   .standings-streak.win{color:var(--amber);}
 
