@@ -40,3 +40,11 @@ Kalender-Abo. Neue Anleitungen immer damit bauen. Wortlaut nach Apple- und Googl
 
 ## Nachtrag: Wrapped erst nach dem letzten Spieltag (30.12.2026)
 - Andi: Wrapped soll erst nach dem letzten Spieltag sichtbar sein. Menü, Startseite und Team-Seite zeigen es erst, wenn das Finale in `data/playoff-bracket.json` einen Sieger hat (`data-after-season` in `shared.js`). Direkt aufgerufen zeigt `wrapped.html` bis dahin einen Hinweis. In der neuen Saison verschwindet es von selbst.
+
+## Nachtrag: Wrapped als Story (30.12.2026)
+- Andi: Story wie bei Spotify oder Steam, ausgeschmückt mit Anekdoten und frechen Spitzen, mehr Karten.
+- `wrapped.html`: Titelbild mit Startknopf, Übersicht aller Karten, Story im Vollbild (`openStory`): läuft von selbst, Tippen oder Wischen blättert, Halten oder Knopf hält an. Bei «Bewegung reduzieren» läuft nichts von selbst.
+- `wrapped.js`: 24 bis 25 Karten je Team (vorher 11). `draw(..., t)` zeichnet die Einblendung, ohne `t` das fertige Bild zum Teilen.
+- `data/wrapped-story.json`: von Hand geschrieben, je Team Saison-Typ, drei Kapitel, Kommentare und zwei Schlusstexte (Woche 17 gewonnen oder verloren). Jeder Kommentar trägt den Schlüssel, zu dem er passt (Woche, Spieler, Rang). Ändern sich die Zahlen, erscheint stattdessen ein neutraler Satz aus `SPARE`.
+- Zahlen in den Texten per Skript gegen Aufstellungen, Resultate und Transfers geprüft. Woche 17 mit beiden Ausgängen simuliert.
+- Neue Saison: `YEAR` in `wrapped.html` und `season` in der Datei anpassen und die Texte neu schreiben. Ohne passende Datei bleiben die berechneten Karten.
