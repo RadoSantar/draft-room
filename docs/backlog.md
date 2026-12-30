@@ -44,3 +44,4 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
 - **Countdown (30.12.2026)**: Draft-Termin 2027 in `SEASON_EVENTS.draft` (shared.js) eintragen, sobald er feststeht. Zum
   Saisonstart 2027 dort auch `finalKickoff` ersetzen. Bis dahin zeigt die Startseite nach dem Finale «Termin steht noch nicht fest».
 - **Nach dem Finale 2026 prüfen**: Hall of Fame (Meister, Awards) und «Mein Team» (Rückblick) schalten selbst um.
+- **Playoff-Rechner (30.12.2026)**: mit Andis Freigabe live (siehe session-log-2026-12-30-playoff-rechner.md).

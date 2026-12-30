@@ -364,6 +364,7 @@
   var MORE_LINKS = [
     { id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', desc: 'Ranking, Verlauf und Strength of Schedule' },
     { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
+    { id: 'playoffcalc', href: 'playoff-rechner.html', label: 'Playoff-Rechner', desc: 'Resultate antippen und sehen, wer weiterkommt' },
     { id: 'guide', href: 'index.html#guide', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
     { id: 'teams', href: 'team.html', label: 'Teams', desc: 'Alle 10 Teams mit Resultaten, Kader und Transfers' },
     { id: 'polls', href: 'abstimmungen.html', label: 'Abstimmungen', desc: 'Draft-Termin, Regeln und was die Liga sonst entscheidet' },
@@ -386,6 +387,7 @@
     if(file === 'suche.html') return 'search';
     if(file === 'team.html') return 'teams';
     if(file === 'abstimmungen.html') return 'polls';
+    if(file === 'playoff-rechner.html') return 'playoffcalc';
     if(file === 'kalender.html') return 'calendar';
     if(file === 'wrapped.html') return 'wrapped';
     if(file === 'vergleich.html') return 'compare';

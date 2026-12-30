@@ -125,6 +125,11 @@
   .standings-streak.win{color:var(--amber);}
 
   .standings-tabs{display:flex;gap:8px;margin:14px 0 0;}
+  .calc-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin-top:14px;padding:8px 12px 8px 14px;background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;color:var(--turf);font-family:'Anton', sans-serif;font-size:16px;letter-spacing:.02em;text-transform:uppercase;line-height:1.3;text-decoration:none;}
+  .calc-link[hidden]{display:none;}
+  .calc-link small{display:block;font-family:'Source Serif 4', serif;font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink-soft);}
+  .calc-link .sched-week-arrow::before{transform:translateX(-2px) rotate(-45deg);}
+  .calc-link:hover,.calc-link:focus-visible{border-color:var(--amber);outline:none;}
   .standings-tab{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:6px 14px;border-radius:999px;border:1px solid rgba(0,0,0,0.15);background:transparent;color:var(--ink-soft);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;}
   .standings-tab.is-active{background:var(--turf);color:var(--chalk);border-color:var(--turf);}
   .standings-div-label{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin:18px 0 4px;}
@@ -424,6 +429,7 @@
     </details>
   </div>
   <p class="note-text" id="standingsNote"></p>
+  <a class="calc-link" id="playoffCalcLink" href="playoff-rechner.html" hidden><span>Playoff-Rechner<small>Resultate antippen und sehen, wer weiterkommt</small></span><span class="sched-week-arrow" aria-hidden="true"></span></a>
   <div id="standingsShare" hidden></div>
   <details class="fold-btn js-animatable" id="was-waere-wenn" style="margin-top:14px" hidden>
     <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Was wäre wenn?</span><span class="sched-week-date">Jede Woche gegen alle</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
@@ -741,6 +747,10 @@
     function loadScores(){
       fetch('data/scoreboard.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         (wrap.data || []).forEach(function(wk){ SCORES_BY_WEEK[wk.week] = wk.games; });
+        /* Playoff-Rechner nur anbieten, solange in der Liga-Phase noch Spiele offen sind (ab Woche 1 gewertet) */
+        var regularGames = (wrap.data || []).filter(function(wk){ return wk.week <= 15; }).reduce(function(all, wk){ return all.concat(wk.games); }, []);
+        var openGames = regularGames.filter(function(g){ return g.winner === 'UNDECIDED'; }).length;
+        document.getElementById('playoffCalcLink').hidden = !openGames || openGames === regularGames.length;
         SCOREBOARD = wrap.data || [];
         addPlayoffWeeks(wrap.data || []);
         renderAllPlay(wrap.data || []);
