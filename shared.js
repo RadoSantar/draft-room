@@ -285,7 +285,16 @@
   }
   function renderHeaderProfile(){
     var link = document.getElementById('headerProfile');
-    if(link) link.querySelector('.header-profile-name').textContent = getMyTeam() || 'Team wählen';
+    var chosen = !!getMyTeam();
+    if(link){
+      link.querySelector('.header-profile-name').textContent = 'Team wählen';
+      link.classList.toggle('is-needed', !chosen && currentPageId() !== 'profile');
+    }
+    var pin = document.getElementById('playPin-profile');
+    if(pin){
+      pin.querySelector('span').textContent = chosen ? 'Profil' : 'Team wählen';
+      pin.classList.toggle('is-needed', !chosen);
+    }
   }
 
   /* Bewertungs-Basis auf "Mein Team": 'live' (Punkteschnitt) oder 'proj' (Saison-Projektion). */
@@ -352,6 +361,7 @@
     team: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
     more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
   };
   function icon(name){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; }
@@ -361,18 +371,21 @@
     { id: 'schedule', href: 'schedule.html', label: 'Spielplan', icon: 'cal' },
     { id: 'transfers', href: 'power-rankings.html?view=transfers', label: 'Transfers', icon: 'swap' }
   ];
+  /* group: Knopf im Spielzug-Menü, unter dem die Seite steckt (NAV_GROUPS), ohne Angabe 'liga'.
+     pinned: eigener Knopf unter den Gruppen, immer direkt sichtbar. */
+  var NAV_GROUPS = [{ id: 'liga', label: 'Liga' }, { id: 'tools', label: 'Tools' }];
   var MORE_LINKS = [
     { id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', desc: 'Ranking, Verlauf und Strength of Schedule' },
     { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
-    { id: 'playoffcalc', href: 'playoff-rechner.html', label: 'Playoff-Rechner', desc: 'Resultate antippen und sehen, wer weiterkommt' },
+    { id: 'playoffcalc', href: 'playoff-rechner.html', label: 'Playoff-Rechner', desc: 'Resultate antippen und sehen, wer weiterkommt', group: 'tools' },
     { id: 'guide', href: 'index.html#guide', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
     { id: 'teams', href: 'team.html', label: 'Teams', desc: 'Alle 10 Teams mit Resultaten, Kader und Transfers' },
-    { id: 'wrapped', href: 'wrapped.html', label: 'Saison-Wrapped', desc: 'Die Saison jedes Teams als Story', afterSeason: true },
     { id: 'compare', href: 'vergleich.html', label: 'Team-Vergleich', desc: 'Zwei Teams direkt nebeneinander' },
     { id: 'calendar', href: 'kalender.html', label: 'Kalender', desc: 'Termine eintragen oder abonnieren' },
-    { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps' },
-    { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig' },
-    { id: 'profile', href: 'profil.html', label: 'Profil', desc: 'Mein Team, Design und Einstellungen' }
+    { id: 'wrapped', href: 'wrapped.html', label: 'Saison-Wrapped', desc: 'Die Saison jedes Teams als Story', afterSeason: true },
+    { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps', icon: 'search', pinned: true },
+    { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig', group: 'tools' },
+    { id: 'profile', href: 'profil.html', label: 'Profil', desc: 'Mein Team, Design und Einstellungen', icon: 'team', pinned: true }
   ];
   function currentPageId(){
     var file = (global.location.pathname.split('/').pop() || 'index.html').toLowerCase();
@@ -465,17 +478,6 @@
     return TEAM_NAMES.indexOf(name) >= 0 ? '<a class="team-link" href="' + teamUrl(name) + '">' + escHtml(name) + '</a>' : escHtml(name);
   }
 
-  /* Lupe im Header, auf jeder Seite links neben dem Profil */
-  function initHeaderSearch(){
-    var profile = document.getElementById('headerProfile');
-    if(!profile) return;
-    var tools = document.createElement('div');
-    tools.className = 'header-tools';
-    profile.parentNode.insertBefore(tools, profile);
-    tools.innerHTML = '<a class="header-search" href="suche.html" aria-label="Suche"' + (currentPageId() === 'search' ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a>';
-    tools.appendChild(profile);
-  }
-
   /* ---- Teilen-Knopf. Was beim Antippen passiert, steht in share.js. ----
      kicker ist die Rubrik im Zeitungsartikel, url ist relativ zur Seite. */
   function shareButtonHtml(title, url, kicker){
@@ -496,7 +498,6 @@
   function initHeaderNav(){
     if(appNavReady || !document.body) return;
     appNavReady = true;
-    initHeaderSearch();
     showAfterSeason();
     if(NAV_STYLE === 'play') return initPlayNav();
     if(NAV_STYLE === 'board') return initBoardNav();
@@ -539,24 +540,35 @@
   }
 
   /* ---- Spielzug-Button: Football unten rechts, fächert die Seiten wie einen Spielzug auf ----
-     Hauptseiten als grosse Routen, seltenere Seiten und das Profil kleiner darüber. */
+     Hauptseiten als grosse Routen, darüber Suche und Profil, der Rest hinter «Liga» und «Tools».
+     Die Auswahl klappt nach oben auf, weil das Menü unten verankert ist: so bleibt jeder Knopf stehen. */
   var BALL_FAB = '<svg class="play-fab-ball" viewBox="0 0 34 20" aria-hidden="true"><ellipse cx="17" cy="10" rx="15.5" ry="8.5" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/><path d="M4.5 6.2c1.6.5 1.6 7.1 0 7.6M29.5 6.2c-1.6.5-1.6 7.1 0 7.6" stroke="#F3EFE4" stroke-width="1.2" fill="none" stroke-linecap="round"/><line x1="10" y1="10" x2="24" y2="10" stroke="#F3EFE4" stroke-width="1.5" stroke-linecap="round"/><line x1="13" y1="7.6" x2="13" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/><line x1="17" y1="7.6" x2="17" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/><line x1="21" y1="7.6" x2="21" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/></svg>';
   function initPlayNav(){
     var cur = currentPageId();
-    var main = TABS.concat([{ id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', icon: 'more' }]);
-    var minor = MORE_LINKS.filter(function(l){ return l.id !== 'rankings'; });
-    var marks = ['X', 'O', 'X', 'O', 'X'];
+    var mainIds = ['rankings', 'hof'];
+    var main = TABS.concat(mainIds.map(function(id){ return MORE_LINKS.filter(function(l){ return l.id === id; })[0]; }));
+    var groups = NAV_GROUPS.map(function(g){
+      var links = MORE_LINKS.filter(function(l){ return !l.pinned && mainIds.indexOf(l.id) < 0 && (l.group || 'liga') === g.id; });
+      return { id: g.id, label: g.label, links: links, active: links.some(function(l){ return l.id === cur; }) };
+    });
 
     var wrap = document.createElement('div');
     wrap.className = 'play-nav';
     wrap.innerHTML =
       '<div class="play-backdrop" data-close hidden></div>' +
       '<nav class="play-menu" id="playMenu" aria-label="Hauptnavigation" hidden>' +
-        '<div class="play-minor">' + minor.map(function(l){
-          return '<a class="play-chip' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '"' + (l.afterSeason ? ' data-after-season hidden' : '') + '>' + l.label + '</a>';
-        }).join('') + '</div>' +
+        '<div class="play-more">' + groups.map(function(g){
+          return '<div class="play-panel" id="playPanel-' + g.id + '" role="group" aria-label="' + g.label + '" inert><div class="play-panel-clip"><div class="play-panel-grid">' + g.links.map(function(l){
+            return '<a class="play-chip' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '"' + (l.id === cur ? ' aria-current="page"' : '') + (l.afterSeason ? ' data-after-season hidden' : '') + '>' + l.label + '</a>';
+          }).join('') + '</div></div></div>';
+        }).join('') +
+        '<div class="play-groups">' + groups.map(function(g){
+          return '<button type="button" class="play-group' + (g.active ? ' is-active' : '') + '" data-group="' + g.id + '" aria-controls="playPanel-' + g.id + '" aria-expanded="false"><span>' + g.label + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>';
+        }).join('') + MORE_LINKS.filter(function(l){ return l.pinned; }).map(function(l){
+          return '<a class="play-group play-pin' + (l.id === cur ? ' is-active' : '') + '" id="playPin-' + l.id + '" href="' + l.href + '"' + (l.id === cur ? ' aria-current="page"' : '') + '>' + icon(l.icon) + '<span>' + l.label + '</span></a>';
+        }).join('') + '</div></div>' +
         '<ol class="play-routes">' + main.slice().reverse().map(function(t, i){
-          var mark = marks[i % marks.length];
+          var mark = (main.length - 1 - i) % 2 ? 'O' : 'X';
           var active = t.id === cur;
           return '<li style="--i:' + (main.length - 1 - i) + '"><a class="play-route' + (active ? ' is-active' : '') + '" href="' + t.href + '"' + (active ? ' aria-current="page"' : '') + '>' +
             '<span class="play-label">' + t.label + '</span><span class="play-mark" aria-hidden="true">' + mark + '</span></a></li>';
@@ -565,12 +577,28 @@
       '<button type="button" class="play-fab" id="playFab" aria-controls="playMenu" aria-expanded="false" aria-label="Navigation öffnen">' + BALL_FAB + '</button>';
     document.body.appendChild(wrap);
     document.body.classList.add('has-play-nav');
+    renderHeaderProfile();
 
     var fab = document.getElementById('playFab');
     var menu = document.getElementById('playMenu');
     var backdrop = wrap.querySelector('.play-backdrop');
+    /* immer höchstens eine Gruppe offen, '' schliesst alle */
+    function openGroup(id){
+      wrap.querySelectorAll('[data-group]').forEach(function(b){
+        var open = b.dataset.group === id;
+        var panel = document.getElementById('playPanel-' + b.dataset.group);
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+        panel.classList.toggle('is-open', open);
+        panel.inert = !open;
+      });
+    }
+    wrap.querySelector('.play-groups').addEventListener('click', function(e){
+      var b = e.target.closest('[data-group]');
+      if(b) openGroup(b.getAttribute('aria-expanded') === 'true' ? '' : b.dataset.group);
+    });
     function setOpen(open){
       menu.hidden = !open; backdrop.hidden = !open;
+      if(open) menu.scrollTop = menu.scrollHeight; else openGroup('');
       wrap.classList.toggle('is-open', open);
       fab.setAttribute('aria-expanded', open ? 'true' : 'false');
       fab.setAttribute('aria-label', open ? 'Navigation schliessen' : 'Navigation öffnen');
@@ -591,6 +619,7 @@
       { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame' },
       { id: 'guide', href: 'index.html#guide', label: 'Regeln' },
       { id: 'draft', href: 'draft-board.html', label: 'Draft' },
+      { id: 'search', href: 'suche.html', label: 'Suche' },
       { id: 'profile', href: 'profil.html', label: 'Profil' }
     ]);
     var board = document.createElement('div');
