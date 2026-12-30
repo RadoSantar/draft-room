@@ -146,8 +146,8 @@
     if(good.length) add('🍀', 'Glückskind', good.map(function(r){ return r.team; }), num(good[0].luck) + ' Siege mehr, als die Punkte wert waren.');
 
     var st = (d.seasonStats || {}).teams || {};
-    var bench = topAll(Object.keys(st).map(function(id){ return { name: names[id], v: st[id].benchGapTotal || 0, games: st[id].games }; }).filter(function(t){ return t.name && t.v > 0; }), function(t){ return t.v; });
-    if(bench.length) add('🪑', 'Bank-Krone', bench.map(function(t){ return t.name; }), num(bench[0].v) + ' Punkte in ' + bench[0].games + ' Wochen auf der Bank liegen gelassen.');
+    var bench = topAll(Object.keys(st).map(function(id){ return { name: names[id], v: st[id].benchGapTotal || 0 }; }).filter(function(t){ return t.name && t.v > 0; }), function(t){ return t.v; });
+    if(bench.length) add('🪑', 'Bank-Krone', bench.map(function(t){ return t.name; }), num(bench[0].v) + ' Punkte auf der Bank liegen gelassen.');
     return out;
   }
 

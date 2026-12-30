@@ -172,15 +172,14 @@ function findStreakFact(game, standingsById) {
 // STARTER_SLOTS (inkl. Flex) aus dem KOMPLETTEN Kader (Starter+Bank) dieser Woche mehr geholt hätte
 // als die tatsächlich gespielte – nutzt dieselbe buildOptimalLineup()-Logik wie die Power Rankings,
 // nur mit den echten Wochenpunkten statt der Saison-Projektion als "proj".
-// minGap: für die Texte zählt erst ein Patzer ab 3 Punkten, für die Saisonsumme jeder Punkt.
-function findOptimalLineupGap(perf, teamName, minGap = 3) {
+function findOptimalLineupGap(perf, teamName) {
   if (!perf || !perf.starters.length) return null;
   const actualTotal = perf.starters.reduce((sum, p) => sum + p.points, 0);
   const fullRoster = [...perf.starters, ...perf.bench].map((p) => ({ ...p, proj: p.points }));
   const optimal = buildOptimalLineup(fullRoster);
   const optimalTotal = optimal.starters.reduce((sum, p) => sum + (p.proj || 0), 0);
   const gap = Math.round((optimalTotal - actualTotal) * 10) / 10;
-  if (gap < minGap) return null;
+  if (gap < 3) return null;
   return { team: teamName, actualTotal: Math.round(actualTotal * 10) / 10, optimalTotal: Math.round(optimalTotal * 10) / 10, gap };
 }
 
@@ -1589,8 +1588,8 @@ async function archiveSeasonStats(week, enrichedGames, keyMomentsByTeam) {
       if (minWeekScore != null && score === minWeekScore) t.weeksAsLowScorer = (t.weeksAsLowScorer || 0) + 1;
     });
 
-    const homeGap = findOptimalLineupGap(keyMomentsByTeam[g.homeId], g.homeName, 0);
-    const awayGap = findOptimalLineupGap(keyMomentsByTeam[g.awayId], g.awayName, 0);
+    const homeGap = findOptimalLineupGap(keyMomentsByTeam[g.homeId], g.homeName);
+    const awayGap = findOptimalLineupGap(keyMomentsByTeam[g.awayId], g.awayName);
     if (homeGap) teamStat(g.homeId).benchGapTotal += homeGap.gap;
     if (awayGap) teamStat(g.awayId).benchGapTotal += awayGap.gap;
 

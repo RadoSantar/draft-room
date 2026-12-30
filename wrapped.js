@@ -53,9 +53,7 @@
 
     if(d.lineups){
       var perfect = L.perfectSeason(d.lineups, d.scoreboard, S.REGULAR_WEEKS, {}).rows.filter(function(r){ return r.team === name; })[0];
-      /* Gleiche Saisonsumme wie beim Award «Bank-Krone», also mit den Playoff-Wochen */
-      var st = ((d.seasonStats || {}).teams || {})[me.id];
-      if(perfect && st && st.benchGapTotal) add('🪑', 'Auf der Bank verschenkt', S.num(st.benchGapTotal), 'Punkte in ' + st.games + ' Wochen. ' + (perfect.wins === me.wins ? 'An der Anzahl Siege in der Liga-Phase hätte sich nichts geändert, wenn alle Teams immer perfekt aufgestellt hätten.' : 'Hätten alle Teams immer perfekt aufgestellt, wäre die Liga-Phase ' + rec(perfect.wins, perfect.losses, perfect.ties) + ' ausgegangen.'));
+      if(perfect) add('🪑', 'Auf der Bank verschenkt', S.num(perfect.points - perfect.realPoints), 'Punkte in der Liga-Phase. ' + (perfect.wins === me.wins ? 'An der Anzahl Siege hätte sich nichts geändert, wenn alle Teams immer perfekt aufgestellt hätten.' : 'Hätten alle Teams immer perfekt aufgestellt, stünde es ' + rec(perfect.wins, perfect.losses, perfect.ties) + '.'));
     }
     var luck = S.allPlay(d.scoreboard).filter(function(r){ return r.team === name; })[0];
     if(luck && luck.luck) add(luck.luck > 0 ? '🍀' : '😭', luck.luck > 0 ? 'Glück gehabt' : 'Pech gehabt', S.signed(luck.luck), 'Siege im Vergleich dazu, was die eigenen Punkte im Schnitt wert waren.');
