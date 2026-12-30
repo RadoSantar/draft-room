@@ -11,7 +11,7 @@
 // Lokal testen ohne API-Key:  node scripts/season-recap.mjs --print-prompts
 // (baut die Fakten aus den aktuellen data/*.json, auch mitten in der Saison, und gibt die Prompts aus)
 
-import { callClaude } from './generate-recaps.mjs';
+import { callClaude, championsNote } from './generate-recaps.mjs';
 import { MANAGER_GENDER, managerLabel } from './transaction-analyses.mjs';
 import { SEASON, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
 
@@ -96,10 +96,10 @@ export function isSeasonOver(bracket) {
 
 /**
  * Baut alle Fakten für Liga- und Team-Rückblick aus den Sync-Daten.
- * @param {object} d - { scoreboard, standings, confSnapshot, bracket, seasonStats, lineups, analyses, weekRecaps, gameRecaps, teamNames, playerName }
+ * @param {object} d - { scoreboard, standings, confSnapshot, bracket, seasonStats, lineups, analyses, weekRecaps, gameRecaps, leagueHistory, teamNames, playerName }
  */
 export function buildSeasonFacts(d) {
-  const { scoreboard, standings, confSnapshot, bracket, seasonStats, lineups, analyses, weekRecaps, gameRecaps, teamNames, playerName } = d;
+  const { scoreboard, standings, confSnapshot, bracket, seasonStats, lineups, analyses, weekRecaps, gameRecaps, leagueHistory, teamNames, playerName } = d;
   const teamIds = standings.map((s) => s.id);
   const standById = Object.fromEntries(standings.map((s) => [s.id, s]));
   const confById = Object.fromEntries((confSnapshot?.teams || []).map((t) => [t.id, t]));
@@ -238,6 +238,10 @@ export function buildSeasonFacts(d) {
     season: SEASON, throughWeek, seasonOver: isSeasonOver(bracket),
     champion: champId && isSeasonOver(bracket) ? name(Number(champId)) : null,
     placements: Object.entries(place).sort((a, b) => a[1] - b[1]).map(([id, p]) => `${p}. ${name(Number(id))}`),
+    // Frühere Meister (ohne die laufende Saison), damit die Texte keine Titel erfinden.
+    pastChampions: Object.entries(leagueHistory?.seasons || {})
+      .filter(([y, x]) => Number(y) < Number(SEASON) && x.champion)
+      .map(([y, x]) => ({ year: Number(y), team: x.champion })),
     regularSeasonGames: regGames.length,
     records, benchDramas: benchDramas.slice(0, 5).map((b) => b.text),
     chronicle, playoffLines,
@@ -264,6 +268,7 @@ export function leaguePrompt(f) {
   const lines = [];
   lines.push(`SAISON ${f.season} – ${f.seasonOver ? 'abgeschlossen' : 'Zwischenstand nach Woche ' + f.throughWeek}`);
   if (f.champion) lines.push(`MEISTER: ${f.champion}`);
+  lines.push(championsNote(f.pastChampions).trim());
   lines.push('', 'ENDPLATZIERUNG:', ...f.placements);
   if (f.playoffLines.length) lines.push('', 'PLAYOFFS & PLATZIERUNGSSPIELE:', ...f.playoffLines);
   lines.push('', 'TEAMS (Bilanz Regular Season, Punkte, Conference, Statistik):');
@@ -293,6 +298,7 @@ export function teamPrompt(f, t) {
   const lines = [];
   lines.push(`TEAM: ${t.label}`);
   lines.push(`SAISON ${f.season} – ${f.seasonOver ? 'abgeschlossen' : 'Zwischenstand nach Woche ' + f.throughWeek}${f.champion ? ', Meister: ' + f.champion : ''}`);
+  lines.push(championsNote(f.pastChampions).trim());
   lines.push(`Endplatzierung: ${t.place ?? '?'} von 10${t.seed ? ` (Seed ${t.seed} nach der Regular Season${t.qualTag ? ', ' + t.qualTag : ''})` : ''}`);
   lines.push(`Bilanz Regular Season: ${t.record}; ${f1(t.pf)} Pkt erzielt (Rang ${t.pfRank} von 10), ${f1(t.pa)} Pkt kassiert (Rang ${t.paRank} bei den meisten Gegenpunkten)${t.conf ? '; ' + t.conf : ''}`);
   const sl = statLines(t.stats);
@@ -347,6 +353,7 @@ export async function runSeasonRecap({ scoreboard, standings, bracket, teamNames
     analyses: await readJsonSafe('transaction-analyses.json', {}),
     weekRecaps: (await readJsonSafe('week-recaps.json', { data: {} })).data,
     gameRecaps: (await readJsonSafe('game-recaps.json', { data: {} })).data,
+    leagueHistory: await readJsonSafe('league-history.json', { seasons: {} }),
     playerName: (pid) => playerInfo(Number(pid))?.name || ('Spieler #' + pid)
   });
 
@@ -400,6 +407,7 @@ if (import.meta.url === `file://${process.argv[1]}` && process.argv.includes('--
     analyses: await readJsonSafe('transaction-analyses.json', {}),
     weekRecaps: (await readJsonSafe('week-recaps.json', { data: {} })).data,
     gameRecaps: (await readJsonSafe('game-recaps.json', { data: {} })).data,
+    leagueHistory: await readJsonSafe('league-history.json', { seasons: {} }),
     playerName: (pid) => names[pid] || ('Spieler #' + pid)
   });
   console.log(leaguePrompt(facts));

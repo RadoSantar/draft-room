@@ -26,11 +26,11 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261229b">
+<link rel="stylesheet" href="theme.css?v=20261230a">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="sync.js?v=20261229c"></script>
-<script src="push.js?v=20261229c"></script>
-<script src="shared.js?v=20261229b"></script>
+<script src="sync.js?v=20261230b"></script>
+<script src="push.js?v=20261230b"></script>
+<script src="shared.js?v=20261230a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -313,8 +313,8 @@ try {
   window.DraftRoomShared.initSettings();
   window.DraftRoomPush.refresh().catch(function(){});
 
-  /* ---------- Schlagzeilen der aktuellen Woche ---------- */
-  var news = { week: null, trades: null, games: null, scores: null, season: null };
+  /* ---------- Schlagzeilen ---------- */
+  var news = { week: null, trades: null, games: null, scores: null, season: null, previews: null };
   function getJson(url){
     return fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
@@ -351,71 +351,64 @@ try {
     if(!g || g.winner === 'UNDECIDED') return null;
     return g.homeName + ' ' + g.homeScore.toFixed(1) + ' – ' + g.awayScore.toFixed(1) + ' ' + g.awayName;
   }
+  /* Immer drei Einträge, je der neueste: eigenes Spiel, Transfers, Spieltag. */
   function renderNews(){
     var section = document.getElementById('headlinesSection');
     var el = document.getElementById('headlines');
     var weekRecaps = (news.week && news.week.data) || {};
-    var txWeeks = (news.trades && news.trades.weeks) || {};
-    var gameRecaps = (news.games && news.games.data) || {};
-    var week = maxKey(weekRecaps);
-    var parts = [];
-
-    var season = news.season;
-    if(season && season.headline){
-      parts.push(itemHtml('🏆 Saison-Rückblick ' + (season.season || ''), season.headline, paragraphs(season.recap), 'schedule.html#season-recap-main', 'Zum Saison-Rückblick'));
-      var teamRecap = null;
-      Object.keys(season.teams || {}).forEach(function(id){ if(season.teams[id].name === team) teamRecap = season.teams[id]; });
-      if(teamRecap){
-        parts.push(itemHtml('📖 Deine Saison · ' + esc(team), teamRecap.headline, paragraphs(teamRecap.recap), 'schedule.html#season-recap-team-' + teamRecap.id, 'Alle Team-Rückblicke'));
-      }
-    }
-
-    if(week != null){
-      var wr = weekRecaps[week];
-      parts.push(itemHtml('🗞️ Spieltag · Woche ' + week, wr.headline, paragraphs(wr.recap), 'schedule.html#week-recap-' + week, 'Im Spielplan lesen'));
-
-      var txWeek = txWeeks[week] ? week : maxKey(txWeeks);
-      var col = txWeek != null ? txWeeks[txWeek] : null;
-      if(col && col.headline){
-        var colTag = (col.focus === 'trades' ? '🔁 Trade-Kolumne' : '🔁 Transfer-Kolumne') + ' · Woche ' + txWeek;
-        parts.push(itemHtml(colTag, col.headline, paragraphs(col.recap), 'power-rankings.html?view=transfers#tx-col-' + txWeek, 'Zum Transfermarkt'));
-      }
-
-      if(team){
-        var key = null;
-        Object.keys(gameRecaps).forEach(function(k){
-          var r = gameRecaps[k];
-          if(r.week === week && (r.homeName === team || r.awayName === team)) key = k;
-        });
-        if(key){
-          var r = gameRecaps[key];
-          var ids = key.split('-');
-          var line = scoreLine(week, Number(ids[1]), Number(ids[2]));
-          var opp = r.homeName === team ? r.awayName : r.homeName;
-          parts.push(itemHtml('🏈 Dein Spiel · Woche ' + week, line || (team + ' vs ' + opp), paragraphs(r.recap), 'schedule.html#game-recap-' + key, 'Im Spielplan ansehen'));
-        } else {
-          parts.push('<div class="start-news-empty">Für ' + esc(team) + ' gibt es in Woche ' + week + ' keinen Spiel-Recap.</div>');
-        }
-      } else {
-        parts.push('<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann steht hier auch der Recap deines Spiels.</div>');
-      }
-    }
-
+    var previews = (news.previews && news.previews.data) || {};
+    /* Vorschauen liegen schon ab Dienstag bereit, sichtbar werden sie wie im Spielplan ab Mittwoch */
+    var visible = {};
+    Object.keys(previews).forEach(function(w){
+      var from = window.DraftRoomShared.weekRevealDate(w);
+      if(!from || new Date() >= from) visible[w] = previews[w];
+    });
+    var week = maxKey(weekRecaps), previewWeek = maxKey(visible);
+    /* Vorschau, sobald sie eine Woche weiter ist als der letzte Rückblick */
+    var preview = previewWeek != null && previewWeek > (week || 0) ? previews[previewWeek] : null;
+    /* Nach dem Finale gibt es keine Vorschau mehr, dann übernehmen die Saison-Rückblicke */
+    var season = !preview && news.season && news.season.headline ? news.season : null;
+    var parts = [ownGameItem(season), transferItem(), matchdayItem(preview, previewWeek, season, weekRecaps[week], week)].filter(Boolean);
     if(!parts.length){ section.hidden = true; return; }
-    document.getElementById('headlinesHead').textContent = season && season.headline ? 'Schlagzeilen' : 'Schlagzeilen · Woche ' + week;
     el.innerHTML = parts.join('');
     section.hidden = false;
     window.DraftRoomShared.initAnimatableDetails(el);
+  }
+  function ownGameItem(season){
+    if(!team) return '<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann steht hier auch der Recap deines Spiels.</div>';
+    var teams = (season && season.teams) || {};
+    var teamRecap = Object.keys(teams).map(function(id){ return teams[id]; }).filter(function(t){ return t.name === team; })[0];
+    if(teamRecap) return itemHtml('📖 Deine Saison · ' + esc(team), teamRecap.headline, paragraphs(teamRecap.recap), 'schedule.html#season-recap-team-' + teamRecap.id, 'Alle Team-Rückblicke');
+    var gameRecaps = (news.games && news.games.data) || {};
+    var key = Object.keys(gameRecaps).filter(function(k){ return gameRecaps[k].homeName === team || gameRecaps[k].awayName === team; })
+      .sort(function(a, b){ return gameRecaps[b].week - gameRecaps[a].week; })[0];
+    if(!key) return '<div class="start-news-empty">Für ' + esc(team) + ' gibt es noch keinen Spiel-Recap.</div>';
+    var r = gameRecaps[key], ids = key.split('-');
+    var line = scoreLine(r.week, Number(ids[1]), Number(ids[2]));
+    return itemHtml('🏈 Dein Spiel · Woche ' + r.week, line || (team + ' vs ' + (r.homeName === team ? r.awayName : r.homeName)), paragraphs(r.recap), 'schedule.html#game-recap-' + key, 'Im Spielplan ansehen');
+  }
+  function transferItem(){
+    var weeks = (news.trades && news.trades.weeks) || {};
+    var week = maxKey(weeks), col = weeks[week];
+    if(!col || !col.headline) return '';
+    return itemHtml((col.focus === 'trades' ? '🔁 Trade-Kolumne' : '🔁 Transfer-Kolumne') + ' · Woche ' + week, col.headline, paragraphs(col.recap), 'power-rankings.html?view=transfers#tx-col-' + week, 'Zum Transfermarkt');
+  }
+  function matchdayItem(preview, previewWeek, season, recap, week){
+    if(preview) return itemHtml('🔮 Vorschau · Woche ' + previewWeek, preview.headline, paragraphs(preview.preview), 'schedule.html#week-preview-' + previewWeek, 'Im Spielplan lesen');
+    if(season) return itemHtml('🏆 Saison-Rückblick ' + (season.season || ''), season.headline, paragraphs(season.recap), 'schedule.html#season-recap-main', 'Zum Saison-Rückblick');
+    if(recap) return itemHtml('🗞️ Spieltag · Woche ' + week, recap.headline, paragraphs(recap.recap), 'schedule.html#week-recap-' + week, 'Im Spielplan lesen');
+    return '';
   }
   Promise.all([
     getJson('data/week-recaps.json'),
     getJson('data/transaction-analyses.json'),
     getJson('data/game-recaps.json'),
     getJson('data/scoreboard.json'),
-    getJson('data/season-recap.json')
+    getJson('data/season-recap.json'),
+    getJson('data/week-previews.json')
   ]).then(function(res){
     news.week = res[0]; news.trades = res[1]; news.games = res[2];
-    news.scores = res[3] && res[3].data; news.season = res[4];
+    news.scores = res[3] && res[3].data; news.season = res[4]; news.previews = res[5];
     renderNews();
   });
 
