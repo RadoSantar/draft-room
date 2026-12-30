@@ -372,7 +372,7 @@
     { id: 'teams', href: 'team.html', label: 'Teams', desc: 'Alle 10 Teams mit Resultaten, Kader und Transfers' },
     { id: 'compare', href: 'vergleich.html', label: 'Team-Vergleich', desc: 'Zwei Teams direkt nebeneinander' },
     { id: 'calendar', href: 'kalender.html', label: 'Kalender', desc: 'Termine eintragen oder abonnieren' },
-    { id: 'wrapped', href: 'wrapped.html', label: 'Saison-Wrapped', desc: 'Die Saison jedes Teams als Karten zum Teilen', afterSeason: true },
+    { id: 'wrapped', href: 'wrapped.html', label: 'Saison-Wrapped', desc: 'Die Saison jedes Teams als Story', afterSeason: true },
     { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps', inHeader: true },
     { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig', group: 'tools' },
     { id: 'profile', href: 'profil.html', label: 'Profil', desc: 'Mein Team, Design und Einstellungen', inHeader: true }

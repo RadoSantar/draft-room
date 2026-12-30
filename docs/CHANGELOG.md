@@ -1957,3 +1957,7 @@ Anleitungen für Android und iPhone mit Umschalter
 ## 2026-12-30 – `b67200e` Merge pull request #26 from RadoSantar/claude/project-thread-k4msea
 
 Wrapped erst nach dem letzten Spieltag zeigen
+
+## 2026-12-30 – `72f4bc0` Merge pull request #27 from RadoSantar/claude/project-thread-k4msea
+
+Wrapped als Story mit eigener Geschichte je Team
