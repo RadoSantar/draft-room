@@ -1913,3 +1913,7 @@ Startseite anpassbar, Lieblingsrivale mit direkten Duellen
 ## 2026-12-30 – `a43d40e` Merge pull request #13 from RadoSantar/claude/project-thread-mjwr1f
 
 Falsche Angaben in der Vorschau korrigieren, Serien inkl. Playoffs
+
+## 2026-12-30 – `ccba13b` Merge pull request #14 from RadoSantar/claude/project-thread-4t9qzq
+
+Schlagzeilen: immer die drei neuesten
