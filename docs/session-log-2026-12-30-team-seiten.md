@@ -17,6 +17,7 @@ Auftrag von Andi: Punkte 8, 10 und 11 der Ideenliste bauen, zuerst nur auf der T
   (kein Ziel im Dokument, damit nichts aufklappt; ohne Hash leitet die Seite auf start.html um).
 - **Knöpfe im Spielplan** (Andis Rückmeldung): «Recap lesen» und «Aufstellungen» bleiben beim Antippen stehen. Der
   Inhalt liegt in `.game-panel` unter der Knopfzeile und wird über das `toggle`-Ereignis gezeigt, höchstens eines offen.
+  Auf- und Zuklappen ist animiert (`slidePanel`), beim Wechsel wächst das neue Feld aus der Höhe des alten.
 - **Teilen als Zeitungsartikel** (`share.js`, neu; ersetzt den reinen Text aus PR 15): Der Artikel wird auf ein Canvas
   gesetzt (Zeitungskopf, Schlagzeile, zwei Spalten), als Vorschau gezeigt und als PNG mit Titel und Link geteilt. Ohne
   Datei-Teilen gibt es «Bild speichern» und «Link kopieren». Sehr lange Texte enden nach einem ganzen Satz.

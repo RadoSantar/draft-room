@@ -73,16 +73,18 @@
       '<div class="lu-row lu-total"><span class="lu-name lu-a">Total</span><span class="lu-pts">' + A.total.toFixed(1) + '</span><span class="lu-slot"></span><span class="lu-pts">' + B.total.toFixed(1) + '</span><span class="lu-name lu-b">Total</span></div>' +
       '<details class="lu-bench"><summary>Bank</summary>' + bench + '</details></div>';
   }
-  /* Füllt el beim ersten Aufruf; weitere Aufrufe tun nichts. */
-  function fill(el, week, a, b){
+  /* Füllt el beim ersten Aufruf; weitere Aufrufe tun nichts. swap(put) ist optional und bestimmt,
+     wie der geladene Inhalt eingesetzt wird (z.B. animiert). */
+  function fill(el, week, a, b, swap){
     if(el.dataset.lineup) return;
     el.dataset.lineup = '1';
     el.innerHTML = '<p class="lu-note">Aufstellungen werden geladen…</p>';
     load().then(function(data){
-      el.innerHTML = html(data, week, a, b);
+      function put(){ el.innerHTML = html(data, week, a, b); }
+      if(swap) swap(put); else put();
       if(!data) delete el.dataset.lineup;
     });
   }
 
-  global.PlaybookLineups = { fill: fill, buildPlayers: buildPlayers };
+  global.PlaybookLineups = { fill: fill, load: load, buildPlayers: buildPlayers };
 })(window);
