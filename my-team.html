@@ -15,11 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230b">
+<link rel="stylesheet" href="theme.css?v=20261230c">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230b"></script>
-<script src="season.js?v=20261230b"></script>
+<script src="shared.js?v=20261230c"></script>
+<script src="season.js?v=20261230c"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -778,7 +778,7 @@
       var tag = t.status === 'in' ? ('#' + t.seed) : (t.status === 'chasing' ? '–' : '✕');
       return '<div class="mt-playoff-row' + (t.id === teamId ? ' is-mine' : '') + '">' +
         '<span class="mt-playoff-tag ' + t.status + '">' + tag + '</span>' +
-        '<span class="mt-playoff-name">' + t.name + '</span>' +
+        '<span class="mt-playoff-name">' + shared.teamLinkHtml(t.name) + '</span>' +
         '<span class="mt-playoff-record">' + t.wins + '-' + t.losses + (t.ties ? ('-' + t.ties) : '') + '</span>' +
       '</div>';
     }).join('') + '</div>';
@@ -1210,7 +1210,7 @@
         '<h3 class="fx-sub">Alle Resultate</h3><table class="fx-table"><thead><tr><th class="num">Wo.</th><th></th><th>Gegner</th><th class="num">Resultat</th></tr></thead><tbody>' +
         games.map(function(g){
           var r = g.my > g.them ? ['S', 'fx-pos'] : (g.my < g.them ? ['N', 'fx-neg'] : ['U', '']);
-          return '<tr><td class="num">' + g.week + '</td><td class="' + r[1] + '"><strong>' + r[0] + '</strong></td><td>' + g.opp + '</td><td class="num">' + fmt(g.my) + ' – ' + fmt(g.them) + '</td></tr>';
+          return '<tr><td class="num">' + g.week + '</td><td class="' + r[1] + '"><strong>' + r[0] + '</strong></td><td>' + shared.teamLinkHtml(g.opp) + '</td><td class="num">' + fmt(g.my) + ' – ' + fmt(g.them) + '</td></tr>';
         }).join('') + '</tbody></table>';
     });
   }

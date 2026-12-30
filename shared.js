@@ -281,7 +281,8 @@
   var MORE_LINKS = [
     { id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', desc: 'Ranking, Verlauf und Strength of Schedule' },
     { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
-    { id: 'guide', href: 'index.html#basics', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
+    { id: 'guide', href: 'index.html#guide', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
+    { id: 'teams', href: 'team.html', label: 'Teams', desc: 'Alle 10 Teams mit Resultaten, Kader und Transfers' },
     { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps' },
     { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig' },
     { id: 'profile', href: 'profil.html', label: 'Profil', desc: 'Mein Team, Design und Einstellungen' }
@@ -296,6 +297,7 @@
     if(file === 'draft-board.html') return 'draft';
     if(file === 'profil.html') return 'profile';
     if(file === 'suche.html') return 'search';
+    if(file === 'team.html') return 'teams';
     if(file === 'index.html') return 'guide';
     return '';
   }
@@ -309,6 +311,12 @@
      'board' = Anzeigetafel im Header mit Ticker-Reitern, 'tabs' = feste Tab-Leiste unten.
      Zum Wechseln nur diesen Wert ändern. */
   var NAV_STYLE = 'play';
+
+  /* Teamname als Link auf die Team-Seite; Teams früherer Saisons bleiben reiner Text. */
+  function teamUrl(name){ return 'team.html?team=' + encodeURIComponent(name); }
+  function teamLinkHtml(name){
+    return TEAM_NAMES.indexOf(name) >= 0 ? '<a class="team-link" href="' + teamUrl(name) + '">' + escHtml(name) + '</a>' : escHtml(name);
+  }
 
   /* Lupe im Header, auf jeder Seite links neben dem Profil */
   function initHeaderSearch(){
@@ -449,7 +457,7 @@
     var items = TABS.concat([
       { id: 'rankings', href: 'power-rankings.html', label: 'Rankings' },
       { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame' },
-      { id: 'guide', href: 'index.html#basics', label: 'Regeln' },
+      { id: 'guide', href: 'index.html#guide', label: 'Regeln' },
       { id: 'draft', href: 'draft-board.html', label: 'Draft' },
       { id: 'profile', href: 'profil.html', label: 'Profil' }
     ]);
@@ -874,6 +882,8 @@
     WEEK_DATES: WEEK_DATES,
     SEASON_EVENTS: SEASON_EVENTS,
     shareButtonHtml: shareButtonHtml,
+    teamUrl: teamUrl,
+    teamLinkHtml: teamLinkHtml,
     weekRevealDate: weekRevealDate,
     loadMatchup: loadMatchup,
     matchupHtml: matchupHtml,

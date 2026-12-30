@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230b">
+<link rel="stylesheet" href="theme.css?v=20261230c">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230b"></script>
+<script src="shared.js?v=20261230c"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -150,7 +150,7 @@
     }
 
     group('teams', 'Teams', standings.map(function(t, i){
-      return { title: t.name, meta: 'Platz ' + (i + 1) + ' · ' + t.wins + '-' + t.losses + (t.ties ? '-' + t.ties : '') + ' · ' + t.pointsFor.toFixed(1) + ' Punkte', href: t.name === shared.getMyTeam() ? 'my-team.html' : 'schedule.html?team=' + encodeURIComponent(t.name) };
+      return { title: t.name, meta: 'Platz ' + (i + 1) + ' · ' + t.wins + '-' + t.losses + (t.ties ? '-' + t.ties : '') + ' · ' + t.pointsFor.toFixed(1) + ' Punkte', href: shared.teamUrl(t.name) };
     }));
 
     var players = {};
