@@ -282,6 +282,7 @@
     { id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', desc: 'Ranking, Verlauf und Strength of Schedule' },
     { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
     { id: 'guide', href: 'index.html#guide', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
+    { id: 'tips', href: 'tippspiel.html', label: 'Tippspiel', desc: 'Sieger tippen, Punkte sammeln, Rangliste' },
     { id: 'teams', href: 'team.html', label: 'Teams', desc: 'Alle 10 Teams mit Resultaten, Kader und Transfers' },
     { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps' },
     { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig' },
@@ -298,6 +299,7 @@
     if(file === 'profil.html') return 'profile';
     if(file === 'suche.html') return 'search';
     if(file === 'team.html') return 'teams';
+    if(file === 'tippspiel.html') return 'tips';
     if(file === 'index.html') return 'guide';
     return '';
   }

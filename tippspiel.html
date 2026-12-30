@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tippspiel – Fantasy Playbook</title>
+<meta name="description" content="Sieger der Duelle tippen und Punkte für die Rangliste sammeln.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 34'%3E%3Cellipse cx='12' cy='17' rx='8.5' ry='16' fill='%237A4A2B' stroke='%234E2E19' stroke-width='1'/%3E%3Cline x1='12' y1='7' x2='12' y2='27' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='12' x2='15' y2='12' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='17' x2='15' y2='17' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='22' x2='15' y2='22' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4638">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20261230i">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js"></script>
+<script src="shared.js?v=20261230j"></script>
+<script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.65;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--turf);
+    text-wrap:balance;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+
+  header.topbar{
+    background:var(--turf);
+    color:var(--chalk);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:3px solid var(--amber);
+  }
+  .title-group{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
+
+  main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
+  h1{font-size:clamp(38px,7vw,56px);margin-bottom:6px;}
+  p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
+  h2.section-head{font-size:20px;margin:28px 0 10px;}
+
+  /* Hinweis zum Entwurf mit Probelauf */
+  .tp-draft{padding:12px 16px;margin:4px 0 6px;background:var(--card);border:1px dashed var(--hash);border-radius:12px;font-size:14px;line-height:1.5;color:var(--ink-soft);}
+  .tp-draft b{color:var(--turf);}
+  .tp-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:10px;padding:8px 14px;font-family:'IBM Plex Mono', monospace;font-size:12.5px;font-weight:600;line-height:1.3;color:var(--turf);background:none;border:1px solid var(--hash);border-bottom-width:3px;border-radius:10px;cursor:pointer;}
+  .tp-btn.is-main{color:var(--turf-2);background:var(--amber);border-color:var(--amber);}
+  .tp-btn:disabled{opacity:.55;cursor:default;}
+  .tp-btn:focus-visible,.tp-pick:focus-visible,.tp-joker:focus-visible,.tp-step:focus-visible,.tp-tab:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+  /* Wochenwahl: Pfeile bleiben am Rand stehen, der Text dazwischen hat immer zwei Zeilen */
+  .tp-week{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin:22px 0 12px;}
+  .tp-week h2{font-size:22px;line-height:1.2;text-align:center;}
+  .tp-week p{font-size:13px;line-height:1.4;text-align:center;color:var(--ink-soft);}
+  .tp-step{width:44px;height:44px;font-size:22px;line-height:1;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:10px;cursor:pointer;}
+  .tp-step:disabled{opacity:.35;cursor:default;}
+
+  /* Ein Duell: Kopfzeile mit Joker, darunter zwei gleich breite Seiten mit "vs" genau in der Mitte */
+  .tp-duel{margin-bottom:10px;padding:10px 12px 12px;background:var(--card);border:1px solid var(--card-border);border-radius:12px;}
+  .tp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;margin-bottom:6px;}
+  .tp-label{min-width:0;font-family:'IBM Plex Mono', monospace;font-size:11px;line-height:1.35;color:var(--ink-soft);}
+  .tp-joker{flex:0 0 auto;min-height:36px;padding:4px 12px;font-family:'IBM Plex Mono', monospace;font-size:11.5px;font-weight:600;color:var(--ink-soft);background:none;border:1px dashed var(--hash);border-radius:18px;cursor:pointer;}
+  .tp-joker.is-on{color:var(--turf-2);background:var(--amber);border:1px solid var(--amber);}
+  .tp-result{flex:0 0 auto;font-family:'IBM Plex Mono', monospace;font-size:11.5px;font-weight:600;color:var(--ink-soft);}
+  .tp-result.is-hit{color:var(--turf);}
+  .tp-result.is-miss{color:var(--endzone);}
+  .tp-sides{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:0 6px;align-items:stretch;}
+  .tp-vs{align-self:center;text-align:center;font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--ink-soft);}
+  .tp-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:68px;padding:8px 6px;text-align:center;font-family:'Source Serif 4', serif;color:var(--ink);background:var(--chalk);border:2px solid var(--card-border);border-radius:10px;}
+  button.tp-pick{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  button.tp-pick:hover{border-color:var(--hash);}
+  .tp-name{max-width:100%;font-size:15.5px;font-weight:700;line-height:1.2;overflow-wrap:break-word;}
+  .tp-sub{font-family:'IBM Plex Mono', monospace;font-size:11px;line-height:1.35;color:var(--ink-soft);}
+  .tp-sub b{font-size:14px;color:var(--ink);}
+  .tp-pick.is-on{background:var(--turf);border-color:var(--turf);color:var(--chalk);}
+  .tp-pick.is-on .tp-sub,.tp-pick.is-on .tp-sub b{color:var(--chalk);}
+  .tp-status{min-height:22px;margin:4px 2px 0;font-size:13.5px;color:var(--ink-soft);}
+
+  .tp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0;}
+  .tp-tab{min-height:44px;font-family:'IBM Plex Mono', monospace;font-size:12.5px;font-weight:600;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-radius:10px;cursor:pointer;}
+  .tp-tab[aria-pressed="true"]{color:var(--chalk);background:var(--turf);border-color:var(--turf);}
+  .tp-table{table-layout:fixed;}
+  .tp-table .c-rank{width:42px;}
+  .tp-table .c-hit{width:76px;}
+  .tp-table .c-pts{width:66px;}
+  .tp-table .c-duel{width:27px;}
+  .tp-table .c-sum{width:54px;}
+  .tp-table .tp-cell{padding-left:0;padding-right:0;text-align:center;font-family:'IBM Plex Mono', monospace;font-size:13px;}
+  .tp-table td{overflow-wrap:break-word;}
+  .tp-cell span{display:inline-block;width:23px;line-height:23px;border-radius:6px;}
+  .tp-cell .is-joker{background:var(--amber);color:var(--turf-2);}
+  .tp-rules{padding-left:20px;font-size:15px;color:var(--ink-soft);}
+  .tp-rules li{margin-bottom:5px;}
+  @media (max-width:359px){ .tp-table td{font-size:13px;} .tp-table .c-duel{width:24px;} .tp-table .c-sum{width:48px;} .tp-cell span{width:21px;} }
+  @media (max-width:640px){
+    header.topbar{padding:12px 16px;}
+    main{padding:24px 16px 80px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="title-group" href="start.html">
+    <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
+    <span class="title">Fantasy Playbook</span>
+  </a>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
+</header>
+
+<main>
+  <h1>Tippspiel</h1>
+  <p class="copy">Tippe jede Woche die Sieger der fünf Duelle und sammle Punkte für die Rangliste.</p>
+  <div class="tp-draft" id="tpDraft" hidden></div>
+  <div id="tpWeek"><p class="tp-status" role="status">Wird geladen…</p></div>
+  <p class="tp-status" id="tpStatus" role="status"></p>
+
+  <div id="tpRanking" hidden>
+    <h2 class="section-head">Rangliste</h2>
+    <div class="tp-tabs">
+      <button type="button" class="tp-tab" data-view="season">Saison</button>
+      <button type="button" class="tp-tab" data-view="week"></button>
+    </div>
+    <div id="tpTable"></div>
+  </div>
+
+  <h2 class="section-head">So wird gezählt</h2>
+  <ul class="tp-rules">
+    <li>Richtiger Sieger: 1 Punkt.</li>
+    <li>Pro Woche darfst du ein Duell zum Joker machen. Es zählt doppelt, also 2 Punkte.</li>
+    <li>Tippschluss ist der Kickoff des ersten NFL-Spiels der Woche. Bis dahin kannst du alles ändern.</li>
+    <li>Die Tipps der anderen siehst du erst nach dem Tippschluss.</li>
+    <li>Endet ein Duell unentschieden, zählt jeder Tipp darauf als richtig.</li>
+    <li>Wer gleich viele Punkte hat, teilt sich den Rang.</li>
+  </ul>
+</main>
+
+<script>
+/* Tippspiel, Entwurf für die Testseite. Eigene Tipps liegen nur in localStorage, die Tipps aller anderen sind
+   erfunden (sampleTip). Vor dem Livegang braucht es einen gemeinsamen Speicher, siehe
+   docs/session-log-2026-12-30-tippspiel.md. */
+(function(){
+  var shared = window.DraftRoomShared;
+  shared.initHeaderNav();
+  shared.initSettings();
+
+  var KEY = 'draftroom-tips-entwurf';
+  var me = shared.getMyTeam();
+  var weeks = [], labels = {}, form = {}, cur = 0, view = 'season';
+  /* Probelauf: die letzte gespielte Woche nochmals tippen. Nur im Speicher, nach dem Neuladen weg. */
+  var probe = null;
+  var draftEl = document.getElementById('tpDraft'), weekEl = document.getElementById('tpWeek'), statusEl = document.getElementById('tpStatus');
+  var rankingEl = document.getElementById('tpRanking'), tableEl = document.getElementById('tpTable');
+
+  function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function getJson(name){ return fetch('data/' + name + '.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
+  function duelKey(g){ return g.homeId + '-' + g.awayId; }
+  function week(n){ return weeks.filter(function(w){ return w.week === n; })[0]; }
+  function played(w){ return w.games.every(function(g){ return g.winner !== 'UNDECIDED'; }); }
+
+  /* ---- Eigene Tipps: { TEAM: { WOCHE: { picks: { DUELL: 'HOME'|'AWAY' }, joker: DUELL } } } ---- */
+  function readAll(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+  function myTip(n){
+    if(probe && probe.week === n) return probe.tip;
+    var t = (readAll()[me] || {})[n];
+    return t && t.picks ? t : null;
+  }
+  function saveTip(n, tip){
+    if(probe && probe.week === n){ probe.tip = tip; return true; }
+    var all = readAll();
+    (all[me] = all[me] || {})[n] = tip;
+    try { localStorage.setItem(KEY, JSON.stringify(all)); return true; } catch(e){ return false; }
+  }
+
+  /* ---- Beispieltipps: zufällig, aber bei jedem Laden gleich ---- */
+  function rnd(seed){
+    var h = 2166136261;
+    for(var i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+    h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  function sampleTip(team, w){
+    var tip = { picks: {}, joker: duelKey(w.games[Math.floor(rnd(team + '|j|' + w.week) * w.games.length)]) };
+    w.games.forEach(function(g){ tip.picks[duelKey(g)] = rnd(team + '|' + w.week + '|' + duelKey(g)) < 0.5 ? 'HOME' : 'AWAY'; });
+    return tip;
+  }
+  function tipOf(team, w){
+    if(team !== me) return sampleTip(team, w);
+    return myTip(w.week) || (played(w) && !(probe && probe.week === w.week) ? sampleTip(team, w) : { picks: {}, joker: '' });
+  }
+
+  /* ---- Tippschluss ---- */
+  function deadline(n){
+    if(n === 17) return new Date(shared.SEASON_EVENTS.finalKickoff);
+    var d = shared.weekRevealDate(n);
+    if(d) d.setDate(d.getDate() + 1);
+    return d;
+  }
+  function isOpen(w){
+    if(probe && probe.week === w.week) return !probe.done;
+    var d = deadline(w.week);
+    return !played(w) && !(d && Date.now() >= d.getTime());
+  }
+  function deadlineText(d){
+    return d.toLocaleString('de-CH', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  }
+
+  /* ---- Wertung ---- */
+  function points(tip, g){
+    var pick = tip.picks[duelKey(g)];
+    if(!pick || g.winner === 'UNDECIDED') return 0;
+    return g.winner === 'TIE' || g.winner === pick ? (tip.joker === duelKey(g) ? 2 : 1) : 0;
+  }
+  function score(team, list){
+    var r = { team: team, points: 0, hits: 0, games: 0 };
+    list.forEach(function(w){
+      var tip = tipOf(team, w);
+      w.games.forEach(function(g){
+        if(g.winner === 'UNDECIDED') return;
+        var p = points(tip, g);
+        r.points += p; r.games++; if(p) r.hits++;
+      });
+    });
+    return r;
+  }
+  function ranking(list){
+    var rows = shared.TEAM_NAMES.map(function(t){ return score(t, list); })
+      .sort(function(a, b){ return b.points - a.points || a.team.localeCompare(b.team, 'de'); });
+    rows.forEach(function(r){ r.rank = 1 + rows.filter(function(o){ return o.points > r.points; }).length; });
+    return rows;
+  }
+
+  /* ---- Anzeige ---- */
+  function sideHtml(w, g, side, tip, open){
+    var home = side === 'HOME', name = home ? g.homeName : g.awayName, on = tip.picks[duelKey(g)] === side;
+    var sub = form[name] || '';
+    if(!open && g.winner !== 'UNDECIDED') sub = '<b>' + (home ? g.homeScore : g.awayScore).toFixed(1) + '</b>' + (g.winner === side ? ' Sieg' : '');
+    var inner = '<span class="tp-name">' + esc(name) + '</span><span class="tp-sub">' + sub + '</span>';
+    if(open && me) return '<button type="button" class="tp-pick' + (on ? ' is-on' : '') + '" data-side="' + side + '" aria-pressed="' + on + '">' + inner + '</button>';
+    return '<div class="tp-pick' + (on ? ' is-on' : '') + '">' + inner + '</div>';
+  }
+  function duelHtml(w, g, i, tip, open){
+    var k = duelKey(g), joker = tip.joker === k, right = '';
+    if(open && me) right = '<button type="button" class="tp-joker' + (joker ? ' is-on' : '') + '" aria-pressed="' + joker + '">★ Joker</button>';
+    else if(!open && me){
+      var p = points(tip, g), star = joker ? '★ ' : '';
+      if(!tip.picks[k]) right = '<span class="tp-result">Nicht getippt</span>';
+      else if(g.winner === 'UNDECIDED') right = '<span class="tp-result">' + star + 'Läuft</span>';
+      else right = '<span class="tp-result ' + (p ? 'is-hit' : 'is-miss') + '">' + star + (p ? 'Richtig, +' + p : 'Falsch') + '</span>';
+    }
+    return '<div class="tp-duel" data-key="' + k + '" role="group" aria-label="' + esc(g.homeName + ' gegen ' + g.awayName) + '">' +
+      '<div class="tp-top"><span class="tp-label">' + esc('Duell ' + (i + 1) + (labels[w.week + '|' + k] ? ' · ' + labels[w.week + '|' + k] : '')) + '</span>' + right + '</div>' +
+      '<div class="tp-sides">' + sideHtml(w, g, 'HOME', tip, open) + '<span class="tp-vs">vs</span>' + sideHtml(w, g, 'AWAY', tip, open) + '</div></div>';
+  }
+  function renderDraft(){
+    var last = weeks.filter(played).pop();
+    var html = '<b>Entwurf zum Ausprobieren.</b> Deine Tipps bleiben auf diesem Gerät. Die Tipps der anderen und deine eigenen aus früheren Wochen sind zufällige Beispiele.';
+    if(me && probe && !probe.done) html += ' <b>Probelauf:</b> Tippe Woche ' + probe.week + ', als wäre sie noch nicht gespielt.' +
+      '<button type="button" class="tp-btn is-main" data-act="score">Woche ' + probe.week + ' auswerten</button>';
+    else if(me && probe) html += '<button type="button" class="tp-btn" data-act="end">Probelauf beenden</button>';
+    else if(me && last) html += '<button type="button" class="tp-btn" data-act="probe">Auswertung mit Woche ' + last.week + ' ausprobieren</button>';
+    draftEl.innerHTML = html;
+    draftEl.hidden = false;
+  }
+  function renderStatus(){
+    var w = week(cur);
+    if(!me){ statusEl.innerHTML = 'Zum Tippen brauchst du ein Team. <a href="profil.html">Team im Profil wählen</a>'; return; }
+    var tip = tipOf(me, w), n = Object.keys(tip.picks).length;
+    if(isOpen(w)) statusEl.textContent = n + ' von ' + w.games.length + ' getippt, ' + (tip.joker ? 'Joker gesetzt.' : 'Joker noch frei.');
+    else { var s = score(me, [w]); statusEl.textContent = s.games ? s.hits + ' von ' + s.games + ' richtig, ' + s.points + (s.points === 1 ? ' Punkt.' : ' Punkte.') : 'Tippschluss vorbei. Die Punkte kommen nach dem Spieltag.'; }
+  }
+  function renderWeek(){
+    var w = week(cur), open = isOpen(w), tip = me ? tipOf(me, w) : { picks: {}, joker: '' }, i = weeks.indexOf(w);
+    var sub = probe && probe.week === cur ? (open ? 'Probelauf' : 'Probelauf, ausgewertet') : open ? 'Tippschluss: ' + deadlineText(deadline(cur)) : played(w) ? 'Gespielt' : 'Tippschluss vorbei';
+    weekEl.innerHTML = '<div class="tp-week">' +
+      '<button type="button" class="tp-step" data-step="-1" aria-label="Woche zurück"' + (i ? '' : ' disabled') + '>‹</button>' +
+      '<div><h2>Woche ' + cur + '</h2><p>' + sub + '</p></div>' +
+      '<button type="button" class="tp-step" data-step="1" aria-label="Woche vor"' + (i < weeks.length - 1 ? '' : ' disabled') + '>›</button></div>' +
+      w.games.map(function(g, n){ return duelHtml(w, g, n, tip, open); }).join('');
+    renderStatus();
+  }
+  function renderRanking(){
+    var w = week(cur), open = isOpen(w);
+    rankingEl.hidden = false;
+    rankingEl.querySelectorAll('.tp-tab').forEach(function(b){
+      b.setAttribute('aria-pressed', b.dataset.view === view);
+      if(b.dataset.view === 'week') b.textContent = 'Woche ' + cur;
+    });
+    if(view === 'week'){
+      if(open){ tableEl.innerHTML = '<p class="fx-note">Die Tipps der anderen erscheinen hier nach dem Tippschluss.</p>'; return; }
+      tableEl.innerHTML = '<table class="fx-table tp-table"><thead><tr><th>Team</th>' +
+        w.games.map(function(g, i){ return '<th class="c-duel tp-cell" aria-label="Duell ' + (i + 1) + '">' + (i + 1) + '</th>'; }).join('') + '<th class="num c-sum">Total</th></tr></thead><tbody>' +
+        ranking([w]).map(function(r){
+          var tip = tipOf(r.team, w);
+          return '<tr' + (r.team === me ? ' class="is-mine"' : '') + '><td>' + esc(r.team) + '</td>' + w.games.map(function(g){
+            var k = duelKey(g), done = g.winner !== 'UNDECIDED', hit = points(tip, g) > 0, joker = tip.joker === k;
+            return '<td class="tp-cell"><span class="' + (joker ? 'is-joker' : '') + '" aria-label="' + (!tip.picks[k] ? 'nicht getippt' : !done ? 'offen' : hit ? 'richtig' : 'falsch') + (joker ? ', Joker' : '') + '">' + (!tip.picks[k] ? '–' : !done ? '?' : hit ? '✓' : '✗') + '</span></td>';
+          }).join('') + '<td class="num">' + r.points + '</td></tr>';
+        }).join('') + '</tbody></table><p class="fx-note">Die Zahlen oben sind die Duelle der Woche. Der Joker ist farbig hinterlegt.</p>';
+      return;
+    }
+    var done = weeks.filter(function(x){ return played(x) && !isOpen(x); });
+    tableEl.innerHTML = '<table class="fx-table tp-table"><thead><tr><th class="c-rank">Rang</th><th>Team</th><th class="num c-hit">Richtig</th><th class="num c-pts">Punkte</th></tr></thead><tbody>' +
+      ranking(done).map(function(r){
+        return '<tr' + (r.team === me ? ' class="is-mine"' : '') + '><td class="mono">' + r.rank + '</td><td>' + esc(r.team) + '</td><td class="num">' + r.hits + '/' + r.games + '</td><td class="num">' + r.points + '</td></tr>';
+      }).join('') + '</tbody></table><p class="fx-note">Stand nach Woche ' + (done.length ? done[done.length - 1].week : 0) + '.</p>';
+  }
+  function render(){ renderDraft(); renderWeek(); renderRanking(); }
+
+  /* Beim Tippen nur die Markierung ändern, damit nichts verspringt und der Fokus bleibt. */
+  function mark(btn, on){ btn.classList.toggle('is-on', on); btn.setAttribute('aria-pressed', on); }
+  weekEl.addEventListener('click', function(e){
+    var step = e.target.closest('.tp-step');
+    if(step){
+      cur = weeks[weeks.indexOf(week(cur)) + Number(step.dataset.step)].week;
+      renderWeek(); renderRanking();
+      var again = weekEl.querySelector('[data-step="' + step.dataset.step + '"]');
+      if(again && !again.disabled) again.focus({ preventScroll: true });
+      return;
+    }
+    var btn = e.target.closest('button.tp-pick, .tp-joker');
+    if(!btn) return;
+    if(!isOpen(week(cur))){ render(); return; }
+    var duel = btn.closest('.tp-duel'), k = duel.dataset.key;
+    var old = myTip(cur) || { picks: {}, joker: '' }, tip = { picks: Object.assign({}, old.picks), joker: old.joker };
+    if(btn.classList.contains('tp-joker')) tip.joker = tip.joker === k ? '' : k;
+    else if(tip.picks[k] === btn.dataset.side) delete tip.picks[k];
+    else tip.picks[k] = btn.dataset.side;
+    if(!saveTip(cur, tip)){ statusEl.textContent = 'Der Tipp konnte auf diesem Gerät nicht gespeichert werden.'; return; }
+    duel.querySelectorAll('.tp-pick').forEach(function(b){ mark(b, tip.picks[k] === b.dataset.side); });
+    weekEl.querySelectorAll('.tp-joker').forEach(function(b){ mark(b, tip.joker === b.closest('.tp-duel').dataset.key); });
+    renderStatus();
+  });
+  draftEl.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-act]');
+    if(!btn) return;
+    if(btn.dataset.act === 'probe'){ probe = { week: weeks.filter(played).pop().week, done: false, tip: { picks: {}, joker: '' } }; cur = probe.week; view = 'season'; }
+    else if(btn.dataset.act === 'score'){ probe.done = true; cur = probe.week; view = 'week'; }
+    else { probe = null; cur = startWeek(); view = 'season'; }
+    render();
+    draftEl.querySelector('[data-act]').focus({ preventScroll: true });
+  });
+  rankingEl.addEventListener('click', function(e){
+    var tab = e.target.closest('.tp-tab');
+    if(tab){ view = tab.dataset.view; renderRanking(); }
+  });
+
+  function startWeek(){ return (weeks.filter(function(w){ return !played(w); })[0] || weeks[weeks.length - 1]).week; }
+  Promise.all(['scoreboard', 'playoff-bracket', 'standings'].map(getJson)).then(function(res){
+    weeks = ((res[0] && res[0].data) || []).filter(function(w){ return (w.games || []).length; }).sort(function(a, b){ return a.week - b.week; });
+    if(!weeks.length){ weekEl.innerHTML = '<p class="tp-status" role="status">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
+    var b = res[1] || {};
+    [b.champBracket || {}, b.consBracket || {}].forEach(function(part){
+      Object.keys(part).forEach(function(k){
+        var p = part[k];
+        if(!p || !p.teamA || !p.teamB) return;
+        labels[p.week + '|' + p.teamA.id + '-' + p.teamB.id] = labels[p.week + '|' + p.teamB.id + '-' + p.teamA.id] = p.label;
+      });
+    });
+    ((res[2] && res[2].data) || []).forEach(function(s){
+      var n = s.wins + s.losses + s.ties;
+      if(n) form[s.name] = s.wins + '-' + s.losses + (s.ties ? '-' + s.ties : '') + ' · Ø ' + (s.pointsFor / n).toFixed(1);
+    });
+    cur = startWeek();
+    render();
+  });
+})();
+</script>
+
+</body>
+</html>
