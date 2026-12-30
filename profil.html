@@ -87,6 +87,8 @@
   .set-switch::before{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink-soft);transition:transform .15s ease;}
   .set-switch:checked{background:var(--turf);border-color:var(--turf);}
   .set-switch:checked::before{background:#fff;transform:translateX(22px);}
+  .set-row > .set-switch{justify-self:end;}
+  .set-switch:disabled{opacity:.45;cursor:default;}
   .set-switch:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .set-status{font-size:11px;color:var(--ink-soft);min-height:18px;margin-top:8px;}
   @media (max-width:640px){
@@ -134,12 +136,12 @@
   <div class="set-card">
     <div class="set-row">
       <label class="set-label" for="pushRecap">Neue Recaps</label>
-      <div class="set-control"><select id="pushRecap" data-push-topic="recap" aria-describedby="descPushRecap"><option value="">Aus</option><option value="1">Ein</option></select></div>
+      <input type="checkbox" role="switch" class="set-switch" id="pushRecap" data-push-topic="recap" aria-describedby="descPushRecap">
       <p class="set-desc" id="descPushRecap">Meldung aufs Handy, sobald der Wochen-Recap da ist, mit dem Ergebnis deines Teams. Nach dem Finale auch zum Saison-Rückblick.</p>
     </div>
     <div class="set-row">
       <label class="set-label" for="pushTrade">Trades</label>
-      <div class="set-control"><select id="pushTrade" data-push-topic="trade" aria-describedby="descPushTrade"><option value="">Aus</option><option value="1">Ein</option></select></div>
+      <input type="checkbox" role="switch" class="set-switch" id="pushTrade" data-push-topic="trade" aria-describedby="descPushTrade">
       <p class="set-desc" id="descPushTrade">Meldung bei jedem neuen Trade in der Liga, meist innerhalb eines Tages.</p>
     </div>
   </div>
@@ -205,7 +207,7 @@
 
   /* Benachrichtigungen: jede Zeile ist ein Thema aus push.js */
   var push = window.DraftRoomPush;
-  var pushSelects = Array.prototype.slice.call(document.querySelectorAll('[data-push-topic]'));
+  var pushSwitches = Array.prototype.slice.call(document.querySelectorAll('[data-push-topic]'));
   var pushStatus = document.getElementById('pushStatus');
   var PUSH_HINTS = {
     ok: 'Gilt nur auf diesem Gerät.',
@@ -215,16 +217,16 @@
   };
   function showPush(text){
     var on = push.getTopics(), state = push.status();
-    pushSelects.forEach(function(s){
-      s.value = on.indexOf(s.dataset.pushTopic) >= 0 ? '1' : '';
+    pushSwitches.forEach(function(s){
+      s.checked = on.indexOf(s.dataset.pushTopic) >= 0;
       s.disabled = state !== 'ok';
     });
     pushStatus.textContent = text || PUSH_HINTS[state];
   }
-  pushSelects.forEach(function(s){
+  pushSwitches.forEach(function(s){
     s.addEventListener('change', function(){
-      var topics = pushSelects.filter(function(x){ return x.value; }).map(function(x){ return x.dataset.pushTopic; });
-      pushSelects.forEach(function(x){ x.disabled = true; });
+      var topics = pushSwitches.filter(function(x){ return x.checked; }).map(function(x){ return x.dataset.pushTopic; });
+      pushSwitches.forEach(function(x){ x.disabled = true; });
       pushStatus.textContent = 'Speichere…';
       push.setTopics(topics).then(function(){ showPush('Gespeichert. ' + PUSH_HINTS.ok); }).catch(function(e){
         showPush(push.status() === 'denied' ? '' : e.message === 'not-granted'
