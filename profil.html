@@ -15,10 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231g">
+<link rel="stylesheet" href="theme.css?v=20261231h">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="sync.js"></script>
-<script src="shared.js?v=20261231g"></script>
+<script src="sync.js?v=20261231h"></script>
+<script src="push.js?v=20261231h"></script>
+<script src="shared.js?v=20261231h"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -86,6 +87,12 @@
   .set-switch::before{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink-soft);transition:transform .15s ease;}
   .set-switch:checked{background:var(--turf);border-color:var(--turf);}
   .set-switch:checked::before{background:#fff;transform:translateX(22px);}
+  .push-help{margin-top:10px;}
+  .push-help > summary{justify-content:space-between;gap:12px;font-size:15px;font-weight:700;color:var(--turf);}
+  .push-help[open] > summary{color:var(--chalk);}
+  .push-help > div{padding:14px 2px 0;}
+  .set-row > .set-switch{justify-self:end;}
+  .set-switch:disabled{opacity:.45;cursor:default;}
   .set-switch:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .set-status{font-size:11px;color:var(--ink-soft);min-height:18px;margin-top:8px;}
   @media (max-width:640px){
@@ -94,6 +101,7 @@
     .set-row{grid-template-columns:minmax(100px,1fr) minmax(0,210px);}
   }
   @media (max-width:359px){ .set-row{grid-template-columns:minmax(0,1fr);} }
+  .set-row:has(> .set-switch){grid-template-columns:minmax(0,1fr) auto;}
 </style>
 </head>
 <body>
@@ -128,6 +136,22 @@
     </div>
   </div>
   <p class="set-status mono" id="syncStatus" role="status"></p>
+
+  <h2 class="section-head">Benachrichtigungen</h2>
+  <div class="set-card">
+    <div class="set-row">
+      <label class="set-label" for="pushRecap">Neue Recaps</label>
+      <input type="checkbox" role="switch" class="set-switch" id="pushRecap" data-push-topic="recap" aria-describedby="descPushRecap">
+      <p class="set-desc" id="descPushRecap">Meldung aufs Handy, sobald der Wochen-Recap da ist, mit dem Ergebnis deines Teams. Nach dem Finale auch zum Saison-Rückblick.</p>
+    </div>
+    <div class="set-row">
+      <label class="set-label" for="pushTrade">Trades</label>
+      <input type="checkbox" role="switch" class="set-switch" id="pushTrade" data-push-topic="trade" aria-describedby="descPushTrade">
+      <p class="set-desc" id="descPushTrade">Meldung bei jedem neuen Trade in der Liga, meist innerhalb eines Tages.</p>
+    </div>
+  </div>
+  <p class="set-status mono" id="pushStatus" role="status">Gilt nur auf diesem Gerät.</p>
+  <details class="fold-btn push-help" id="pushHelp"><summary><span>So kommen die Meldungen an</span><span class="sched-week-arrow" aria-hidden="true"></span></summary><div id="pushGuide"></div></details>
 
   <h2 class="section-head">Ansicht</h2>
   <div class="set-card">
@@ -199,6 +223,49 @@
   shared.renderHeaderProfile();
   teamSelect.addEventListener('change', shared.renderHeaderProfile);
   themeSelect.addEventListener('change', function(){ if(sync) sync.push({ theme: themeSelect.value }); });
+
+  /* Benachrichtigungen: jede Zeile ist ein Thema aus push.js */
+  var push = window.DraftRoomPush;
+  var pushSwitches = Array.prototype.slice.call(document.querySelectorAll('[data-push-topic]'));
+  var pushStatus = document.getElementById('pushStatus');
+  var PUSH_HINTS = {
+    ok: 'Gilt nur auf diesem Gerät.',
+    denied: 'Benachrichtigungen sind auf diesem Gerät gesperrt. So erlaubst du sie:',
+    'ios-install': 'Auf dem iPhone geht das nur in der App vom Home-Bildschirm. So richtest du sie ein:',
+    unsupported: 'Dieser Browser unterstützt keine Benachrichtigungen.'
+  };
+  document.getElementById('pushGuide').innerHTML = shared.osGuideHtml(
+    shared.stepsHtml(['Schalte oben ein, was dich interessiert, und tippe auf «Zulassen».',
+      'Kommt keine Frage oder ist es gesperrt: Tippe in Chrome auf das Symbol links neben der Adresse, dann auf «Berechtigungen», und erlaube die Benachrichtigungen.',
+      'Nutzt du das Playbook als App: Halte das Football-Symbol gedrückt, tippe auf «App-Info» und erlaube dort die Benachrichtigungen.']),
+    shared.stepsHtml(['Leg das Playbook als App auf den Home-Bildschirm, <a href="#app">so geht es</a>. Im Browser selbst gibt es auf dem iPhone keine Benachrichtigungen.',
+      'Öffne es über das neue Symbol, schalte hier im Profil ein, was dich interessiert, und tippe auf «Erlauben».',
+      'Ist es gesperrt: Öffne die iPhone-Einstellungen, tippe auf «Mitteilungen», dann auf «Fantasy Playbook», und erlaube die Mitteilungen.']));
+  function showPush(text){
+    var on = push.getTopics(), state = push.status();
+    pushSwitches.forEach(function(s){
+      s.checked = on.indexOf(s.dataset.pushTopic) >= 0;
+      s.disabled = state !== 'ok';
+    });
+    pushStatus.textContent = text || PUSH_HINTS[state];
+    if(state === 'denied' || state === 'ios-install') document.getElementById('pushHelp').open = true;
+  }
+  pushSwitches.forEach(function(s){
+    s.addEventListener('change', function(){
+      var topics = pushSwitches.filter(function(x){ return x.checked; }).map(function(x){ return x.dataset.pushTopic; });
+      pushSwitches.forEach(function(x){ x.disabled = true; });
+      pushStatus.textContent = 'Speichere…';
+      push.setTopics(topics).then(function(){ showPush('Gespeichert. ' + PUSH_HINTS.ok); }).catch(function(e){
+        showPush(push.status() === 'denied' ? '' : e.message === 'not-granted'
+          ? 'Ohne deine Erlaubnis geht es nicht. Schalte nochmals ein und tippe auf «Zulassen».'
+          : 'Das hat nicht geklappt. Versuch es später nochmals.');
+      });
+    });
+  });
+  showPush();
+  function refreshPush(){ push.refresh().catch(function(){}); }
+  teamSelect.addEventListener('change', refreshPush);
+  refreshPush();
 
   var startSelect = document.getElementById('startPageSelect');
   shared.START_PAGES.forEach(function(p){ startSelect.appendChild(new Option(p.label, p.href)); });

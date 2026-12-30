@@ -72,3 +72,10 @@ jobs:
           done
           echo "Push nach mehreren Versuchen fehlgeschlagen."
           exit 1
+
+      - name: Benachrichtigungen verschicken
+        # Eine Panne hier darf den Sync nicht als fehlgeschlagen markieren (sonst startet der Watchdog neu).
+        continue-on-error: true
+        env:
+          PUSH_PRIVATE_KEY: ${{ secrets.PUSH_PRIVATE_KEY }}
+        run: node scripts/send-push.mjs

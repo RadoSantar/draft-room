@@ -15,7 +15,7 @@ var FILES = [
   'start.html', 'my-team.html', 'schedule.html', 'power-rankings.html', 'team.html', 'suche.html',
   'hall-of-fame.html', 'draft-board.html', 'index.html', 'profil.html',
   'wrapped.html', 'vergleich.html', 'kalender.html', 'playoff-rechner.html',
-  'theme.css', 'shared.js', 'sync.js', 'season.js', 'share.js', 'lineups.js', 'calendar.js', 'wrapped.js', 'playoff-calc.js',
+  'theme.css', 'shared.js', 'sync.js', 'push.js', 'season.js', 'share.js', 'lineups.js', 'calendar.js', 'wrapped.js', 'playoff-calc.js',
   'vendor/hyphen.js', 'vendor/hyphen-de.js',
   'manifest.json', 'icons/icon-192.png', 'icons/apple-touch-icon.png'
 ].concat([
@@ -163,3 +163,22 @@ async function doRefresh(){
   await loadAll(FILES.filter(function(f){ return !isPage(f); }));
   if(complete) await cache.put(markerKey, new Response(String(Date.now())));
 }
+
+// Benachrichtigungen (siehe push.js). Der Inhalt kommt fertig formuliert von scripts/send-push.mjs.
+self.addEventListener('push', function(e){
+  var msg = {};
+  try { msg = e.data.json(); } catch(err){}
+  e.waitUntil(self.registration.showNotification(msg.title || 'Fantasy Playbook', {
+    body: msg.body || '',
+    icon: 'icons/icon-192.png',
+    badge: 'icons/badge-96.png',
+    tag: msg.tag,
+    lang: 'de-CH',
+    data: { url: msg.url || 'start.html' }
+  }));
+});
+self.addEventListener('notificationclick', function(e){
+  e.notification.close();
+  var url = new URL((e.notification.data && e.notification.data.url) || 'start.html', self.registration.scope);
+  e.waitUntil(self.clients.openWindow(url.href));
+});
