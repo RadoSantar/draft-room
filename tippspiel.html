@@ -15,10 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230i">
+<link rel="stylesheet" href="theme.css?v=20261230m">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="sync.js"></script>
-<script src="shared.js?v=20261230j"></script>
+<script src="sync.js?v=20261230m"></script>
+<script src="liga.js?v=20261230m"></script>
+<script src="shared.js?v=20261230m"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -157,16 +158,18 @@
 </main>
 
 <script>
-/* Tippspiel, Entwurf für die Testseite. Eigene Tipps liegen nur in localStorage, die Tipps aller anderen sind
-   erfunden (sampleTip). Vor dem Livegang braucht es einen gemeinsamen Speicher, siehe
-   docs/session-log-2026-12-30-tippspiel.md. */
+/* Tippspiel. Tipps und Tippschlüsse liegen in Supabase (supabase/tippspiel.sql), geschrieben wird mit dem Liga-Code
+   aus liga.js. Solange auf der Testseite noch keine Tippschlüsse eingetragen sind, läuft der Entwurf (draft): eigene
+   Tipps nur in localStorage, die Tipps aller anderen erfunden (sampleTip). */
 (function(){
-  var shared = window.DraftRoomShared;
+  var shared = window.DraftRoomShared, liga = window.DraftRoomLiga;
   shared.initHeaderNav();
   shared.initSettings();
 
   var KEY = 'draftroom-tips-entwurf';
-  var me = shared.getMyTeam();
+  var me = shared.getMyTeam(), SEASON = shared.SEASON_EVENTS.draftYear - 1;
+  /* Vom Server: closes = { WOCHE: Tippschluss }, tips = { TEAM: { WOCHE: { picks, joker } } } */
+  var draft = false, store = { closes: {}, tips: {} };
   var weeks = [], labels = {}, form = {}, cur = 0, view = 'season';
   /* Probelauf: die letzte gespielte Woche nochmals tippen. Nur im Speicher, nach dem Neuladen weg. */
   var probe = null;
@@ -182,15 +185,62 @@
   /* ---- Eigene Tipps: { TEAM: { WOCHE: { picks: { DUELL: 'HOME'|'AWAY' }, joker: DUELL } } } ---- */
   function readAll(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
   function myTip(n){
+    if(!draft) return (store.tips[me] || {})[n] || null;
     if(probe && probe.week === n) return probe.tip;
     var t = (readAll()[me] || {})[n];
     return t && t.picks ? t : null;
   }
+  function putTip(team, n, tip){ (store.tips[team] = store.tips[team] || {})[n] = tip; }
   function saveTip(n, tip){
+    if(!draft){ putTip(me, n, tip); send(n); return true; }
     if(probe && probe.week === n){ probe.tip = tip; return true; }
     var all = readAll();
     (all[me] = all[me] || {})[n] = tip;
     try { localStorage.setItem(KEY, JSON.stringify(all)); return true; } catch(e){ return false; }
+  }
+
+  /* ---- Gemeinsamer Speicher ---- */
+  function loadStore(){
+    return liga.read('liga_tips_list', { p_season: SEASON }).then(function(res){
+      if(!res || liga.isDemo()) return false;
+      store = { closes: res.weeks || {}, tips: {} };
+      (res.tips || []).forEach(function(t){ putTip(t[0], t[1], { picks: t[2], joker: t[3] || '' }); });
+      return Object.keys(store.closes).length > 0;
+    });
+  }
+  /* Eigene Tipps offener Wochen gibt der Server nur mit dem Liga-Code heraus. */
+  function loadMine(){
+    return liga.write('liga_tips_mine', { p_season: SEASON }).then(function(rows){
+      rows.forEach(function(t){ putTip(me, t[0], { picks: t[1], joker: t[2] || '' }); });
+      mineLoaded = true;
+    });
+  }
+  var mineLoaded = false, sending = false, waiting = {}, message = '';
+  function errorText(e){
+    var m = (e && e.message) || '';
+    if(/tippschluss/i.test(m)) return 'Der Tippschluss ist vorbei, dieser Tipp zählt nicht mehr.';
+    return liga.errorText(e);
+  }
+  /* Immer nur eine Woche aufs Mal senden, danach den neuesten Stand nachreichen. So überholt kein alter Tipp einen neuen. */
+  function send(n){
+    waiting[n] = true;
+    if(!sending) next();
+  }
+  function next(){
+    var n = Number(Object.keys(waiting)[0]);
+    if(!n){ sending = false; renderStatus(); return; }
+    delete waiting[n];
+    sending = true; message = '';
+    renderStatus();
+    var tip = myTip(n);
+    liga.write('liga_tip', { p_season: SEASON, p_week: n, p_picks: tip.picks, p_joker: tip.joker || null }).then(next, function(e){
+      waiting = {}; sending = false;
+      var text = errorText(e) || 'Nicht gespeichert.';
+      /* Zeigen, was wirklich gespeichert ist. Klappt auch das nicht, beim nächsten Tippen nochmals laden. */
+      mineLoaded = false;
+      delete (store.tips[me] || {})[n];
+      loadStore().then(function(){ return liga.isMember() ? loadMine() : null; }).catch(function(){}).then(function(){ message = text; render(); });
+    });
   }
 
   /* ---- Beispieltipps: zufällig, aber bei jedem Laden gleich ---- */
@@ -206,12 +256,14 @@
     return tip;
   }
   function tipOf(team, w){
+    if(!draft) return (store.tips[team] || {})[w.week] || { picks: {}, joker: '' };
     if(team !== me) return sampleTip(team, w);
     return myTip(w.week) || (played(w) && !(probe && probe.week === w.week) ? sampleTip(team, w) : { picks: {}, joker: '' });
   }
 
   /* ---- Tippschluss ---- */
   function deadline(n){
+    if(!draft) return store.closes[n] ? new Date(store.closes[n]) : null;
     if(n === 17) return new Date(shared.SEASON_EVENTS.finalKickoff);
     var d = shared.weekRevealDate(n);
     if(d) d.setDate(d.getDate() + 1);
@@ -220,7 +272,7 @@
   function isOpen(w){
     if(probe && probe.week === w.week) return !probe.done;
     var d = deadline(w.week);
-    return !played(w) && !(d && Date.now() >= d.getTime());
+    return !played(w) && !!d && Date.now() < d.getTime();
   }
   function deadlineText(d){
     return d.toLocaleString('de-CH', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
@@ -274,6 +326,7 @@
       '<div class="tp-sides">' + sideHtml(w, g, 'HOME', tip, open) + '<span class="tp-vs">vs</span>' + sideHtml(w, g, 'AWAY', tip, open) + '</div></div>';
   }
   function renderDraft(){
+    if(!draft) return;
     var last = weeks.filter(played).pop();
     var html = '<b>Entwurf zum Ausprobieren.</b> Deine Tipps bleiben auf diesem Gerät. Die Tipps der anderen und deine eigenen aus früheren Wochen sind zufällige Beispiele.';
     if(me && probe && !probe.done) html += ' <b>Probelauf:</b> Tippe Woche ' + probe.week + ', als wäre sie noch nicht gespielt.' +
@@ -287,12 +340,15 @@
     var w = week(cur);
     if(!me){ statusEl.innerHTML = 'Zum Tippen brauchst du ein Team. <a href="profil.html">Team im Profil wählen</a>'; return; }
     var tip = tipOf(me, w), n = Object.keys(tip.picks).length;
-    if(isOpen(w)) statusEl.textContent = n + ' von ' + w.games.length + ' getippt, ' + (tip.joker ? 'Joker gesetzt.' : 'Joker noch frei.');
+    if(!draft && !deadline(cur)) statusEl.textContent = 'Für diese Woche gibt es keine Tipps.';
+    else if(message) statusEl.textContent = message;
+    else if(!draft && isOpen(w) && !mineLoaded) statusEl.textContent = liga.isMember() ? 'Deine Tipps werden beim ersten Antippen geladen.' : 'Beim ersten Tipp brauchst du einmal deinen Liga-Code.';
+    else if(isOpen(w)) statusEl.textContent = n + ' von ' + w.games.length + ' getippt, ' + (tip.joker ? 'Joker gesetzt.' : 'Joker noch frei.') + (draft ? '' : sending ? ' Wird gespeichert…' : n ? ' Gespeichert.' : '');
     else { var s = score(me, [w]); statusEl.textContent = s.games ? s.hits + ' von ' + s.games + ' richtig, ' + s.points + (s.points === 1 ? ' Punkt.' : ' Punkte.') : 'Tippschluss vorbei. Die Punkte kommen nach dem Spieltag.'; }
   }
   function renderWeek(){
     var w = week(cur), open = isOpen(w), tip = me ? tipOf(me, w) : { picks: {}, joker: '' }, i = weeks.indexOf(w);
-    var sub = probe && probe.week === cur ? (open ? 'Probelauf' : 'Probelauf, ausgewertet') : open ? 'Tippschluss: ' + deadlineText(deadline(cur)) : played(w) ? 'Gespielt' : 'Tippschluss vorbei';
+    var sub = probe && probe.week === cur ? (open ? 'Probelauf' : 'Probelauf, ausgewertet') : open ? 'Tippschluss: ' + deadlineText(deadline(cur)) : played(w) ? 'Gespielt' : deadline(cur) ? 'Tippschluss vorbei' : 'Ohne Tippspiel';
     weekEl.innerHTML = '<div class="tp-week">' +
       '<button type="button" class="tp-step" data-step="-1" aria-label="Woche zurück"' + (i ? '' : ' disabled') + '>‹</button>' +
       '<div><h2>Woche ' + cur + '</h2><p>' + sub + '</p></div>' +
@@ -320,19 +376,21 @@
         }).join('') + '</tbody></table><p class="fx-note">Die Zahlen oben sind die Duelle der Woche. Der Joker ist farbig hinterlegt.</p>';
       return;
     }
-    var done = weeks.filter(function(x){ return played(x) && !isOpen(x); });
+    var done = weeks.filter(function(x){ return played(x) && !isOpen(x) && (draft || deadline(x.week)); });
     tableEl.innerHTML = '<table class="fx-table tp-table"><thead><tr><th class="c-rank">Rang</th><th>Team</th><th class="num c-hit">Richtig</th><th class="num c-pts">Punkte</th></tr></thead><tbody>' +
       ranking(done).map(function(r){
         return '<tr' + (r.team === me ? ' class="is-mine"' : '') + '><td class="mono">' + r.rank + '</td><td>' + esc(r.team) + '</td><td class="num">' + r.hits + '/' + r.games + '</td><td class="num">' + r.points + '</td></tr>';
-      }).join('') + '</tbody></table><p class="fx-note">Stand nach Woche ' + (done.length ? done[done.length - 1].week : 0) + '.</p>';
+      }).join('') + '</tbody></table><p class="fx-note">' + (done.length ? 'Stand nach Woche ' + done[done.length - 1].week + '.' : 'Noch keine Woche gewertet.') + '</p>';
   }
   function render(){ renderDraft(); renderWeek(); renderRanking(); }
 
+  var asking = false;
   /* Beim Tippen nur die Markierung ändern, damit nichts verspringt und der Fokus bleibt. */
   function mark(btn, on){ btn.classList.toggle('is-on', on); btn.setAttribute('aria-pressed', on); }
   weekEl.addEventListener('click', function(e){
     var step = e.target.closest('.tp-step');
     if(step){
+      message = '';
       cur = weeks[weeks.indexOf(week(cur)) + Number(step.dataset.step)].week;
       renderWeek(); renderRanking();
       var again = weekEl.querySelector('[data-step="' + step.dataset.step + '"]');
@@ -341,7 +399,21 @@
     }
     var btn = e.target.closest('button.tp-pick, .tp-joker');
     if(!btn) return;
-    if(!isOpen(week(cur))){ render(); return; }
+    if(!isOpen(week(cur))){ reload(); return; }
+    if(!draft && !mineLoaded){
+      if(asking) return;
+      asking = true;
+      var week0 = cur, key0 = btn.closest('.tp-duel').dataset.key, side0 = btn.dataset.side || '';
+      loadMine().then(function(){
+        message = ''; render();
+        /* Den Tipp, der den Code verlangt hat, gleich setzen. Ist er schon gespeichert, bleibt er. */
+        var saved = myTip(week0) || { picks: {}, joker: '' };
+        if(cur !== week0 || (side0 ? saved.picks[key0] === side0 : saved.joker === key0)) return;
+        weekEl.querySelector('[data-key="' + key0 + '"] ' + (side0 ? '[data-side="' + side0 + '"]' : '.tp-joker')).click();
+      }).catch(function(err){ message = errorText(err); renderStatus(); }).then(function(){ asking = false; });
+      return;
+    }
+    message = '';
     var duel = btn.closest('.tp-duel'), k = duel.dataset.key;
     var old = myTip(cur) || { picks: {}, joker: '' }, tip = { picks: Object.assign({}, old.picks), joker: old.joker };
     if(btn.classList.contains('tp-joker')) tip.joker = tip.joker === k ? '' : k;
@@ -366,6 +438,8 @@
     if(tab){ view = tab.dataset.view; renderRanking(); }
   });
 
+  /* Nach dem Tippschluss die Tipps der anderen holen */
+  function reload(){ return (draft ? Promise.resolve() : loadStore().then(function(){ return mineLoaded ? loadMine() : null; }).catch(function(){})).then(render); }
   function startWeek(){ return (weeks.filter(function(w){ return !played(w); })[0] || weeks[weeks.length - 1]).week; }
   Promise.all(['scoreboard', 'playoff-bracket', 'standings'].map(getJson)).then(function(res){
     weeks = ((res[0] && res[0].data) || []).filter(function(w){ return (w.games || []).length; }).sort(function(a, b){ return a.week - b.week; });
@@ -383,7 +457,16 @@
       if(n) form[s.name] = s.wins + '-' + s.losses + (s.ties ? '-' + s.ties : '') + ' · Ø ' + (s.pointsFor / n).toFixed(1);
     });
     cur = startWeek();
-    render();
+    return loadStore().then(function(ready){
+      draft = !ready && liga.SITE === 'test';
+      if(!ready && !draft){ weekEl.innerHTML = '<p class="tp-status">Das Tippspiel startet mit der neuen Saison.</p>'; return; }
+      render();
+      if(!draft && liga.isMember()) return loadMine().then(render, function(e){ message = errorText(e); renderStatus(); });
+    }).catch(function(e){
+      if(window.console) console.warn(e);
+      /* PGRST202: supabase/tippspiel.sql ist noch nicht ausgeführt */
+      weekEl.innerHTML = '<p class="tp-status" role="status">' + (e && e.code === 'PGRST202' ? 'Das Tippspiel startet mit der neuen Saison.' : 'Die Tipps konnten nicht geladen werden. Bitte später erneut versuchen.') + '</p>';
+    });
   });
 })();
 </script>
