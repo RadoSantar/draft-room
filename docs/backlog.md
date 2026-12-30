@@ -26,6 +26,8 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
 ## Offen
 - **Benachrichtigungen (29.12.2026)**: nach der Einrichtung echte Zustellung testen, dann die erste Recap-Meldung nach dem
   Sync vom 5.1.2027 prüfen (siehe session-log-2026-12-29-benachrichtigungen.md).
+- **Offline lesbar (30.12.2026)**: gebaut, auf einem echten Handy im Flugmodus prüfen
+  (siehe session-log-2026-12-30-offline.md).
 - **Aufstellungen, Team-Seiten, Regeln & Guide als Kapitel (30.12.2026)**: mit Andis Freigabe
   am 30.12. live (siehe session-log-2026-12-30-team-seiten.md).
 - **Bedienung (18.12.2026)**: Vorschläge 1–8, 11, 12 umgesetzt und seit 18.12. live
