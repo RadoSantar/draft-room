@@ -460,6 +460,33 @@
     return TEAM_NAMES.indexOf(name) >= 0 ? name : '';
   }
 
+  /* Echte Termine der NFL-Saison 2026 (offizieller Spielplan, Stand: ESPN-Schedule-API).
+     Unsere Liga-Woche N = NFL-Woche N, 1:1 – daher hier direkt übernommen statt berechnet
+     (die NFL-Wochen sind nicht immer exakt Do–Mo, z.B. Woche 1 startet 2026 an einem Mittwoch,
+     Woche 12 wegen Thanksgiving ebenfalls). */
+  var WEEK_DATES = {
+    1: '09.09.–14.09.2026', 2: '17.09.–21.09.2026', 3: '24.09.–28.09.2026',
+    4: '01.10.–05.10.2026', 5: '08.10.–12.10.2026', 6: '15.10.–19.10.2026',
+    7: '22.10.–26.10.2026', 8: '29.10.–02.11.2026', 9: '05.11.–09.11.2026',
+    10: '12.11.–16.11.2026', 11: '19.11.–23.11.2026', 12: '25.11.–30.11.2026',
+    13: '03.12.–07.12.2026', 14: '10.12.–14.12.2026', 15: '17.12.–21.12.2026',
+    16: '24.12.–28.12.2026', 17: '31.12.2026–04.01.2027'
+  };
+  /* Ab diesem Tag (Mittwoch) gilt die Woche als aktuell, und ihre Vorschau wird sichtbar. */
+  function weekRevealDate(w){
+    var range = WEEK_DATES[w];
+    if(!range) return null;
+    var startPart = range.split('–')[0];
+    var dm = startPart.split('.').filter(Boolean);
+    var yearMatch = range.match(/(\d{4})$/);
+    var year = dm[2] ? parseInt(dm[2], 10) : yearMatch ? parseInt(yearMatch[1], 10) : new Date().getFullYear();
+    var startDate = new Date(year, parseInt(dm[1], 10) - 1, parseInt(dm[0], 10));
+    var revealDate = new Date(startDate);
+    revealDate.setDate(revealDate.getDate() - 1);
+    revealDate.setHours(0, 0, 0, 0);
+    return revealDate;
+  }
+
   /* ---- Duell der Woche (Startseite + Mein Team) ----
      Sucht das nächste offene Spiel des Teams: erst im Scoreboard (Liga-Phase, später auch die von
      ESPN angelegten Playoff-Wochen), sonst im Bracket. Live-Zwischenstand aus live-snapshots.json,
@@ -790,6 +817,8 @@
     initHeaderNav: initHeaderNav,
     isTransfersView: isTransfersView,
     getMyTeam: getMyTeam,
+    WEEK_DATES: WEEK_DATES,
+    weekRevealDate: weekRevealDate,
     loadMatchup: loadMatchup,
     matchupHtml: matchupHtml,
     initAnimatableDetails: initAnimatableDetails,
