@@ -1,0 +1,196 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fantasy Playbook//Swiss League//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Fantasy Swiss League
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:2026-woche-1@fantasy-playbook
+DTSTAMP:20260909T000000Z
+DTSTART;VALUE=DATE:20260909
+DTEND;VALUE=DATE:20260915
+SUMMARY:Fantasy Woche 1
+DESCRIPTION:Tackleberry Finn – Apukalypse Now\nBuhaaner – Hopp Schwiiz
+ \nRun CMC – Queen of Chaos\nSherlock Mahomes – TM06\nSaints of Anarch
+ y – Zurich City Ravens
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-2@fantasy-playbook
+DTSTAMP:20260917T000000Z
+DTSTART;VALUE=DATE:20260917
+DTEND;VALUE=DATE:20260922
+SUMMARY:Fantasy Woche 2
+DESCRIPTION:Saints of Anarchy – Apukalypse Now\nQueen of Chaos – Sherl
+ ock Mahomes\nTM06 – Tackleberry Finn\nZurich City Ravens – Hopp Schwi
+ iz\nRun CMC – Buhaaner
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-3@fantasy-playbook
+DTSTAMP:20260924T000000Z
+DTSTART;VALUE=DATE:20260924
+DTEND;VALUE=DATE:20260929
+SUMMARY:Fantasy Woche 3
+DESCRIPTION:Buhaaner – Apukalypse Now\nTackleberry Finn – Zurich City 
+ Ravens\nQueen of Chaos – Saints of Anarchy\nHopp Schwiiz – TM06\nRun 
+ CMC – Sherlock Mahomes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-4@fantasy-playbook
+DTSTAMP:20261001T000000Z
+DTSTART;VALUE=DATE:20261001
+DTEND;VALUE=DATE:20261006
+SUMMARY:Fantasy Woche 4
+DESCRIPTION:Tackleberry Finn – Sherlock Mahomes\nQueen of Chaos – Buha
+ aner\nZurich City Ravens – TM06\nHopp Schwiiz – Saints of Anarchy\nRu
+ n CMC – Apukalypse Now
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-5@fantasy-playbook
+DTSTAMP:20261008T000000Z
+DTSTART;VALUE=DATE:20261008
+DTEND;VALUE=DATE:20261013
+SUMMARY:Fantasy Woche 5
+DESCRIPTION:Run CMC – Zurich City Ravens\nBuhaaner – Tackleberry Finn\
+ nSherlock Mahomes – Hopp Schwiiz\nTM06 – Saints of Anarchy\nApukalyps
+ e Now – Queen of Chaos
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-6@fantasy-playbook
+DTSTAMP:20261015T000000Z
+DTSTART;VALUE=DATE:20261015
+DTEND;VALUE=DATE:20261020
+SUMMARY:Fantasy Woche 6
+DESCRIPTION:Zurich City Ravens – Saints of Anarchy\nQueen of Chaos – R
+ un CMC\nTM06 – Apukalypse Now\nSherlock Mahomes – Buhaaner\nHopp Schw
+ iiz – Tackleberry Finn
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-7@fantasy-playbook
+DTSTAMP:20261022T000000Z
+DTSTART;VALUE=DATE:20261022
+DTEND;VALUE=DATE:20261027
+SUMMARY:Fantasy Woche 7
+DESCRIPTION:Saints of Anarchy – Run CMC\nApukalypse Now – Tackleberry 
+ Finn\nSherlock Mahomes – TM06\nQueen of Chaos – Hopp Schwiiz\nBuhaane
+ r – Zurich City Ravens
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-8@fantasy-playbook
+DTSTAMP:20261029T000000Z
+DTSTART;VALUE=DATE:20261029
+DTEND;VALUE=DATE:20261103
+SUMMARY:Fantasy Woche 8
+DESCRIPTION:Sherlock Mahomes – Queen of Chaos\nApukalypse Now – Hopp S
+ chwiiz\nRun CMC – Tackleberry Finn\nSaints of Anarchy – Buhaaner\nZur
+ ich City Ravens – TM06
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-9@fantasy-playbook
+DTSTAMP:20261105T000000Z
+DTSTART;VALUE=DATE:20261105
+DTEND;VALUE=DATE:20261110
+SUMMARY:Fantasy Woche 9
+DESCRIPTION:Hopp Schwiiz – Run CMC\nBuhaaner – TM06\nQueen of Chaos 
+ – Zurich City Ravens\nSaints of Anarchy – Tackleberry Finn\nApukalyps
+ e Now – Sherlock Mahomes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-10@fantasy-playbook
+DTSTAMP:20261112T000000Z
+DTSTART;VALUE=DATE:20261112
+DTEND;VALUE=DATE:20261117
+SUMMARY:Fantasy Woche 10
+DESCRIPTION:Tackleberry Finn – Queen of Chaos\nBuhaaner – Hopp Schwiiz
+ \nRun CMC – TM06\nSaints of Anarchy – Sherlock Mahomes\nZurich City R
+ avens – Apukalypse Now
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-11@fantasy-playbook
+DTSTAMP:20261119T000000Z
+DTSTART;VALUE=DATE:20261119
+DTEND;VALUE=DATE:20261124
+SUMMARY:Fantasy Woche 11
+DESCRIPTION:Tackleberry Finn – Sherlock Mahomes\nZurich City Ravens – 
+ Buhaaner\nTM06 – Queen of Chaos\nHopp Schwiiz – Apukalypse Now\nSaint
+ s of Anarchy – Run CMC
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-12@fantasy-playbook
+DTSTAMP:20261125T000000Z
+DTSTART;VALUE=DATE:20261125
+DTEND;VALUE=DATE:20261201
+SUMMARY:Fantasy Woche 12
+DESCRIPTION:Apukalypse Now – TM06\nBuhaaner – Saints of Anarchy\nSherl
+ ock Mahomes – Zurich City Ravens\nTackleberry Finn – Run CMC\nQueen o
+ f Chaos – Hopp Schwiiz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-13@fantasy-playbook
+DTSTAMP:20261203T000000Z
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261208
+SUMMARY:Fantasy Woche 13
+DESCRIPTION:Apukalypse Now – Buhaaner\nTM06 – Hopp Schwiiz\nRun CMC 
+ – Sherlock Mahomes\nTackleberry Finn – Saints of Anarchy\nQueen of Ch
+ aos – Zurich City Ravens
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-14@fantasy-playbook
+DTSTAMP:20261210T000000Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261215
+SUMMARY:Fantasy Woche 14
+DESCRIPTION:Hopp Schwiiz – Tackleberry Finn\nApukalypse Now – Saints o
+ f Anarchy\nTM06 – Queen of Chaos\nSherlock Mahomes – Buhaaner\nZurich
+  City Ravens – Run CMC
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-15@fantasy-playbook
+DTSTAMP:20261217T000000Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261222
+SUMMARY:Fantasy Woche 15
+DESCRIPTION:Hopp Schwiiz – Saints of Anarchy\nBuhaaner – Tackleberry F
+ inn\nSherlock Mahomes – Zurich City Ravens\nApukalypse Now – Queen of
+  Chaos\nTM06 – Run CMC
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-16@fantasy-playbook
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20261224
+DTEND;VALUE=DATE:20261229
+SUMMARY:Fantasy Woche 16: Halbfinals
+DESCRIPTION:Buhaaner – Apukalypse Now\nQueen of Chaos – TM06\nHopp Sch
+ wiiz – Saints of Anarchy\nZurich City Ravens – Tackleberry Finn\nSher
+ lock Mahomes – Run CMC
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-woche-17@fantasy-playbook
+DTSTAMP:20261231T000000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270105
+SUMMARY:Fantasy-Finale: Buhaaner – TM06
+DESCRIPTION:Buhaaner – TM06\nQueen of Chaos – Apukalypse Now\nSaints o
+ f Anarchy – Zurich City Ravens\nHopp Schwiiz – Run CMC\nTackleberry F
+ inn – Sherlock Mahomes
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
