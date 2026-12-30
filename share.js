@@ -1,7 +1,7 @@
 /* Fantasy Playbook – Teilen als Zeitungsartikel. Ein Tipp auf "Teilen" (shared.shareButtonHtml) setzt den Text
    aus dem umgebenden Aufklapp-Inhalt als Bild im Zeitungslook, zeigt es als Vorschau und gibt es mit Titel und
    Link ans Teilen-Menü des Handys. Kann das Gerät keine Bilder teilen, lässt es sich speichern.
-   Eingebunden in start.html, schedule.html und power-rankings.html. */
+   Tabellen und Listen lassen sich im gleichen Look als Bild teilen (register/buttonHtml). */
 (function(global){
   var W = 1080, PAD = 56, GAP = 40, MAX_H = 1900, COL = (W - 2 * PAD - GAP) / 2;
   var PAPER = '#f7f1e1', INK = '#1d1b16', SOFT = '#6b6455', AMBER = '#e9a73b';
@@ -132,14 +132,39 @@
     ctx.restore();
   }
 
-  function draw(title, kicker, text, site){
-    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
-    var turf = getComputedStyle(document.documentElement).getPropertyValue('--turf').trim() || '#1f4637';
+  function site(){ return location.host + location.pathname.replace(/\/[^/]*$/, ''); }
+  function turfColor(){ return getComputedStyle(document.documentElement).getPropertyValue('--turf').trim() || '#1f4637'; }
+  /* Schlagzeile so gross wie möglich, höchstens drei Zeilen. top = wo der Inhalt darunter beginnt */
+  function headline(ctx, title){
+    var size = 104, lines, text = title.toUpperCase();
+    do { size -= 6; ctx.font = size + 'px Anton, sans-serif'; lines = wrap(ctx, text, W - 2 * PAD); }
+    while(size > 56 && (lines.length > 3 || lines.some(function(l){ return ctx.measureText(l.join(' ')).width > W - 2 * PAD; })));
+    var step = Math.round(size * 1.2);
+    return { size: size, lines: lines, step: step, top: 262 + lines.length * step + 36 };
+  }
+  function rule(ctx, y, h, color){ ctx.fillStyle = color || INK; ctx.fillRect(PAD, y, W - 2 * PAD, h); }
+  /* Papier, Zeitungskopf, Schlagzeile und Fusszeile; setzt die Grösse der Leinwand */
+  function paper(ctx, head, kicker, bodyHeight, footText){
+    var canvas = ctx.canvas;
+    canvas.width = W; canvas.height = head.top + bodyHeight + 130;
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, canvas.height);
+    ctx.textAlign = 'center'; ctx.fillStyle = turfColor();
+    ctx.font = '700 84px "Source Serif 4", Georgia, serif'; ctx.fillText('Fantasy Playbook', W / 2, 118);
+    rule(ctx, 150, 6); rule(ctx, 161, 2);
+    ctx.font = MONO; ctx.fillStyle = INK;
+    ctx.textAlign = 'left'; ctx.fillText('SWISS LEAGUE', PAD, 196);
+    ctx.textAlign = 'right'; ctx.fillText(kicker.toUpperCase(), W - PAD, 196);
+    rule(ctx, 214, 2);
+    ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = head.size + 'px Anton, sans-serif';
+    head.lines.forEach(function(l, i){ ctx.fillText(l.join(' '), PAD, 240 + head.size + i * head.step); });
+    ctx.fillStyle = AMBER; ctx.fillRect(PAD, head.top - 34, 150, 8);
+    var foot = canvas.height - 88;
+    rule(ctx, foot, 2);
+    ctx.font = MONO; ctx.fillStyle = SOFT; ctx.fillText(footText + site(), PAD, foot + 44);
+  }
 
-    var size = 104, head, headline = title.toUpperCase();
-    do { size -= 6; ctx.font = size + 'px Anton, sans-serif'; head = wrap(ctx, headline, W - 2 * PAD); }
-    while(size > 56 && (head.length > 3 || head.some(function(l){ return ctx.measureText(l.join(' ')).width > W - 2 * PAD; })));
-    var headLine = Math.round(size * 1.2), top = 262 + head.length * headLine + 36;
+  function draw(title, kicker, text){
+    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), head = headline(ctx, title), top = head.top;
 
     /* Zu lange Texte enden nach einem ganzen Satz, der Rest steht auf der Seite */
     var paras = text.split(/\n+/).filter(Boolean), room = MAX_H - top - 130, cut = false, set, cols, cache = {}, names = {};
@@ -154,23 +179,8 @@
     }
     var bodyH = Math.max(columnHeight(cols[0]), columnHeight(cols[1]));
 
-    canvas.width = W; canvas.height = top + bodyH + 130;
-    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, canvas.height);
-    function rule(y, h, color){ ctx.fillStyle = color || INK; ctx.fillRect(PAD, y, W - 2 * PAD, h); }
-
-    ctx.textAlign = 'center'; ctx.fillStyle = turf;
-    ctx.font = '700 84px "Source Serif 4", Georgia, serif'; ctx.fillText('Fantasy Playbook', W / 2, 118);
-    rule(150, 6); rule(161, 2);
-    ctx.font = MONO; ctx.fillStyle = INK;
-    ctx.textAlign = 'left'; ctx.fillText('SWISS LEAGUE', PAD, 196);
-    ctx.textAlign = 'right'; ctx.fillText(kicker.toUpperCase(), W - PAD, 196);
-    rule(214, 2);
-
-    ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = size + 'px Anton, sans-serif';
-    head.forEach(function(l, i){ ctx.fillText(l.join(' '), PAD, 240 + size + i * headLine); });
-    ctx.fillStyle = AMBER; ctx.fillRect(PAD, top - 34, 150, 8);
-
-    ctx.fillStyle = turf;
+    paper(ctx, head, kicker, bodyH, cut ? 'WEITERLESEN: ' : 'MEHR DAVON: ');
+    ctx.fillStyle = turfColor();
     if(set.cap){ ctx.font = '104px Anton, sans-serif'; ctx.fillText(set.cap, PAD, top + 3 * LINE - 10); }
     ctx.font = BODY; ctx.fillStyle = INK;
     cols.forEach(function(lines, c){
@@ -179,19 +189,85 @@
     });
     if(cols[1].length){ ctx.fillStyle = 'rgba(29,27,22,.25)'; ctx.fillRect(W / 2 - 1, top + 4, 2, bodyH - 6); }
 
-    var foot = canvas.height - 88;
-    rule(foot, 2);
-    ctx.font = MONO; ctx.fillStyle = SOFT; ctx.fillText((cut ? 'WEITERLESEN: ' : 'MEHR DAVON: ') + site, PAD, foot + 44);
     return canvas;
   }
 
-  function render(title, kicker, text, site){
-    var fonts = document.fonts ? Promise.all(FONTS.map(function(f){ return document.fonts.load(f, 'Aäß'); })).catch(function(){}) : Promise.resolve();
-    /* Ohne Netz nicht auf Schriften und Silbentrennung warten */
-    return Promise.race([Promise.all([fonts, loadHyphenation()]), new Promise(function(r){ setTimeout(r, 4000); })]).then(function(){
-      return new Promise(function(resolve, reject){
-        draw(title, kicker, text, site).toBlob(function(b){ if(b) resolve(b); else reject(new Error('Bild konnte nicht erstellt werden')); }, 'image/png');
+  /* Text auf eine Breite bringen: erst kleiner, dann abgeschnitten */
+  function fitText(ctx, text, x, y, width, size, font, min){
+    do { ctx.font = font.replace('$', size); size -= 1; } while(ctx.measureText(text).width > width && size >= (min || 20));
+    while(ctx.measureText(text).width > width && text.length > 2) text = text.slice(0, -2).trim() + '…';
+    ctx.fillText(text, x, y);
+  }
+  var SERIF = '700 $px "Source Serif 4", Georgia, serif', SERIF_PLAIN = '400 $px "Source Serif 4", Georgia, serif', MONOS = '600 $px "IBM Plex Mono", monospace';
+
+  /* Tabelle im Zeitungslook. spec = { title, kicker, note, groups: [{ label, rows }], cols: [{ label, width, align, serif }] },
+     eine Zeile ist { cells: [...], mine }. Spalten ohne width teilen sich den Rest. */
+  function drawTable(spec){
+    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), head = headline(ctx, spec.title);
+    var ROW = 66, HEAD = 46, LABEL = 58, inner = W - 2 * PAD, fixed = 0, open = 0;
+    spec.cols.forEach(function(c){ if(c.width) fixed += c.width; else open++; });
+    var cols = [], x = PAD;
+    spec.cols.forEach(function(c){ var w = c.width || (inner - fixed) / open; cols.push({ x: x, w: w, c: c }); x += w; });
+    ctx.font = BODY;
+    var note = spec.note ? wrap(ctx, spec.note, inner) : [];
+    var height = spec.groups.reduce(function(h, g){ return h + (g.label ? LABEL : 0) + HEAD + g.rows.length * ROW + 14; }, 0) + (note.length ? note.length * LINE + 12 : 0);
+    paper(ctx, head, spec.kicker || '', height, 'MEHR DAVON: ');
+    var y = head.top, turf = turfColor();
+    function cell(col, text, base, style, size, mono){
+      var pad = 10, at = col.c.align === 'right' ? col.x + col.w - pad : (col.c.align === 'center' ? col.x + col.w / 2 : col.x + pad);
+      ctx.textAlign = col.c.align || 'left'; ctx.fillStyle = style;
+      fitText(ctx, String(text), at, base, col.w - pad * 1.5, size, mono, 18);
+    }
+    spec.groups.forEach(function(g){
+      if(g.label){ ctx.textAlign = 'left'; ctx.fillStyle = turf; ctx.font = '38px Anton, sans-serif'; ctx.fillText(g.label.toUpperCase(), PAD + 10, y + 40); y += LABEL; }
+      cols.forEach(function(col){ cell(col, (col.c.label || '').toUpperCase(), y + 30, SOFT, 21, MONOS); });
+      y += HEAD; rule(ctx, y - 4, 3);
+      g.rows.forEach(function(r){
+        if(r.mine){ ctx.fillStyle = 'rgba(233,167,59,.28)'; ctx.fillRect(PAD, y, inner, ROW); }
+        cols.forEach(function(col, i){ cell(col, r.cells[i], y + 43, col.c.serif ? INK : (r.win === i ? turf : (r.win == null || r.win === -1 || col.c.label === '' ? INK : SOFT)), col.c.serif ? 31 : 27, col.c.serif ? SERIF : MONOS); });
+        y += ROW; rule(ctx, y - 1, 1, 'rgba(29,27,22,.25)');
       });
+      y += 14;
+    });
+    ctx.textAlign = 'left'; ctx.fillStyle = SOFT; ctx.font = BODY;
+    note.forEach(function(l, i){ ctx.fillText(l.join(' '), PAD, y + 30 + i * LINE); });
+    return canvas;
+  }
+
+  /* Liste aus Symbol, Rubrik, Name und Text, zwei Spalten. spec.items = [{ icon, title, name, text }] */
+  function drawList(spec){
+    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), head = headline(ctx, spec.title);
+    var IN = 74, w = COL - IN, small = '400 24px "Source Serif 4", Georgia, serif';
+    var items = spec.items.map(function(it){
+      ctx.font = '700 33px "Source Serif 4", Georgia, serif'; var name = wrap(ctx, it.name, w);
+      ctx.font = small; var text = wrap(ctx, it.text, w);
+      return { it: it, name: name, text: text, h: 30 + name.length * 38 + text.length * 31 + 34 };
+    });
+    var rows = [], total = 0;
+    for(var i = 0; i < items.length; i += 2){ var h = Math.max(items[i].h, items[i + 1] ? items[i + 1].h : 0); rows.push(h); total += h; }
+    paper(ctx, head, spec.kicker || '', total, 'MEHR DAVON: ');
+    var y = head.top, turf = turfColor();
+    items.forEach(function(o, n){
+      var x = PAD + (n % 2) * (COL + GAP), at = y;
+      ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = '46px sans-serif'; ctx.fillText(o.it.icon, x, at + 52);
+      ctx.fillStyle = SOFT; fitText(ctx, o.it.title.toUpperCase(), x + IN, at + 22, w, 20, MONOS, 14);
+      ctx.fillStyle = turf; ctx.font = '700 33px "Source Serif 4", Georgia, serif';
+      o.name.forEach(function(l, k){ ctx.fillText(l.join(' '), x + IN, at + 58 + k * 38); });
+      ctx.fillStyle = INK; ctx.font = small;
+      o.text.forEach(function(l, k){ ctx.fillText(l.join(' '), x + IN, at + 54 + o.name.length * 38 + k * 31); });
+      if(n % 2 || n === items.length - 1){ y += rows[Math.floor(n / 2)]; if(n < items.length - 1) rule(ctx, y - 14, 1, 'rgba(29,27,22,.25)'); }
+    });
+    return canvas;
+  }
+
+  /* Schriften (und für Fliesstext die Silbentrennung) laden, ohne Netz aber nicht ewig warten */
+  function ready(withText){
+    var fonts = document.fonts ? Promise.all(FONTS.map(function(f){ return document.fonts.load(f, 'Aäß'); })).catch(function(){}) : Promise.resolve();
+    return Promise.race([Promise.all([fonts, withText ? loadHyphenation() : null]), new Promise(function(r){ setTimeout(r, 4000); })]);
+  }
+  function toBlob(canvas){
+    return new Promise(function(resolve, reject){
+      canvas.toBlob(function(b){ if(b) resolve(b); else reject(new Error('Bild konnte nicht erstellt werden')); }, 'image/png');
     });
   }
 
@@ -200,12 +276,12 @@
     var canShare = !!(navigator.canShare && navigator.share && navigator.canShare({ files: [file] }));
     var dlg = document.createElement('dialog');
     dlg.className = 'share-dialog';
-    dlg.setAttribute('aria-label', 'Artikel teilen');
+    dlg.setAttribute('aria-label', 'Bild teilen');
     dlg.innerHTML = '<div class="share-preview"><img alt=""></div><div class="share-actions">' +
       (canShare ? '<button type="button" class="share-btn" data-do="share">Teilen</button>' : '<button type="button" class="share-btn" data-do="link">Link kopieren</button>') +
       '<a class="share-second" download="fantasy-playbook.png">Bild speichern</a><button type="button" class="share-second" data-do="close">Schliessen</button></div>';
     dlg.querySelector('img').src = src;
-    dlg.querySelector('img').alt = 'Zeitungsartikel: ' + title;
+    dlg.querySelector('img').alt = 'Vorschau: ' + title;
     dlg.querySelector('a').href = src;
     dlg.addEventListener('click', function(e){
       var act = e.target === dlg ? 'close' : e.target.dataset.do;
@@ -224,17 +300,32 @@
     dlg.showModal();
   }
 
+  /* Knopf für ein Bild aus Daten: source ist der Name, unter dem die Seite ihren Inhalt anmeldet. */
+  var sources = {};
+  function buttonHtml(source, title, url, label){
+    return window.DraftRoomShared.shareButtonHtml(title, url).replace('<button ', '<button data-share-source="' + source + '" ').replace('<span>Teilen</span>', '<span>' + (label || 'Als Bild teilen') + '</span>');
+  }
+
   document.addEventListener('click', function(e){
     var btn = e.target.closest && e.target.closest('.share-btn[data-share-url]');
     if(!btn || btn.disabled) return;
     e.preventDefault();
     var title = btn.dataset.shareTitle, url = new URL(btn.dataset.shareUrl, location.href).href;
     var kicker = (btn.dataset.shareKicker || '').replace(/[^\wÀ-ÿ·&\- ]/g, '').trim();
-    var label = btn.querySelector('span');
+    var label = btn.querySelector('span'), idle = label.textContent;
     btn.disabled = true;
     label.textContent = 'Moment…';
-    render(title, kicker, articleText(btn), location.host + location.pathname.replace(/\/[^/]*$/, '')).then(function(blob){ label.textContent = 'Teilen'; openPreview(blob, title, url); })
-      .catch(function(){ label.textContent = 'Teilen geht hier nicht'; setTimeout(function(){ label.textContent = 'Teilen'; }, 2500); })
+    /* Tabellen und Listen liefern ihren Inhalt über register(), alles andere ist Fliesstext */
+    var source = sources[btn.dataset.shareSource];
+    ready(!source).then(function(){
+      if(!source) return draw(title, kicker, articleText(btn));
+      var spec = source(btn);
+      title = spec.title;
+      return spec.canvas || (spec.items ? drawList(spec) : drawTable(spec));
+    }).then(toBlob).then(function(blob){ label.textContent = idle; openPreview(blob, title, url); })
+      .catch(function(){ label.textContent = 'Teilen geht hier nicht'; setTimeout(function(){ label.textContent = idle; }, 2500); })
       .then(function(){ btn.disabled = false; });
   });
+
+  global.PlaybookShare = { register: function(name, fn){ sources[name] = fn; }, buttonHtml: buttonHtml, ready: ready, fitText: fitText, wrap: wrap };
 })(window);

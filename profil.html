@@ -15,11 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230m">
+<link rel="stylesheet" href="theme.css?v=20261231m">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="sync.js?v=20261230m"></script>
-<script src="liga.js?v=20261230m"></script>
-<script src="shared.js?v=20261230m"></script>
+<script src="sync.js?v=20261231m"></script>
+<script src="liga.js?v=20261231m"></script>
+<script src="shared.js?v=20261231m"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -167,7 +167,22 @@
       <div id="blockSwitches"></div>
     </div>
   </div>
+
+  <h2 class="section-head" id="app">Als App auf dem Handy</h2>
+  <div class="set-card" id="appCard" style="padding:14px 16px"></div>
 </main>
+
+<script>
+/* Anleitung, um die Seite als App auf den Startbildschirm zu legen */
+(function(){
+  var shared = window.DraftRoomShared, kind = shared.deviceKind(), el = document.getElementById('appCard');
+  if(shared.isInstalled()){ el.innerHTML = '<p>Du nutzt das Fantasy Playbook bereits als App.</p>'; return; }
+  var html = '<p style="margin-bottom:8px">Mit einem eigenen Symbol auf dem Startbildschirm öffnet sich das Playbook wie eine App.</p>';
+  if(kind === 'other') html += '<h3 class="fx-sub">iPhone</h3>' + shared.installStepsHtml('ios') + '<h3 class="fx-sub">Android</h3>' + shared.installStepsHtml('android');
+  else html += shared.installStepsHtml(kind);
+  el.innerHTML = html + '<button type="button" class="app-install" data-install' + (shared.canInstall() ? '' : ' hidden') + '>Jetzt installieren</button>';
+})();
+</script>
 
 <script>
 (function(){
