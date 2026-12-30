@@ -15,13 +15,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230m">
+<link rel="stylesheet" href="theme.css?v=20261231c">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230m"></script>
-<script src="share.js?v=20261230m"></script>
-<script src="season.js?v=20261230m"></script>
-<script src="lineups.js?v=20261230m"></script>
+<script src="shared.js?v=20261231c"></script>
+<script src="share.js?v=20261231c"></script>
+<script src="season.js?v=20261231c"></script>
+<script src="lineups.js?v=20261231c"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -254,6 +254,14 @@
   .week-preview-arrow{flex:0 0 auto;font-size:14px;color:var(--amber);line-height:1.4;transition:transform .15s ease;}
   .week-preview[open] .week-preview-arrow{transform:rotate(90deg);}
   .week-preview-body{font-size:13.5px;line-height:1.55;color:var(--chalk);opacity:.92;margin:0;padding:0 16px 16px;}
+  .wt-body{padding:0 16px 16px;}
+  .wt-row{display:grid;grid-template-columns:44px minmax(0,1fr) 52px;gap:0 8px;align-items:center;min-height:42px;padding:5px 0;border-top:1px solid var(--card-border);font-size:14.5px;line-height:1.25;}
+  .wt-row:first-child{border-top:none;}
+  .wt-row .lu-pts{text-align:right;}
+  .wt-row.is-mine strong{color:var(--turf);}
+  .wt-row.is-mine{background:rgba(233,167,59,.16);margin:0 -10px;padding-left:10px;padding-right:10px;}
+  .wt-total{font-weight:700;color:var(--turf);border-top:2px solid var(--turf);}
+  .pf-list{margin:0 0 12px 18px;font-size:14px;line-height:1.6;}
   p.game-panel{
     font-family:'Source Serif 4', serif;
     font-style:italic;
@@ -415,12 +423,17 @@
     </details>
   </div>
   <p class="note-text" id="standingsNote"></p>
+  <div id="standingsShare" hidden></div>
   <details class="fold-btn js-animatable" id="was-waere-wenn" style="margin-top:14px" hidden>
     <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Was wäre wenn?</span><span class="sched-week-date">Jede Woche gegen alle</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
     <div class="details-content">
       <p class="fx-note">So sähe die Liga-Phase aus, wenn jedes Team jede Woche gegen alle neun anderen gespielt hätte. «Glück» zeigt, wie viele Siege ein Team mehr oder weniger geholt hat, als seine Punkte wert waren.</p>
       <div id="allPlayTable"></div>
     </div>
+  </details>
+  <details class="fold-btn js-animatable" id="perfekte-aufstellung" hidden>
+    <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Perfekte Aufstellung</span><span class="sched-week-date">Alle immer mit ihren Besten</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+    <div class="details-content" id="perfectTable"></div>
   </details>
 
   <h2 class="section-head">Spielplan</h2>
@@ -603,6 +616,34 @@
         '<p class="week-recap-body details-content">' + wr.recap + shareBtn(wr.headline, 'week-recap-' + wk.w, 'Spieltag · Woche ' + wk.w) + '</p></details>';
     }
 
+    var SCOREBOARD = [];
+    /* Team der Woche: die elf Besten aus allen Kadern dieser Woche. Der Inhalt kommt, sobald die Woche aufgeklappt ist. */
+    function weekTeamHtml(wk){
+      if(!SCOREBOARD.some(function(w){ return w.week === wk.w && (w.games || []).every(function(g){ return g.winner && g.winner !== 'UNDECIDED'; }); })) return '';
+      return '<details class="week-recap js-animatable" id="week-team-' + wk.w + '" data-week-team="' + wk.w + '"><summary>' +
+          '<span class="week-recap-tag">🏅 Team der Woche</span>' +
+          '<span class="week-recap-head"><span class="week-recap-headline">Die elf Besten der Liga</span><span class="week-recap-arrow">▸</span></span>' +
+        '</summary><div class="wt-body details-content"></div></details>';
+    }
+    function weekTeamRows(data, week){
+      var names = {};
+      SCOREBOARD.forEach(function(w){ (w.games || []).forEach(function(g){ names[g.homeId] = g.homeName; names[g.awayId] = g.awayName; }); });
+      var best = window.PlaybookLineups.best(data, week);
+      return { total: best.total, rows: best.rows.filter(function(r){ return r.p; }).map(function(r){ return { slot: r.slot, p: r.p, team: names[r.p.teamId] || '' }; }) };
+    }
+    function fillWeekTeam(el){
+      var body = el.querySelector('.wt-body');
+      if(body.innerHTML) return;
+      window.PlaybookLineups.load().then(function(data){
+        if(!data){ body.innerHTML = '<p>Das Team der Woche konnte nicht geladen werden.</p>'; return; }
+        var t = weekTeamRows(data, el.dataset.weekTeam), myTeam = window.DraftRoomShared.getMyTeam();
+        body.innerHTML = '<div class="lu wt">' + t.rows.map(function(r){
+            return '<div class="wt-row' + (r.team === myTeam ? ' is-mine' : '') + '"><span class="lu-slot">' + r.slot + '</span><span class="lu-name"><strong>' + r.p.name + '</strong><small>' + r.team + (r.p.started ? '' : ' · auf der Bank') + '</small></span><span class="lu-pts">' + r.p.points.toFixed(1) + '</span></div>';
+          }).join('') + '<div class="wt-row wt-total"><span></span><span>Total</span><span class="lu-pts">' + t.total.toFixed(1) + '</span></div></div>' +
+          window.PlaybookShare.buttonHtml('week-team', 'Team der Woche ' + el.dataset.weekTeam, 'schedule.html#week-team-' + el.dataset.weekTeam);
+      });
+    }
+
     var WEEK_PREVIEWS_BY_WEEK = {};
     function weekPreviewHtml(wk){
       var wp = WEEK_PREVIEWS_BY_WEEK[wk.w];
@@ -640,6 +681,7 @@
     function weekBodyHtml(wk){
       return weekRecapHtml(wk) +
         weekPreviewHtml(wk) +
+        weekTeamHtml(wk) +
         '<div class="sched-games">' + wk.g.map(function(g){ return gameHtml(g, wk.w); }).join('') + '</div>';
     }
 
@@ -698,6 +740,7 @@
     function loadScores(){
       fetch('data/scoreboard.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         (wrap.data || []).forEach(function(wk){ SCORES_BY_WEEK[wk.week] = wk.games; });
+        SCOREBOARD = wrap.data || [];
         addPlayoffWeeks(wrap.data || []);
         renderAllPlay(wrap.data || []);
         render();
@@ -715,7 +758,36 @@
             '<td class="num ' + (r.luck > 0 ? 'fx-pos' : (r.luck < 0 ? 'fx-neg' : '')) + '">' + S.signed(r.luck) + '</td></tr>';
         }).join('') + '</tbody></table>';
       document.getElementById('was-waere-wenn').hidden = false;
+      document.getElementById('perfekte-aufstellung').hidden = false;
+      renderPerfect();
       window.DraftRoomShared.initAnimatableDetails();
+    }
+
+    /* Perfekte Aufstellung: jede Woche der beste mögliche Kader-Einsatz, gerechnet mit dem Kader der jeweiligen Woche. */
+    function renderPerfect(){
+      var L = window.PlaybookLineups, shared = window.DraftRoomShared, S = window.PlaybookSeason, el = document.getElementById('perfectTable');
+      if(el.innerHTML) return;
+      L.load().then(function(data){
+        if(!data){ el.innerHTML = '<p class="fx-note">Die Kader konnten nicht geladen werden.</p>'; return; }
+        var p = L.perfectSeason(data, SCOREBOARD, S.REGULAR_WEEKS, teams), my = shared.getMyTeam();
+        function rec(w, l, t){ return w + '-' + l + (t ? '-' + t : ''); }
+        var flips = p.games.filter(function(g){ return g.flipped && (g.home === my || g.away === my); }).map(function(g){
+          var mine = g.home === my ? g.hp : g.ap, them = g.home === my ? g.ap : g.hp;
+          return '<li>Woche ' + g.week + ' gegen ' + (g.home === my ? g.away : g.home) + ': ' + mine.toFixed(1) + ' – ' + them.toFixed(1) + (mine > them ? ', <strong class="fx-pos">Sieg statt Niederlage</strong>' : ', <strong class="fx-neg">Niederlage statt Sieg</strong>') + '</li>';
+        });
+        el.innerHTML = '<p class="fx-note">So sähe die Liga-Phase aus, wenn alle Teams jede Woche ihre elf Besten aufgestellt hätten. Es zählt immer der Kader der jeweiligen Woche. «Verschenkt» sind die Punkte, die auf der Bank blieben.</p>' +
+          '<table class="fx-table"><thead><tr><th>Team</th><th class="num">Perfekt</th><th class="num">Echt</th><th class="num">Verschenkt</th></tr></thead><tbody>' + p.rows.map(function(r){
+            return '<tr' + (r.team === my ? ' class="is-mine"' : '') + '><td>' + shared.teamLinkHtml(r.team) + '</td><td class="num">' + rec(r.wins, r.losses, r.ties) + '</td><td class="num">' + rec(r.realWins, r.realLosses, r.realTies) + '</td><td class="num">' + (r.points - r.realPoints).toFixed(1) + '</td></tr>';
+          }).join('') + '</tbody></table>' +
+          (p.games.length === S.REGULAR_WEEKS * 5 ? '<p class="fx-note">In die Playoffs wären gekommen: ' + S.joinNames(p.playoffs) + '.</p>' : '') +
+          (flips.length ? '<h3 class="fx-sub">Andere Resultate für dein Team</h3><ul class="pf-list">' + flips.join('') + '</ul>' : (my ? '<p class="fx-note">Für dein Team hätte sich kein Resultat geändert.</p>' : '')) +
+          window.PlaybookShare.buttonHtml('perfect', 'Perfekte Aufstellung', 'schedule.html#perfekte-aufstellung');
+        window.PlaybookShare.register('perfect', function(){
+          return { title: 'Wenn alle perfekt aufgestellt hätten', kicker: 'Was wäre wenn', note: 'Gerechnet mit dem Kader der jeweiligen Woche. Verschenkt sind die Punkte, die auf der Bank blieben.',
+            cols: [{ label: '#', width: 64, align: 'center' }, { label: 'Team', serif: true }, { label: 'Perfekt', width: 150, align: 'right' }, { label: 'Echt', width: 130, align: 'right' }, { label: 'Verschenkt', width: 190, align: 'right' }],
+            groups: [{ rows: p.rows.map(function(r, i){ return { mine: r.team === my, cells: [i + 1, r.team, rec(r.wins, r.losses, r.ties), rec(r.realWins, r.realLosses, r.realTies), (r.points - r.realPoints).toFixed(1)] }; }) }] };
+        });
+      });
     }
 
     function loadRecaps(){
@@ -825,6 +897,7 @@
         nfcEl.innerHTML = standingsRowsHtml(rows.filter(function(r){ return teams[r.name] === 'NFC'; }));
         afcEl.innerHTML = standingsRowsHtml(rows.filter(function(r){ return teams[r.name] === 'AFC'; }));
         tabsEl.style.display = '';
+        registerStandingsShare(rows);
         setStandingsView(preferPlayoffsView ? 'playoffs' : 'conf');
         statusEl.textContent = '';
         var d = new Date(wrap.lastUpdated);
@@ -835,7 +908,32 @@
       });
     }
 
+    /* Tabelle als Bild: teilt die Ansicht, die gerade offen ist (Conference oder Liga) */
+    window.PlaybookShare.register('week-team', function(btn){
+      var card = btn.closest('[data-week-team]'), week = card.dataset.weekTeam, my = window.DraftRoomShared.getMyTeam();
+      var rows = Array.prototype.map.call(card.querySelectorAll('.wt-row:not(.wt-total)'), function(el){
+        var team = el.querySelector('small').textContent;
+        return { mine: team.split(' · ')[0] === my, cells: [el.querySelector('.lu-slot').textContent, el.querySelector('strong').textContent, team, el.querySelector('.lu-pts').textContent] };
+      });
+      return { title: 'Das Team der Woche ' + week, kicker: 'Woche ' + week, note: 'Zusammen ' + card.querySelector('.wt-total .lu-pts').textContent + ' Punkte. Zur Auswahl standen alle Spieler, die in dieser Woche in einem Kader der Liga waren.',
+        cols: [{ label: 'Pos', width: 100 }, { label: 'Spieler', serif: true }, { label: 'Team', width: 400 }, { label: 'Punkte', width: 130, align: 'right' }], groups: [{ rows: rows }] };
+    });
+    function registerStandingsShare(rows){
+      var my = window.DraftRoomShared.getMyTeam(), box = document.getElementById('standingsShare');
+      box.innerHTML = window.PlaybookShare.buttonHtml('standings', 'Tabelle', 'schedule.html#standings', 'Tabelle als Bild teilen');
+      function lines(list){
+        return list.map(function(r, i){ return { mine: r.name === my, cells: [i + 1, r.name, r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : ''), r.pointsFor.toFixed(1), (r.pointsAgainst || 0).toFixed(1)] }; });
+      }
+      window.PlaybookShare.register('standings', function(){
+        var league = document.querySelector('.standings-tab.is-active').dataset.view === 'league', played = rows.length ? rows[0].wins + rows[0].losses + (rows[0].ties || 0) : 0;
+        return { title: league ? 'Die Tabelle der Liga' : 'Die Tabelle nach Conference', kicker: 'Nach Woche ' + played,
+          cols: [{ label: '#', width: 64, align: 'center' }, { label: 'Team', serif: true }, { label: 'Bilanz', width: 150, align: 'right' }, { label: 'Punkte', width: 170, align: 'right' }, { label: 'Dagegen', width: 170, align: 'right' }],
+          groups: league ? [{ rows: lines(rows) }] : ['NFC', 'AFC'].map(function(c){ return { label: c, rows: lines(rows.filter(function(r){ return teams[r.name] === c; })) }; }) };
+      });
+    }
+
     function setStandingsView(view){
+      document.getElementById('standingsShare').hidden = view === 'playoffs';
       document.querySelectorAll('.standings-tab').forEach(function(b){ b.classList.toggle('is-active', b.dataset.view === view); });
       document.getElementById('standingsTable').style.display = view === 'league' ? '' : 'none';
       document.getElementById('standingsConfWrap').style.display = view === 'conf' ? '' : 'none';
@@ -984,6 +1082,8 @@
        Aufstellungen laden erst beim Öffnen. toggle steigt nicht auf, darum in der Capture-Phase. */
     weeksEl.addEventListener('toggle', function(e){
       var d = e.target;
+      if(d.classList.contains('sched-week') && d.open) d.querySelectorAll('[data-week-team]').forEach(fillWeekTeam);
+      if(d.dataset.weekTeam && d.open) fillWeekTeam(d);
       if(!d.classList.contains('game-recap')) return;
       var panel = document.getElementById('panel-' + d.id);
       if(!d.open){

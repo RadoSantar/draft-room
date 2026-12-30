@@ -24,6 +24,9 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
   Dienstag 05:00 UTC ein erfolgreicher Sync lief, und startet keinen zweiten, wenn gerade einer läuft.
 
 ## Offen
+- **Wrapped, Vergleich, perfekte Aufstellung, Team der Woche, Kalender, App-Hinweis (30.12.2026)**:
+  mit Andis Freigabe am 30.12. live (siehe session-log-2026-12-30-wrapped-vergleich-kalender.md).
+  Für 2027 das Jahr in `wrapped.html` (YEAR) und den Titelzähler in `vergleich.html` nachführen.
 - **Offline lesbar (30.12.2026)**: live, Offline-Lesen auf Andis Handy bestätigt
   (siehe session-log-2026-12-30-offline.md).
 - **Aufstellungen, Team-Seiten, Regeln & Guide als Kapitel (30.12.2026)**: mit Andis Freigabe

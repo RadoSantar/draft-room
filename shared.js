@@ -366,6 +366,9 @@
     { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
     { id: 'guide', href: 'index.html#guide', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
     { id: 'teams', href: 'team.html', label: 'Teams', desc: 'Alle 10 Teams mit Resultaten, Kader und Transfers' },
+    { id: 'wrapped', href: 'wrapped.html', label: 'Saison-Wrapped', desc: 'Die Saison jedes Teams als Karten zum Teilen' },
+    { id: 'compare', href: 'vergleich.html', label: 'Team-Vergleich', desc: 'Zwei Teams direkt nebeneinander' },
+    { id: 'calendar', href: 'kalender.html', label: 'Kalender', desc: 'Termine eintragen oder abonnieren' },
     { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps' },
     { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig' },
     { id: 'profile', href: 'profil.html', label: 'Profil', desc: 'Mein Team, Design und Einstellungen' }
@@ -381,6 +384,9 @@
     if(file === 'profil.html') return 'profile';
     if(file === 'suche.html') return 'search';
     if(file === 'team.html') return 'teams';
+    if(file === 'kalender.html') return 'calendar';
+    if(file === 'wrapped.html') return 'wrapped';
+    if(file === 'vergleich.html') return 'compare';
     if(file === 'index.html') return 'guide';
     return '';
   }
@@ -394,6 +400,34 @@
      'board' = Anzeigetafel im Header mit Ticker-Reitern, 'tabs' = feste Tab-Leiste unten.
      Zum Wechseln nur diesen Wert ändern. */
   var NAV_STYLE = 'play';
+
+  /* ---- Seite als App: Anleitung passend zum Gerät (Profil und Hinweis auf der Startseite) ----
+     Chrome auf Android bietet das Installieren über beforeinstallprompt direkt an, das iPhone nur von Hand. */
+  var installEvent = null;
+  global.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    installEvent = e;
+    document.querySelectorAll('[data-install]').forEach(function(b){ b.hidden = false; });
+  });
+  function isInstalled(){ return global.navigator.standalone === true || (global.matchMedia && global.matchMedia('(display-mode: standalone)').matches); }
+  function deviceKind(){
+    var ua = global.navigator.userAgent;
+    if(/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && global.navigator.maxTouchPoints > 1)) return 'ios';
+    return /Android/.test(ua) ? 'android' : 'other';
+  }
+  function installStepsHtml(kind){
+    var steps = kind === 'ios'
+      ? ['Öffne diese Seite in Safari und tippe auf «Teilen». Siehst du den Knopf nicht, steckt er im Menü neben der Adresse.', 'Scrolle nach unten und tippe auf «Zu Home-Bildschirm hinzufügen».', 'Lass «Als Web-App öffnen» eingeschaltet und tippe auf «Hinzufügen».']
+      : ['Öffne diese Seite in Chrome und tippe oben rechts auf die drei Punkte.', 'Tippe auf «Installieren und Verknüpfung erstellen» und dann auf «Installieren».', 'Bestätige. Das Football-Symbol liegt danach bei deinen Apps.'];
+    return '<ol class="app-steps">' + steps.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>';
+  }
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest && e.target.closest('[data-install]');
+    if(!btn || !installEvent) return;
+    installEvent.prompt();
+    installEvent = null;
+    btn.hidden = true;
+  });
 
   /* Teamname als Link auf die Team-Seite; Teams früherer Saisons bleiben reiner Text. */
   function teamUrl(name){ return 'team.html?team=' + encodeURIComponent(name); }
@@ -940,6 +974,10 @@
     WEEK_DATES: WEEK_DATES,
     SEASON_EVENTS: SEASON_EVENTS,
     shareButtonHtml: shareButtonHtml,
+    isInstalled: isInstalled,
+    deviceKind: deviceKind,
+    installStepsHtml: installStepsHtml,
+    canInstall: function(){ return !!installEvent; },
     teamUrl: teamUrl,
     teamLinkHtml: teamLinkHtml,
     weekRevealDate: weekRevealDate,
