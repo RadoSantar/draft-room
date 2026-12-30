@@ -281,7 +281,8 @@
   var MORE_LINKS = [
     { id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', desc: 'Ranking, Verlauf und Strength of Schedule' },
     { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
-    { id: 'guide', href: 'index.html#basics', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
+    { id: 'guide', href: 'index.html#guide', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
+    { id: 'teams', href: 'team.html', label: 'Teams', desc: 'Alle 10 Teams mit Resultaten, Kader und Transfers' },
     { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps' },
     { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig' },
     { id: 'profile', href: 'profil.html', label: 'Profil', desc: 'Mein Team, Design und Einstellungen' }
@@ -296,6 +297,7 @@
     if(file === 'draft-board.html') return 'draft';
     if(file === 'profil.html') return 'profile';
     if(file === 'suche.html') return 'search';
+    if(file === 'team.html') return 'teams';
     if(file === 'index.html') return 'guide';
     return '';
   }
@@ -310,6 +312,12 @@
      Zum Wechseln nur diesen Wert ändern. */
   var NAV_STYLE = 'play';
 
+  /* Teamname als Link auf die Team-Seite; Teams früherer Saisons bleiben reiner Text. */
+  function teamUrl(name){ return 'team.html?team=' + encodeURIComponent(name); }
+  function teamLinkHtml(name){
+    return TEAM_NAMES.indexOf(name) >= 0 ? '<a class="team-link" href="' + teamUrl(name) + '">' + escHtml(name) + '</a>' : escHtml(name);
+  }
+
   /* Lupe im Header, auf jeder Seite links neben dem Profil */
   function initHeaderSearch(){
     var profile = document.getElementById('headerProfile');
@@ -321,37 +329,12 @@
     tools.appendChild(profile);
   }
 
-  /* ---- Teilen: öffnet auf dem Handy das Teilen-Menü mit Titel, Text und Link, sonst wird alles kopiert ----
-     Der Text kommt beim Antippen aus dem umgebenden Aufklapp-Inhalt. url ist relativ zur Seite. */
-  function shareButtonHtml(title, url){
-    return '<button type="button" class="share-btn" data-share-title="' + escHtml(title) + '" data-share-url="' + escHtml(url) + '">' +
+  /* ---- Teilen-Knopf. Was beim Antippen passiert, steht in share.js. ----
+     kicker ist die Rubrik im Zeitungsartikel, url ist relativ zur Seite. */
+  function shareButtonHtml(title, url, kicker){
+    return '<button type="button" class="share-btn" data-share-title="' + escHtml(title) + '" data-share-url="' + escHtml(url) + '" data-share-kicker="' + escHtml(kicker || '') + '">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span>Teilen</span></button>';
   }
-  function shareText(btn){
-    var box = btn.closest('.details-content');
-    if(!box) return '';
-    var copy = box.cloneNode(true);
-    copy.querySelectorAll('.share-btn, .start-news-link, details').forEach(function(n){ n.remove(); });
-    copy.querySelectorAll('br').forEach(function(n){ n.replaceWith('\n'); });
-    copy.querySelectorAll('p, h3, div').forEach(function(n){ n.append('\n\n'); });
-    return copy.textContent.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-  }
-  function copyText(text){
-    if(global.navigator.clipboard && global.isSecureContext) return global.navigator.clipboard.writeText(text);
-    return Promise.reject(new Error('Zwischenablage nicht verfügbar'));
-  }
-  document.addEventListener('click', function(e){
-    var btn = e.target.closest && e.target.closest('.share-btn');
-    if(!btn) return;
-    e.preventDefault();
-    var title = btn.dataset.shareTitle, url = new URL(btn.dataset.shareUrl, global.location.href).href;
-    var body = shareText(btn), text = title + (body ? '\n\n' + body : '');
-    var label = btn.querySelector('span');
-    function say(msg){ label.textContent = msg; setTimeout(function(){ label.textContent = 'Teilen'; }, 2500); }
-    function copy(){ copyText(text + '\n\n' + url).then(function(){ say('Kopiert ✓'); }, function(){ say('Teilen geht hier nicht'); }); }
-    if(!global.navigator.share){ copy(); return; }
-    global.navigator.share({ title: title, text: text, url: url }).catch(function(err){ if(!err || err.name !== 'AbortError') copy(); });
-  });
 
   var appNavReady = false;
   function initHeaderNav(){
@@ -449,7 +432,7 @@
     var items = TABS.concat([
       { id: 'rankings', href: 'power-rankings.html', label: 'Rankings' },
       { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame' },
-      { id: 'guide', href: 'index.html#basics', label: 'Regeln' },
+      { id: 'guide', href: 'index.html#guide', label: 'Regeln' },
       { id: 'draft', href: 'draft-board.html', label: 'Draft' },
       { id: 'profile', href: 'profil.html', label: 'Profil' }
     ]);
@@ -874,6 +857,8 @@
     WEEK_DATES: WEEK_DATES,
     SEASON_EVENTS: SEASON_EVENTS,
     shareButtonHtml: shareButtonHtml,
+    teamUrl: teamUrl,
+    teamLinkHtml: teamLinkHtml,
     weekRevealDate: weekRevealDate,
     loadMatchup: loadMatchup,
     matchupHtml: matchupHtml,

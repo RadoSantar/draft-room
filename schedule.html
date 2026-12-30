@@ -15,11 +15,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230b">
+<link rel="stylesheet" href="theme.css?v=20261230i">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230b"></script>
-<script src="season.js?v=20261230b"></script>
+<script src="shared.js?v=20261230i"></script>
+<script src="share.js?v=20261230i"></script>
+<script src="season.js?v=20261230i"></script>
+<script src="lineups.js?v=20261230i"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -110,9 +112,14 @@
   .standings-badge{display:table;margin-top:3px;padding:1px 6px;border-radius:999px;font-family:'IBM Plex Mono', monospace;font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}
   .standings-badge.clinched{background:var(--amber);color:var(--turf);}
   .standings-badge.eliminated{border:1px solid rgba(255,255,255,0.35);color:var(--chalk);opacity:.65;}
-  .standings-row.is-eliminated .standings-name{opacity:.6;}
   @media (max-width:380px){
     .standings-row{grid-template-columns:16px minmax(0,1fr) 40px 88px 36px;column-gap:6px;padding:9px 10px;}
+  }
+  @media (max-width:360px){
+    .standings-row{grid-template-columns:12px minmax(0,1fr) 34px 84px 20px;column-gap:5px;padding:9px 8px;}
+    .standings-row .team-link{padding:3px 6px;font-size:13px;}
+    .standings-row.head .standings-streak{font-size:0;}
+    .sched-game .conf-badge{display:none;}
   }
   .standings-streak.win{color:var(--amber);}
 
@@ -184,8 +191,13 @@
     font-size:13px;
   }
   .sched-game-label{padding:9px 14px 0;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--amber);}
-  .game-recap{padding:0 14px 10px;}
-  .game-recap summary{
+  .game-actions{display:flex;flex-wrap:wrap;gap:0 8px;padding:0 14px 10px;}
+  .game-recap{max-width:100%;padding:0 0 4px;}
+  .game-panels{position:relative;}
+  .game-panel{margin:0 14px 14px;}
+  .game-panel.is-leaving{position:absolute;top:0;left:0;right:0;pointer-events:none;}
+  .game-panel .lu-note{color:var(--chalk);}
+  .game-recap > summary{
     cursor:pointer;
     display:inline-flex;
     align-items:center;
@@ -202,12 +214,13 @@
     list-style:none;
     transition:filter .15s ease;
   }
-  .game-recap summary:hover, .game-recap summary:focus-visible{filter:brightness(1.1);}
-  .game-recap summary:active{filter:brightness(0.92);}
-  .game-recap summary::-webkit-details-marker{display:none;}
-  .game-recap summary::before{content:'📰';}
-  .game-recap summary::after{content:'▸';display:inline-block;transition:transform .15s ease;}
-  .game-recap[open] summary::after{transform:rotate(90deg);}
+  .game-recap > summary:hover, .game-recap > summary:focus-visible{filter:brightness(1.1);}
+  .game-recap > summary:active{filter:brightness(0.92);}
+  .game-recap > summary::-webkit-details-marker{display:none;}
+  .game-recap > summary::before{content:'📰';}
+  .game-lineup > summary::before{content:'📋';}
+  .game-recap > summary::after{content:'▸';display:inline-block;transition:transform .15s ease;}
+  .game-recap[open] > summary::after{transform:rotate(90deg);}
   .week-recap{background:var(--turf);color:var(--chalk);border-radius:10px;margin-bottom:10px;border-left:4px solid var(--amber);}
   .week-recap summary{cursor:pointer;list-style:none;padding:14px 16px;}
   .week-recap summary::-webkit-details-marker{display:none;}
@@ -241,13 +254,12 @@
   .week-preview-arrow{flex:0 0 auto;font-size:14px;color:var(--amber);line-height:1.4;transition:transform .15s ease;}
   .week-preview[open] .week-preview-arrow{transform:rotate(90deg);}
   .week-preview-body{font-size:13.5px;line-height:1.55;color:var(--chalk);opacity:.92;margin:0;padding:0 16px 16px;}
-  .game-recap p{
+  p.game-panel{
     font-family:'Source Serif 4', serif;
     font-style:italic;
     font-size:13.5px;
     color:var(--chalk);
     opacity:.92;
-    margin-top:8px;
     max-width:64ch;
   }
   .sched-team{display:flex;align-items:center;gap:6px;flex:1;min-width:0;}
@@ -488,7 +500,7 @@
        eigene Filter das Spiel ausblenden. */
     var linkedTeam = new URLSearchParams(window.location.search).get('team');
     if(linkedTeam && teams[linkedTeam]) filterEl.value = linkedTeam;
-    if(/^#game-recap-/.test(window.location.hash)) filterEl.value = '';
+    if(/^#(game-recap|lineup)-/.test(window.location.hash)) filterEl.value = '';
 
     function weekTypeLabel(ty){
       if(ty === 'semis') return 'Playoffs · Halbfinals';
@@ -543,8 +555,8 @@
     }
 
     /* Knopf in einer eigenen Zeile unter dem Text */
-    function shareBtn(title, hash){
-      return '<br>' + window.DraftRoomShared.shareButtonHtml(title, 'schedule.html#' + hash);
+    function shareBtn(title, hash, kicker){
+      return '<br>' + window.DraftRoomShared.shareButtonHtml(title, 'schedule.html#' + hash, kicker);
     }
 
     function gameHtml(g, wk){
@@ -560,15 +572,23 @@
         winA = s1 > s2; winB = s2 > s1;
       }
       var recap = isFinal ? findRecap(wk, t1, t2) : null;
-      var recapHtml = recap ? '<details class="game-recap js-animatable"' + (recap.key ? ' id="game-recap-' + recap.key + '"' : '') + '><summary>Recap lesen</summary><p class="details-content">' + recap.recap + shareBtn(t1 + ' – ' + t2 + ' · Woche ' + wk, 'game-recap-' + recap.key) + '</p></details>' : '';
-      return '<div class="sched-game-wrap"' + (recap ? ' data-hash-anchor' : '') + '>' +
+      /* Die Knöpfe stehen fest in einer Zeile, ihr Inhalt öffnet sich im Feld darunter (siehe toggle weiter unten). */
+      var buttons = '', panels = '';
+      function addPanel(id, cls, label, attrs, tag, content){
+        buttons += '<details class="game-recap' + cls + '" id="' + id + '"' + attrs + '><summary aria-controls="panel-' + id + '">' + label + '</summary></details>';
+        panels += '<' + tag + ' class="game-panel details-content" id="panel-' + id + '" hidden>' + content + '</' + tag + '>';
+      }
+      if(recap) addPanel('game-recap-' + recap.key, '', 'Recap lesen', '', 'p', recap.recap + shareBtn(t1 + ' ' + s1.toFixed(1) + ' – ' + s2.toFixed(1) + ' ' + t2, 'game-recap-' + recap.key, 'Spielbericht · Woche ' + wk));
+      if(isFinal) addPanel('lineup-' + wk + '-' + score.homeId + '-' + score.awayId, ' game-lineup', 'Aufstellungen', ' data-week="' + wk + '" data-t1="' + t1 + '" data-t2="' + t2 + '" data-id1="' + (score.homeName === t1 ? score.homeId : score.awayId) + '" data-id2="' + (score.homeName === t2 ? score.homeId : score.awayId) + '"', 'div', '');
+      var link = window.DraftRoomShared.teamLinkHtml;
+      return '<div class="sched-game-wrap"' + (isFinal ? ' data-hash-anchor' : '') + '>' +
         (g[6] ? '<div class="sched-game-label mono">' + (BRACKET_LABELS[bracketLabelKey(wk, t1, t2)] || g[6]) + '</div>' : '') +
         '<div class="sched-game' + (isFinal ? ' is-final' : '') + '" data-t1="' + t1 + '" data-t2="' + t2 + '" data-kind="' + kind + '" data-double="' + (double ? '1' : '0') + '">' +
-          '<span class="sched-team side-a' + (winA ? ' winner' : '') + '"><span class="name">' + t1 + '</span><span class="conf-badge ' + c1.toLowerCase() + '">' + c1 + '</span></span>' +
+          '<span class="sched-team side-a' + (winA ? ' winner' : '') + '"><span class="name">' + link(t1) + '</span><span class="conf-badge ' + c1.toLowerCase() + '">' + c1 + '</span></span>' +
           vsOrScore +
-          '<span class="sched-team side-b' + (winB ? ' winner' : '') + '"><span class="conf-badge ' + c2.toLowerCase() + '">' + c2 + '</span><span class="name">' + t2 + '</span></span>' +
+          '<span class="sched-team side-b' + (winB ? ' winner' : '') + '"><span class="conf-badge ' + c2.toLowerCase() + '">' + c2 + '</span><span class="name">' + link(t2) + '</span></span>' +
         '</div>' +
-        recapHtml +
+        (buttons ? '<div class="game-actions">' + buttons + '</div><div class="game-panels">' + panels + '</div>' : '') +
       '</div>';
     }
 
@@ -580,7 +600,7 @@
           '<span class="week-recap-tag">🗞️ Gesamt-Recap der Woche</span>' +
           '<span class="week-recap-head"><span class="week-recap-headline">' + wr.headline + '</span><span class="week-recap-arrow">▸</span></span>' +
         '</summary>' +
-        '<p class="week-recap-body details-content">' + wr.recap + shareBtn(wr.headline, 'week-recap-' + wk.w) + '</p></details>';
+        '<p class="week-recap-body details-content">' + wr.recap + shareBtn(wr.headline, 'week-recap-' + wk.w, 'Spieltag · Woche ' + wk.w) + '</p></details>';
     }
 
     var WEEK_PREVIEWS_BY_WEEK = {};
@@ -593,7 +613,7 @@
           '<span class="week-preview-tag">🔮 Vorschau auf die Woche</span>' +
           '<span class="week-preview-head"><span class="week-preview-headline">' + wp.headline + '</span><span class="week-preview-arrow">▸</span></span>' +
         '</summary>' +
-        '<p class="week-preview-body details-content">' + wp.preview + shareBtn(wp.headline, 'week-preview-' + wk.w) + '</p></details>';
+        '<p class="week-preview-body details-content">' + wp.preview + shareBtn(wp.headline, 'week-preview-' + wk.w, 'Vorschau · Woche ' + wk.w) + '</p></details>';
     }
 
     /* Neue Liga-Woche wird jeweils ab Mittwoch (Tag nach dem ESPN-Sync vom Dienstag) zur
@@ -691,7 +711,7 @@
       function rec(w, l, t){ return w + '-' + l + (t ? '-' + t : ''); }
       document.getElementById('allPlayTable').innerHTML = '<table class="fx-table"><thead><tr><th>Team</th><th class="num">Gegen alle</th><th class="num">Echt</th><th class="num">Glück</th></tr></thead><tbody>' +
         rows.map(function(r){
-          return '<tr' + (r.team === myTeam ? ' class="is-mine"' : '') + '><td>' + r.team + '</td><td class="num">' + rec(r.wins, r.losses, r.ties) + '</td><td class="num">' + rec(r.realWins, r.realLosses, r.realTies) + '</td>' +
+          return '<tr' + (r.team === myTeam ? ' class="is-mine"' : '') + '><td>' + window.DraftRoomShared.teamLinkHtml(r.team) + '</td><td class="num">' + rec(r.wins, r.losses, r.ties) + '</td><td class="num">' + rec(r.realWins, r.realLosses, r.realTies) + '</td>' +
             '<td class="num ' + (r.luck > 0 ? 'fx-pos' : (r.luck < 0 ? 'fx-neg' : '')) + '">' + S.signed(r.luck) + '</td></tr>';
         }).join('') + '</tbody></table>';
       document.getElementById('was-waere-wenn').hidden = false;
@@ -737,13 +757,13 @@
         var html = '<details class="week-recap js-animatable" id="season-recap-main"><summary>' +
             '<span class="week-recap-tag">🏆 Saison ' + esc(sr.season || '') + (sr.champion ? ' · Meister: ' + esc(sr.champion) : '') + '</span>' +
             '<span class="week-recap-head"><span class="week-recap-headline">' + esc(sr.headline) + '</span><span class="week-recap-arrow">▸</span></span>' +
-          '</summary><div class="season-recap-body details-content">' + body(sr.recap) + shareBtn(sr.headline, 'season-recap-main') + '</div></details>';
+          '</summary><div class="season-recap-body details-content">' + body(sr.recap) + shareBtn(sr.headline, 'season-recap-main', 'Saison-Rückblick') + '</div></details>';
         if(teams.length){
           html += '<div class="season-team-recaps">' + teams.map(function(t){
             return '<details class="season-team-recap js-animatable' + (t.name === myTeam ? ' is-mine' : '') + '" id="season-recap-team-' + t.id + '"><summary>' +
                 '<span class="week-recap-tag">' + (t.place ? 'Platz ' + t.place + ' · ' : '') + esc(t.name) + '</span>' +
                 '<span class="week-recap-head"><span class="week-recap-headline">' + esc(t.headline) + '</span><span class="week-recap-arrow">▸</span></span>' +
-              '</summary><div class="season-team-recap-body details-content">' + body(t.recap) + shareBtn(t.name + ': ' + t.headline, 'season-recap-team-' + t.id) + '</div></details>';
+              '</summary><div class="season-team-recap-body details-content">' + body(t.recap) + shareBtn(t.name + ': ' + t.headline, 'season-recap-team-' + t.id, 'Saison-Rückblick') + '</div></details>';
           }).join('') + '</div>';
         }
         var el = document.getElementById('seasonRecap');
@@ -773,7 +793,7 @@
           : ps === 'eliminated' ? '<span class="standings-badge eliminated" title="Playoffs rechnerisch nicht mehr erreichbar">raus</span>' : '';
         return '<div class="standings-row' + (ps === 'eliminated' ? ' is-eliminated' : '') + '">' +
           '<span class="standings-rank">' + (i + 1) + '</span>' +
-          '<span class="standings-name">' + r.name + badge + '</span>' +
+          '<span class="standings-name">' + window.DraftRoomShared.teamLinkHtml(r.name) + badge + '</span>' +
           '<span class="standings-record">' + r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : '') + '</span>' +
           '<span class="standings-pf"><span class="standings-pf-main">' + r.pointsFor.toFixed(1) + '</span><span class="standings-pf-sub">' + (r.pointsAgainst || 0).toFixed(1) + ' / ' + diffLabel + '</span></span>' +
           '<span class="standings-streak' + (r.streakType === 'WIN' ? ' win' : '') + '">' + streakLabel + '</span>' +
@@ -926,6 +946,71 @@
       void weeksEl.offsetWidth;
       weeksEl.classList.add('fade-in');
     }
+
+    /* Felder unter den Knöpfen eines Duells klappen weich auf und zu; die Knöpfe selbst bewegen sich nicht. */
+    var calmMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function slidePanel(panel, from, to, done, ms){
+      if(panel._slide) panel._slide.cancel();
+      panel._slide = null;
+      if(calmMotion || !panel.animate || from === to){ if(done) done(); return; }
+      var gap = getComputedStyle(panel).marginBottom;
+      panel.style.overflow = 'hidden';
+      var anim = panel._slide = panel.animate(
+        [{ height: from + 'px', marginBottom: from ? gap : '0px' }, { height: to + 'px', marginBottom: to ? gap : '0px' }],
+        { duration: ms || 240, easing: 'ease-out' });
+      anim.onfinish = function(){ panel._slide = null; panel.style.overflow = ''; if(done) done(); };
+    }
+    function hidePanel(panel){
+      if(panel._slide) panel._slide.cancel();
+      if(panel._fade) panel._fade.cancel();
+      panel._slide = panel._fade = null; panel.style.overflow = ''; panel.hidden = true; panel.classList.remove('is-leaving');
+    }
+    /* Wechsel zwischen Recap und Aufstellungen: das alte Feld liegt über dem neuen und blendet aus, das neue ein. */
+    var SWITCH_MS = 340;
+    function crossFade(oldPanel, panel){
+      if(calmMotion || !panel.animate){ hidePanel(oldPanel); return; }
+      var box = panel.parentElement;
+      if(oldPanel._slide){ oldPanel._slide.cancel(); oldPanel._slide = null; oldPanel.style.overflow = ''; }
+      var start = getComputedStyle(oldPanel).opacity;
+      if(oldPanel._fade) oldPanel._fade.cancel();
+      oldPanel.classList.add('is-leaving');
+      box.style.overflow = 'hidden';
+      var out = oldPanel._fade = oldPanel.animate([{ opacity: start }, { opacity: 0 }], { duration: SWITCH_MS * 0.6, easing: 'ease-out', fill: 'forwards' });
+      out.onfinish = function(){ if(oldPanel._fade === out) hidePanel(oldPanel); };
+      var fadeIn = panel._fade = panel.animate([{ opacity: 0 }, { opacity: getComputedStyle(panel).opacity }], { duration: SWITCH_MS, easing: 'ease-in-out' });
+      fadeIn.onfinish = function(){ if(panel._fade !== fadeIn) return; panel._fade = null; box.style.overflow = ''; };
+    }
+    /* Höchstens ein Feld ist offen; beim Wechsel blenden die beiden ineinander über.
+       Aufstellungen laden erst beim Öffnen. toggle steigt nicht auf, darum in der Capture-Phase. */
+    weeksEl.addEventListener('toggle', function(e){
+      var d = e.target;
+      if(!d.classList.contains('game-recap')) return;
+      var panel = document.getElementById('panel-' + d.id);
+      if(!d.open){
+        if(!panel.hidden && !panel.classList.contains('is-leaving')) slidePanel(panel, panel.offsetHeight, 0, function(){ hidePanel(panel); });
+        return;
+      }
+      window.PlaybookLineups.load();
+      var from = panel.hidden || panel.classList.contains('is-leaving') ? 0 : panel.offsetHeight, leaving = null;
+      if(panel._fade){ panel._fade.cancel(); panel._fade = null; }
+      panel.classList.remove('is-leaving');
+      d.parentElement.querySelectorAll('.game-recap').forEach(function(o){
+        if(o === d) return;
+        var other = document.getElementById('panel-' + o.id);
+        if(!other.hidden && !other.classList.contains('is-leaving')){ leaving = other; from = Math.max(from, other.offsetHeight); }
+        o.open = false;
+      });
+      if(panel._slide){ panel._slide.cancel(); panel._slide = null; }
+      panel.hidden = false;
+      if(leaving) crossFade(leaving, panel);
+      if(d.classList.contains('game-lineup')) window.PlaybookLineups.fill(panel, d.dataset.week, { id: Number(d.dataset.id1), name: d.dataset.t1 }, { id: Number(d.dataset.id2), name: d.dataset.t2 }, function(put){
+        var before = panel.offsetHeight;
+        if(panel._slide){ panel._slide.cancel(); panel._slide = null; }
+        put();
+        if(d.open) slidePanel(panel, before, panel.offsetHeight); else hidePanel(panel);
+      });
+      slidePanel(panel, from, panel.offsetHeight, null, leaving ? SWITCH_MS : 0);
+    }, true);
 
     filterEl.addEventListener('change', function(){
       applyFilter();

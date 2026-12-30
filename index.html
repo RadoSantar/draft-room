@@ -36,10 +36,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230b">
+<link rel="stylesheet" href="theme.css?v=20261230i">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230b"></script>
+<script src="shared.js?v=20261230i"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -210,7 +210,20 @@
     color:var(--turf);
   }
 
-  section{margin-bottom:56px;scroll-margin-top:110px;}
+  section{margin-bottom:56px;scroll-margin-top:136px;}
+  .guide-chapter{margin-bottom:10px;}
+  .guide-chapter > details.guide-fold{margin:0;}
+  .guide-chapter > details.guide-fold[open]{margin-bottom:28px;}
+  .guide-group{font-size:20px;margin:32px 0 12px;}
+  .guide-intro{margin-bottom:0;}
+  .guide-fold > summary .sched-week-meta{flex:1 1 0;min-width:0;white-space:normal;align-items:flex-start;gap:3px;}
+  .guide-fold > summary .sched-week-head{gap:12px;}
+  .guide-fold > summary h2{line-height:1.25;}
+  .guide-desc{font-family:'Source Serif 4', serif;font-size:13.5px;line-height:1.35;color:var(--ink-soft);}
+  .guide-fold[open] > summary .guide-desc{color:var(--chalk);}
+  .guide-fold[open] > summary .badge.start{background:var(--amber);color:var(--turf);}
+  .guide-body{padding-top:18px;}
+  .guide-body > .kicker{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hash);margin-bottom:6px;}
   section > h2{font-size:24px;margin-bottom:18px;padding-bottom:8px;border-bottom:2px solid var(--turf);}
   section > .kicker{
     font-family:'IBM Plex Mono', monospace;
@@ -1155,20 +1168,19 @@
   <button class="close-btn" id="menuCloseBtn" aria-label="Menü schließen">×</button>
   <div class="menu-section-label mono">Kapitel</div>
   <ul>
-    <li><a href="#uebersicht">Übersicht</a></li>
     <li><a href="#basics">Basics</a></li>
     <li><a href="#scoring">Scoring</a></li>
     <li><a href="#rechner">Punkterechner</a></li>
-    <li><a href="#strategie">Strategie</a></li>
     <li><a href="#lineup">Lineup</a></li>
     <li><a href="#waiver">Waiver Wire</a></li>
     <li><a href="#trades">Trades</a></li>
-    <li><a href="#advanced">Advanced</a></li>
-    <li><a href="#draft-ablauf">Draft-Ablauf</a></li>
-    <li><a href="#beliebte-picks">Beliebte Picks</a></li>
-    <li><a href="#draft-tipps">Draft-Tipps</a></li>
     <li><a href="#faq">FAQ</a></li>
     <li><a href="#glossar">Glossar</a></li>
+    <li><a href="#draft-ablauf">Draft-Ablauf</a></li>
+    <li><a href="#draft-tipps">Draft-Tipps</a></li>
+    <li><a href="#beliebte-picks">Beliebte Picks</a></li>
+    <li><a href="#strategie">Strategie</a></li>
+    <li><a href="#advanced">Advanced</a></li>
   </ul>
 </div>
 
@@ -1211,49 +1223,15 @@
       </div>
     </section>
 
-    <section id="uebersicht" data-yard="2" data-label="Übersicht">
-      <div class="kicker">Wegweiser</div>
-      <h2>Was du hier findest</h2>
-      <p class="copy">Ein kurzer Überblick über alle Kapitel und die interaktiven Tools auf dieser Seite. Über die Kapitel-Navigation oben kommst du jederzeit direkt dorthin zurück.</p>
-      <p class="copy">Neu in der Liga? Die vier mit <span class="badge start">Starte hier</span> markierten Kapitel reichen für den Einstieg – der Rest ist super zum Vertiefen, aber kein Muss für den ersten Durchgang.</p>
-      <div class="toc-grid">
-        <a class="toc-card essential" href="#basics"><span class="toc-num mono">01</span><span class="toc-title">Basics<span class="badge start">Starte hier</span></span><span class="toc-desc">Liga-Format, Roster-Größe und die wichtigsten Eckdaten auf einen Blick.</span></a>
-        <a class="toc-card essential" href="#scoring"><span class="toc-num mono">02</span><span class="toc-title">Scoring<span class="badge start">Starte hier</span></span><span class="toc-desc">Das komplette Punktesystem – was jede Aktion wert ist.</span></a>
-        <a class="toc-card" href="#rechner"><span class="toc-num mono">03</span><span class="toc-title">Punkterechner</span><span class="toc-desc">Live-Rechner für alle Positionen – Stats eintragen, Punkte sehen.</span></a>
-        <a class="toc-card" href="#strategie"><span class="toc-num mono">04</span><span class="toc-title">Strategie</span><span class="toc-desc">Wie sich unser Scoring auf Draft- und Waiver-Entscheidungen auswirkt.</span></a>
-        <a class="toc-card essential" href="#lineup"><span class="toc-num mono">05</span><span class="toc-title">Lineup<span class="badge start">Starte hier</span></span><span class="toc-desc">Checkliste fürs wöchentliche Lineup-Management.</span></a>
-        <a class="toc-card" href="#waiver"><span class="toc-num mono">06</span><span class="toc-title">Waiver Wire</span><span class="toc-desc">Wie unser Prioritäten-System für Waiver-Claims funktioniert.</span></a>
-        <a class="toc-card" href="#trades"><span class="toc-num mono">07</span><span class="toc-title">Trades</span><span class="toc-desc">Wie ein Trade abläuft, plus Fairness-Kalkulator.</span></a>
-        <a class="toc-card" href="#advanced"><span class="toc-num mono">08</span><span class="toc-title">Advanced</span><span class="toc-desc">Vertiefte Draft- und Trade-Strategien für Fortgeschrittene.</span></a>
-        <a class="toc-card essential" href="#draft-ablauf"><span class="toc-num mono">09</span><span class="toc-title">Draft-Ablauf<span class="badge start">Starte hier</span></span><span class="toc-desc">Wie der Draft-Tag abläuft, inklusive Mock-Draft-Tipps.</span></a>
-        <a class="toc-card" href="#beliebte-picks"><span class="toc-num mono">10</span><span class="toc-title">Beliebte Picks</span><span class="toc-desc">Live-ADP und Ownership-Werte aus allen ESPN-Ligen.</span></a>
-        <a class="toc-card" href="#draft-tipps"><span class="toc-num mono">11</span><span class="toc-title">Draft-Tipps</span><span class="toc-desc">Praktische Tipps für den Draft, auf unser Format zugeschnitten.</span></a>
-        <a class="toc-card" href="#faq"><span class="toc-num mono">12</span><span class="toc-title">FAQ</span><span class="toc-desc">Die häufigsten Einsteigerfragen, kurz beantwortet.</span></a>
-        <a class="toc-card" href="#glossar"><span class="toc-num mono">13</span><span class="toc-title">Glossar</span><span class="toc-desc">Alle Fachbegriffe zum Nachschlagen, verlinkt aus dem ganzen Text.</span></a>
-      </div>
-      <div class="tools-callout">
-        <div class="tools-title">Interaktive Tools</div>
-        <div class="tool-grid">
-          <a class="tool-card" href="#rechner">
-            <span class="tool-body"><span class="tool-title">Punkterechner</span><span class="tool-desc">Stats eintragen, live die Fantasy-Punkte sehen – für QB, RB, WR, TE, K oder DEF.</span></span>
-            <span class="tool-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="tool-card" href="#beliebte-picks">
-            <span class="tool-body"><span class="tool-title">Beliebteste Picks</span><span class="tool-desc">Aktuelle ADP- und Ownership-Ranglisten je Position, live von ESPN.</span></span>
-            <span class="tool-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="tool-card" href="#trades">
-            <span class="tool-body"><span class="tool-title">Trade-Fairness-Kalkulator</span><span class="tool-desc">Marktwerte beider Trade-Seiten vergleichen, sehen wie ausgeglichen ein Deal ist.</span></span>
-            <span class="tool-arrow" aria-hidden="true">→</span>
-          </a>
-        </div>
-        <p class="tools-note">Tipp: Im <a href="profil.html">Profil</a> lässt sich das Farbschema deines Lieblings-NFL-Teams für die ganze Seite aktivieren.</p>
-      </div>
-    </section>
+    <p class="copy guide-intro">Tippe ein Kapitel an, um es zu öffnen. Neu in der Liga? Die vier mit <span class="badge start">Starte hier</span> markierten Kapitel reichen für den Einstieg.</p>
+    <p class="tools-note">Tipp: Im <a href="profil.html">Profil</a> lässt sich das Farbschema deines Lieblings-NFL-Teams für die ganze Seite aktivieren.</p>
 
-    <section id="basics" data-yard="9" data-label="Basics">
+    <h2 class="guide-group">Während der Saison</h2>
+    <section class="guide-chapter" id="basics" data-yard="9" data-label="Basics">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Basics <span class="badge start">Starte hier</span></h2><span class="guide-desc">Liga-Format, Roster-Grösse und die wichtigsten Eckdaten auf einen Blick.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
       <div class="kicker">Liga-Steckbrief</div>
-      <h2>Basics</h2>
       <p class="copy">Wir spielen auf der ESPN Fantasy App, im Kern nach Standard-Regeln – aber mit individuell angepasstem Scoring und einer größeren Rostergröße als in klassischen Ligen. Der Draft läuft als <a class="gloss-link" href="#term-snake-draft">Snake Draft</a>, Waiver-Zugriff wird über eine feste <a class="gloss-link" href="#term-waiver-priority-order">Reihenfolge</a> geregelt (kein <a class="gloss-link" href="#term-faab">FAAB</a>-Budget). Bewusstes Design-Ziel unseres Scorings: der Quarterback ist die klar stärkste Position.</p>
 
       <h3 class="sub-head">Wie funktioniert eine Saison?</h3>
@@ -1362,11 +1340,15 @@
       <h3 class="sub-head">IR im Detail</h3>
       <p class="copy">Landet ein Spieler auf der Injured-Reserve-Liste der NFL, fällt er für mindestens 4 Wochen aus. Genau dann kannst du ihn auf deinen IR-Slot legen – er blockiert dort keinen normalen Roster-Platz, und du kannst dafür einen Ersatzspieler vom <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> holen. Ist der Spieler wieder einsatzbereit, musst du dich entscheiden: den Ersatzspieler behalten oder zurück auf den ursprünglichen Spieler wechseln.</p>
       <p class="copy">IR-Slot-tauglich sind Spieler mit NFL-Status <a class="gloss-link" href="#term-ir">IR</a>, <a class="gloss-link" href="#term-pup">PUP</a> oder <a class="gloss-link" href="#term-nfi">NFI</a> – <a class="gloss-link" href="#term-suspended">Suspendierte</a> Spieler dagegen nicht, die blockieren einen normalen Roster-Platz.</p>
+      </div>
+      </details>
     </section>
 
-    <section id="scoring" data-yard="16" data-label="Scoring">
+    <section class="guide-chapter" id="scoring" data-yard="16" data-label="Scoring">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Scoring <span class="badge start">Starte hier</span></h2><span class="guide-desc">Das komplette Punktesystem – was jede Aktion wert ist.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
       <div class="kicker">Komplettes Punktesystem</div>
-      <h2>Scoring</h2>
 
       <h3 class="sub-head">Was bedeuten diese Begriffe?</h3>
       <p class="copy">Die Tabellen unten sind reine Zahlen – hier kurz erklärt, was die einzelnen Spielzüge bedeuten und wie sie zusammenspielen.</p>
@@ -1497,11 +1479,15 @@
         <div class="row"><span>Fumble Recovered for TD</span><span class="val pos">+6</span></div>
         <div class="row"><span>Total Fumbles Lost</span><span class="val neg">−2</span></div>
       </div>
+      </div>
+      </details>
     </section>
 
-    <section id="rechner" data-yard="23" data-label="Rechner">
+    <section class="guide-chapter" id="rechner" data-yard="23" data-label="Rechner">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Punkterechner</h2><span class="guide-desc">Live-Rechner für alle Positionen – Stats eintragen, Punkte sehen.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
       <div class="kicker">Live-Daten · ESPN</div>
-      <h2>Punkterechner</h2>
       <p class="copy">Wähle eine Position, einen Spieler (bzw. ein Team bei Defense), ein Jahr und eine Saison-Woche – der Rechner holt die echten NFL-Daten und rechnet sie live nach unserem Liga-Scoring um, inklusive Aufschlüsselung nach Kategorie.</p>
 
       <div class="calc-controls">
@@ -1559,23 +1545,15 @@
         <span class="flag">Hinweis</span>
         <span id="calcNote">Datenquelle: öffentliche ESPN-Daten. 2pt-Conversions und der 50+-Yard-TD-Bonus werden erkannt, der QB-Rushing-First-Down-Bonus (+0.5/Stück) ist in diesen Daten aber nicht enthalten und fehlt daher in der Berechnung – bei laufstarken QBs kann der echte Wert dadurch etwas höher liegen.</span>
       </div>
-    </section>
-
-    <section id="strategie" data-yard="30" data-label="Strategie">
-      <div class="kicker">Was das Scoring bedeutet</div>
-      <h2>Strategische Einordnung</h2>
-      <div class="insight-list">
-        <div class="insight-card"><strong><a class="gloss-link" href="#term-ppr">Full-PPR</a></strong> (1 Punkt/Catch) macht Volumen-Fänger – Pass-Catching-RBs, Slot-WRs, targetstarke TEs – sehr wertvoll, unabhängig von Yards oder TDs.</div>
-        <div class="insight-card"><strong>QB ist klar die stärkste Position</strong> – dank des großzügigen Passing-Scorings (0.5 Pkt/Completion, 6 statt 4 Pkt/Passing-TD, gestaffelte Yard-Boni) und zusätzlich geboostetem Rushing (Rushing-First-Down-Bonus, den nur QBs bekommen). Laufstarke QBs profitieren von beidem gleichzeitig.</div>
-        <div class="insight-card"><strong>2× TE-Slot + <a class="gloss-link" href="#term-ppr">Full-PPR</a></strong> macht Top-Tight-Ends zu Premium-Assets – jede Woche werden zwei davon gebraucht.</div>
-        <div class="insight-card"><strong>Gestaffelte Defense-Skala</strong> (Punkte + Yards erlaubt) belohnt <a class="gloss-link" href="#term-streaming">Streaming</a> von Defenses nach Matchup.</div>
-        <div class="insight-card"><strong>Kicker mit Distanz-Staffelung</strong>: Kicker mit starkem Leg (viele 50+ Yard Versuche) sind leicht bevorzugt.</div>
       </div>
+      </details>
     </section>
 
-    <section id="lineup" data-yard="37" data-label="Lineup">
+    <section class="guide-chapter" id="lineup" data-yard="37" data-label="Lineup">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Wöchentliches Lineup-Management <span class="badge start">Starte hier</span></h2><span class="guide-desc">Checkliste fürs wöchentliche Lineup-Management.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
       <div class="kicker">Vor jedem Lineup-Lock</div>
-      <h2>Wöchentliches Lineup-Management</h2>
       <div class="check-list">
         <div class="check-item">
           <span class="mark">✓</span>
@@ -1602,11 +1580,15 @@
         <span class="flag">Sicherheitsnetz</span>
         <span>In unserer Liga ist eingestellt: Falls du mal keine Zeit hast oder's vergisst, dein Lineup vor dem Lock zu prüfen, wandert ein verletzter Spieler oder einer mit <a class="gloss-link" href="#term-bye-week">Bye Week</a> automatisch auf die Bank – ein passender Ersatz von der Bank rückt nach.</span>
       </div>
+      </div>
+      </details>
     </section>
 
-    <section id="waiver" data-yard="44" data-label="Waiver">
+    <section class="guide-chapter" id="waiver" data-yard="44" data-label="Waiver">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Waiver Wire</h2><span class="guide-desc">Wie unser Prioritäten-System für Waiver-Claims funktioniert.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
       <div class="kicker">ESPN · Reihenfolge-System</div>
-      <h2>Waiver Wire</h2>
       <ul class="info-list">
         <li>Die Startreihenfolge ist meist umgekehrt zur Draft-Reihenfolge – wer zuerst gedraftet hat, startet mit der niedrigsten Priorität.</li>
         <li>Nicht gedraftete Spieler gehen direkt nach dem Draft auf Waivers.</li>
@@ -1619,11 +1601,15 @@
         <span class="flag">Tipp</span>
         <span>Setzt eure <a class="gloss-link" href="#term-waiver-priority-order">Waiver Priority</a> nur für Spieler ein, die das Team wirklich verbessern – nicht für jeden Hype-Pickup.</span>
       </div>
+      </div>
+      </details>
     </section>
 
-    <section id="trades" data-yard="51" data-label="Trades">
+    <section class="guide-chapter" id="trades" data-yard="51" data-label="Trades">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Trades</h2><span class="guide-desc">Wie ein Trade abläuft, plus Fairness-Kalkulator.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
       <div class="kicker">Spielertausch zwischen Managern</div>
-      <h2>Trades</h2>
       <p class="copy">Ein Trade ist ein Spielertausch zwischen zwei Managern – ihr einigt euch direkt miteinander, ohne dass <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> oder <a class="gloss-link" href="#term-free-agent">Free Agents</a> beteiligt sind. Anders als beim Draft handelt ihr hier live gegeneinander: Was für dich ein guter Deal ist, hängt stark von deinem eigenen <a class="gloss-link" href="#term-roster">Roster</a> und Bedarf ab, nicht nur vom reinen Marktwert der Spieler.</p>
 
       <h3 class="sub-head">Wie ein Trade abläuft</h3>
@@ -1685,181 +1671,16 @@
         <span class="flag">Wichtig</span>
         <span>Der Rechner kennt nur die reine Saison-Projektion nach unserem Scoring – nicht deinen <a class="gloss-link" href="#term-roster">Roster</a> oder deinen Bedarf. Ein Trade kann laut Rechner rechnerisch "unfair" gegen dich sein und trotzdem genau richtig für dich – etwa wenn du an einer Position dringend Tiefe brauchst, den Spieler unbedingt willst oder er perfekt zu deinem Restplan passt. Nutze das Ergebnis als groben Ausgangspunkt für die Diskussion, nicht als letztes Wort.</span>
       </div>
-    </section>
-
-    <section id="advanced" data-yard="58" data-label="Advanced">
-      <div class="kicker">Endzone · für Fortgeschrittene</div>
-      <h2>Advanced-Strategien</h2>
-      <p class="copy">Wer die Basics und die Draft-Tipps schon verinnerlicht hat, findet hier ein paar tiefere Konzepte für den nächsten Schritt.</p>
-      <details class="tip-card">
-        <summary>
-          <span class="num">01</span>
-          <span class="tip-title">Zero-RB / Hero-RB als Draft-Ansatz</span>
-          <span class="caret">+</span>
-        </summary>
-        <p>Statt in den ersten Runden reflexartig RBs zu nehmen, gezielt früh auf WR/TE/QB setzen und RB-Tiefe erst später über Volumen und Waiver aufbauen (<a class="gloss-link" href="#term-zero-rb-hero-rb">Zero-RB</a>) – oder nur einen Elite-RB früh sichern und danach auf WR fokussieren (<a class="gloss-link" href="#term-zero-rb-hero-rb">Hero-RB</a>). Funktioniert besonders gut in <a class="gloss-link" href="#term-ppr">Full-PPR</a>-Formaten wie unserem.</p>
-      </details>
-      <details class="tip-card">
-        <summary>
-          <span class="num">02</span>
-          <span class="tip-title">Positional Scarcity gezielt einschätzen</span>
-          <span class="caret">+</span>
-        </summary>
-        <p>Nicht nur nach reinem Gesamt-Ranking draften, sondern beobachten, wie schnell die Tiefe an einer Position abfällt – bei uns z.B. TE durch den 2×-Slot besonders eng. Lieber zuschlagen, bevor die brauchbare Tiefe komplett weg ist.</p>
-      </details>
-      <details class="tip-card">
-        <summary>
-          <span class="num">03</span>
-          <span class="tip-title">Bye-Week-Stacking vermeiden</span>
-          <span class="caret">+</span>
-        </summary>
-        <p>Beim Draften im Hinterkopf behalten, wenn zu viele Starter derselben Position in derselben Woche Bye haben (<a class="gloss-link" href="#term-bye-week-stacking">Bye-Week-Stacking</a>). Gerade bei unseren hohen Starter-Anforderungen (6 RB/WR-taugliche + 2 TE) kann das eine einzelne Woche empfindlich schwächen.</p>
-      </details>
-      <details class="tip-card">
-        <summary>
-          <span class="num">04</span>
-          <span class="tip-title">Buy-Low / Sell-High im Trade-Markt</span>
-          <span class="caret">+</span>
-        </summary>
-        <p>Spieler nach einer schwachen Phase, aber mit gutem Restplan, günstig einsammeln (<a class="gloss-link" href="#term-buy-low-sell-high">Buy-Low</a>) – gehypte Spieler nach starken Wochen abgeben, solange ihr Marktwert bei den anderen Managern noch hoch ist (<a class="gloss-link" href="#term-buy-low-sell-high">Sell-High</a>).</p>
-      </details>
-      <details class="tip-card">
-        <summary>
-          <span class="num">05</span>
-          <span class="tip-title">Strength of Schedule für die Playoffs mitdenken</span>
-          <span class="caret">+</span>
-        </summary>
-        <p>Bei Draft- und Waiver-Entscheidungen nicht nur die aktuelle Form zählen lassen, sondern auch die <a class="gloss-link" href="#term-strength-of-schedule">Strength of Schedule</a> – gegen welche Defenses ein Spieler in den entscheidenden Playoff-Wochen antritt.</p>
-      </details>
-      <details class="tip-card">
-        <summary>
-          <span class="num">06</span>
-          <span class="tip-title">Advanced Stats statt nur Endergebnis</span>
-          <span class="caret">+</span>
-        </summary>
-        <p><a class="gloss-link" href="#term-target-share">Target Share</a>, <a class="gloss-link" href="#term-snap-count">Snap-%</a> und <a class="gloss-link" href="#term-red-zone">Red-Zone-Looks</a> sagen oft mehr über die künftige Fantasy-Relevanz eines Spielers aus als reine Yards oder TDs der letzten Woche – hilfreich vor allem für Waiver-Wire-Entscheidungen.</p>
-      </details>
-    </section>
-
-    <section id="draft-ablauf" data-yard="65" data-label="Draft-Ablauf">
-      <div class="kicker">So läuft der Draft-Tag ab</div>
-      <h2>Draft-Ablauf</h2>
-      <div class="tip-box">
-        <span class="flag">Termin</span>
-        <span>Unser Draft findet am <strong>06.09.2026, 16:00 Uhr</strong> statt. Zu dem Zeitpunkt hat noch niemand einen Spieler – alle wählen der Reihe nach aus allen verfügbaren Spielern, jeder startet mit den gleichen Voraussetzungen.</span>
       </div>
-      <ul class="info-list">
-        <li>Die Reihenfolge wird vor dem Draft festgelegt (zufällig oder per Vorjahres-Standing).</li>
-        <li><strong>Snake-Prinzip:</strong> Runde 1 läuft z.B. 1→10, Runde 2 dreht sich um: 10→1, Runde 3 wieder 1→10, usw.</li>
-        <li>Pro Pick gibt es ein Zeitlimit (bei ESPN einstellbar) – schnappt dir jemand einen Spieler, den du wolltest, musst du spontan umdisponieren.</li>
-        <li>Insgesamt <strong>20 Picks pro Team</strong> – 11 Starter, 9 Bench. Die 3 IR-Slots werden nicht gedraftet, sondern erst im Saisonverlauf mit verletzten Spielern belegt.</li>
-        <li>Unser Format braucht dabei überdurchschnittlich viel Tiefe: 6 RB/WR-taugliche Starter + 2 starttaugliche TE, also deutlich mehr als in Standard-Ligen.</li>
-        <li>Kennst du dich noch nicht aus, welche Spieler gerade gut sind? Frag ruhig KI-Tools oder Google nach aktuellen Rankings.</li>
-        <li>Keine Zeit am Draft-Tag? Leg dir vorher eine Rangliste (Draft-Queue) an – das System pickt dann automatisch für dich. Praktischer ist es aber, wenn du live dabei bist und spontan entscheiden kannst.</li>
-      </ul>
-
-      <h3 class="sub-head" id="roster-tipps">Wie viele Spieler pro Position draften?</h3>
-      <p class="copy">Eine bewährte Faustregel für unser Format (1 QB, 2 RB, 2 WR, 2 Flex, 2 TE, 1 K, 1 DEF Starter):</p>
-      <div class="scoreboard">
-        <div class="row head"><span>Position</span><span>Empfehlung</span></div>
-        <div class="row"><span>QB</span><span class="val mono">1 (2 optional)</span></div>
-        <div class="row"><span>RB</span><span class="val mono">5–6</span></div>
-        <div class="row"><span>WR</span><span class="val mono">5–6</span></div>
-        <div class="row"><span>TE</span><span class="val mono">3</span></div>
-        <div class="row"><span>K</span><span class="val mono">1</span></div>
-        <div class="row"><span>DEF</span><span class="val mono">1</span></div>
-      </div>
-      <ul class="info-list">
-        <li><strong>Backup-QB nötig?</strong> Meist nicht. QB ist bei uns eine "Onesie-Position" (nur 1 Starter-Slot), und bei 10 Teams reicht die Tiefe im Free-Agent-Pool fast immer, um bei Bedarf kurzfristig nachzuziehen. Ein zweiter QB lohnt sich höchstens, wenn dir zusätzliche Sicherheit wichtiger ist als ein Bench-Platz woanders.</li>
-        <li><strong>Braucht's einen Bench-Kicker?</strong> Nein. Bei 10 Teams und 32 NFL-Kickern ist der Waiver-Wire-Pool immer voll – Kicker je nach Matchup zu <a class="gloss-link" href="#term-streaming">streamen</a> funktioniert genauso gut wie einen zweiten auf der Bank zu halten, kostet dich aber keinen wertvollen Bench-Platz. Bei DEF gilt dasselbe, auch wenn ein zweites Team fürs Streaming bei guten Matchups dort öfter Sinn macht als beim Kicker.</li>
-        <li><strong>Was soll auf die Bench?</strong> Vor allem RB/WR-Tiefe (höchstes Verletzungs- und Rotationsrisiko), dazu <a class="gloss-link" href="#term-handcuff">Handcuffs</a> für deine wichtigsten Starter und 1–2 <a class="gloss-link" href="#term-waiver-stash">Waiver-Stashes</a> mit Perspektive. K und DEF gehören eher nicht auf die Bench – die Plätze sind bei diesem Format zu wertvoll dafür.</li>
-        <li><strong>Bye Weeks im Blick behalten:</strong> Am einfachsten direkt beim Draften – die ESPN-App zeigt bei jedem Spieler seine Bye Week an, bevor du ihn nimmst. Vermeide es, mehrere Starter derselben Position mit derselben Bye Week zu stapeln (<a class="gloss-link" href="#term-bye-week-stacking">Bye-Week-Stacking</a>), sonst fehlt dir in genau dieser einen Woche unnötig viel Tiefe. Während der Saison lohnt sich vor jedem Lineup-Lock ein kurzer Blick auf die Bye-Week-Spalte deines Rosters in der App (siehe Kapitel <a class="gloss-link" href="#lineup">Lineup</a>).</li>
-      </ul>
-
-      <h3 class="sub-head">Mock Draft üben</h3>
-      <p class="copy">Ein <a class="gloss-link" href="#term-mock-draft">Mock Draft</a> ist eine kostenlose Proberunde, die den echten Draft simuliert – ideal, um Abläufe, Zeitlimit und App-Bedienung vorher kennenzulernen, ohne dass irgendetwas zählt.</p>
-      <ul class="info-list">
-        <li>Startbar jederzeit über die ESPN Fantasy App oder Website, eigener Menüpunkt für Mock- bzw. Practice-Drafts.</li>
-        <li>Freie Plätze werden automatisch von Bots aufgefüllt, falls nicht genug Mitspieler dabei sind – du kannst also auch komplett solo üben.</li>
-        <li>Läuft wie ein echter <a class="gloss-link" href="#term-snake-draft">Snake Draft</a>: du bekommst der Reihe nach deine Picks, das Zeitlimit tickt genauso.</li>
-        <li>Ergebnisse zählen nirgends – du kannst ihn beliebig oft abbrechen und neu starten.</li>
-        <li>Achtung: Der öffentliche Mock-Draft-Modus nutzt meist Standard-Scoring und Standard-Rostergrößen, nicht zwingend unsere angepassten Liga-Einstellungen – trotzdem super, um ein Gefühl für Tempo und Spieler-Reihenfolge zu bekommen.</li>
-      </ul>
-    </section>
-
-    <section id="beliebte-picks" data-yard="72" data-label="Picks">
-      <div class="kicker">Live-Daten · ESPN Fantasy</div>
-      <h2>Beliebteste Picks nach Position</h2>
-      <p class="copy">Live-Rangliste nach <a class="gloss-link" href="#term-adp">Average Draft Position (ADP)</a> und Ownership-Quote über alle ESPN-Fantasy-Ligen – ein guter Anhaltspunkt, wer aktuell wo eingeordnet wird. Lädt bei jedem Seitenaufruf automatisch die aktuellen Werte.</p>
-
-      <div class="pos-tabs" id="picksTabs">
-        <button class="pos-tab active" data-pos="QB" type="button">QB</button>
-        <button class="pos-tab" data-pos="RB" type="button">RB</button>
-        <button class="pos-tab" data-pos="WR" type="button">WR</button>
-        <button class="pos-tab" data-pos="TE" type="button">TE</button>
-        <button class="pos-tab" data-pos="K" type="button">K</button>
-        <button class="pos-tab" data-pos="DST" type="button">DEF</button>
-      </div>
-
-      <div class="calc-status" id="picksStatus" aria-live="polite">Lade Live-Daten…</div>
-      <div class="scoreboard" id="picksList" style="display:none"></div>
-      <button class="picks-more-btn" id="picksMoreBtn" type="button">Mehr anzeigen (Top 50)</button>
-      <p class="note-text">ADP = durchschnittliche Draft-Position, Own% = Anteil der ESPN-Ligen, in denen der Spieler aktuell gerostert ist. Beide Werte verschieben sich täglich bis zum Saisonstart.</p>
-    </section>
-
-    <section id="draft-tipps" data-yard="79" data-label="Draft-Tipps">
-      <div class="kicker">Stand 2026 · an unser Format angepasst</div>
-      <h2>Draft-Strategie-Tipps</h2>
-      <div class="tip-box">
-        <span class="flag">Tool</span>
-        <span>Bereite dir ein eigenes <a class="gloss-link" href="draft-board.html">Draft Board</a> vor: Live-ADP als Startpunkt, per Klick in deine eigene Reihenfolge gebracht – am Draft-Tag hakst du Spieler einfach ab, sobald sie weg sind.</span>
-      </div>
-      <details class="tip-card">
-        <summary>
-          <span class="num">01</span>
-          <span class="tip-title">TE ist wertvoller bei uns – aber nicht deshalb zu früh nehmen</span>
-          <span class="caret">+</span>
-        </summary>
-        <p>Durch 2× TE-Slot und <a class="gloss-link" href="#term-ppr">Full-PPR</a> ist Tight End bei uns wertvoller als in Standard-Ligen – RB/WR bleiben aber weiterhin priorisiert. Viele Manager überreagieren auf diesen Boost und reachen zu früh auf TE; meist lohnt sich Geduld trotzdem, weil andere Manager TEs überdraften, während bei RB/WR noch Value liegen bleibt.</p>
-      </details>
-      <details class="tip-card">
-        <summary>
-          <span class="num">02</span>
-          <span class="tip-title">Onesie-Position QB nicht reflexartig früh nehmen<span class="badge adv">Fortgeschritten</span></span>
-          <span class="caret">+</span>
-        </summary>
-        <p>"Onesie-Position" heißt: Du brauchst nur einen einzigen Starter davon – bei uns trifft das nur auf QB zu (TE hat ja 2 Slots, zählt hier also nicht dazu). Die Tiefe an brauchbaren QBs reicht meist bis in spätere Runden – bei unserem QB-lastigen Scoring lohnt es sich trotzdem, den QB-Markt im Blick zu behalten und nicht zu spät zuzuschlagen.</p>
-      </details>
-      <details class="tip-card">
-        <summary>
-          <span class="num">03</span>
-          <span class="tip-title">Handcuffs gezielt einsetzen, nicht flächendeckend<span class="badge adv">Fortgeschritten</span></span>
-          <span class="caret">+</span>
-        </summary>
-        <p>Nur bei Startern mit schlechter Verletzungshistorie oder dünner Depth Chart <a class="gloss-link" href="#term-handcuff">handcuffen</a>. Bei gesunden Stammspielern verschwendet man wertvolle Bench-Plätze.</p>
-      </details>
-      <details class="tip-card">
-        <summary>
-          <span class="num">04</span>
-          <span class="tip-title">Bench-Tiefe nutzen</span>
-          <span class="caret">+</span>
-        </summary>
-        <p>Mit 9 <a class="gloss-link" href="#term-bench">Bench</a>-Plätzen musst du nicht jeden Slot fest verplanen. Lass dir Luft für zwei Dinge: <a class="gloss-link" href="#term-waiver-stash">Waiver-Stashes</a> (aussichtsreiche Spieler, die du auf Verdacht vom <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> holst und erstmal nur auf der Bank "bunkerst", falls sie später wichtig werden) und <a class="gloss-link" href="#term-bye-week-fill">Bye-Week-Fill</a>-Optionen (Ersatzspieler, die einspringen, wenn ein Stammspieler spielfrei hat).</p>
-      </details>
-      <details class="tip-card">
-        <summary>
-          <span class="num">05</span>
-          <span class="tip-title">Kicker & Defense zuletzt draften</span>
-          <span class="caret">+</span>
-        </summary>
-        <p>Beide machen verhältnismäßig am wenigsten Punkte – brauchbare Optionen sind meist bis zum Schluss des Drafts noch verfügbar.</p>
       </details>
     </section>
 
-    <section id="faq" data-yard="86" data-label="FAQ">
+    <section class="guide-chapter" id="faq" data-yard="86" data-label="FAQ">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Häufige Fragen</h2><span class="guide-desc">Die häufigsten Einsteigerfragen, kurz beantwortet.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
       <div class="kicker">Zum Nachschlagen · für Einsteiger</div>
-      <h2>Häufige Fragen</h2>
-      <p class="copy">Die wichtigsten Fragen zum Einstieg, kurz beantwortet – zum Aufklappen. Alles darüber hinaus findest du in den anderen Kapiteln dieser Seite (siehe <a class="gloss-link" href="#uebersicht">Übersicht</a>).</p>
+      <p class="copy">Die wichtigsten Fragen zum Einstieg, kurz beantwortet – zum Aufklappen. Alles darüber hinaus findest du in den anderen Kapiteln dieser Seite.</p>
       <div class="faq-list">
         <details class="faq-item">
           <summary>Was ist Fantasy Football überhaupt?</summary>
@@ -1890,11 +1711,15 @@
           <p><span>Du entscheidest jede Woche selbst, wer von deinem <a class="gloss-link" href="#term-roster">Roster</a> tatsächlich startet (<a class="gloss-link" href="#term-start-sit">Start/Sit</a>). Der Rest bleibt auf der <a class="gloss-link" href="#term-bench">Bench</a> und sammelt in dieser Woche keine Punkte für dich – verletzungsbedingt automatisch getauschte Spieler ausgenommen (siehe Sicherheitsnetz im Kapitel Lineup).</span></p>
         </details>
       </div>
+      </div>
+      </details>
     </section>
 
-    <section id="glossar" data-yard="93" data-label="Glossar">
+    <section class="guide-chapter" id="glossar" data-yard="93" data-label="Glossar">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Glossar</h2><span class="guide-desc">Alle Fachbegriffe zum Nachschlagen, verlinkt aus dem ganzen Text.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
       <div class="kicker">Vokabeln zum Nachschlagen</div>
-      <h2>Glossar</h2>
       <div class="glossary">
         <div class="glossary-category">Draft &amp; Format</div>
         <details class="term-card" id="term-draft"><summary><span class="term">Draft</span><span class="caret">+</span></summary><p class="def">Die Auswahlrunde zu Saisonbeginn, bei der jeder Manager sein Team aus echten NFL-Spielern zusammenstellt.</p></details>
@@ -1944,7 +1769,223 @@
         <details class="term-card" id="term-snap-count"><summary><span class="term">Snap Count / Snap-%</span><span class="caret">+</span></summary><p class="def">Anzahl bzw. Anteil der gespielten Offense-Snaps eines Spielers – zeigt, wie fest er im Gameplan seines Teams verankert ist.</p></details>
         <details class="term-card" id="term-red-zone"><summary><span class="term">Red Zone / Red-Zone-Looks</span><span class="caret">+</span></summary><p class="def">Der Bereich innerhalb der gegnerischen 20-Yard-Linie. Viele Targets oder Carries dort (Red-Zone-Looks) bedeuten hohe Touchdown-Chancen.</p></details>
       </div>
+      </div>
+      </details>
     </section>
+
+    <h2 class="guide-group">Draft &amp; Strategie</h2>
+    <section class="guide-chapter" id="draft-ablauf" data-yard="65" data-label="Draft-Ablauf">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Draft-Ablauf <span class="badge start">Starte hier</span></h2><span class="guide-desc">Wie der Draft-Tag abläuft, inklusive Mock-Draft-Tipps.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">So läuft der Draft-Tag ab</div>
+      <div class="tip-box">
+        <span class="flag">Termin</span>
+        <span>Unser Draft findet am <strong>06.09.2026, 16:00 Uhr</strong> statt. Zu dem Zeitpunkt hat noch niemand einen Spieler – alle wählen der Reihe nach aus allen verfügbaren Spielern, jeder startet mit den gleichen Voraussetzungen.</span>
+      </div>
+      <ul class="info-list">
+        <li>Die Reihenfolge wird vor dem Draft festgelegt (zufällig oder per Vorjahres-Standing).</li>
+        <li><strong>Snake-Prinzip:</strong> Runde 1 läuft z.B. 1→10, Runde 2 dreht sich um: 10→1, Runde 3 wieder 1→10, usw.</li>
+        <li>Pro Pick gibt es ein Zeitlimit (bei ESPN einstellbar) – schnappt dir jemand einen Spieler, den du wolltest, musst du spontan umdisponieren.</li>
+        <li>Insgesamt <strong>20 Picks pro Team</strong> – 11 Starter, 9 Bench. Die 3 IR-Slots werden nicht gedraftet, sondern erst im Saisonverlauf mit verletzten Spielern belegt.</li>
+        <li>Unser Format braucht dabei überdurchschnittlich viel Tiefe: 6 RB/WR-taugliche Starter + 2 starttaugliche TE, also deutlich mehr als in Standard-Ligen.</li>
+        <li>Kennst du dich noch nicht aus, welche Spieler gerade gut sind? Frag ruhig KI-Tools oder Google nach aktuellen Rankings.</li>
+        <li>Keine Zeit am Draft-Tag? Leg dir vorher eine Rangliste (Draft-Queue) an – das System pickt dann automatisch für dich. Praktischer ist es aber, wenn du live dabei bist und spontan entscheiden kannst.</li>
+      </ul>
+
+      <h3 class="sub-head" id="roster-tipps">Wie viele Spieler pro Position draften?</h3>
+      <p class="copy">Eine bewährte Faustregel für unser Format (1 QB, 2 RB, 2 WR, 2 Flex, 2 TE, 1 K, 1 DEF Starter):</p>
+      <div class="scoreboard">
+        <div class="row head"><span>Position</span><span>Empfehlung</span></div>
+        <div class="row"><span>QB</span><span class="val mono">1 (2 optional)</span></div>
+        <div class="row"><span>RB</span><span class="val mono">5–6</span></div>
+        <div class="row"><span>WR</span><span class="val mono">5–6</span></div>
+        <div class="row"><span>TE</span><span class="val mono">3</span></div>
+        <div class="row"><span>K</span><span class="val mono">1</span></div>
+        <div class="row"><span>DEF</span><span class="val mono">1</span></div>
+      </div>
+      <ul class="info-list">
+        <li><strong>Backup-QB nötig?</strong> Meist nicht. QB ist bei uns eine "Onesie-Position" (nur 1 Starter-Slot), und bei 10 Teams reicht die Tiefe im Free-Agent-Pool fast immer, um bei Bedarf kurzfristig nachzuziehen. Ein zweiter QB lohnt sich höchstens, wenn dir zusätzliche Sicherheit wichtiger ist als ein Bench-Platz woanders.</li>
+        <li><strong>Braucht's einen Bench-Kicker?</strong> Nein. Bei 10 Teams und 32 NFL-Kickern ist der Waiver-Wire-Pool immer voll – Kicker je nach Matchup zu <a class="gloss-link" href="#term-streaming">streamen</a> funktioniert genauso gut wie einen zweiten auf der Bank zu halten, kostet dich aber keinen wertvollen Bench-Platz. Bei DEF gilt dasselbe, auch wenn ein zweites Team fürs Streaming bei guten Matchups dort öfter Sinn macht als beim Kicker.</li>
+        <li><strong>Was soll auf die Bench?</strong> Vor allem RB/WR-Tiefe (höchstes Verletzungs- und Rotationsrisiko), dazu <a class="gloss-link" href="#term-handcuff">Handcuffs</a> für deine wichtigsten Starter und 1–2 <a class="gloss-link" href="#term-waiver-stash">Waiver-Stashes</a> mit Perspektive. K und DEF gehören eher nicht auf die Bench – die Plätze sind bei diesem Format zu wertvoll dafür.</li>
+        <li><strong>Bye Weeks im Blick behalten:</strong> Am einfachsten direkt beim Draften – die ESPN-App zeigt bei jedem Spieler seine Bye Week an, bevor du ihn nimmst. Vermeide es, mehrere Starter derselben Position mit derselben Bye Week zu stapeln (<a class="gloss-link" href="#term-bye-week-stacking">Bye-Week-Stacking</a>), sonst fehlt dir in genau dieser einen Woche unnötig viel Tiefe. Während der Saison lohnt sich vor jedem Lineup-Lock ein kurzer Blick auf die Bye-Week-Spalte deines Rosters in der App (siehe Kapitel <a class="gloss-link" href="#lineup">Lineup</a>).</li>
+      </ul>
+
+      <h3 class="sub-head">Mock Draft üben</h3>
+      <p class="copy">Ein <a class="gloss-link" href="#term-mock-draft">Mock Draft</a> ist eine kostenlose Proberunde, die den echten Draft simuliert – ideal, um Abläufe, Zeitlimit und App-Bedienung vorher kennenzulernen, ohne dass irgendetwas zählt.</p>
+      <ul class="info-list">
+        <li>Startbar jederzeit über die ESPN Fantasy App oder Website, eigener Menüpunkt für Mock- bzw. Practice-Drafts.</li>
+        <li>Freie Plätze werden automatisch von Bots aufgefüllt, falls nicht genug Mitspieler dabei sind – du kannst also auch komplett solo üben.</li>
+        <li>Läuft wie ein echter <a class="gloss-link" href="#term-snake-draft">Snake Draft</a>: du bekommst der Reihe nach deine Picks, das Zeitlimit tickt genauso.</li>
+        <li>Ergebnisse zählen nirgends – du kannst ihn beliebig oft abbrechen und neu starten.</li>
+        <li>Achtung: Der öffentliche Mock-Draft-Modus nutzt meist Standard-Scoring und Standard-Rostergrößen, nicht zwingend unsere angepassten Liga-Einstellungen – trotzdem super, um ein Gefühl für Tempo und Spieler-Reihenfolge zu bekommen.</li>
+      </ul>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="draft-tipps" data-yard="79" data-label="Draft-Tipps">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Draft-Strategie-Tipps</h2><span class="guide-desc">Praktische Tipps für den Draft, auf unser Format zugeschnitten.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Stand 2026 · an unser Format angepasst</div>
+      <div class="tip-box">
+        <span class="flag">Tool</span>
+        <span>Bereite dir ein eigenes <a class="gloss-link" href="draft-board.html">Draft Board</a> vor: Live-ADP als Startpunkt, per Klick in deine eigene Reihenfolge gebracht – am Draft-Tag hakst du Spieler einfach ab, sobald sie weg sind.</span>
+      </div>
+      <details class="tip-card">
+        <summary>
+          <span class="num">01</span>
+          <span class="tip-title">TE ist wertvoller bei uns – aber nicht deshalb zu früh nehmen</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Durch 2× TE-Slot und <a class="gloss-link" href="#term-ppr">Full-PPR</a> ist Tight End bei uns wertvoller als in Standard-Ligen – RB/WR bleiben aber weiterhin priorisiert. Viele Manager überreagieren auf diesen Boost und reachen zu früh auf TE; meist lohnt sich Geduld trotzdem, weil andere Manager TEs überdraften, während bei RB/WR noch Value liegen bleibt.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">02</span>
+          <span class="tip-title">Onesie-Position QB nicht reflexartig früh nehmen<span class="badge adv">Fortgeschritten</span></span>
+          <span class="caret">+</span>
+        </summary>
+        <p>"Onesie-Position" heißt: Du brauchst nur einen einzigen Starter davon – bei uns trifft das nur auf QB zu (TE hat ja 2 Slots, zählt hier also nicht dazu). Die Tiefe an brauchbaren QBs reicht meist bis in spätere Runden – bei unserem QB-lastigen Scoring lohnt es sich trotzdem, den QB-Markt im Blick zu behalten und nicht zu spät zuzuschlagen.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">03</span>
+          <span class="tip-title">Handcuffs gezielt einsetzen, nicht flächendeckend<span class="badge adv">Fortgeschritten</span></span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Nur bei Startern mit schlechter Verletzungshistorie oder dünner Depth Chart <a class="gloss-link" href="#term-handcuff">handcuffen</a>. Bei gesunden Stammspielern verschwendet man wertvolle Bench-Plätze.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">04</span>
+          <span class="tip-title">Bench-Tiefe nutzen</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Mit 9 <a class="gloss-link" href="#term-bench">Bench</a>-Plätzen musst du nicht jeden Slot fest verplanen. Lass dir Luft für zwei Dinge: <a class="gloss-link" href="#term-waiver-stash">Waiver-Stashes</a> (aussichtsreiche Spieler, die du auf Verdacht vom <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> holst und erstmal nur auf der Bank "bunkerst", falls sie später wichtig werden) und <a class="gloss-link" href="#term-bye-week-fill">Bye-Week-Fill</a>-Optionen (Ersatzspieler, die einspringen, wenn ein Stammspieler spielfrei hat).</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">05</span>
+          <span class="tip-title">Kicker & Defense zuletzt draften</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Beide machen verhältnismäßig am wenigsten Punkte – brauchbare Optionen sind meist bis zum Schluss des Drafts noch verfügbar.</p>
+      </details>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="beliebte-picks" data-yard="72" data-label="Picks">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Beliebteste Picks nach Position</h2><span class="guide-desc">Live-ADP und Ownership-Werte aus allen ESPN-Ligen.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Live-Daten · ESPN Fantasy</div>
+      <p class="copy">Live-Rangliste nach <a class="gloss-link" href="#term-adp">Average Draft Position (ADP)</a> und Ownership-Quote über alle ESPN-Fantasy-Ligen – ein guter Anhaltspunkt, wer aktuell wo eingeordnet wird. Lädt bei jedem Seitenaufruf automatisch die aktuellen Werte.</p>
+
+      <div class="pos-tabs" id="picksTabs">
+        <button class="pos-tab active" data-pos="QB" type="button">QB</button>
+        <button class="pos-tab" data-pos="RB" type="button">RB</button>
+        <button class="pos-tab" data-pos="WR" type="button">WR</button>
+        <button class="pos-tab" data-pos="TE" type="button">TE</button>
+        <button class="pos-tab" data-pos="K" type="button">K</button>
+        <button class="pos-tab" data-pos="DST" type="button">DEF</button>
+      </div>
+
+      <div class="calc-status" id="picksStatus" aria-live="polite">Lade Live-Daten…</div>
+      <div class="scoreboard" id="picksList" style="display:none"></div>
+      <button class="picks-more-btn" id="picksMoreBtn" type="button">Mehr anzeigen (Top 50)</button>
+      <p class="note-text">ADP = durchschnittliche Draft-Position, Own% = Anteil der ESPN-Ligen, in denen der Spieler aktuell gerostert ist. Beide Werte verschieben sich täglich bis zum Saisonstart.</p>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="strategie" data-yard="30" data-label="Strategie">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Strategische Einordnung</h2><span class="guide-desc">Wie sich unser Scoring auf Draft- und Waiver-Entscheidungen auswirkt.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Was das Scoring bedeutet</div>
+      <div class="insight-list">
+        <div class="insight-card"><strong><a class="gloss-link" href="#term-ppr">Full-PPR</a></strong> (1 Punkt/Catch) macht Volumen-Fänger – Pass-Catching-RBs, Slot-WRs, targetstarke TEs – sehr wertvoll, unabhängig von Yards oder TDs.</div>
+        <div class="insight-card"><strong>QB ist klar die stärkste Position</strong> – dank des großzügigen Passing-Scorings (0.5 Pkt/Completion, 6 statt 4 Pkt/Passing-TD, gestaffelte Yard-Boni) und zusätzlich geboostetem Rushing (Rushing-First-Down-Bonus, den nur QBs bekommen). Laufstarke QBs profitieren von beidem gleichzeitig.</div>
+        <div class="insight-card"><strong>2× TE-Slot + <a class="gloss-link" href="#term-ppr">Full-PPR</a></strong> macht Top-Tight-Ends zu Premium-Assets – jede Woche werden zwei davon gebraucht.</div>
+        <div class="insight-card"><strong>Gestaffelte Defense-Skala</strong> (Punkte + Yards erlaubt) belohnt <a class="gloss-link" href="#term-streaming">Streaming</a> von Defenses nach Matchup.</div>
+        <div class="insight-card"><strong>Kicker mit Distanz-Staffelung</strong>: Kicker mit starkem Leg (viele 50+ Yard Versuche) sind leicht bevorzugt.</div>
+      </div>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="advanced" data-yard="58" data-label="Advanced">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Advanced-Strategien</h2><span class="guide-desc">Vertiefte Draft- und Trade-Strategien für Fortgeschrittene.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Endzone · für Fortgeschrittene</div>
+      <p class="copy">Wer die Basics und die Draft-Tipps schon verinnerlicht hat, findet hier ein paar tiefere Konzepte für den nächsten Schritt.</p>
+      <details class="tip-card">
+        <summary>
+          <span class="num">01</span>
+          <span class="tip-title">Zero-RB / Hero-RB als Draft-Ansatz</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Statt in den ersten Runden reflexartig RBs zu nehmen, gezielt früh auf WR/TE/QB setzen und RB-Tiefe erst später über Volumen und Waiver aufbauen (<a class="gloss-link" href="#term-zero-rb-hero-rb">Zero-RB</a>) – oder nur einen Elite-RB früh sichern und danach auf WR fokussieren (<a class="gloss-link" href="#term-zero-rb-hero-rb">Hero-RB</a>). Funktioniert besonders gut in <a class="gloss-link" href="#term-ppr">Full-PPR</a>-Formaten wie unserem.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">02</span>
+          <span class="tip-title">Positional Scarcity gezielt einschätzen</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Nicht nur nach reinem Gesamt-Ranking draften, sondern beobachten, wie schnell die Tiefe an einer Position abfällt – bei uns z.B. TE durch den 2×-Slot besonders eng. Lieber zuschlagen, bevor die brauchbare Tiefe komplett weg ist.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">03</span>
+          <span class="tip-title">Bye-Week-Stacking vermeiden</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Beim Draften im Hinterkopf behalten, wenn zu viele Starter derselben Position in derselben Woche Bye haben (<a class="gloss-link" href="#term-bye-week-stacking">Bye-Week-Stacking</a>). Gerade bei unseren hohen Starter-Anforderungen (6 RB/WR-taugliche + 2 TE) kann das eine einzelne Woche empfindlich schwächen.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">04</span>
+          <span class="tip-title">Buy-Low / Sell-High im Trade-Markt</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Spieler nach einer schwachen Phase, aber mit gutem Restplan, günstig einsammeln (<a class="gloss-link" href="#term-buy-low-sell-high">Buy-Low</a>) – gehypte Spieler nach starken Wochen abgeben, solange ihr Marktwert bei den anderen Managern noch hoch ist (<a class="gloss-link" href="#term-buy-low-sell-high">Sell-High</a>).</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">05</span>
+          <span class="tip-title">Strength of Schedule für die Playoffs mitdenken</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Bei Draft- und Waiver-Entscheidungen nicht nur die aktuelle Form zählen lassen, sondern auch die <a class="gloss-link" href="#term-strength-of-schedule">Strength of Schedule</a> – gegen welche Defenses ein Spieler in den entscheidenden Playoff-Wochen antritt.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">06</span>
+          <span class="tip-title">Advanced Stats statt nur Endergebnis</span>
+          <span class="caret">+</span>
+        </summary>
+        <p><a class="gloss-link" href="#term-target-share">Target Share</a>, <a class="gloss-link" href="#term-snap-count">Snap-%</a> und <a class="gloss-link" href="#term-red-zone">Red-Zone-Looks</a> sagen oft mehr über die künftige Fantasy-Relevanz eines Spielers aus als reine Yards oder TDs der letzten Woche – hilfreich vor allem für Waiver-Wire-Entscheidungen.</p>
+      </details>
+      </div>
+      </details>
+    </section>
+
+
+
+
+
+
+
+
+
+
+
+
   </main>
 </div>
 
@@ -2898,9 +2939,23 @@
 
 <script>
 (function(){
+  /* Klappt alles auf, worin ein Ziel steckt, und bei einem Kapitel das Kapitel selbst. */
+  function reveal(el){
+    var fold = el.querySelector(':scope > details.guide-fold') || el.parentElement.closest('details');
+    for(; fold; fold = fold.parentElement.closest('details')){ fold.open = true; fold.classList.add('is-open'); }
+  }
+  function openTarget(id){
+    var el = id && document.getElementById(id);
+    if(!el || !el.closest('main')) return;
+    if(id.indexOf('term-') === 0){ openGlossaryTerm(id); return; }
+    reveal(el);
+    window.requestAnimationFrame(function(){ el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  }
+
   function openGlossaryTerm(id){
     var el = document.getElementById(id);
     if(!el || el.tagName !== 'DETAILS' || !el.classList.contains('term-card')) return;
+    reveal(el);
 
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -2916,21 +2971,15 @@
     }, 1800);
   }
 
-  function handleHash(){
-    var hash = window.location.hash;
-    if(hash && hash.indexOf('#term-') === 0){
-      openGlossaryTerm(hash.slice(1));
-    }
-  }
+  function handleHash(){ openTarget(decodeURIComponent(window.location.hash.slice(1))); }
 
   window.addEventListener('hashchange', handleHash);
   if(window.location.hash) window.setTimeout(handleHash, 50);
 
-  document.querySelectorAll('.gloss-link[href^="#term-"]').forEach(function(link){
-    link.addEventListener('click', function(){
-      var id = link.getAttribute('href').slice(1);
-      openGlossaryTerm(id);
-    });
+  /* Nochmals derselbe Link löst kein hashchange aus, soll aber trotzdem öffnen */
+  document.addEventListener('click', function(e){
+    var link = e.target.closest && e.target.closest('a[href^="#"]');
+    if(link && link.getAttribute('href') === window.location.hash) handleHash();
   });
 })();
 </script>

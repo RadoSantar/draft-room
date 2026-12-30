@@ -661,6 +661,17 @@ details.fold-btn > .details-content{padding-top:10px;}
 .share-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
 .share-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
 
+/* Vorschau des geteilten Zeitungsartikels */
+.share-dialog{width:min(94vw,460px);max-height:92vh;max-height:92dvh;margin:auto;padding:12px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-radius:14px;}
+.share-dialog[open]{display:flex;flex-direction:column;gap:12px;}
+.share-dialog::backdrop{background:rgba(0,0,0,.6);}
+.share-preview{overflow:auto;min-height:0;border:1px solid var(--card-border);}
+.share-preview img{display:block;width:100%;height:auto;}
+.share-actions{display:flex;flex-wrap:wrap;gap:8px;flex:0 0 auto;}
+.share-actions > *{flex:1 1 120px;margin:0;}
+.share-second{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;color:var(--turf);text-decoration:none;background:none;border:1px solid var(--card-border);border-radius:20px;cursor:pointer;}
+.share-second:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
 /* ---- Suche im Header ---- */
 .header-tools{display:flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;}
 .header-search{
@@ -674,7 +685,7 @@ details.fold-btn > .details-content{padding-top:10px;}
 /* ---- Tabellen der Auswertungen: feste Spalten, Zahlen rechtsbündig untereinander ---- */
 .fx-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.35;background:var(--card);border:1px solid var(--card-border);border-radius:10px;margin:0 0 10px;}
 .fx-table th{font-family:'IBM Plex Mono', monospace;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--hash);text-align:left;padding:9px 6px;}
-.fx-table td{padding:8px 6px;border-top:1px solid var(--card-border);vertical-align:top;}
+.fx-table td{padding:8px 6px;border-top:1px solid var(--card-border);vertical-align:middle;}
 .fx-table th:first-child,.fx-table td:first-child{padding-left:12px;}
 .fx-table th:last-child,.fx-table td:last-child{padding-right:12px;}
 .fx-table .num{text-align:right;white-space:nowrap;font-family:'IBM Plex Mono', monospace;font-size:12.5px;}
@@ -685,3 +696,30 @@ details.fold-btn > .details-content{padding-top:10px;}
 .fx-neg{color:var(--endzone);}
 .fx-note{font-size:13px;line-height:1.5;color:var(--ink-soft);margin:0 2px 12px;max-width:66ch;}
 .fx-sub{font-size:16px;margin:16px 2px 8px;color:var(--turf);}
+
+/* ---- Teamname als kleiner Knopf, führt auf die Team-Seite ---- */
+.team-link{display:inline-block;max-width:100%;padding:3px 8px;color:inherit;text-decoration:none;line-height:1.2;background:color-mix(in srgb, currentColor 7%, transparent);border:1px solid color-mix(in srgb, currentColor 24%, transparent);border-bottom-width:2px;border-radius:8px;}
+.team-link:hover{border-color:var(--amber);}
+.team-link:active{transform:translateY(1px);}
+.team-link:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+/* ---- Aufstellungen: fünf feste Spalten, die Position steht immer genau in der Mitte ---- */
+.lu{background:var(--card);color:var(--ink);border:1px solid var(--card-border);border-radius:10px;padding:4px 10px 8px;}
+.lu-row{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px 40px minmax(0,1fr);gap:0 4px;align-items:center;min-height:34px;padding:4px 0;border-top:1px solid var(--card-border);font-size:13.5px;line-height:1.25;}
+.lu-row:first-child{border-top:none;}
+.lu-name{min-width:0;overflow-wrap:break-word;}
+.lu-name small{display:block;font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--ink-soft);}
+.lu-a{text-align:left;}
+.lu-b{text-align:right;}
+.lu-pts{font-family:'IBM Plex Mono', monospace;font-size:12.5px;text-align:center;}
+.lu-slot{font-family:'IBM Plex Mono', monospace;font-size:10px;text-align:center;color:var(--hash);}
+.lu-head{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);font-weight:700;color:var(--turf);}
+.lu-total{font-weight:700;color:var(--turf);border-top:2px solid var(--turf);}
+.lu-row.win-a .lu-pts:nth-child(2),.lu-row.win-b .lu-pts:nth-child(4){font-weight:700;color:var(--turf);}
+.lu-bench > summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;cursor:pointer;list-style:none;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;color:var(--turf);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:10px;}
+.lu-bench{margin-top:6px;}
+.lu-bench > summary::-webkit-details-marker{display:none;}
+.lu-bench > summary::after{content:'▾';color:var(--hash);}
+.lu-bench[open] > summary::after{content:'▴';}
+.lu-bench > summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+.lu-note{font-size:13.5px;padding:8px 2px;}

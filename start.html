@@ -26,10 +26,11 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230b">
+<link rel="stylesheet" href="theme.css?v=20261230i">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230b"></script>
+<script src="shared.js?v=20261230i"></script>
+<script src="share.js?v=20261230i"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -284,6 +285,13 @@ try {
         </div>
         <span class="start-card-arrow" aria-hidden="true">→</span>
       </a>
+      <a class="start-card" href="team.html">
+        <div class="start-card-body">
+          <span class="start-card-title">Teams</span>
+          <span class="start-card-desc">Alle 10 Teams mit Resultaten, Kader, Transfers und Titeln.</span>
+        </div>
+        <span class="start-card-arrow" aria-hidden="true">→</span>
+      </a>
       <a class="start-card" href="hall-of-fame.html">
         <div class="start-card-body">
           <span class="start-card-title">Hall of Fame</span>
@@ -291,7 +299,7 @@ try {
         </div>
         <span class="start-card-arrow" aria-hidden="true">→</span>
       </a>
-      <a class="start-card" href="index.html#basics">
+      <a class="start-card" href="index.html#guide">
         <div class="start-card-body">
           <span class="start-card-title">Regeln &amp; Guide</span>
           <span class="start-card-desc">Regeln, Scoring, Punkterechner und Strategie-Tipps.</span>
@@ -356,7 +364,7 @@ try {
         '<span class="start-news-tag">' + tag + '</span>' +
         '<span class="start-news-head"><span class="start-news-headline">' + esc(headline) + '</span><span class="start-news-arrow" aria-hidden="true">▸</span></span>' +
       '</summary><div class="details-content"><div class="start-news-body">' + body +
-        (href ? '<a class="start-news-link" href="' + href + '">' + linkLabel + ' →</a><div>' + window.DraftRoomShared.shareButtonHtml(headline, href) + '</div>' : '') +
+        (href ? '<a class="start-news-link" href="' + href + '">' + linkLabel + ' →</a><div>' + window.DraftRoomShared.shareButtonHtml(headline, href, tag) + '</div>' : '') +
       '</div></div></details>';
   }
   function scoreLine(week, homeId, awayId){
