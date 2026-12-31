@@ -8,3 +8,4 @@
 - Handy bis 480px: Teamnamen bleiben in Tabelle, Duellen, Turnierbaum und Startseite auf einer Zeile (Schrift 11.5–14px). Dafür stehen Resultat, «vs» und Conference in den Duellen unter den Namen. Umbruch nur noch unter 345px und wenn im Turnierbaum nur ein Abschnitt offen ist (grosse Darstellung).
 - Das Schweizerkreuz steht absichtlich auf dem Apfel und nicht direkt auf dem Schild (Kreuz im Schild wäre das Schweizerwappen).
 - Vorlagen zum Neuzeichnen: Projektdateien, Ordner `team-logos`.
+- Tabelle: statt der Schildchen «Playoffs»/«raus» steht unter der Rangzahl ein Haken oder ein Kreuz (Wunsch von Andi), mit Legende über der Tabelle.

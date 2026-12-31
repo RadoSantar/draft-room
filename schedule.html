@@ -109,9 +109,17 @@
   .standings-row.head .standings-pf{color:var(--hash);}
   .standings-row.head .standings-pf-sub{opacity:1;}
   .standings-streak{text-align:right;}
-  .standings-badge{display:table;margin-top:3px;padding:1px 6px;border-radius:999px;font-family:'IBM Plex Mono', monospace;font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}
-  .standings-badge.clinched{background:var(--amber);color:var(--turf);}
-  .standings-badge.eliminated{border:1px solid rgba(255,255,255,0.35);color:var(--chalk);opacity:.65;}
+  /* Haken/Kreuz unter der Rangzahl: braucht weder Breite noch eine eigene Zeile */
+  .standings-rank{text-align:center;line-height:1.15;}
+  .standings-mark{display:flex;align-items:center;justify-content:center;width:14px;height:14px;margin:2px auto 0;border-radius:50%;}
+  .standings-mark svg{width:8px;height:8px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .standings-mark.clinched{background:var(--amber);color:var(--turf);}
+  .standings-mark.eliminated{border:1px solid rgba(255,255,255,0.4);color:var(--chalk);opacity:.75;}
+  .standings-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 -4px;font-size:12.5px;color:var(--ink-soft);}
+  .standings-legend[hidden]{display:none;}
+  .standings-legend span{display:inline-flex;align-items:center;gap:5px;}
+  .standings-legend .standings-mark{margin:0;}
+  .standings-legend .standings-mark.eliminated{border-color:currentColor;color:var(--ink-soft);opacity:1;}
   /* Handy: Spalten so eng, dass auch die längsten Teamnamen auf einer Zeile bleiben */
   @media (max-width:480px){
     .standings-row{grid-template-columns:15px minmax(0,1fr) 34px 82px 18px;column-gap:5px;padding:9px 8px;}
@@ -429,6 +437,7 @@
     <button type="button" class="standings-tab" data-view="league">Liga</button>
     <button type="button" class="standings-tab" data-view="playoffs">Playoffs</button>
   </div>
+  <div class="standings-legend" id="standingsLegend" hidden></div>
   <div class="standings-table" id="standingsTable" style="display:none"></div>
   <div class="standings-conf-wrap" id="standingsConfWrap">
     <div class="standings-div-label mono">NFC</div>
@@ -880,6 +889,11 @@
     }
 
     var PLAYOFF_STATUS = {};
+    function standingsMarkHtml(ps, silent){
+      if(!ps) return '';
+      var label = ps === 'clinched' ? 'Playoffs sicher' : 'Playoffs nicht mehr erreichbar';
+      return '<i class="standings-mark ' + ps + '"' + (silent ? ' aria-hidden="true"' : ' role="img" aria-label="' + label + '" title="' + label + '"') + '><svg viewBox="0 0 10 10"><path d="' + (ps === 'clinched' ? 'M1.5 5.4 4 8 8.5 2.3' : 'M2 2 8 8M8 2 2 8') + '"/></svg></i>';
+    }
     function standingsRowsHtml(rows){
       var html = '<div class="standings-row head"><span class="standings-rank">#</span><span class="standings-name">Team</span><span class="standings-record">S-N-U</span><span class="standings-pf"><span class="standings-pf-main">Erzielt</span><span class="standings-pf-sub">PA / Diff</span></span><span class="standings-streak">Streak</span></div>';
       html += rows.map(function(r, i){
@@ -887,11 +901,9 @@
         var diff = r.pointsFor - (r.pointsAgainst || 0);
         var diffLabel = (diff >= 0 ? '+' : '') + diff.toFixed(1);
         var ps = PLAYOFF_STATUS[r.id];
-        var badge = ps === 'clinched' ? '<span class="standings-badge clinched" title="Playoffs rechnerisch sicher">✓ Playoffs</span>'
-          : ps === 'eliminated' ? '<span class="standings-badge eliminated" title="Playoffs rechnerisch nicht mehr erreichbar">raus</span>' : '';
         return '<div class="standings-row' + (ps === 'eliminated' ? ' is-eliminated' : '') + '">' +
-          '<span class="standings-rank">' + (i + 1) + '</span>' +
-          '<span class="standings-name">' + window.DraftRoomShared.teamLinkHtml(r.name) + badge + '</span>' +
+          '<span class="standings-rank">' + (i + 1) + standingsMarkHtml(ps) + '</span>' +
+          '<span class="standings-name">' + window.DraftRoomShared.teamLinkHtml(r.name) + '</span>' +
           '<span class="standings-record">' + r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : '') + '</span>' +
           '<span class="standings-pf"><span class="standings-pf-main">' + r.pointsFor.toFixed(1) + '</span><span class="standings-pf-sub">' + (r.pointsAgainst || 0).toFixed(1) + ' / ' + diffLabel + '</span></span>' +
           '<span class="standings-streak' + (r.streakType === 'WIN' ? ' win' : '') + '">' + streakLabel + '</span>' +
@@ -922,6 +934,9 @@
         tableEl.innerHTML = standingsRowsHtml(rows);
         nfcEl.innerHTML = standingsRowsHtml(rows.filter(function(r){ return teams[r.name] === 'NFC'; }));
         afcEl.innerHTML = standingsRowsHtml(rows.filter(function(r){ return teams[r.name] === 'AFC'; }));
+        var marks = Object.keys(PLAYOFF_STATUS).map(function(id){ return PLAYOFF_STATUS[id]; });
+        document.getElementById('standingsLegend').innerHTML = [['clinched', 'Playoffs sicher'], ['eliminated', 'raus']].filter(function(m){ return marks.indexOf(m[0]) >= 0; })
+          .map(function(m){ return '<span>' + standingsMarkHtml(m[0], true) + m[1] + '</span>'; }).join('');
         tabsEl.style.display = '';
         registerStandingsShare(rows);
         setStandingsView(preferPlayoffsView ? 'playoffs' : 'conf');
@@ -959,6 +974,7 @@
     }
 
     function setStandingsView(view){
+      document.getElementById('standingsLegend').hidden = view === 'playoffs';
       document.getElementById('standingsShare').hidden = view === 'playoffs';
       document.querySelectorAll('.standings-tab').forEach(function(b){ b.classList.toggle('is-active', b.dataset.view === view); });
       document.getElementById('standingsTable').style.display = view === 'league' ? '' : 'none';
