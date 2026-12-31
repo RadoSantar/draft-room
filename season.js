@@ -105,6 +105,19 @@
   function signed(n){ return (n > 0 ? '+' : (n < 0 ? '−' : '±')) + num(Math.abs(n)); }
 
   /* Titel bewusst neutral formuliert, weil die Awards an Managerinnen und Manager gehen. */
+  /* Nominationen je Team im Team der Woche, nur gespielte Wochen, Bankspieler zählen mit (wie im Wrapped).
+     Braucht lineups.js und d.lineups (PlaybookLineups.load()), sonst leer. */
+  function weekTeamCounts(d){
+    var L = global.PlaybookLineups, count = {}, done = {};
+    if(!L || !d.lineups) return [];
+    teamGames(d.scoreboard).forEach(function(g){
+      if(done[g.week] || !d.lineups.weeks[g.week]) return;
+      done[g.week] = true;
+      L.weekTeam(d.lineups, g.week, d.scoreboard).rows.forEach(function(r){ if(r.team) count[r.team] = (count[r.team] || 0) + 1; });
+    });
+    return Object.keys(count).map(function(team){ return { team: team, count: count[team], weeks: Object.keys(done).length }; });
+  }
+
   function awards(d){
     var out = [];
     function add(icon, title, teams, text){ if(teams.length) out.push({ icon: icon, title: title, teams: teams, text: text }); }
@@ -124,6 +137,9 @@
 
     var perf = topAll((((d.seasonStats || {}).records || {}).topWeeklyPerformances) || [], function(p){ return p.points; });
     if(perf.length) add('⭐', 'Beste Spieler-Woche', perf.map(function(p){ return p.team; }), perf.map(function(p){ return p.name + ' (' + p.pos + ') in Woche ' + p.week; }).join(', ') + ' mit ' + num(perf[0].points) + ' Punkten.');
+
+    var elite = topAll(weekTeamCounts(d), function(t){ return t.count; });
+    if(elite.length) add('🏅', 'Dauergast im Team der Woche', elite.map(function(t){ return t.team; }), elite[0].count + ' Nominationen in ' + elite[0].weeks + ' Wochen.');
 
     var trades = topAll(((d.analyses || {}).tradeBalance || []).filter(function(t){ return t.best && t.best.net > 0; }), function(t){ return t.best.net; });
     if(trades.length) add('🤝', 'Bester Trade', trades.map(function(t){ return t.name; }), trades.map(function(t){ return t.best.title.replace(/^Trade: /, ''); }).join(', ') + ', ' + signed(trades[0].best.net) + ' Punkte.');
@@ -185,6 +201,8 @@
     }
     teamField('win-streak', 'Längste Siegesserie', 'longestWinStreak', function(v){ return v + (v === 1 ? ' Sieg' : ' Siege'); }, 'in Folge');
     teamField('week-highs', 'Meiste Wochenbestwerte', 'weeksAsHighScorer', function(v){ return v + 'x'; }, 'meiste Punkte der Liga');
+    add('week-team', 'Meiste Spieler im Team der Woche', weekTeamCounts(d), function(t){ return t.count; }, String, function(t){ return t.team; }, null);
+    if(out.length && out[out.length - 1].id === 'week-team') out[out.length - 1].text = 'Nominationen in einer Saison';
     add('most-moves', 'Fleissigster Transfermarkt', ((d.analyses || {}).waiverBalance || []).filter(function(t){ return t.moves > 0; }), function(t){ return t.moves; }, String, function(t){ return t.name; }, null);
     if(out.length && out[out.length - 1].id === 'most-moves') out[out.length - 1].text = 'Transfers in einer Saison';
     add('hardest-schedule', 'Härtester Spielplan', (d.standings || []).filter(function(s){ return played(s) > 0 && s.pointsAgainst > 0; }), perWeekAgainst, num, function(s){ return s.name; }, null);
