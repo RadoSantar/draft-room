@@ -322,11 +322,12 @@
   /* Startseite zum Selberzusammenstellen (profil.html): Blöcke, Schlagzeilen und Kacheln lassen sich ein- und
      ausschalten und ordnen. Gespeichert wird pro Liste die Reihenfolge aller ids, ausgeschaltete mit «-» davor,
      zum Beispiel "team -news schedule". off: am Anfang ausgeschaltet. Neue Einträge einfach hier ergänzen, bei
-     Leuten mit eigener Reihenfolge erscheinen sie am Schluss. Ausgeschaltete Blöcke stehen zusätzlich in
+     Leuten mit eigener Reihenfolge erscheinen sie am Schluss, mit first zuoberst. Ausgeschaltete Blöcke stehen zusätzlich in
      HIDDEN_BLOCKS_KEY: start.html schreibt sie ganz oben als data-hide an <html>, damit beim Laden nichts aufblitzt. */
   var HIDDEN_BLOCKS_KEY = 'draftroom-home-hidden';
   var HOME_LISTS = {
     blocks: { key: 'draftroom-home-blocks', items: [
+      { id: 'season', label: 'Deine Saison (nach dem Finale)', first: true },
       { id: 'countdown', label: 'Countdown' },
       { id: 'matchup', label: 'Duell der Woche' },
       { id: 'table', label: 'Playoffs und Tabelle' },
@@ -360,7 +361,7 @@
       if(name === 'blocks') hidden = localStorage.getItem(HIDDEN_BLOCKS_KEY) || '';
     } catch(e){}
     var order = saved.split(' ').map(function(x){ return x.replace('-', ''); });
-    function rank(item){ var i = order.indexOf(item.id); return i < 0 ? 100 + list.items.indexOf(item) : i; }
+    function rank(item){ var i = order.indexOf(item.id); return i >= 0 ? i : item.first ? -1 : 100 + list.items.indexOf(item); }
     return list.items.slice().sort(function(a, b){ return rank(a) - rank(b); }).map(function(item){
       var on = order.indexOf(item.id) >= 0 ? saved.split(' ').indexOf('-' + item.id) < 0 : !item.off;
       if(name === 'blocks') on = hidden.split(' ').indexOf(item.id) < 0;
@@ -586,6 +587,18 @@
   function shareButtonHtml(title, url, kicker){
     return '<button type="button" class="share-btn" data-share-title="' + escHtml(title) + '" data-share-url="' + escHtml(url) + '" data-share-kicker="' + escHtml(kicker || '') + '">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span>Teilen</span></button>';
+  }
+
+  /* Zwei grosse Links nach dem Finale: Saison-Wrapped und Saisonreise eines Teams (Startseite, Mein Team, Team-Seite).
+     recap = data/season-recap.json; ohne geschriebene Saisonreise bleibt nur das Wrapped. */
+  function seasonCardsHtml(team, recap){
+    var teams = (recap && recap.teams) || {}, id = Object.keys(teams).filter(function(k){ return teams[k].name === team; })[0], tale = id && teams[id];
+    function card(href, cls, pic, kicker, title, text){
+      return '<a class="season-card ' + cls + '" href="' + href + '"><span class="season-card-pic" aria-hidden="true">' + pic + '</span><span class="season-card-text"><span class="season-card-kicker">' + kicker + '</span><strong>' + escHtml(title) + '</strong><span>' + escHtml(text) + '</span></span></a>';
+    }
+    return '<div class="season-cards">' +
+      card('wrapped.html?team=' + encodeURIComponent(team), 'is-wrapped', '<img src="' + teamLogoUrl(team, true) + '" alt="">', 'Saison-Wrapped', 'Die Story zur Saison', 'Rekorde, Medaillen und Anekdoten zum Durchtippen.') +
+      (tale && tale.recap ? card('news.html#' + recap.season + '-saison-team-' + id, 'is-journey', '🗞️', 'Saisonreise', tale.headline || team, 'Die ganze Geschichte von Woche 1 bis zum Finale.') : '') + '</div>';
   }
 
   /* Alles mit data-after-season hidden (Wrapped) erscheint erst, wenn das Finale in Woche 17 entschieden ist.
@@ -1188,7 +1201,7 @@
     teamUrl: teamUrl,
     teamLinkHtml: teamLinkHtml,
     teamLogoHtml: teamLogoHtml,
-    teamLogoUrl: teamLogoUrl,
+    teamLogoUrl: teamLogoUrl, seasonCardsHtml: seasonCardsHtml,
     articleHtml: articleHtml,
     plainRefs: plainRefs,
     recapHtml: recapHtml,

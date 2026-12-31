@@ -24,11 +24,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231u">
+<link rel="stylesheet" href="theme.css?v=20261231v">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231u"></script>
-<script src="season.js?v=20261231u"></script>
+<script src="shared.js?v=20261231v"></script>
+<script src="season.js?v=20261231v"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -340,8 +340,6 @@
   .mt-trend-row:last-child{border-bottom:none;}
   .mt-trend-row .mt-trend-meta{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);white-space:nowrap;}
 
-  .mt-review-link{display:block;margin:12px 0;padding:14px 16px;background:var(--turf);color:var(--chalk);border-left:4px solid var(--amber);border-radius:10px;text-decoration:none;font-weight:700;line-height:1.35;}
-  .mt-review-link .mono{display:block;font-size:12px;font-weight:600;color:var(--amber);margin-bottom:4px;}
   .note-text{font-size:13px;color:var(--ink-soft);font-style:italic;margin-top:16px;max-width:66ch;}
 
   .mt-injury-badge{
@@ -1188,7 +1186,6 @@
       var games = S.teamGames(res[0] && res[0].data).filter(function(g){ return g.team === teamName; }).sort(function(a, b){ return b.week - a.week; });
       var place = S.isOver(BRACKET) ? S.placements(BRACKET)[teamId] : null;
       var standing = ((res[4] && res[4].data) || []).filter(function(t){ return t.id === teamId; })[0];
-      var recap = ((res[3] && res[3].teams) || {})[teamId];
       var tiles = [];
       if(place) tiles.push(statTileHtml('Endplatzierung', 'Platz ' + place, 'von ' + POWER.length + ' Teams'));
       if(standing) tiles.push(statTileHtml('Liga-Phase', standing.wins + '-' + standing.losses + (standing.ties ? '-' + standing.ties : ''), fmt(standing.pointsFor) + ' Punkte'));
@@ -1214,7 +1211,7 @@
       if(pickup) tiles.push(statTileHtml('Bester Pickup', pickup[1], S.signed(waiver.best.net) + ' Punkte'));
 
       el.innerHTML = '<h2 class="section-head">Dein Saison-Rückblick</h2>' +
-        (recap && recap.headline ? '<a class="mt-review-link" href="schedule.html#season-recap-team-' + teamId + '"><span class="mono">📖 Rückblick lesen</span>' + esc(recap.headline) + ' →</a>' : '') +
+        (S.isOver(BRACKET) ? window.DraftRoomShared.seasonCardsHtml(teamName, res[3]) : '') +
         '<div class="mt-stat-grid">' + tiles.join('') + '</div>' +
         '<h3 class="fx-sub">Alle Resultate</h3><table class="fx-table"><thead><tr><th class="num">Wo.</th><th></th><th>Gegner</th><th class="num">Resultat</th></tr></thead><tbody>' +
         games.map(function(g){

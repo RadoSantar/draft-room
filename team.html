@@ -24,12 +24,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231u">
+<link rel="stylesheet" href="theme.css?v=20261231v">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231u"></script>
-<script src="season.js?v=20261231u"></script>
-<script src="lineups.js?v=20261231u"></script>
+<script src="shared.js?v=20261231v"></script>
+<script src="season.js?v=20261231v"></script>
+<script src="lineups.js?v=20261231v"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -155,7 +155,7 @@
   function head(text, id){ return '<h2 class="section-head"' + (id ? ' id="' + id + '"' : '') + '>' + text + '</h2>'; }
   function tile(label, value, sub){ return '<div class="tm-tile"><span class="tm-label">' + label + '</span><b>' + value + '</b><span>' + sub + '</span></div>'; }
 
-  Promise.all(['standings', 'playoff-bracket', 'scoreboard', 'roster', 'season-stats', 'transactions', 'league-history'].map(getJson)).then(function(r){
+  Promise.all(['standings', 'playoff-bracket', 'scoreboard', 'roster', 'season-stats', 'transactions', 'league-history', 'season-recap'].map(getJson)).then(function(r){
     var standings = (r[0] && r[0].data) || [], bracket = r[1];
     if(!standings.length){ body.innerHTML = '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
     var over = S.isOver(bracket), place = S.placements(bracket);
@@ -192,7 +192,8 @@
     html += '</div>';
     if(team === myTeam) html += '<p class="tm-own">Tipps und Analyse zu deinem Kader stehen unter <a href="my-team.html">Mein Team</a>.</p>';
 
-    html += '<p class="tm-own">' + (over ? '<a href="wrapped.html?team=' + encodeURIComponent(team) + '">Saison-Wrapped ansehen</a> · ' : '') + '<a href="vergleich.html?a=' + encodeURIComponent(myTeam && myTeam !== team ? myTeam : team) + (myTeam && myTeam !== team ? '&b=' + encodeURIComponent(team) : '') + '">' + (myTeam && myTeam !== team ? 'Mit deinem Team vergleichen' : 'Mit einem anderen Team vergleichen') + '</a></p>';
+    if(over) html += shared.seasonCardsHtml(team, r[7]);
+    html += '<p class="tm-own"><a href="vergleich.html?a=' + encodeURIComponent(myTeam && myTeam !== team ? myTeam : team) + (myTeam && myTeam !== team ? '&b=' + encodeURIComponent(team) : '') + '">' + (myTeam && myTeam !== team ? 'Mit deinem Team vergleichen' : 'Mit einem anderen Team vergleichen') + '</a></p>';
 
     /* --- Bilanz gegen das eigene Team --- */
     if(myTeam && team !== myTeam){
