@@ -2029,3 +2029,7 @@ Awards pro Jahr, Rekorde seit 2026 und Saison-Archiv
 ## 2026-12-31 – `0ca9069` Merge pull request #44 from RadoSantar/claude/project-thread-9stn1k
 
 Award und Rekord zum Team der Woche
+
+## 2026-12-31 – `d539b6e` Merge pull request #45 from RadoSantar/claude/project-thread-2lgy7t
+
+Ewige Tabelle auf dem Handy: eine Zeile pro Team
