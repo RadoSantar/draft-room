@@ -1985,3 +1985,7 @@ Eigene Team-Logos für alle zehn Teams
 ## 2026-12-31 – `d21fd4b` Merge pull request #32 from RadoSantar/claude/project-thread-0264wj
 
 Buhaaner heisst neu «die Freibeuterin»
+
+## 2026-12-31 – `4160869` Merge pull request #34 from RadoSantar/claude/project-thread-85xkz9
+
+News-Seite mit allen Texten der Saison
