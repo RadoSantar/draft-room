@@ -138,7 +138,7 @@
      steht es schon über dem Text. Startseite, Spielplan und Transfermarkt laden beim ersten Teilen die Artikel und
      zeichnen dasselbe Bild wie die News-Seite. Dauert das zu lange, geht es ohne Bild weiter. */
   var PIC_W = W - 2 * PAD, PIC_H = Math.round(PIC_W * 9 / 16), PIC_GAP = 34;
-  var PIC_URL = /#(game-recap|week-recap|week-preview|week-team|season-recap|tx-col)-/, PIC_WAIT = 8000, artLoading = null;
+  var PIC_URL = /#(game-recap|week-recap|week-preview|week-team|season-recap|tx-col)-|news\.html#\d{4}-/, PIC_WAIT = 8000, artLoading = null;
   function loadArticles(){
     var v = new URL(BASE).search; /* gleiche Version wie share.js */
     artLoading = artLoading || script('news-motive.js' + v).then(function(){ return script('news-bilder.js' + v); }).then(function(){ return script('news-artikel.js' + v); })

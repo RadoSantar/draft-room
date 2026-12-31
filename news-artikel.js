@@ -55,7 +55,7 @@
 
   function add(a){
     a.id = SEASON + (a.week === AFTER ? '-' : '-w' + String(a.week).padStart(2, '0') + '-') + a.slug;
-    a.text = clean(a.text); a.title = clean(a.title);
+    a.text = a.type === 'saison' ? String(a.text || '').trim() : clean(a.text); a.title = clean(a.title);
     a.teams = a.elf ? a.elf.rows.map(function(r){ return r.team; }).filter(function(t, i, l){ return l.indexOf(t) === i; }) : a.team ? [a.team] : a.home ? [a.home, a.away] : teamsIn(a.title + ' ' + a.text);
     var inTitle = teamsIn(a.title);
     a.picTeams = a.pair || (a.home ? a.teams : inTitle.concat(a.teams.filter(function(t){ return inTitle.indexOf(t) < 0; })));
@@ -123,6 +123,8 @@
       if(sr && +sr.season === SEASON){
         var teams = Object.keys(sr.teams || {}).map(function(id){ return sr.teams[id]; }).filter(function(t){ return t && t.headline && t.recap; }).sort(function(x, y){ return (x.place || 99) - (y.place || 99); });
         if(sr.headline && sr.recap) add({ type: 'saison', slug: 'saison', week: AFTER, title: sr.headline, text: sr.recap, pair: [sr.champion || (teams[0] || {}).name, (teams[1] || {}).name] });
+        var cs = sr.championStory;
+        if(cs && cs.recap) add({ type: 'saison', slug: 'saison-meister', week: AFTER, title: cs.headline, text: cs.recap, team: cs.name, label: 'Die Reise des Meisters', motif: cs.motif, pair: [cs.name, (teams[1] || {}).name] });
         teams.forEach(function(t, i){ add({ type: 'saison', slug: 'saison-team-' + t.id, week: AFTER, title: t.headline, text: t.recap, team: t.name, place: t.place, path: teamPath(t.name, (res[4] && res[4].data) || []), motif: t.motif, pair: [t.name, (teams[i ? i - 1 : 1] || {}).name] }); });
       }
       var order = ['spieltag', 'elf', 'transfers', 'spiel', 'vorschau'];
@@ -131,11 +133,12 @@
     });
     return loading;
   }
-  /* Artikel zu einem Link in den Spielplan oder zur Transfer-Kolumne, z. B. schedule.html#game-recap-16-10-7; sonst undefined */
+  /* Artikel zu einem Link auf die News-Seite, in den Spielplan oder zur Transfer-Kolumne, z. B. schedule.html#game-recap-16-10-7; sonst undefined */
   function byUrl(url){
-    var m = /#(?:(game-recap|week-recap|week-preview|week-team|tx-col)-(\d+)(?:-([\d-]+))?|season-recap-(main|team-\d+))$/.exec(url);
+    var m = /#(?:(game-recap|week-recap|week-preview|week-team|tx-col)-(\d+)(?:-([\d-]+))?|season-recap-(main|champion|team-\d+))$/.exec(url), news = /news\.html#(.+)$/.exec(url);
+    if(news) return byId[news[1]];
     if(!m) return;
-    if(m[4]) return byId[SEASON + '-saison' + (m[4] === 'main' ? '' : '-' + m[4])];
+    if(m[4]) return byId[SEASON + '-saison' + (m[4] === 'main' ? '' : m[4] === 'champion' ? '-meister' : '-' + m[4])];
     return byId[SEASON + '-w' + m[2].padStart(2, '0') + '-' + { 'game-recap': 'spiel-' + m[3], 'week-recap': 'spieltag', 'week-preview': 'vorschau', 'week-team': 'team-der-woche', 'tx-col': 'transfers' }[m[1]]];
   }
   window.PlaybookArtikel = { SEASON: SEASON, AFTER: AFTER, NAMES: NAMES, teamsIn: teamsIn, articles: articles, byId: byId, byUrl: byUrl, load: load };
