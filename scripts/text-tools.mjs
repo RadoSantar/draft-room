@@ -22,7 +22,7 @@ export const TEAM_NAMES = Object.keys(MANAGER_GENDER);
 
 // Von Andi am 31.12.2026 gewählte Spitznamen. Keine anderen verwenden. plural steuert das Verb.
 export const TEAM_NICKNAMES = {
-  'Buhaaner': { text: 'die Dampfwalze', plural: false },
+  // Buhaaner: noch offen. «die Dampfwalze» passt nur zu dieser Saison, Andi sucht einen Namen, der bleibt.
   'Queen of Chaos': { text: 'die Queen', plural: false },
   'TM06': { text: 'die Nullsechser', plural: true },
   'Apukalypse Now': { text: 'die Apus', plural: true },
@@ -49,7 +49,7 @@ export function teamRulesNote(text) {
     const nick = TEAM_NICKNAMES[n];
     const f = MANAGER_GENDER[n] === 'f';
     return `- ${n}: ${f ? 'Managerin (sie, ihr, Favoritin, Tabellenführerin)' : 'Manager (er, sein, Favorit)'}, der Teamname steht in der ${PLURAL_NAMES.has(n) ? 'Mehrzahl' : 'Einzahl'}`
-      + (nick ? `, erlaubter Spitzname: "${nick.text}" (${nick.plural ? 'Mehrzahl' : 'Einzahl'})` : '') + '.';
+      + (nick ? `, erlaubter Spitzname: "${nick.text}" (${nick.plural ? 'Mehrzahl' : 'Einzahl'})` : ', kein Spitzname erlaubt, auch keiner aus älteren Texten') + '.';
   });
   return `SPRACHE:
 - Schweizer Rechtschreibung: immer "ss", nie das scharfe S.
@@ -169,7 +169,7 @@ export function findIssues(text, facts, o = {}) {
       if (/\bsieglos/i.test(s) && !/\b0-[1-9]\d?\b|sieglos|noch nie/.test(F)) add('hard', 'Kein Team ist laut Fakten sieglos.');
       for (const [re, key, word] of [[/High-?scorer|Topscorer der Woche/i, 'high', 'Highscorer'], [/Low-?scorer/i, 'low', 'Lowscorer']]) {
         if (!re.test(s)) continue;
-        const named = TEAM_NAMES.filter((n) => s.includes(n) || new RegExp(`\\b${NICK[n]}\\b`).test(s));
+        const named = TEAM_NAMES.filter((n) => s.includes(n) || NICK[n] && new RegExp(`\\b${NICK[n]}\\b`).test(s));
         if (o[key]) {
           if (named.length && !named.some((n) => o[key].includes(n)) && !/früher|bisher|schon|zuvor|Mal\b|\dx/i.test(s)) add('hard', `${word} der Woche war ${o[key].join(' und ')}, nicht ${named.join(' oder ')}.`);
         } else if (!re.test(F)) add('hard', `Zum ${word} steht nichts in den Fakten.`);
