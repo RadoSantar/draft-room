@@ -24,13 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231z">
+<link rel="stylesheet" href="theme.css?v=20261231zb">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231z"></script>
-<script src="season.js?v=20261231z"></script>
-<script src="lineups.js?v=20261231z"></script>
-<script src="share.js?v=20261231z"></script>
+<script src="shared.js?v=20261231zb"></script>
+<script src="season.js?v=20261231zb"></script>
+<script src="lineups.js?v=20261231zb"></script>
+<script src="share.js?v=20261231zb"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -138,7 +138,6 @@
   .hof-career-table .hof-name{text-align:left;padding-left:0;white-space:nowrap;}
   .hof-career-table td.hof-name{font-family:'Source Serif 4', serif;}
   .hof-career-table td{white-space:nowrap;}
-  .hof-former{display:inline-block;padding:4px 0 4px 37px;} /* ehemaliges Team ohne Knopf: Name fluchtet mit den anderen */
   @media (max-width:420px){
     .hof-career-table th{letter-spacing:0;padding:5px 4px;}
     .hof-career-table td{padding:6px 4px;}
@@ -150,7 +149,6 @@
     .hof-career-table td{padding:6px 3px;}
     .hof-career-table .hof-star{font-size:11px;padding-right:2px;}
     .hof-career-table .team-link{gap:4px;padding:3px 5px;}
-    .hof-former{padding-left:32px;}
   }
   @media (max-width:359px){
     .hof-career-table{font-size:12px;}
@@ -159,7 +157,6 @@
     .hof-career-table .hof-star{font-size:10px;padding-right:1px;}
     .hof-career-table .team-link{gap:2px;padding:3px 2px;}
     .hof-career-table .team-logo{width:18px;}
-    .hof-former{padding-left:23px;}
   }
   .hof-callout{background:var(--card);border:1px solid var(--card-border);border-left:4px solid var(--amber);border-radius:6px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--ink-soft);}
   .hof-callout strong{color:var(--ink);}
@@ -555,7 +552,6 @@
       var record = t.wins + '-' + t.losses + (t.ties ? ('-' + t.ties) : '');
       var badge = t.founding ? '<span role="img" aria-label="Gründungsmitglied" title="Gründungsmitglied seit ' + (leagueHistoryRef && leagueHistoryRef.leagueFounded) + '">⭐</span>' : '';
       var name = window.DraftRoomShared.teamLinkHtml(t.name);
-      if(name.indexOf('<a') !== 0) name = '<span class="hof-former">' + name + '</span>';
       return '<tr><td class="hof-star">' + badge + '</td><td class="hof-name">' + name + '</td><td>' + (t.titles || '–') + '</td><td>' + (t.playoffs || '–') + '/' + t.seasons + '</td><td>' + record + '</td></tr>';
     }).join('');
     careerTableEl.innerHTML = '<table class="hof-career-table"><thead><tr><td class="hof-star"></td><th class="hof-name">Team</th><th>Titel</th><th>Playoffs</th><th>Bilanz</th></tr></thead><tbody>' + rows + '</tbody></table>';
