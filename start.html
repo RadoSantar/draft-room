@@ -35,12 +35,12 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231ze">
+<link rel="stylesheet" href="theme.css?v=20261231zf">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231ze"></script>
-<script src="calendar.js?v=20261231ze"></script>
-<script src="share.js?v=20261231ze"></script>
+<script src="shared.js?v=20261231zf"></script>
+<script src="calendar.js?v=20261231zf"></script>
+<script src="share.js?v=20261231zf"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -436,7 +436,7 @@ try {
   }
   function matchdayItem(preview, previewWeek, season, recap, week){
     if(preview) return itemHtml('🔮 Vorschau · Woche ' + previewWeek, preview.headline, paragraphs(preview.preview), 'schedule.html#week-preview-' + previewWeek, 'Im Spielplan lesen');
-    if(season) return itemHtml('🏆 Saison-Rückblick ' + (season.season || ''), season.headline, paragraphs(season.recap), 'schedule.html#season-recap-main', 'Zum Saison-Rückblick');
+    if(season) return itemHtml('🏆 Saison-Rückblick ' + (season.season || ''), season.headline, paragraphs(String(season.recap || '').split(/\n\s*###/)[0]), 'news.html#' + season.season + '-saison', 'Den ganzen Rückblick lesen');
     if(recap) return itemHtml('🗞️ Spieltag · Woche ' + week, recap.headline, paragraphs(recap.recap), 'schedule.html#week-recap-' + week, 'Im Spielplan lesen');
     return '';
   }
