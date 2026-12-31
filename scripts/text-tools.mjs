@@ -49,7 +49,7 @@ export function teamRulesNote(text) {
     const nick = TEAM_NICKNAMES[n];
     const f = MANAGER_GENDER[n] === 'f';
     return `- ${n}: ${f ? 'Managerin (sie, ihr, Favoritin, Tabellenführerin)' : 'Manager (er, sein, Favorit)'}, der Teamname steht in der ${PLURAL_NAMES.has(n) ? 'Mehrzahl' : 'Einzahl'}`
-      + (nick ? `, erlaubter Spitzname: "${nick.text}" (${nick.plural ? 'Mehrzahl' : 'Einzahl'})` : ', kein Spitzname erlaubt, auch keiner aus älteren Texten') + '.';
+      + (nick ? `, erlaubter Spitzname: "${nick.text}" (${nick.plural ? 'Mehrzahl' : 'Einzahl'}${/^(der|das) /.test(nick.text) ? ', wird normal gebeugt, Pronomen direkt danach richten sich nach dem Spitznamen' : ''})` : ', kein Spitzname erlaubt, auch keiner aus älteren Texten') + '.';
   });
   return `SPRACHE:
 - Schweizer Rechtschreibung: immer "ss", nie das scharfe S.
@@ -84,10 +84,10 @@ const TEAM_RE = TEAM_NAMES.map(esc).join('|');
 const SINGULAR = TEAM_NAMES.filter((n) => !PLURAL_NAMES.has(n));
 const SINGULAR_RE = SINGULAR.map(esc).join('|');
 const FEMALE_RE = TEAM_NAMES.filter((n) => MANAGER_GENDER[n] === 'f').map(esc).join('|');
-const NICK = Object.fromEntries(Object.entries(TEAM_NICKNAMES).map(([n, v]) => [n, v.text.replace(/^die /, '')]));
-const nickRe = (plural) => Object.values(TEAM_NICKNAMES).filter((v) => v.plural === plural).map((v) => v.text.replace(/^die /, '')).join('|');
+const NICK = Object.fromEntries(Object.entries(TEAM_NICKNAMES).map(([n, v]) => [n, v.text.replace(/^(?:die|der|das) /, '')]));
+const nickRe = (plural) => Object.values(TEAM_NICKNAMES).filter((v) => v.plural === plural).map((v) => v.text.replace(/^(?:die|der|das) /, '')).join('|');
 // Ohne «die Queen of Chaos»: dort ist Queen Teil des vollen Namens.
-const NICK_VERB_RE = new RegExp(`(?<!(?:und|oder|[Ff]ür|[Gg]egen|von|[Bb]ei|[Mm]it|wie) )\\b[Dd]ie (?:(${nickRe(true)})\\s+(gewinnt|verliert|hat|ist|wird|muss|kann|kassiert|steht|liegt|holt|feiert)|(${nickRe(false)})\\s+(gewinnen|verlieren|haben|sind|werden|müssen|können|kassieren|stehen|liegen|holen|feiern))\\b(?!\\s+(?:das|es)\\b)`);
+const NICK_VERB_RE = new RegExp(`(?<!(?:und|oder|[Ff]ür|[Gg]egen|von|[Bb]ei|[Mm]it|wie) )\\b(?:[Dd]ie (${nickRe(true)})\\s+(gewinnt|verliert|hat|ist|wird|muss|kann|kassiert|steht|liegt|holt|feiert)|[Dd](?:ie|er|as) (${nickRe(false)})\\s+(gewinnen|verlieren|haben|sind|werden|müssen|können|kassieren|stehen|liegen|holen|feiern))\\b(?!\\s+(?:das|es)\\b)`);
 const MALE_RE = TEAM_NAMES.filter((n) => MANAGER_GENDER[n] === 'm').map(esc).join('|');
 
 const normNumbers = (t) => t.replace(/(\d)['’](\d{3})\b/g, '$1$2').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2');
