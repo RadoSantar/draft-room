@@ -58,3 +58,4 @@ Kalender-Abo. Neue Anleitungen immer damit bauen. Wortlaut nach Apple- und Googl
 - Saisonreise: Karte und Knopf erscheinen erst, wenn `data/season-recap.json` für das Team einen Text hat. Der Artikel selbst (`news.html#2026-saison-team-<ID>`) kommt mit PR 35.
 - Texte: neue Spitznamen (Freibeuterin statt Dampfwalze), Saints als Paladinorden ohne Kirche. Gipfelhöhen nachgeschlagen (swissactivities.com, deine-berge.de).
 - Noch offen: nach dem Sync vom 5.1.2027 die Schlusskarten mit echten Resultaten gegenlesen.
+- Gekürzt (Andi: 34 bis 37 Karten sind zu viele, 15 bis 20 gewünscht): 19 Karten je Team. Siege, Niederlagen und Gegner stehen auf «Deine Duelle», Draft und Transfers auf «Deine Griffe», Awards im Medaillenspiegel, Dank und Saisonreise auf der letzten Karte. Weg sind schlechteste Woche, Prunkstück, Baustelle, Glück/Pech und Liga-Geschichte samt Texten (in Commit febe730 noch vorhanden).
