@@ -1,6 +1,6 @@
 /* Fantasy Playbook – Aufstellungen beider Teams eines gespielten Duells, Position für Position.
    Dazu die beste Aufstellung einer Woche (perfekte Saison, Team der Woche).
-   Eingebunden in schedule.html, team.html und wrapped.html. Quelle ist data/weekly-lineups.json
+   Eingebunden in schedule.html, news.html, team.html und wrapped.html. Quelle ist data/weekly-lineups.json
    ({ weeks: { Woche: { Spieler-ID: [Team-ID, Starter 0/1, Punkte] } } }), der Slot ist dort nicht
    gespeichert: Pro Position belegen die punktbesten Starter die festen Plätze, der Rest steht im FLEX. */
 (function(global){
@@ -145,5 +145,27 @@
     });
   }
 
-  global.PlaybookLineups = { fill: fill, load: load, best: best, weekRoster: weekRoster, perfectSeason: perfectSeason, buildPlayers: buildPlayers };
+  /* Team der Woche: die elf Besten aus allen Kadern der Liga, mit Teamnamen aus scoreboard.json */
+  function weekTeam(data, week, scoreboard){
+    var names = {}, b = best(data, week);
+    (scoreboard || []).forEach(function(w){ (w.games || []).forEach(function(g){ names[g.homeId] = g.homeName; names[g.awayId] = g.awayName; }); });
+    return { week: week, total: b.total, rows: b.rows.filter(function(r){ return r.p; }).map(function(r){ return { slot: r.slot, p: r.p, team: names[r.p.teamId] || '' }; }) };
+  }
+  function weekTeamHtml(t){
+    var my = global.DraftRoomShared.getMyTeam();
+    return '<div class="lu wt" data-elf-week="' + t.week + '">' + t.rows.map(function(r){
+      return '<div class="wt-row' + (r.team === my ? ' is-mine' : '') + '"><span class="lu-slot">' + r.slot + '</span><span class="lu-name"><strong>' + esc(r.p.name) + '</strong><small>' + esc(r.team) + (r.p.started ? '' : ' · auf der Bank') + '</small></span><span class="lu-pts">' + r.p.points.toFixed(1) + '</span></div>';
+    }).join('') + '<div class="wt-row wt-total"><span></span><span>Total</span><span class="lu-pts">' + t.total.toFixed(1) + '</span></div></div>';
+  }
+  if(global.PlaybookShare) global.PlaybookShare.register('week-team', function(btn){
+    var card = btn.closest('.details-content').querySelector('.wt'), week = card.dataset.elfWeek, my = global.DraftRoomShared.getMyTeam();
+    var rows = Array.prototype.map.call(card.querySelectorAll('.wt-row:not(.wt-total)'), function(el){
+      var team = el.querySelector('small').textContent;
+      return { mine: team.split(' · ')[0] === my, cells: [el.querySelector('.lu-slot').textContent, el.querySelector('strong').textContent, team, el.querySelector('.lu-pts').textContent] };
+    });
+    return { title: 'Das Team der Woche ' + week, kicker: 'Woche ' + week, note: 'Zusammen ' + card.querySelector('.wt-total .lu-pts').textContent + ' Punkte. Zur Auswahl standen alle Spieler, die in dieser Woche in einem Kader der Liga waren.',
+      cols: [{ label: 'Pos', width: 100 }, { label: 'Spieler', serif: true }, { label: 'Team', width: 400 }, { label: 'Punkte', width: 130, align: 'right' }], groups: [{ rows: rows }] };
+  });
+
+  global.PlaybookLineups = { fill: fill, load: load, best: best, weekTeam: weekTeam, weekTeamHtml: weekTeamHtml, weekRoster: weekRoster, perfectSeason: perfectSeason, buildPlayers: buildPlayers };
 })(window);

@@ -752,6 +752,13 @@ details.fold-btn > .details-content{padding-top:10px;}
 .lu-bench > summary::after{content:'▾';color:var(--hash);}
 .lu-bench[open] > summary::after{content:'▴';}
 .lu-bench > summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+/* Team der Woche (Spielplan und News) */
+.wt-row{display:grid;grid-template-columns:44px minmax(0,1fr) 52px;gap:0 8px;align-items:center;min-height:42px;padding:5px 0;border-top:1px solid var(--card-border);font-size:14.5px;line-height:1.25;}
+.wt-row:first-child{border-top:none;}
+.wt-row .lu-pts{text-align:right;}
+.wt-row.is-mine strong{color:var(--turf);}
+.wt-row.is-mine{background:rgba(233,167,59,.16);margin:0 -10px;padding-left:10px;padding-right:10px;}
+.wt-total{font-weight:700;color:var(--turf);border-top:2px solid var(--turf);}
 .lu-note{font-size:13.5px;padding:8px 2px;}
 
 /* ---- Seite als App (Profil, Startseite) ---- */
@@ -792,6 +799,7 @@ details.fold-btn > .details-content{padding-top:10px;}
 .article .article-title{font-family:'Anton', sans-serif;font-weight:400;font-size:22px;line-height:1.25;letter-spacing:.01em;margin:4px 0 10px;}
 .article .article-score{font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;}
 .article .article-score[hidden]{display:none;}
+.article .article-ref{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:3px;}
 .article-number{float:right;width:118px;margin:4px 0 10px 16px;padding:8px 0;border-top:3px solid var(--amber);border-bottom:1px solid var(--amber);text-align:center;}
 .article-number strong{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:34px;line-height:1.2;}
 .article-number span{display:block;font-family:'IBM Plex Mono', monospace;font-size:11.5px;line-height:1.35;}

@@ -59,6 +59,10 @@ export function teamRulesNote(text) {
 - Verständlich bleiben: keine Begriffe wie Kaderstärke, Projektion, Erwartungswert, Standardabweichung oder Chalk. Sag, was es bedeutet.${lines.length ? '\n' + lines.join('\n') : ''}`;
 }
 
+// ==== Verweise ([[Adresse|Linktext]], siehe article-refs.mjs) ====
+// Nur der Linktext, für Prüfung, Wortzahl und alle Stellen, an denen ein alter Text wieder in einen Prompt kommt.
+export function plainRefs(text) { return String(text || '').replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1'); }
+
 // ==== Putzen ====
 export function cleanText(text) {
   return String(text || '').replace(/ß/g, 'ss').replace(/ẞ/g, 'SS').replace(/\*\*|__/g, '').replace(/\r/g, '')
@@ -100,7 +104,7 @@ export function splitSentences(paragraph) {
   // Nicht nach Ordnungszahlen ("16. Runde") und Kürzeln ("St. Brown", "D.J. Moore") trennen.
   const out = [];
   let start = 0;
-  const re = /[.!?…]+["“”»)]*\s+(?=["„«(]?[A-ZÄÖÜ0-9])/g;
+  const re = /[.!?…]+["“”»)\]]*\s+(?=(?:\[\[[^\]|]*\|)?["„«(]?[A-ZÄÖÜ0-9])/g;
   let m;
   while ((m = re.exec(paragraph))) {
     const before = paragraph.slice(start, m.index);
@@ -132,8 +136,10 @@ export function findIssues(text, facts, o = {}) {
 
   const paragraphs = text.split(/\n+/).filter((p) => p.trim());
   for (const p of paragraphs) {
-    for (const s of splitSentences(p)) {
-      const add = (level, msg) => issues.push({ level, sentence: s, msg });
+    for (const marked of splitSentences(p)) {
+      // Geprüft wird ohne Verweis-Klammern, gemeldet der Satz, wie er im Entwurf steht.
+      const s = plainRefs(marked);
+      const add = (level, msg) => issues.push({ level, sentence: marked, msg });
       const S = normNumbers(s);
 
       // Zahlen: jede muss in den Fakten stehen. Kleine ganze Zahlen (bis 20) sind oft Redensarten.
@@ -211,7 +217,7 @@ export function findIssues(text, facts, o = {}) {
       (o.banned || []).forEach((b) => { if (hasPhrase(s, b)) add('soft', `"${b}" stand in letzter Zeit zu oft in den Texten, bitte anders sagen.`); });
     }
   }
-  const words = text.split(/\s+/).filter(Boolean).length;
+  const words = plainRefs(text).split(/\s+/).filter(Boolean).length;
   if (o.words && (words > o.words[1] * 1.35 || words < o.words[0] * 0.65)) issues.push({ level: 'soft', sentence: '', msg: `Der Text hat ${words} Wörter, verlangt sind ${o.words[0]} bis ${o.words[1]}.` });
   if (o.maxSentences) {
     const body = paragraphs.slice(1).flatMap(splitSentences).length;

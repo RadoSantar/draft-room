@@ -17,7 +17,8 @@
 // (baut die Fakten aus den aktuellen data/*.json, auch mitten in der Saison, und gibt die Prompts aus)
 
 import { callClaude, championsNote } from './generate-recaps.mjs';
-import { MANAGER_GENDER, managerLabel, splitHeadline as split, loadGags } from './text-tools.mjs';
+import { MANAGER_GENDER, managerLabel, splitHeadline as split, loadGags, plainRefs } from './text-tools.mjs';
+import { loadArticles, refsForSeason } from './article-refs.mjs';
 import { SEASON, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
 
 const FILE = 'season-recap.json';
@@ -215,7 +216,7 @@ export function buildSeasonFacts(d) {
     const recapSnippets = Object.values(gameRecaps || {})
       .filter((r) => r.homeName === name(tid) || r.awayName === name(tid))
       .sort((a, b) => a.week - b.week)
-      .map((r) => { const text = String(r.recap || ''); const m = text.slice(60).search(/[a-zäöüß0-9]{3}[.!?]["“]?\s+[A-ZÄÖÜ"„]/); const first = m >= 0 ? text.slice(0, 60 + m + 4).trim() : text; return `W${r.week}: ${first.length > 240 ? first.slice(0, 240).replace(/\s+\S*$/, '') + ' …' : first}`; });
+      .map((r) => { const text = plainRefs(r.recap); const m = text.slice(60).search(/[a-zäöüß0-9]{3}[.!?]["“]?\s+[A-ZÄÖÜ"„]/); const first = m >= 0 ? text.slice(0, 60 + m + 4).trim() : text; return `W${r.week}: ${first.length > 240 ? first.slice(0, 240).replace(/\s+\S*$/, '') + ' …' : first}`; });
     const st = standById[tid] || {};
     teams[tid] = {
       id: tid,
@@ -399,6 +400,7 @@ export async function runSeasonRecap({ scoreboard, standings, bracket, teamNames
     playerName: (pid) => playerInfo(Number(pid))?.name || ('Spieler #' + pid)
   });
 
+  const articles = await loadArticles();
   const save = async () => {
     store.generatedAt = nowIso();
     store.throughWeek = facts.throughWeek;
@@ -408,7 +410,7 @@ export async function runSeasonRecap({ scoreboard, standings, bracket, teamNames
 
   if (!store.recap) {
     try {
-      const { headline, recap } = splitHeadline(await callClaude(leaguePrompt(facts), LEAGUE_SYSTEM_PROMPT, LEAGUE_MAX_TOKENS, { headline: true, checks: { words: [900, 1700] } }));
+      const { headline, recap } = splitHeadline(await callClaude(leaguePrompt(facts), LEAGUE_SYSTEM_PROMPT, LEAGUE_MAX_TOKENS, { headline: true, refs: refsForSeason(articles), checks: { words: [900, 1700] } }));
       store.headline = headline; store.recap = recap;
       console.log('Saison-Rückblick (Liga) geschrieben:', headline);
       await save();
@@ -421,7 +423,7 @@ export async function runSeasonRecap({ scoreboard, standings, bracket, teamNames
     const t = facts.teams[tid];
     if (!t) return;
     try {
-      const { headline, recap } = splitHeadline(await callClaude(teamPrompt(facts, t), TEAM_SYSTEM_PROMPT, TEAM_MAX_TOKENS, { headline: true, recent: Object.values(store.teams).filter((x) => !x.motif).map((x) => `${x.headline}\n\n${x.recap}`), checks: { words: [400, 750] } }));
+      const { headline, recap } = splitHeadline(await callClaude(teamPrompt(facts, t), TEAM_SYSTEM_PROMPT, TEAM_MAX_TOKENS, { headline: true, refs: refsForSeason(articles, t.name), recent: Object.values(store.teams).filter((x) => !x.motif).map((x) => `${x.headline}\n\n${x.recap}`), checks: { words: [400, 750] } }));
       store.teams[tid] = { id: tid, name: t.name, place: t.place, headline, recap, generatedAt: nowIso() };
       console.log(`Saison-Rückblick ${t.name} geschrieben:`, headline);
     } catch (e) {

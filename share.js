@@ -14,7 +14,7 @@
     var box = btn.closest('.details-content');
     if(!box) return '';
     var copy = box.cloneNode(true);
-    copy.querySelectorAll('.share-btn, .start-news-link, .tx-an-label, .article-title, .article-number, details').forEach(function(n){ n.remove(); });
+    copy.querySelectorAll('.share-btn, .no-share, .start-news-link, .tx-an-label, .article-title, .article-number, details').forEach(function(n){ n.remove(); });
     /* Das Resultat steht im Bild am Schluss, weil die Schlagzeile der Titel ist */
     copy.querySelectorAll('.article-score').forEach(function(n){ n.textContent = 'Endstand: ' + n.textContent; n.parentNode.append(n); });
     copy.querySelectorAll('br').forEach(function(n){ n.replaceWith('\n'); });
@@ -134,15 +134,31 @@
     ctx.restore();
   }
 
+  /* Gezeichnetes Bild des Artikels (News-Seite) für das geteilte Zeitungsbild; ohne Bild oder bei einem Fehler null */
+  var PIC_W = W - 2 * PAD, PIC_H = Math.round(PIC_W * 9 / 16), PIC_GAP = 34;
+  function articlePicture(btn){
+    var art = btn.closest('.n-article'), svg = art && art.querySelector('.n-pic svg');
+    if(!svg) return Promise.resolve(null);
+    var copy = svg.cloneNode(true);
+    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); copy.setAttribute('width', PIC_W); copy.setAttribute('height', PIC_H);
+    return new Promise(function(ok){
+      var img = new Image();
+      img.onload = function(){ ok(img); }; img.onerror = function(){ ok(null); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+    });
+  }
+  /* Zeichnet das Bild unter die Schlagzeile */
+  function drawPicture(ctx, pic, top){ if(pic) ctx.drawImage(pic, PAD, top - PIC_H - PIC_GAP, PIC_W, PIC_H); }
+
   function site(){ return location.host + location.pathname.replace(/\/[^/]*$/, ''); }
   function turfColor(){ return getComputedStyle(document.documentElement).getPropertyValue('--turf').trim() || '#1f4637'; }
   /* Schlagzeile so gross wie möglich, höchstens drei Zeilen. top = wo der Inhalt darunter beginnt */
-  function headline(ctx, title){
+  function headline(ctx, title, pic){
     var size = 104, lines, text = title.toUpperCase();
     do { size -= 6; ctx.font = size + 'px Anton, sans-serif'; lines = wrap(ctx, text, W - 2 * PAD); }
     while(size > 56 && (lines.length > 3 || lines.some(function(l){ return ctx.measureText(l.join(' ')).width > W - 2 * PAD; })));
     var step = Math.round(size * 1.2);
-    return { size: size, lines: lines, step: step, top: 262 + lines.length * step + 36 };
+    return { size: size, lines: lines, step: step, under: 262 + lines.length * step + 36, top: 262 + lines.length * step + 36 + (pic ? PIC_H + PIC_GAP : 0) };
   }
   function rule(ctx, y, h, color){ ctx.fillStyle = color || INK; ctx.fillRect(PAD, y, W - 2 * PAD, h); }
   /* Papier, Zeitungskopf, Schlagzeile und Fusszeile; setzt die Grösse der Leinwand */
@@ -159,17 +175,17 @@
     rule(ctx, 214, 2);
     ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = head.size + 'px Anton, sans-serif';
     head.lines.forEach(function(l, i){ ctx.fillText(l.join(' '), PAD, 240 + head.size + i * head.step); });
-    ctx.fillStyle = AMBER; ctx.fillRect(PAD, head.top - 34, 150, 8);
+    ctx.fillStyle = AMBER; ctx.fillRect(PAD, head.under - 34, 150, 8);
     var foot = canvas.height - 88;
     rule(ctx, foot, 2);
     ctx.font = MONO; ctx.fillStyle = SOFT; ctx.fillText(footText + site(), PAD, foot + 44);
   }
 
-  function draw(title, kicker, text){
-    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), head = headline(ctx, title), top = head.top;
+  function draw(title, kicker, text, pic){
+    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), head = headline(ctx, title, pic), top = head.top;
 
     /* Zu lange Texte enden nach einem ganzen Satz, der Rest steht auf der Seite */
-    var paras = text.split(/\n+/).filter(Boolean), room = MAX_H - top - 130, cut = false, set, cols, cache = {}, names = {};
+    var paras = text.split(/\n+/).filter(Boolean), room = MAX_H + (pic ? 300 : 0) - top - 130, cut = false, set, cols, cache = {}, names = {};
     window.DraftRoomShared.TEAM_NAMES.join(' ').split(' ').forEach(function(w){ names[w] = names[w + 's'] = true; });
     for(;;){
       set = layout(ctx, paras, cache, names); cols = split(set.lines);
@@ -182,6 +198,7 @@
     var bodyH = Math.max(columnHeight(cols[0]), columnHeight(cols[1]));
 
     paper(ctx, head, kicker, bodyH, cut ? 'WEITERLESEN: ' : 'MEHR DAVON: ');
+    drawPicture(ctx, pic, top);
     ctx.fillStyle = turfColor();
     if(set.cap){ ctx.font = '104px Anton, sans-serif'; ctx.fillText(set.cap, PAD, top + 3 * LINE - 10); }
     ctx.font = BODY; ctx.fillStyle = INK;
@@ -204,8 +221,8 @@
 
   /* Tabelle im Zeitungslook. spec = { title, kicker, note, groups: [{ label, rows }], cols: [{ label, width, align, serif }] },
      eine Zeile ist { cells: [...], mine }. Spalten ohne width teilen sich den Rest. */
-  function drawTable(spec){
-    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), head = headline(ctx, spec.title);
+  function drawTable(spec, pic){
+    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), head = headline(ctx, spec.title, pic);
     var ROW = 66, HEAD = 46, LABEL = 58, inner = W - 2 * PAD, fixed = 0, open = 0;
     spec.cols.forEach(function(c){ if(c.width) fixed += c.width; else open++; });
     var cols = [], x = PAD;
@@ -214,6 +231,7 @@
     var note = spec.note ? wrap(ctx, spec.note, inner) : [];
     var height = spec.groups.reduce(function(h, g){ return h + (g.label ? LABEL : 0) + HEAD + g.rows.length * ROW + 14; }, 0) + (note.length ? note.length * LINE + 12 : 0);
     paper(ctx, head, spec.kicker || '', height, 'MEHR DAVON: ');
+    drawPicture(ctx, pic, head.top);
     var y = head.top, turf = turfColor();
     function cell(col, text, base, style, size, mono){
       var pad = 10, at = col.c.align === 'right' ? col.x + col.w - pad : (col.c.align === 'center' ? col.x + col.w / 2 : col.x + pad);
@@ -319,11 +337,11 @@
     label.textContent = 'Moment…';
     /* Tabellen und Listen liefern ihren Inhalt über register(), alles andere ist Fliesstext */
     var source = sources[btn.dataset.shareSource];
-    ready(!source).then(function(){
-      if(!source) return draw(title, kicker, articleText(btn));
+    Promise.all([articlePicture(btn), ready(!source)]).then(function(res){
+      if(!source) return draw(title, kicker, articleText(btn), res[0]);
       var spec = source(btn);
       title = spec.title;
-      return spec.canvas || (spec.items ? drawList(spec) : drawTable(spec));
+      return spec.canvas || (spec.items ? drawList(spec) : drawTable(spec, res[0]));
     }).then(toBlob).then(function(blob){ label.textContent = idle; openPreview(blob, title, url); })
       .catch(function(){ label.textContent = 'Teilen geht hier nicht'; setTimeout(function(){ label.textContent = idle; }, 2500); })
       .then(function(){ btn.disabled = false; });
