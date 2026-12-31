@@ -25,7 +25,7 @@ var FILES = [
   'conference-standings-history', 'game-recaps', 'league-history', 'live-snapshots', 'playoff-bracket',
   'playoff-picture', 'power-rankings', 'power-rankings-history', 'power-rating', 'roster', 'rostered-ids',
   'scoreboard', 'season-personality', 'season-recap', 'season-stats', 'standings', 'suggestion-history',
-  'team-content', 'transaction-analyses', 'transactions', 'waiver-trends', 'week-previews', 'week-recaps',
+  'team-content', 'transaction-analyses', 'transactions', 'waiver-trends', 'week-previews', 'week-recaps', 'season-stories',
   'weekly-lineups', 'wrapped-story'
 ].map(function(n){ return 'data/' + n + '.json'; }));
 
