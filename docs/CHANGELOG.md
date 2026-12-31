@@ -2053,3 +2053,7 @@ Bild beim Teilen auch auf Startseite, Spielplan und Transfermarkt
 ## 2026-12-31 – `8321209` Merge pull request #51 from RadoSantar/claude/project-thread-ct5zjb
 
 Grosser Liga-Rückblick und Reise des Meisters
+
+## 2026-12-31 – `46c8b5c` Merge pull request #50 from RadoSantar/claude/project-thread-jp6fao
+
+Menü ohne blaues Quadrat und ohne Scrollleiste
