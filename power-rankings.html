@@ -24,12 +24,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zf">
+<link rel="stylesheet" href="theme.css?v=20261231zh">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231zf"></script>
-<script src="share.js?v=20261231zf"></script>
-<script src="season.js?v=20261231zf"></script>
+<script src="shared.js?v=20261231zh"></script>
+<script src="share.js?v=20261231zh"></script>
+<script src="season.js?v=20261231zh"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -495,6 +495,14 @@
     .tx-item{flex-direction:column;gap:4px;}
     .hype-text{font-size:15px;}
   }
+  /* Was wäre möglich gewesen? */
+  .pd-pick{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:14px;color:var(--ink-soft);}
+  .pd-pick select{flex:1;min-width:0;height:46px;padding:0 10px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .pd-pick select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .pd-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px;font-size:14px;color:var(--ink-soft);}
+  .pd-sum b{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:24px;color:var(--turf);}
+  .pd-table{table-layout:fixed;}
+  .pd-table th:first-child{width:42px;}
 </style>
 </head>
 <body>
@@ -740,7 +748,11 @@
   /* Draft-Rückschau: bester und schlechtester Pick je Position, Teamwertung, Picks des eigenen Teams */
   function renderDraftReview(teams){
     var S = window.PlaybookSeason, el = document.getElementById('draftReview'), myTeam = window.DraftRoomShared.getMyTeam();
-    fetch('data/season-stats.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(stats){
+    Promise.all([
+      fetch('data/season-stats.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
+      fetch('data/draft-points.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+    ]).then(function(res){
+      var stats = res[0], fullPoints = res[1];
       if(!stats.players || !Object.keys(stats.players).length){ el.innerHTML = '<p class="fx-note">Startet nach dem ersten Spieltag.</p>'; return; }
       var review = S.draftReview(teams, stats);
       function val(v){ return '<td class="num ' + (v > 0 ? 'fx-pos' : (v < 0 ? 'fx-neg' : '')) + '">' + S.signed(v) + '</td>'; }
@@ -763,11 +775,45 @@
         return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + t.team + '</td>' + val(t.value) + '</tr>';
       }).join('') + '</tbody></table>';
       var mine = review.picks.filter(function(p){ return p.team === myTeam; }).sort(function(a, b){ return a.round - b.round; });
+      /* Was wäre möglich gewesen? Bis zum ersten Lauf von draft-points.mjs nur mit den Punkten aus Wochen im Kader. */
+      var points = {};
+      Object.keys(stats.players).forEach(function(id){ points[id] = stats.players[id].totalPoints; });
+      if(fullPoints) points = fullPoints.points;
+      var possible = S.possibleDraft(teams, points);
+      function possibleHtml(name){
+        var t = possible.filter(function(x){ return x.team === name; })[0];
+        function cell(p, extra){ return '<td>' + p.name + '<small>' + (p.pos === 'DST' ? 'DEF' : p.pos) + ', ' + S.num(p.points) + ' Pkt.' + extra + '</small></td>'; }
+        return '<p class="pd-sum"><span>Gepickt <b>' + S.num(t.real) + '</b></span><span>Möglich <b>' + S.num(t.possible) + '</b></span></p>' +
+          '<table class="fx-table pd-table"><thead><tr><th class="num">Rd</th><th>Gepickt</th><th>Möglich gewesen</th></tr></thead><tbody>' + t.rows.map(function(r){
+            return '<tr><td class="num">' + r.pick.round + '</td>' + cell(r.pick, '') + (r.same ? '<td>✓ Richtig gepickt</td>' : cell(r.player, ', Pick ' + r.player.overall)) + '</tr>';
+          }).join('') + '</tbody></table>';
+      }
+      var possibleNote = '<p class="fx-note">' + (fullPoints
+        ? 'Hier zählen alle Punkte bis Woche ' + fullPoints.throughWeek + ', auch aus Wochen ohne Kader.' + (fullPoints.incomplete.length ? ' Bei ' + fullPoints.incomplete.length + ' Spielern fehlen einzelne Wochen.' : '')
+        : 'Vorläufig: Punkte zählen erst aus Wochen, in denen ein Spieler bei uns in einem Kader stand.') + '</p>';
+      var shares = possible.slice().sort(function(a, b){ return b.share - a.share; });
+      var possibleFolds = !possible.length ? '' :
+        fold('draft-moeglich', 'Was wäre möglich gewesen?', 'Pro Team, mit den echten Draft-Plätzen',
+          '<label class="pd-pick"><span>Team</span><select id="pdTeam">' + possible.map(function(t){
+            return '<option value="' + t.team + '"' + (t.team === myTeam ? ' selected' : '') + '>' + t.first + '. ' + t.team + '</option>';
+          }).join('') + '</select></label><div id="pdBody"></div>' +
+          '<p class="fx-note">Die beste Startelf, wenn an jedem Platz nur zu haben war, wer in den nächsten zehn Picks wegging. «Pick» zeigt, wann der Spieler wirklich gezogen wurde. Die anderen Teams picken wie im echten Draft. Runden, die nicht in der Startelf landen, fehlen.</p>' + possibleNote) +
+        fold('draft-ausbeute', 'Wer am meisten herausgeholt hat', 'Startelf im Vergleich zum Möglichen',
+          '<table class="fx-table"><thead><tr><th class="num">#</th><th>Team</th><th class="num">Gepickt</th><th class="num">Möglich</th><th class="num">Anteil</th></tr></thead><tbody>' + shares.map(function(t, i){
+            return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + t.team + '</td><td class="num">' + Math.round(t.real) + '</td><td class="num">' + Math.round(t.possible) + '</td><td class="num">' + Math.round(t.share * 100) + ' %</td></tr>';
+          }).join('') + '</tbody></table>' + possibleNote);
       el.innerHTML = fold('draft-volltreffer', 'Volltreffer', 'Die zwei besten je Position', pickTable(best, true)) +
         fold('draft-fehlgriffe', 'Fehlgriffe', 'Die zwei schwächsten je Position', pickTable(worst, true)) +
         fold('draft-teams', 'Wer am besten gedraftet hat', 'Alle Picks ohne K und DEF', teamTable) +
         (mine.length ? fold('draft-meine', 'Deine Picks', myTeam, pickTable(mine, false)) : '') +
-        '<p class="fx-note">Punkte zählen nur in Wochen, in denen ein Spieler in unserer Liga in einem Kader stand. Verletzungen sind nicht herausgerechnet.</p>';
+        possibleFolds +
+        '<p class="fx-note">Volltreffer, Fehlgriffe und Teamwertung: Punkte zählen nur in Wochen, in denen ein Spieler in unserer Liga in einem Kader stand. Verletzungen sind nicht herausgerechnet.</p>';
+      var pdTeam = document.getElementById('pdTeam');
+      if(pdTeam){
+        var showPossible = function(){ document.getElementById('pdBody').innerHTML = possibleHtml(pdTeam.value); };
+        pdTeam.addEventListener('change', showPossible);
+        showPossible();
+      }
       window.DraftRoomShared.initAnimatableDetails(el);
       window.DraftRoomShared.openHashTarget();
     }).catch(function(){ el.innerHTML = '<p class="fx-note">Die Draft-Rückschau konnte nicht geladen werden.</p>'; });
