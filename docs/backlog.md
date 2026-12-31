@@ -26,8 +26,7 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
 ## Offen
 - **Tägliche Kontrolle (31.12.2026)**: hält den Speicher wach und meldet Fehlendes per GitHub-Issue. Kommt eine neue Textart dazu,
   in `findMissing()` (scripts/daily-check.mjs) ergänzen (siehe session-log-2026-12-31-taegliche-kontrolle.md).
-- **News-Seite (31.12.2026)**: `SEASON` in news-artikel.js
-  mit dem Saison-Archiv (Vorschlag 52) umstellen. Nach dem 5.1.2027 die ersten Verweise gegenlesen (siehe session-log-2026-12-31-news-seite.md).
+- **News-Seite (31.12.2026)**: Nach dem 5.1.2027 die ersten Verweise gegenlesen (siehe session-log-2026-12-31-news-seite.md).
 - **Saisonreisen (31.12.2026)**: Geschichte pro Team aus `data/season-stories.json`, erscheint nach dem Finale. Nach dem
   Sync vom 5.1.2027 die Enden gegenlesen, für 2027 neu schreiben (siehe session-log-2026-12-31-saisonreisen.md).
 - **Liga-Rückblick und Reise des Meisters (31.12.2026)**: ebenfalls in `data/season-stories.json`, erscheinen nach dem Finale.
@@ -38,7 +37,7 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
 - **Wrapped, Vergleich, perfekte Aufstellung, Team der Woche, Kalender, App-Hinweis (30.12.2026)**:
   mit Andis Freigabe am 30.12. live (siehe session-log-2026-12-30-wrapped-vergleich-kalender.md).
   Wrapped am 31.12. um Zahlen, Rekorde, Medaillen und Saisonreise erweitert (wartet auf Andis OK).
-  Für 2027 `data/wrapped-story.json` neu schreiben sowie das Jahr in `wrapped.html` (YEAR) und den Titelzähler in `vergleich.html` nachführen.
+  Für 2027 `data/wrapped-story.json` neu schreiben (Jahr und Titelzähler laufen über den Saisonwechsel).
 - **Offline lesbar (30.12.2026)**: live, Offline-Lesen auf Andis Handy bestätigt
   (siehe session-log-2026-12-30-offline.md).
 - **Aufstellungen, Team-Seiten, Regeln & Guide als Kapitel (30.12.2026)**: mit Andis Freigabe
@@ -46,14 +45,12 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
 - **Bedienung (18.12.2026)**: Vorschläge 1–8, 11, 12 umgesetzt und seit 18.12. live
   (siehe session-log-2026-12-18-bedienung.md). Offen aus der Liste: 9 Verlaufs-Tabellen, 10 Power Ranking.
 - 12 der 536 Transfer-Texte enthalten noch die Wörter „Netto“/„Bilanz“ – bei Bedarf einzeln prüfen.
-- **Neue Textformen (31.12.2026)**: Nach dem Sync vom 5.1.2027 die ersten Texte gegenlesen und im Protokoll nach «Textprüfung» suchen. Vor
-  Saisonstart 2027 in `running-gags.json` die Wochen zurücksetzen, sie sind ohne Saison abgelegt.
-- **Saisonstart 2027 (22.12.2026)**: `week-recaps.json`, `week-previews.json` und `season-stats.json` sind nur nach
-  Woche abgelegt, ohne Saison. Vor Woche 1 müssen die 2026er-Daten archiviert und geleert werden, sonst überspringt der
-  Sync alle neuen Wochentexte ("gibt es schon"). Dazu `ESPN_SEASON`/`SEASON` und `TEAM_CONF` prüfen.
+- **Neue Textformen (31.12.2026)**: Nach dem Sync vom 5.1.2027 die ersten Texte gegenlesen und im Protokoll nach «Textprüfung» suchen. Die Wochen in
+  `running-gags.json` setzt der Saisonwechsel zurück.
+- **Saisonstart 2027**: Wechsel nach docs/saisonwechsel.md, nach dem Draft und vor der Auswertung von Woche 1. Entwurf wartet auf den
+  Finale-Sync vom 5.1.2027 und Andis OK (siehe session-log-2026-12-31-saison-archiv.md).
 - **Playoff-Chancen in den Texten**: eingebaut am 22.12.2026, greift erst ab Saison 2027. Den ersten Text nach Woche 4
   und den ersten nach Woche 10 gegenlesen (siehe session-log-2026-12-22-playoff-chancen.md).
-- **Countdown (30.12.2026)**: Draft-Termin 2027 in `SEASON_EVENTS.draft` (shared.js) eintragen, sobald er feststeht. Zum
-  Saisonstart 2027 dort auch `finalKickoff` ersetzen. Bis dahin zeigt die Startseite nach dem Finale «Termin steht noch nicht fest».
+- **Countdown (30.12.2026)**: Draft-Termin 2027 in `season-config.js` bei der Saison 2026 (`events.draft`) eintragen, sobald er feststeht. Bis dahin zeigt die Startseite nach dem Finale «Termin steht noch nicht fest».
 - **Nach dem Finale 2026 prüfen**: Hall of Fame (Meister, Awards) und «Mein Team» (Rückblick) schalten selbst um.
 - **Playoff-Rechner (30.12.2026)**: mit Andis Freigabe live (siehe session-log-2026-12-30-playoff-rechner.md).

@@ -441,6 +441,8 @@ try {
     var season = !preview && news.season && news.season.headline ? news.season : null;
     var items = { game: ownGameItem(season), transfers: (isOffseason() && championItem(season)) || transferItem(), matchday: matchdayItem(preview, previewWeek, season, weekRecaps[week], week) };
     var parts = window.DraftRoomShared.getHomeList('news').filter(function(n){ return n.on; }).map(function(n){ return items[n.id]; }).filter(Boolean);
+    /* Neue Saison ohne einen einzigen Text: statt einer Lücke ein Knopf zu den Texten der letzten */
+    if(week == null && !preview && !season && window.PlaybookConfig.years.length > 1) parts = [window.DraftRoomShared.seasonPendingHtml('Die ersten Schlagzeilen der Saison ' + window.PlaybookConfig.current + ' kommen nach Woche 1.')];
     if(!parts.length){ section.hidden = true; return; }
     el.innerHTML = parts.join('');
     section.hidden = false;

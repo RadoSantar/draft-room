@@ -232,7 +232,7 @@
     var snaps = (r[1] && r[1].snapshots) || [], snap = snaps[snaps.length - 1];
     teams = ((snap && snap.teams) || []).map(function(t){ return { id: t.id, name: t.name, conf: t.conf }; });
     last = P.lastWeek(scoreboard);
-    if(!teams.length || !scoreboard.length){ body.innerHTML = '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
+    if(!teams.length || !scoreboard.length){ body.innerHTML = r[0] && r[1] ? window.DraftRoomShared.seasonPendingHtml('Der Rechner startet, sobald Woche 1 gewertet ist.') : '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
     if(!last){ body.innerHTML = '<p class="copy">Der Rechner startet, sobald Woche 1 gewertet ist.</p>'; return; }
     if(!P.isComplete(scoreboard, teams)){ body.innerHTML = '<p class="copy">Der Restspielplan ist noch nicht vollständig. Bitte nach dem nächsten Update erneut versuchen.</p>'; return; }
     over = last >= P.REGULAR_WEEKS;

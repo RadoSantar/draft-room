@@ -286,7 +286,7 @@
     if(!r[0]){ body.innerHTML = '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
     if(!window.PlaybookSeason.isOver(r[3])){
       document.querySelector('main > .copy').hidden = document.querySelector('.tm-pick').hidden = true;
-      body.innerHTML = '<p class="copy">Das Saison-Wrapped öffnet nach dem letzten Spieltag, sobald die Resultate aus Woche 17 da sind.</p>';
+      body.innerHTML = window.DraftRoomShared.seasonPendingHtml('Das Saison-Wrapped öffnet nach dem letzten Spieltag, sobald die Resultate aus Woche 17 da sind.');
       return;
     }
     story = r[6];

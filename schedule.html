@@ -979,7 +979,7 @@
         setStandingsView(preferPlayoffsView ? 'playoffs' : 'conf');
         statusEl.textContent = '';
         var d = new Date(wrap.lastUpdated);
-        noteEl.textContent = 'Stand: ' + d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+        if(wrap.lastUpdated) noteEl.textContent = 'Stand: ' + d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
       }).catch(function(){
         statusEl.textContent = 'Standings konnten nicht geladen werden.';
         statusEl.classList.add('error');

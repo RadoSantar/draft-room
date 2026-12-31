@@ -152,6 +152,7 @@
 
   Promise.all(['standings', 'roster', 'power-rankings', 'season-stats', 'transactions', 'game-recaps', 'week-recaps', 'week-previews', 'transaction-analyses', 'season-recap'].map(getJson)).then(function(res){
     var standings = (res[0] && res[0].data) || [], roster = (res[1] && res[1].data) || [], power = (res[2] && res[2].data) || [];
+    if(!standings.length && !roster.length && res[0]){ statusEl.innerHTML = window.DraftRoomShared.seasonPendingHtml('Die Daten der Saison ' + window.PlaybookConfig.current + ' folgen.'); return; }
     if(!standings.length && !roster.length){ statusEl.textContent = 'Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.'; return; }
     var stats = (res[3] && res[3].players) || {}, groups = [];
     function group(id, label, items){

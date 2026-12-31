@@ -218,7 +218,7 @@
 
   Promise.all(['standings', 'scoreboard', 'season-stats', 'playoff-bracket', 'league-history'].map(getJson)).then(function(r){
     var standings = (r[0] && r[0].data) || [], sb = (r[1] && r[1].data) || [];
-    if(!standings.length){ body.innerHTML = '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
+    if(!standings.length){ body.innerHTML = r[0] ? window.DraftRoomShared.seasonPendingHtml('Die Daten der Saison ' + window.PlaybookConfig.current + ' folgen.') : '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
     D = { standings: standings, games: S.teamGames(sb), allPlay: S.allPlay(sb), stats: r[2] || {}, bracket: r[3], seasons: (r[4] && r[4].seasons) || {} };
     render();
   });

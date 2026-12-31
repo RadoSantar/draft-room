@@ -890,7 +890,7 @@
       return Object.assign({}, p, contentById[p.id] || {});
     }).sort(function(a,b){ return a.rank - b.rank; });
 
-    statusKickerEl.textContent = 'Stand ' + fmtDate(powerWrap.lastUpdated);
+    statusKickerEl.textContent = powerWrap.lastUpdated ? 'Stand ' + fmtDate(powerWrap.lastUpdated) : '';
     rankStatusEl.textContent = '';
 
     rankListEl.innerHTML = TEAMS.map(rankItemHtml).join('');
