@@ -1989,3 +1989,7 @@ Buhaaner heisst neu «die Freibeuterin»
 ## 2026-12-31 – `4160869` Merge pull request #34 from RadoSantar/claude/project-thread-85xkz9
 
 News-Seite mit allen Texten der Saison
+
+## 2026-12-31 – `10c10ca` Merge pull request #35 from RadoSantar/claude/project-thread-85xkz9
+
+News-Seite: Verweise, Saison-Rückblicke, Team der Woche, Bilder beim Teilen
