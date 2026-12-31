@@ -25,5 +25,16 @@ Free Agents mit erfundener ESPN-Antwort (ESPN ist aus der Cloud nicht erreichbar
 ## Nachtrag: Award «Härtester Spielplan»
 
 Neu in `awards()` (season.js) für die Hall of Fame: meiste Gegenpunkte pro Woche in der Liga-Phase. Im Wrapped ausgelassen, weil dort die
-Medaille «Dickes Fell» dasselbe auszeichnet. Für 2024 und 2025 gibt es keine Gegenpunkte. `data/league-history.json` wird von Hand
-gepflegt: Die Werte von 2026 müssen dort hinein, bevor die neue Saison die Daten überschreibt.
+Medaille «Dickes Fell» dasselbe auszeichnet. Für 2024 und 2025 gibt es keine Gegenpunkte. Damit die Werte
+von 2026 bleiben, gibt es das Saison-Archiv (nächster Abschnitt).
+
+## Nachtrag: Saison-Archiv, Awards pro Jahr, Rekorde seit 2026
+
+- `data/season-archive.json`: pro Jahr Teamnamen, Endstand, Bestwerte, Awards und Rekorde. Geschrieben von `scripts/archive-season.mjs`
+  als eigener Schritt im ESPN-Sync (`continue-on-error`), sobald das Finale entschieden ist. Andere Jahre bleiben unberührt.
+  Format und Rechnung stehen in `season.js`. Neue Felder pro Jahr sind möglich (Saison-Archiv, Nummer 52, ist damit nicht gebaut).
+- Von Hand in `data/league-history.json` Eingetragenes hat Vorrang. Sonst ergänzt das Archiv die fehlenden Jahre.
+- Team-Seite: Kapitel «Awards» pro Saison. Für 2024 und 2025 nur die vier Awards, die ESPNs Hall of Fame hergibt.
+- Hall of Fame, Tab «Ewig»: «Rekorde seit 2026» (neun Stück) und Awards bei jeder früheren Saison.
+- Beim Wechsel auf 2027 `SEASON` in `scripts/espn-client.mjs` und die Jahreszahlen in `team.html` und `hall-of-fame.html` zusammen erhöhen.
+- Geprüft bei 320, 390 und 1100 px, dazu mit erfundenem Finale und mit leerer neuer Saison. Der echte Lauf steht am 5.1.2027 an.
