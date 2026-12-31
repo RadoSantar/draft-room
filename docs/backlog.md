@@ -24,6 +24,8 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
   Dienstag 05:00 UTC ein erfolgreicher Sync lief, und startet keinen zweiten, wenn gerade einer läuft.
 
 ## Offen
+- **Tägliche Kontrolle (31.12.2026)**: hält den Speicher wach und meldet Fehlendes per GitHub-Issue. Kommt eine neue Textart dazu,
+  in `findMissing()` (scripts/daily-check.mjs) ergänzen (siehe session-log-2026-12-31-taegliche-kontrolle.md).
 - **News-Seite (31.12.2026)**: `SEASON` in news-artikel.js
   mit dem Saison-Archiv (Vorschlag 52) umstellen. Nach dem 5.1.2027 die ersten Verweise gegenlesen (siehe session-log-2026-12-31-news-seite.md).
 - **Saisonreisen (31.12.2026)**: Geschichte pro Team aus `data/season-stories.json`, erscheint nach dem Finale. Nach dem
