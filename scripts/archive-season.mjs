@@ -10,8 +10,8 @@ const FILE = new URL('data/season-archive.json', root);
 const json = (name) => JSON.parse(readFileSync(new URL(`data/${name}.json`, root), 'utf8'));
 
 globalThis.window = globalThis;
-runInThisContext(readFileSync(new URL('season.js', root), 'utf8'), { filename: 'season.js' });
-const S = globalThis.PlaybookSeason;
+for (const file of ['season.js', 'lineups.js']) runInThisContext(readFileSync(new URL(file, root), 'utf8'), { filename: file });
+const S = globalThis.PlaybookSeason, L = globalThis.PlaybookLineups;
 
 const bracket = json('playoff-bracket');
 if (!S.isOver(bracket)) {
@@ -19,7 +19,9 @@ if (!S.isOver(bracket)) {
 } else {
   const year = Number(process.env.ESPN_SEASON || /SEASON = process\.env\.ESPN_SEASON \|\| '(\d{4})'/.exec(readFileSync(new URL('scripts/espn-client.mjs', root), 'utf8'))[1]);
   const standings = json('standings').data, scoreboard = json('scoreboard').data, seasonStats = json('season-stats');
-  const d = { bracket, standings, scoreboard, seasonStats, power: json('power-rankings').data, analyses: json('transaction-analyses') };
+  const power = json('power-rankings').data;
+  const lineups = { weeks: json('weekly-lineups').weeks, players: L.buildPlayers(power, json('roster').data, json('transactions').data) };
+  const d = { bracket, standings, scoreboard, seasonStats, power, analyses: json('transaction-analyses'), lineups };
   const own = {};
   S.closeSeason(own, year, standings, S.seasonSummary(year, scoreboard, standings, seasonStats), bracket);
   const entry = {

@@ -244,7 +244,7 @@
     }));
 
     /* Medaillen; die grossen Saison-Awards stehen zuoberst */
-    var won = over ? S.awards(d).filter(function(a){ return a.teams.indexOf(name) >= 0 && a.title !== 'Meistertitel' && a.title !== 'Draft-Fehlgriff' && a.title !== 'Bank-Krone' && a.title !== 'Härtester Spielplan'; }).map(function(a){ return ['🎖️ ' + a.title, 'Award', a.teams.length > 1 ? 'geteilt mit ' + S.joinNames(a.teams.filter(function(t){ return t !== name; })) : 'der einzige der Liga']; }) : [];
+    var won = over ? S.awards(d).filter(function(a){ return a.teams.indexOf(name) >= 0 && a.title !== 'Meistertitel' && a.title !== 'Draft-Fehlgriff' && a.title !== 'Bank-Krone' && a.title !== 'Härtester Spielplan' && a.title !== 'Dauergast im Team der Woche'; }).map(function(a){ return ['🎖️ ' + a.title, 'Award', a.teams.length > 1 ? 'geteilt mit ' + S.joinNames(a.teams.filter(function(t){ return t !== name; })) : 'der einzige der Liga']; }) : [];
     var medals = won.slice(0, 2).concat(honours(d, name)).slice(0, 5);
     if(medals.length) list('honours', 'Kleine Honorierungen', 'Medaillenspiegel', medals);
 

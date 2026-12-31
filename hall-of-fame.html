@@ -24,12 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231y">
+<link rel="stylesheet" href="theme.css?v=20261231z">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231y"></script>
-<script src="season.js?v=20261231y"></script>
-<script src="share.js?v=20261231y"></script>
+<script src="shared.js?v=20261231z"></script>
+<script src="season.js?v=20261231z"></script>
+<script src="lineups.js?v=20261231z"></script>
+<script src="share.js?v=20261231z"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -712,7 +713,8 @@
     fetch('data/power-rankings.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { data: [] }; }),
     fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
     fetch('data/transaction-analyses.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return {}; }),
-    fetch('data/season-archive.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; })
+    fetch('data/season-archive.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
+    window.PlaybookLineups.load()
   ]).then(function(results){
     var archive = results[7], leagueHistory = S.withArchive(results[0], archive);
     var scoreboard = results[1].data || [];
@@ -727,7 +729,7 @@
     /* Ist die Saison im Archiv, zählt sie von dort und nicht noch einmal live */
     var archived = !!(leagueHistory.seasons && leagueHistory.seasons[CURRENT_SEASON_YEAR]);
     var allTime = computeAllTime(leagueHistory, archived ? null : liveSummary);
-    var seasonData = { power: power, standings: standings, seasonStats: seasonStats, scoreboard: scoreboard, bracket: bracket, analyses: results[6] };
+    var seasonData = { power: power, standings: standings, seasonStats: seasonStats, scoreboard: scoreboard, bracket: bracket, analyses: results[6], lineups: results[8] };
     var awards = S.awards(seasonData);
     renderAwards(awards, over);
     renderRecords(S.bestRecords(archive, CURRENT_SEASON_YEAR, S.records(seasonData)), over);
