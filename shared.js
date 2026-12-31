@@ -297,7 +297,7 @@
     }
   }
 
-  /* Bewertungs-Basis auf "Mein Team": 'live' (Punkteschnitt) oder 'proj' (Saison-Projektion). */
+  /* Bewertungs-Basis auf der eigenen Team-Seite: 'live' (Punkteschnitt) oder 'proj' (Saison-Projektion). */
   var VALUE_MODE_KEY = 'draftroom-value-mode';
   function getValueMode(){
     try { return localStorage.getItem(VALUE_MODE_KEY) === 'proj' ? 'proj' : 'live'; } catch(e){ return 'live'; }
@@ -309,7 +309,7 @@
   var START_PAGE_KEY = 'draftroom-start-page';
   var START_PAGES = [
     { href: '', label: 'Start' },
-    { href: 'my-team.html', label: 'Mein Team' },
+    { href: 'my-team.html', label: 'Mein Team' }, // gespeicherter Wert von früher, start.html öffnet team.html?mein
     { href: 'schedule.html', label: 'Spielplan' },
     { href: 'power-rankings.html?view=transfers', label: 'Transfers' },
     { href: 'power-rankings.html', label: 'Power Rankings' }
@@ -341,7 +341,7 @@
       { id: 'matchday', label: 'Vorschau und Rückblick' }
     ] },
     tiles: { key: 'draftroom-home-tiles', items: [
-      { id: 'team', label: 'Mein Team', href: 'my-team.html', icon: 'team' },
+      { id: 'team', label: 'Mein Team', href: 'team.html?mein', icon: 'team' },
       { id: 'schedule', label: 'Spielplan', href: 'schedule.html', icon: 'cal' },
       { id: 'guide', label: 'Regeln & Guide', href: 'index.html#guide', icon: 'book' },
       { id: 'hof', label: 'Hall of Fame', href: 'hall-of-fame.html', icon: 'cup' },
@@ -409,7 +409,7 @@
   function icon(name){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; }
   var TABS = [
     { id: 'start', href: 'start.html', label: 'Start', icon: 'home' },
-    { id: 'team', href: 'my-team.html', label: 'Mein Team', icon: 'team' },
+    { id: 'team', href: 'team.html?mein', label: 'Mein Team', icon: 'team' },
     { id: 'schedule', href: 'schedule.html', label: 'Spielplan', icon: 'cal' },
     { id: 'transfers', href: 'power-rankings.html?view=transfers', label: 'Transfers', icon: 'swap' }
   ];
@@ -434,7 +434,6 @@
   function currentPageId(){
     var file = (global.location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if(file === 'start.html') return 'start';
-    if(file === 'my-team.html') return 'team';
     if(file === 'news.html') return 'news';
     if(file === 'schedule.html') return 'schedule';
     if(file === 'power-rankings.html') return isTransfersView() ? 'transfers' : 'rankings';
@@ -443,7 +442,11 @@
     if(file === 'draft-reihenfolge.html') return 'draftorder';
     if(file === 'profil.html') return 'profile';
     if(file === 'suche.html') return 'search';
-    if(file === 'team.html') return 'teams';
+    if(file === 'team.html'){
+      /* Eigenes Team = «Mein Team», alle anderen und die Liste = «Teams» */
+      var q = new URLSearchParams(global.location.search), asked = q.get('team');
+      return asked ? (asked === getMyTeam() ? 'team' : 'teams') : q.has('mein') ? 'team' : 'teams';
+    }
     if(file === 'playoff-rechner.html') return 'playoffcalc';
     if(file === 'kalender.html') return 'calendar';
     if(file === 'wrapped.html') return 'wrapped';
@@ -589,7 +592,7 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span>Teilen</span></button>';
   }
 
-  /* Zwei grosse Links nach dem Finale: Saison-Wrapped und Saisonreise eines Teams (Startseite, Mein Team, Team-Seite).
+  /* Zwei grosse Links nach dem Finale: Saison-Wrapped und Saisonreise eines Teams (Startseite, Team-Seite).
      recap = data/season-recap.json; ohne geschriebene Saisonreise bleibt nur das Wrapped. */
   function seasonCardsHtml(team, recap){
     var teams = (recap && recap.teams) || {}, id = Object.keys(teams).filter(function(k){ return teams[k].name === team; })[0], tale = id && teams[id];
