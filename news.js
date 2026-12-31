@@ -165,8 +165,7 @@
     root.innerHTML = '<article class="n-article"><a class="n-back" href="#">Alle News</a>' + picture(a, true) + '<p class="n-cap">Illustration: Fantasy Playbook</p>' +
       '<span class="n-kick">' + RUBRIK[a.type] + ' · Woche ' + a.week + '</span><h1 tabindex="-1">' + esc(a.title) + '</h1>' +
       (a.home && a.hs != null ? '<div class="n-result"><span>' + esc(a.home) + '</span><b' + (a.hs > a.as ? ' class="win"' : '') + '>' + a.hs.toFixed(1) + '</b><i>:</i><b' + (a.as > a.hs ? ' class="win"' : '') + '>' + a.as.toFixed(1) + '</b><span>' + esc(a.away) + '</span></div>' : '') +
-      '<div class="n-body">' + body + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml('Mehr aus Woche ' + a.week, same) +
-      '<p class="n-foot">Feste Adresse dieses Artikels: news.html#' + a.id + '</p></article>';
+      '<div class="n-body details-content">' + body + shared.shareButtonHtml(a.title, 'news.html#' + a.id, RUBRIK[a.type] + ' · Woche ' + a.week) + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml('Mehr aus Woche ' + a.week, same) + '</article>';
   }
   function route(e){
     var a = byId[decodeURIComponent(location.hash.slice(1))];

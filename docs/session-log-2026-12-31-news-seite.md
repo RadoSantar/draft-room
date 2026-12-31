@@ -1,6 +1,6 @@
-# 31.12.2026: News-Seite, Entwurf (Vorschlag 57)
+# 31.12.2026: News-Seite, Vorschlag 57
 
-Nur Entwurf auf dem Branch, weder im Menü noch in `sw.js`, nicht live.
+Von Andi gutgeheissen am 31.12. Eigene Route im Menü, Kachel und Link «Alle News» auf der Startseite, offline lesbar, Teilen als Zeitungsartikel.
 
 - `news.html` + `news.js` bauen aus den bestehenden Texten 128 Artikel: Spieltag, Spielbericht, Transfers, Vorschau.
   Filter nach Rubrik, Team und Woche.
@@ -13,4 +13,4 @@ Nur Entwurf auf dem Branch, weder im Menü noch in `sw.js`, nicht live.
   Sonne oder Schnee. `motifs()` in news.js grenzt nach Inhalt ein, `choosePictures()` nimmt das am längsten nicht gezeigte. Keine Fotos
   oder Logos. Team-Logos (PR 33) auf Helmen, Trikots und Fahnen aus `news-motive.js`; ändert sich ein Logo, dort nachführen.
 - Seit Paket B (PR 31): Schlagzeilen aus `headline`, Absätze und Zahl des Spiels über `recapHtml()`/`articleHtml()` aus shared.js.
-- Vor dem Livegang: OK von Andi, Eintrag in `MORE_LINKS` und `currentPageId()` (shared.js), `FILES` in sw.js, Teilen-Knopf.
+- Geprüft mit Playwright bei 360 und 390 Pixeln. Nicht geprüft: echtes Handy, echtes Teilen-Menü.

@@ -375,6 +375,7 @@
      pinned: eigener Knopf unter den Gruppen, immer direkt sichtbar. */
   var NAV_GROUPS = [{ id: 'liga', label: 'Liga' }, { id: 'tools', label: 'Tools' }];
   var MORE_LINKS = [
+    { id: 'news', href: 'news.html', label: 'News', desc: 'Alle Berichte, Kolumnen und Vorschauen' },
     { id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', desc: 'Ranking, Verlauf und Strength of Schedule' },
     { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
     { id: 'playoffcalc', href: 'playoff-rechner.html', label: 'Playoff-Rechner', desc: 'Resultate antippen und sehen, wer weiterkommt', group: 'tools' },
@@ -392,6 +393,7 @@
     var file = (global.location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if(file === 'start.html') return 'start';
     if(file === 'my-team.html') return 'team';
+    if(file === 'news.html') return 'news';
     if(file === 'schedule.html') return 'schedule';
     if(file === 'power-rankings.html') return isTransfersView() ? 'transfers' : 'rankings';
     if(file === 'hall-of-fame.html') return 'hof';
@@ -600,7 +602,7 @@
   var BALL_FAB = '<svg class="play-fab-ball" viewBox="0 0 34 20" aria-hidden="true"><ellipse cx="17" cy="10" rx="15.5" ry="8.5" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/><path d="M4.5 6.2c1.6.5 1.6 7.1 0 7.6M29.5 6.2c-1.6.5-1.6 7.1 0 7.6" stroke="#F3EFE4" stroke-width="1.2" fill="none" stroke-linecap="round"/><line x1="10" y1="10" x2="24" y2="10" stroke="#F3EFE4" stroke-width="1.5" stroke-linecap="round"/><line x1="13" y1="7.6" x2="13" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/><line x1="17" y1="7.6" x2="17" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/><line x1="21" y1="7.6" x2="21" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/></svg>';
   function initPlayNav(){
     var cur = currentPageId();
-    var mainIds = ['rankings', 'hof'];
+    var mainIds = ['news', 'rankings', 'hof'];
     var main = TABS.concat(mainIds.map(function(id){ return MORE_LINKS.filter(function(l){ return l.id === id; })[0]; }));
     var groups = NAV_GROUPS.map(function(g){
       var links = MORE_LINKS.filter(function(l){ return !l.pinned && mainIds.indexOf(l.id) < 0 && (l.group || 'liga') === g.id; });
