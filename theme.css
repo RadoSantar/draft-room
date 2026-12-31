@@ -752,6 +752,13 @@ details.fold-btn > .details-content{padding-top:10px;}
 .lu-bench > summary::after{content:'▾';color:var(--hash);}
 .lu-bench[open] > summary::after{content:'▴';}
 .lu-bench > summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+/* Team der Woche (Spielplan und News) */
+.wt-row{display:grid;grid-template-columns:44px minmax(0,1fr) 52px;gap:0 8px;align-items:center;min-height:42px;padding:5px 0;border-top:1px solid var(--card-border);font-size:14.5px;line-height:1.25;}
+.wt-row:first-child{border-top:none;}
+.wt-row .lu-pts{text-align:right;}
+.wt-row.is-mine strong{color:var(--turf);}
+.wt-row.is-mine{background:rgba(233,167,59,.16);margin:0 -10px;padding-left:10px;padding-right:10px;}
+.wt-total{font-weight:700;color:var(--turf);border-top:2px solid var(--turf);}
 .lu-note{font-size:13.5px;padding:8px 2px;}
 
 /* ---- Seite als App (Profil, Startseite) ---- */

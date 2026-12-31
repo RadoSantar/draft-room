@@ -34,3 +34,10 @@ Von Andi gutgeheissen am 31.12. Eigene Route im Menü, Kachel und Link «Alle Ne
 - Team-Artikel zeigen darunter «Alle Stationen» mit Links auf die Spielberichte. Feld `motif` pro Team bestimmt das Bild und
   blendet den Hinweis ein, dass die Fankurve erfunden ist (Saisonreisen, eigener Thread).
 - Intern haben sie Woche 18 (`AFTER` in news.js). Geprüft mit nachgestellten Texten bei 360 Pixeln, echte gibt es erst am 5.1.2027.
+
+## Nachtrag: Team der Woche und Bilder beim Teilen
+
+- Pro abgeschlossene Woche ein Beitrag `news.html#2026-w16-team-der-woche`, zu finden auch im Filter «Spieltag». Schlagzeile und Text
+  rechnet `elfArticle()` in news.js aus `weekly-lineups.json`, ohne Claude. Das Bild zeigt die elf Trikots in Teamfarben (Motiv `elf`).
+- Tabelle und Teilen-Bild kommen aus lineups.js (`weekTeam`, `weekTeamHtml`), Spielplan und News benutzen dasselbe.
+- `articlePicture()` in share.js nimmt das Bild des Artikels ins geteilte Zeitungsbild. Nur auf der News-Seite, im Spielplan gibt es keine Bilder.
