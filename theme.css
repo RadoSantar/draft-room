@@ -519,6 +519,11 @@ details.js-animatable{overflow:hidden;}
 /* Deep-Link-Ziele (#week-recap-13 usw.) nicht unter dem sticky Header verstecken */
 .hash-target{scroll-margin-top:96px;}
 
+/* Antippen auf dem Handy: statt des farbigen Rechtecks vom Browser (Android blau, iPhone grau) wird das
+   Angetippte kurz blasser. Der Fokusrahmen für die Tastatur (:focus-visible) bleibt davon unberührt. */
+html{-webkit-tap-highlight-color:transparent;}
+:is(a,button,summary,[role="button"]):active{opacity:.7;}
+
 /* Titel im Header ist ein Link zur Startseite – ohne Unterstreichung */
 header.topbar a.title-group{text-decoration:none;}
 
@@ -554,9 +559,15 @@ body.has-play-nav .back-to-top{bottom:calc(88px + env(safe-area-inset-bottom, 0p
 .play-menu{
   position:fixed;right:16px;bottom:calc(68px + env(safe-area-inset-bottom, 0px));z-index:60;
   display:flex;flex-direction:column;align-items:flex-end;gap:14px;
-  max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px - env(safe-area-inset-bottom, 0px));overflow:auto;
+  max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px - env(safe-area-inset-bottom, 0px));
+  /* seitlich ragen die Einträge beim Einfliegen kurz hinaus, das darf keine Scrollleiste auslösen.
+     Auf niedrigen Bildschirmen bleibt das Menü senkrecht scrollbar, nur ohne sichtbare Leiste. */
+  overflow:hidden auto;scrollbar-width:none;
   padding:6px 2px 30px; /* unten Platz für die Laufroute, sonst scrollt das Menü ihretwegen */
 }
+/* langes Drücken soll keine Beschriftung markieren */
+.play-nav{-webkit-user-select:none;user-select:none;}
+.play-menu::-webkit-scrollbar{display:none;}
 .play-routes{list-style:none;margin:0;padding:0 20px 0 0;display:flex;flex-direction:column;align-items:flex-end;gap:10px;position:relative;}
 /* gestrichelte Laufroute vom Ball nach oben */
 .play-routes::after{content:'';position:absolute;right:30px;top:18px;bottom:-30px;border-right:2px dashed rgba(233,167,59,0.55);}

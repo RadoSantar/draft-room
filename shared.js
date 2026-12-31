@@ -726,6 +726,8 @@
       fab.setAttribute('aria-label', open ? 'Navigation schliessen' : 'Navigation öffnen');
     }
     fab.addEventListener('click', function(){ setOpen(menu.hidden); });
+    /* Safari auf dem iPhone zeigt :active (theme.css) nur, wenn die Seite auf Berührungen hört */
+    document.addEventListener('touchstart', function(){}, { passive: true });
     initFabHiding();
     backdrop.addEventListener('click', function(){ setOpen(false); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !menu.hidden){ setOpen(false); fab.focus(); } });
