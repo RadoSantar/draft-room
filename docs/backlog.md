@@ -47,7 +47,7 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
 - 12 der 536 Transfer-Texte enthalten noch die Wörter „Netto“/„Bilanz“ – bei Bedarf einzeln prüfen.
 - **Neue Textformen (31.12.2026)**: Nach dem Sync vom 5.1.2027 die ersten Texte gegenlesen und im Protokoll nach «Textprüfung» suchen. Die Wochen in
   `running-gags.json` setzt der Saisonwechsel zurück.
-- **Saisonstart 2027**: Wechsel nach docs/saisonwechsel.md, nach dem Draft und vor der Auswertung von Woche 1. Entwurf wartet auf den
+- **Saisonstart 2027**: Wechsel nach docs/saisonwechsel.md, einen Monat vor dem Draft (Termin fehlt noch). Entwurf wartet auf den
   Finale-Sync vom 5.1.2027 und Andis OK (siehe session-log-2026-12-31-saison-archiv.md).
 - **Playoff-Chancen in den Texten**: eingebaut am 22.12.2026, greift erst ab Saison 2027. Den ersten Text nach Woche 4
   und den ersten nach Woche 10 gegenlesen (siehe session-log-2026-12-22-playoff-chancen.md).
