@@ -33,6 +33,7 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
   Draft-Reihenfolge mit den echten Resultaten prüfen.
 - **Wrapped, Vergleich, perfekte Aufstellung, Team der Woche, Kalender, App-Hinweis (30.12.2026)**:
   mit Andis Freigabe am 30.12. live (siehe session-log-2026-12-30-wrapped-vergleich-kalender.md).
+  Wrapped am 31.12. um Zahlen, Rekorde, Medaillen und Saisonreise erweitert (wartet auf Andis OK).
   Für 2027 `data/wrapped-story.json` neu schreiben sowie das Jahr in `wrapped.html` (YEAR) und den Titelzähler in `vergleich.html` nachführen.
 - **Offline lesbar (30.12.2026)**: live, Offline-Lesen auf Andis Handy bestätigt
   (siehe session-log-2026-12-30-offline.md).

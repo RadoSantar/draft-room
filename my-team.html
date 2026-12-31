@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mein Team – Fantasy Playbook</title>
 <meta name="description" content="Dein aktueller Kader, Stärken/Schwächen im Vergleich zur Liga, konkrete Free-Agent- und Trade-Vorschläge und die aktuell beste Startaufstellung – alles automatisch aus den Liga-Daten berechnet.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Mein Team · Fantasy Playbook">
+<meta property="og:description" content="Kader, beste Aufstellung und Ideen für Transfers.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/mein-team.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E4638">
@@ -15,11 +24,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231s">
+<link rel="stylesheet" href="theme.css?v=20261231u">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231s"></script>
-<script src="season.js?v=20261231s"></script>
+<script src="shared.js?v=20261231u"></script>
+<script src="season.js?v=20261231u"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -72,10 +81,10 @@
   main{max-width:860px;margin:0 auto;padding:32px 24px 96px;}
   .kicker{
     font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
+    font-size:12px;
     letter-spacing:.08em;
     text-transform:uppercase;
-    color:var(--hash);
+    color:var(--label);
     margin-bottom:6px;
   }
   /* Steht jetzt am Seitenende statt oben - braucht dort Abstand nach oben statt nach unten */
@@ -103,7 +112,7 @@
   .mt-section-collapsible[open] summary{border-color:var(--amber);}
   .mt-section-collapsible summary::-webkit-details-marker{display:none;}
   .mt-section-collapsible summary h2{margin:0;}
-  .mt-section-arrow{font-size:16px;color:var(--amber);transition:transform .15s ease;}
+  .mt-section-arrow{font-size:16px;color:var(--label);transition:transform .15s ease;}
   .mt-section-collapsible[open] .mt-section-arrow{transform:rotate(90deg);}
 
   /* Sanftes Auf-/Zuklappen für <details class="js-animatable"> - Basis-CSS (overflow:hidden) und
@@ -151,26 +160,26 @@
 
   /* Bewertungs-Basis-Toggle (Projektion vs. Live-Punkteschnitt) */
   .mt-mode-picker{margin:10px 0 6px;}
-  .mt-mode-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--hash);margin-bottom:8px;}
+  .mt-mode-label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--label);margin-bottom:8px;}
   .mt-mode-tabs{display:flex;gap:8px;}
   .mt-mode-tab{flex:1;font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-radius:999px;border:1px solid rgba(0,0,0,0.15);background:transparent;color:var(--ink-soft);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;}
   .mt-mode-tab.is-active{background:var(--turf);color:var(--chalk);border-color:var(--turf);}
 
   /* Roster */
   .mt-roster{background:var(--turf);border-radius:10px;overflow:hidden;color:var(--chalk);margin:14px 0;}
-  .mt-roster-label{font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--hash);text-transform:uppercase;letter-spacing:.05em;padding:12px 18px 4px;}
+  .mt-roster-label{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);text-transform:uppercase;letter-spacing:.05em;padding:12px 18px 4px;}
   .mt-slot-row{display:flex;align-items:baseline;gap:10px;padding:6px 18px;}
-  .mt-slot-row .slot-tag{min-width:42px;color:var(--amber);font-family:'IBM Plex Mono', monospace;font-size:11px;}
+  .mt-slot-row .slot-tag{min-width:42px;color:var(--amber);font-family:'IBM Plex Mono', monospace;font-size:12px;}
   .mt-slot-row .slot-player{font-family:'Source Serif 4', serif;font-size:14.5px;flex:1;}
-  .mt-slot-row .slot-player .team{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--hash);}
+  .mt-slot-row .slot-player .team{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
   .mt-slot-row .slot-proj{font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--chalk);opacity:.8;}
   .mt-slot-row .slot-proj.is-real{color:var(--amber);opacity:1;}
   .mt-bench-row{display:flex;justify-content:space-between;gap:8px;padding:5px 18px;}
   .mt-bench-row .name{font-family:'Source Serif 4', serif;font-size:14px;}
-  .mt-bench-row .name .team{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--hash);}
+  .mt-bench-row .name .team{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
   .mt-bench-row .proj{font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--chalk);opacity:.7;}
   .mt-bench-row .proj.is-real{color:var(--amber);opacity:1;}
-  .proj-sub{opacity:.75;font-size:0.85em;}
+  .proj-sub{font-size:12px;}
   .mt-empty{padding:6px 18px 12px;font-size:13px;color:var(--chalk);opacity:.6;font-style:italic;}
 
   /* Diese Woche - Digest */
@@ -193,9 +202,9 @@
   /* Deine Saison bisher */
   .mt-stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0;}
   .mt-stat-tile{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:12px 14px;}
-  .mt-stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--hash);margin-bottom:4px;}
+  .mt-stat-label{font-size:12px;text-transform:uppercase;letter-spacing:-.01em;line-height:1.4;color:var(--label);margin-bottom:4px;}
   .mt-stat-value{font-size:21px;color:var(--turf);}
-  .mt-stat-sub{font-size:11.5px;color:var(--ink-soft);margin-top:2px;}
+  .mt-stat-sub{font-size:12px;color:var(--ink-soft);margin-top:2px;}
 
   /* Playoff-Chancen */
   .mt-playoff-hero{
@@ -214,7 +223,7 @@
   .mt-playoff-hero.status-eliminated{border-left-color:var(--endzone);}
   .mt-playoff-hero-icon{font-size:30px;line-height:1;flex:0 0 auto;}
   .mt-playoff-hero-body{flex:1;}
-  .mt-playoff-hero-label{font-family:'IBM Plex Mono', monospace;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--hash);margin-bottom:4px;}
+  .mt-playoff-hero-label{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--label);margin-bottom:4px;}
   .mt-playoff-hero-text{font-size:16px;color:var(--ink);}
   .mt-playoff-list{margin:14px 0;}
   .mt-playoff-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid var(--card-border);font-size:14px;}
@@ -222,19 +231,19 @@
   .mt-playoff-row.is-mine{background:var(--card);border-radius:6px;font-weight:600;}
   .mt-playoff-tag{min-width:26px;text-align:center;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;}
   .mt-playoff-tag.in{color:var(--turf);}
-  .mt-playoff-tag.chasing{color:var(--amber);}
+  .mt-playoff-tag.chasing{color:var(--label);}
   .mt-playoff-tag.eliminated{color:var(--endzone);}
   .mt-playoff-name{flex:1;}
-  .mt-playoff-record{color:var(--hash);font-family:'IBM Plex Mono', monospace;font-size:12.5px;}
+  .mt-playoff-record{color:var(--label);font-family:'IBM Plex Mono', monospace;font-size:12.5px;}
 
   /* Team-Analyse */
   .mt-analysis-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;}
   .mt-analysis-table th{
     font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
+    font-size:12px;
     text-transform:uppercase;
     letter-spacing:.05em;
-    color:var(--hash);
+    color:var(--label);
     text-align:right;
     padding:5px 8px;
     border-bottom:1px solid var(--card-border);
@@ -243,8 +252,8 @@
   .mt-analysis-table td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--card-border);}
   .mt-analysis-table td:first-child{text-align:left;font-family:'Source Serif 4', serif;}
   .mt-analysis-table td.delta.pos{color:var(--turf);font-weight:600;}
-  .mt-analysis-table td.delta.neg{color:var(--endzone-soft);font-weight:600;}
-  .delta-pct{font-weight:400;opacity:.75;font-size:0.85em;}
+  .mt-analysis-table td.delta.neg{color:var(--endzone);font-weight:600;}
+  .delta-pct{font-weight:400;font-size:12px;}
 
   /* Empfehlungs-Karten (Free Agents / Trades) */
   .mt-rec-group{margin:18px 0;}
@@ -282,7 +291,7 @@
   .mt-rec-card .mt-rec-title{font-size:14.5px;font-weight:600;margin-bottom:2px;}
   .mt-rec-card .mt-rec-detail{font-size:13px;color:var(--ink-soft);}
   .mt-rec-card .mt-rec-proj{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--turf);margin-top:4px;}
-  .mt-rec-card .mt-rec-proj.is-real{color:var(--amber);}
+  .mt-rec-card .mt-rec-proj.is-real{color:var(--turf);font-weight:600;}
 
   .mt-trade-card{
     background:var(--card);
@@ -291,16 +300,16 @@
     padding:14px 16px;
     margin-bottom:12px;
   }
-  .mt-trade-partner{font-family:'IBM Plex Mono', monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--hash);margin-bottom:8px;}
+  .mt-trade-partner{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--label);margin-bottom:8px;}
   .mt-trade-sides{display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
   .mt-trade-side{flex:1;min-width:180px;}
-  .mt-trade-side-label{font-family:'IBM Plex Mono', monospace;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--hash);margin-bottom:4px;}
+  .mt-trade-side-label{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--label);margin-bottom:4px;}
   .mt-trade-player{display:flex;justify-content:space-between;gap:8px;margin-bottom:2px;}
   .mt-trade-player-name{font-size:14.5px;font-weight:600;}
   .mt-trade-player-meta{font-size:12px;color:var(--ink-soft);white-space:nowrap;}
-  .mt-trade-player-meta.is-real{color:var(--amber);}
-  .mt-trade-side-total{font-size:12px;color:var(--hash);margin-top:4px;padding-top:4px;border-top:1px solid var(--card-border);}
-  .mt-trade-arrow{font-family:'Anton', sans-serif;font-size:20px;color:var(--amber);flex:0 0 auto;}
+  .mt-trade-player-meta.is-real{color:var(--turf);font-weight:600;}
+  .mt-trade-side-total{font-size:12px;color:var(--label);margin-top:4px;padding-top:4px;border-top:1px solid var(--card-border);}
+  .mt-trade-arrow{font-family:'Anton', sans-serif;font-size:20px;color:var(--label);flex:0 0 auto;}
   .mt-trade-verdict{margin-top:10px;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--turf);}
 
   /* Track-Record vergangener Tipps */
@@ -313,7 +322,7 @@
     font-size:14px;
   }
   .mt-track-row .mt-track-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;}
-  .mt-track-row .mt-track-meta{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--hash);text-transform:uppercase;letter-spacing:.04em;}
+  .mt-track-row .mt-track-meta{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);text-transform:uppercase;letter-spacing:.04em;}
   .mt-track-verdict{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;}
   .mt-track-verdict.besser{background:var(--turf);color:var(--chalk);}
   .mt-track-verdict.schlechter{background:var(--endzone);color:var(--chalk);}
@@ -329,26 +338,26 @@
   .mt-trend-col-label.dropped{color:var(--endzone);}
   .mt-trend-row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--card-border);font-size:14px;}
   .mt-trend-row:last-child{border-bottom:none;}
-  .mt-trend-row .mt-trend-meta{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--hash);white-space:nowrap;}
+  .mt-trend-row .mt-trend-meta{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);white-space:nowrap;}
 
   .mt-review-link{display:block;margin:12px 0;padding:14px 16px;background:var(--turf);color:var(--chalk);border-left:4px solid var(--amber);border-radius:10px;text-decoration:none;font-weight:700;line-height:1.35;}
-  .mt-review-link .mono{display:block;font-size:11px;font-weight:600;color:var(--amber);margin-bottom:4px;}
+  .mt-review-link .mono{display:block;font-size:12px;font-weight:600;color:var(--amber);margin-bottom:4px;}
   .note-text{font-size:13px;color:var(--ink-soft);font-style:italic;margin-top:16px;max-width:66ch;}
 
   .mt-injury-badge{
     display:inline-block;
     font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
+    font-size:12px;
     font-weight:600;
     letter-spacing:.03em;
     padding:1px 5px;
     border-radius:4px;
     margin-left:5px;
     background:var(--endzone-soft);
-    color:var(--chalk);
+    color:#22241F;
     vertical-align:middle;
   }
-  .mt-injury-badge.is-out{background:var(--endzone);}
+  .mt-injury-badge.is-out{background:var(--endzone);color:#fff;}
 
   @media (max-width:640px){
     header.topbar{padding:12px 16px;flex-wrap:wrap;}
@@ -928,7 +937,7 @@
           var v = playerValue(p);
           var basis = v.isReal ? ('Ø-Saison ' + fmt(v.value) + ' (Ø' + v.ppg.toFixed(1) + '/Spiel)') : ('Proj. ' + fmt(v.value));
           return '<div class="mt-rec-card">' +
-            '<div class="mt-rec-title">' + p.name + injuryBadgeHtml(p) + ' <span class="mono" style="color:var(--hash);font-size:12px;">' + p.team + '</span></div>' +
+            '<div class="mt-rec-title">' + p.name + injuryBadgeHtml(p) + ' <span class="mono" style="color:var(--label);font-size:12px;">' + p.team + '</span></div>' +
             '<div class="mt-rec-proj' + (v.isReal ? ' is-real' : '') + '">' + basis + ' · ADP ' + fmt(p.adp) + '</div>' +
           '</div>';
         }).join('');

@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Teams – Fantasy Playbook</title>
 <meta name="description" content="Alle Teams der Swiss League mit Resultaten, Aufstellungen, Kader, Transfers und Titeln.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Teams · Fantasy Playbook">
+<meta property="og:description" content="Alle zehn Teams mit Resultaten, Kader und Titeln.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/teams.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E4638">
@@ -15,12 +24,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231s">
+<link rel="stylesheet" href="theme.css?v=20261231u">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231s"></script>
-<script src="season.js?v=20261231s"></script>
-<script src="lineups.js?v=20261231s"></script>
+<script src="shared.js?v=20261231u"></script>
+<script src="season.js?v=20261231u"></script>
+<script src="lineups.js?v=20261231u"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -66,7 +75,7 @@
   h1{overflow-wrap:break-word;line-height:1.15;}
   h1:has(.team-logo){display:flex;align-items:center;gap:14px;}
   h1 > span{min-width:0;}
-  .kicker{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hash);}
+  .kicker{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--label);}
   .tm-pick{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:14px;color:var(--ink-soft);}
   .tm-pick select{flex:1;min-width:0;height:46px;padding:0 10px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
   .tm-pick select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
@@ -74,7 +83,7 @@
   .tm-tile{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:10px 14px;line-height:1.35;}
   .tm-tile b{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:20px;color:var(--turf);}
   .tm-tile span{font-size:12.5px;color:var(--ink-soft);}
-  .tm-tile .tm-label{font-family:'IBM Plex Mono', monospace;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--hash);}
+  .tm-tile .tm-label{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--label);}
   .tm-own{margin-top:12px;font-size:14px;}
   .tm-own a,.tm-more-link{color:var(--turf);text-decoration-color:var(--amber);}
   /* Resultate: jede Zeile ist ein Button, der die Aufstellungen öffnet */
@@ -83,10 +92,10 @@
   .tm-game > summary::-webkit-details-marker{display:none;}
   .tm-game > summary:hover,.tm-game[open] > summary{border-color:var(--amber);}
   .tm-game > summary:focus-visible{outline:2px solid var(--amber);outline-offset:-4px;}
-  .tm-game > summary::after{content:'▾';color:var(--hash);}
+  .tm-game > summary::after{content:'▾';color:var(--label);}
   .tm-game[open] > summary::after{content:'▴';}
   .tm-wk,.tm-score{font-family:'IBM Plex Mono', monospace;font-size:12.5px;}
-  .tm-wk{color:var(--hash);text-align:right;}
+  .tm-wk{color:var(--label);text-align:right;}
   .tm-score{white-space:nowrap;}
   .tm-game .details-content{padding:8px 0 10px;}
   .tm-links{display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 2px 0;font-size:14px;}
@@ -96,7 +105,7 @@
   .tm-h2h b{font-family:'Anton', sans-serif;font-weight:400;font-size:24px;text-align:center;color:var(--turf);white-space:nowrap;}
   .tm-item{display:block;margin-bottom:8px;padding:10px 14px;background:var(--card);border:1px solid var(--card-border);border-radius:10px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.4;}
   a.tm-item:hover,a.tm-item:focus-visible{border-color:var(--amber);outline:none;}
-  .tm-meta{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--hash);}
+  .tm-meta{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);}
   .tm-more{min-height:46px;width:100%;font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;}
   .tm-more:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .tm-list a{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:0 8px;align-items:center;min-height:54px;margin-bottom:8px;padding:8px 14px;background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;text-decoration:none;color:var(--turf);font-weight:700;line-height:1.25;}

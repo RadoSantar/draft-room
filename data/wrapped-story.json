@@ -2,7 +2,7 @@
   "season": 2026,
   "teams": {
     "Buhaaner": {
-      "type": ["Die Dampfwalze", "Neun Siege mit mehr als 30 Punkten Vorsprung bis zum Finale. Andere gewinnen Spiele, du planierst Einfahrten."],
+      "type": ["Die Freibeuterin", "Neun Siege mit mehr als 30 Punkten Vorsprung bis zum Finale. Andere gewinnen Spiele, du enterst sie."],
       "chapters": [
         ["👋", "Die Ohrfeige", "Woche 2, Niederlage gegen Run CMC. Das Team, das 2025 kein einziges Spiel gewonnen hat. Danach kamen fünf Siege am Stück. Manchmal braucht es einen Weckruf."],
         ["💚", "Love auf den dritten Blick", "Zwei Wochen lang sass Jordan Love auf deiner Bank und holte dort 36.5 und 22.0 Punkte. In Woche 3 durfte er endlich ran. Seither ist es etwas Ernstes."],
@@ -11,20 +11,13 @@
       "notes": {
         "mvp": ["Jordan Love", "In Runde 17 geholt. Das war kein Draft, das war Ladendiebstahl."],
         "best": ["5", "Tackleberry Finn kam auf 94.0. Das war kein Duell, das war ein Abrissauftrag."],
-        "worst": ["2", "Selbst dein schlechtester Tag liegt über dem, was Run CMC und Sherlock Mahomes bis Woche 16 im Schnitt holten."],
-        "win": ["5", "Die grösste Klatsche der ganzen Saison, und du hattest die Hand am Hebel."],
-        "loss": ["8", "Mit der besten Aufstellung wäre es 182.5 zu 181.5 für dich ausgegangen. Ein Punkt. Schlaf gut."],
-        "rival": ["Run CMC 0:1", "Ausgerechnet Run CMC. Gegen alle anderen hast du mindestens einmal gewonnen."],
-        "strong": ["TE1", "Trey McBride in Runde 2, Brock Bowers in Runde 3. Zwei Tight Ends so früh muss man sich erst trauen."],
-        "weak": ["K8", "Irgendwo musste ja ein Haken sein. Bei dir trägt er Fussballschuhe."],
-        "pick": ["Jordan Love", "Achtzehn Quarterbacks gingen vor ihm weg. Die Liste kannst du dir einrahmen."],
-        "flop": ["Justin Herbert", "Gedraftet, rausgeworfen, zurückgeholt, wieder rausgeworfen. Das ist keine Kaderplanung, das ist eine On-off-Beziehung."],
-        "add": ["Pat Bryant", "Im Halbfinale war er mit 27.0 Punkten dein bester Mann. Gutes Auge."],
-        "regret": ["Keaton Mitchell", "In Woche 6 durfte er starten und holte exakt null Punkte."],
         "bench": ["Cam Ward 13", "Zwei Raketen im Kader, nur eine Startrampe."],
-        "blown": ["2", "Fehlerfrei aufgestellt wärst du mit 15-1 ins Finale gezogen. Gierig, aber wahr."]
+        "totw": ["Jahmyr Gibbs", "Andere stellen Woche für Woche das Dreamteam zusammen. Du stellst einfach deine Mannschaft auf."],
+        "records": ["223.5 2609.5", "Zwei von drei grossen Liga-Rekorden segeln jetzt unter deiner Flagge. Der alte Saisonwert fiel schon in Woche 14."]
       },
-      "end": ["Der erste Titel! Alles plattgewalzt, vom Rasen bis zum Pokal. Die Liga darf sich hinten anstellen.", "Die beste Bilanz der Liga-Phase, und am Ende fehlt ein einziger Sieg. Die Dampfwalze ist auf den letzten Metern stehen geblieben."]
+      "quirk": ["🔔", "23-mal abgeblitzt", "So oft sagte der Waiver Wire bis zum Finale Nein zu dir, öfter als zu jedem anderen Team. Du hast einfach weiter geklopft. Hartnäckigkeit ist auch ein Talent."],
+      "thanks": ["🏴‍☠️", "Leinen los!", "Zwölf Siege in der Liga-Phase, zwei Rekorde und eine Liga, die jeden Dienstag nervös aufs Meer schaute. Es war ein Fest, dir beim Plündern zuzusehen. Danke für diese Saison!"],
+      "end": ["Der erste Titel! Die Beute ist an Bord, und am Finger funkelt der Champions Ring. Alle anderen dürfen hinterherrudern.", "Die beste Bilanz der Liga-Phase, und am Ende fehlt ein einziger Sieg. Die Schatzkiste war schon in Sichtweite."]
     },
     "Queen of Chaos": {
       "type": ["Die Regentin", "Jeder Thron braucht jemanden, der ihn trägt. Deiner heisst Joe Burrow, und der Mann hat inzwischen Rückenschmerzen."],
@@ -36,19 +29,12 @@
       "notes": {
         "mvp": ["Joe Burrow", "Dein erster Pick und nie ein Grund zur Reue. Liebe auf den ersten Aufruf."],
         "best": ["8", "Davon 70.0 allein von Joe Burrow. Der Rest der Mannschaft durfte mitfahren."],
-        "worst": ["13", "Und trotzdem gewonnen, 112.0 zu 111.0. Frech, aber majestätisch."],
-        "win": ["8", "Für diesen Fall braucht es keinen Detektiv, die Spuren waren überall."],
-        "loss": ["16", "Mit der besten Aufstellung wären es 158.0 Punkte gewesen und du stündest im Finale. Entschuldigung, dass wir das erwähnen."],
-        "rival": ["TM06 1:2", "Die beiden Niederlagen waren zusammen 7.0 Punkte knapp. Das tut länger weh als jede Klatsche."],
-        "strong": ["QB1", "Burrow auf dem Feld, Trevor Lawrence auf der Bank. Zwei Kronen, ein Kopf."],
-        "weak": ["WR9", "Chris Olave rackert, der Rest winkt freundlich vom Balkon."],
-        "pick": ["Trevor Lawrence", "Einen so guten Quarterback nur als Ersatz zu halten ist die eleganteste Art, die Konkurrenz zu ärgern."],
-        "flop": ["Travis Etienne Jr.", "Runde 6 war dann eher ein Gnadenbrot."],
-        "add": ["Khalil Shakir", "Hopp Schwiiz hatte ihn in Runde 18 gedraftet. Danke für die Vorarbeit."],
-        "regret": ["Chris Brooks", "Jonah Coleman holte später für Buhaaner in einer einzigen Woche 34.0 Punkte. Hofintrigen sind harmloser."],
         "bench": ["Trevor Lawrence 10", "Zusammen 108.5 Punkte auf einer Position. Andere Teams weinen leise."],
-        "blown": ["2", "Eine davon war das Halbfinale. Autsch."]
+        "totw": ["Joe Burrow", "Der Hofstaat trägt Ballkleid. Die Einladung kommt jede Woche, der rote Teppich liegt noch."],
+        "records": ["70.0", "Die beste Spieler-Woche der Liga-Geschichte gehört dir. Bitte in Öl malen und im Thronsaal aufhängen."]
       },
+      "quirk": ["🦵", "Das königliche Bein", "Jason Myers holte in Woche 5 ganze 23.0 Punkte. Mehr schaffte bis zum Finale kein Kicker der Liga. Der Mann verdient einen eigenen Schemel im Palast."],
+      "thanks": ["👑", "Verneigung", "Elf Siege in der Liga-Phase, ein Rekord für die Ewigkeit und immer für ein bisschen Chaos gut. Die Liga ist mit dir glanzvoller geworden. Danke, Majestät!"],
       "end": ["Nach dem verpassten Finale noch aufs Podest. Eine Königin geht nicht, sie schreitet.", "Vom Halbfinale direkt neben das Treppchen. Die Krone kommt für ein Jahr in den Schrank."]
     },
     "TM06": {
@@ -61,44 +47,30 @@
       "notes": {
         "mvp": ["Jaxon Smith-Njigba", "Der einzige Fixpunkt in einem Kader mit Drehtür."],
         "best": ["2", "Patrick Mahomes lieferte 51.0 davon. Gedraftet in Runde 16, nur zur Erinnerung."],
-        "worst": ["13", "Jayden Daniels steuerte minus 1.0 bei. Mit der besten Aufstellung wären es 63.5 Punkte mehr gewesen."],
-        "win": ["10", "Run CMC ist an dem Tag gar nicht erst losgelaufen."],
-        "loss": ["7", "Die Panthers-Defense holte minus 6.0. Ein leerer Platz wäre die bessere Wahl gewesen."],
-        "rival": ["Buhaaner 0:1", "Praktisch, dass ihr euch im Finale noch einmal seht."],
-        "strong": ["WR1", "Ja'Marr Chase hast du unterwegs sogar noch verkauft und bist trotzdem Erster. Angeber."],
-        "weak": ["RB8", "Bijan Robinson kam erst in Woche 8. Vorher war das Laufspiel eher ein Spaziergang."],
-        "pick": ["Patrick Mahomes", "Ein ganzes Team trägt seinen Namen, gedraftet hast du ihn. In Runde 16. Unverschämt."],
-        "flop": ["Jeremiyah Love", "Viel Love, wenig Gegenliebe."],
-        "add": ["Malik Washington", "Wer so viele Lose kauft, hat irgendwann auch einen Gewinn."],
-        "regret": ["Jaylin Noel", "Jacoby Brissett hattest du erst zwei Tage vorher geholt. Das war keine Verpflichtung, das war ein Besuch."],
         "bench": ["Patrick Mahomes 8", "Verloren hast du mit 30.0 Punkten Rückstand. 27.0 davon sassen auf dem falschen Stuhl."],
-        "blown": ["3", "Kleiner Tipp: Patrick Mahomes darf man auch aufstellen."]
+        "totw": ["Jaxon Smith-Njigba", "Bei so viel Betrieb am Eingang bleibt erstaunlich viel Klasse im Haus."],
+        "records": ["212.5", "Drei Wochen lang warst du das beste Team der Liga-Geschichte. Das nimmt dir niemand mehr weg."]
       },
-      "end": ["Meister nach einer Saison im Umzugswagen. Der Basar schliesst, der Pokal bleibt.", "Bis ins Finale getauscht, gehandelt und gezockt. Nur den Pokal wollte dir am Ende niemand verkaufen."]
+      "quirk": ["👕", "Vier Mannschaften", "48 verschiedene Starter bis zum Finale: Damit füllst du vier komplette Startaufstellungen, und vier Mann bleiben für die Wurstbude übrig."],
+      "thanks": ["🎪", "Vorhang auf!", "Kein Team hat mehr gehandelt, probiert und gewagt. Langeweile kam bei den Nullsechsern nie auf, und genau so soll Fantasy sein. Danke für das Spektakel!"],
+      "end": ["Meister nach einer Saison im Umzugswagen. Der Basar schliesst, der Champions Ring bleibt. Unverkäuflich.", "Bis ins Finale getauscht, gehandelt und gezockt. Nur den Champions Ring wollte dir am Ende niemand verkaufen."]
     },
     "Apukalypse Now": {
       "type": ["Der Prophet", "Dein Teamname war offenbar eine Terminankündigung: 7-3 gestartet, dann sechs Niederlagen am Stück. Weltuntergang nach Fahrplan."],
       "chapters": [
         ["☀️", "Vor dem Sturm", "204.0, 205.0 und 201.5: Dreimal über 200 Punkte in den ersten fünf Wochen. Das schaffte in dieser Zeit kein anderes Team. Der Himmel war blau, die Welt war jung."],
         ["👻", "Der Geist von Baker", "In Woche 5 hast du Baker Mayfield rausgeworfen. In Woche 14 stand er für Saints of Anarchy auf dem Platz und schenkte dir 49.5 Punkte ein. Endstand 146.5 zu 199.5."],
-        ["💥", "Fast die Sensation", "Mit 7-8 in die Playoffs gerutscht und dann beinahe die Dampfwalze gestoppt: 131.0 zu 132.5 gegen Buhaaner. Mack Hollins stand in der Startelf und holte null Punkte."]
+        ["💥", "Fast die Sensation", "Mit 7-8 in die Playoffs gerutscht und dann beinahe die Freibeuterin versenkt: 131.0 zu 132.5 gegen Buhaaner. Mack Hollins stand in der Startelf und holte null Punkte."]
       ],
       "notes": {
         "mvp": ["C.J. Stroud", "In Woche 5 vom Waiver Wire gefischt. Die anderen neun Teams hatten dieselbe Chance."],
         "best": ["4", "Run CMC sass im Weltuntergang ohne Regenschirm."],
-        "worst": ["3", "Gegenüber standen 202.5 Punkte von Buhaaner. Das war erst die Vorspeise, es folgten noch zwei Gänge."],
-        "win": ["9", "C.J. Stroud holte 68.5 davon. Der Rest durfte schon mal duschen."],
-        "loss": ["16", "Im Halbfinale. Mit der besten Aufstellung wären es 144.0 gewesen. Vier apokalyptische Reiter, und alle sassen auf der Bank."],
-        "rival": ["Buhaaner 0:3", "Drei Duelle, drei Niederlagen, zusammen 204.5 Punkte Rückstand. Beim nächsten Mal einfach krankmelden."],
-        "strong": ["TE3", "Isaiah Likely kam in Runde 9 und spielte, als wäre er in Runde 2 gegangen."],
-        "weak": ["K10", "Letzter der Liga. Die Stangen stehen übrigens immer am selben Ort."],
-        "pick": ["Baker Mayfield", "Und dann hast du ihn in Woche 5 rausgeworfen. Das muss man auch erst einmal schaffen."],
-        "flop": ["Jalen Hurts", "In Woche 1 noch 37.0 Punkte. Danach nahm das Unheil seinen Lauf, er selbst eher nicht."],
-        "add": ["C.J. Stroud", "Wer so etwas aus der Wühlkiste zieht, darf sich auch einen Fehlgriff leisten. Er kommt gleich."],
-        "regret": ["Deshaun Watson", "Jacoby Brissett war am selben Tag erst gekommen. Kürzer war in dieser Liga kaum ein Arbeitsvertrag."],
         "bench": ["C.J. Stroud 5", "Gewonnen hast du trotzdem, und eine Woche später war der Stammplatz seiner."],
-        "blown": ["3", "Eine davon war das Halbfinale. Die Zeichen standen an der Wand, die Punkte auf der Bank."]
+        "totw": ["Isaiah Likely", "Isaiah Likely, Dauergast. Der Name heisst auf Deutsch «wahrscheinlich», bei dir war er ziemlich sicher."],
+        "records": ["204.0", "Erster Spieltag, erster Rekord. Er hielt genau eine Woche, aber was für eine Woche!"]
       },
+      "quirk": ["🚀", "Der perfekte Aushilfsjob", "Geno Smith startete bis zum Finale genau einmal für dich. Woche 8: 29.0 Punkte, bester Mann, Sieg gegen Hopp Schwiiz. Danach gab er den Schlüssel wieder ab."],
+      "thanks": ["🌈", "Die Welt steht noch", "Kaum ein Team flog höher, keines fuhr wilder, und im Halbfinale fehlten nur 1.5 Punkte. Mit den Apus war jede Woche ein Ereignis. Danke, dass ihr es habt krachen lassen!"],
       "end": ["Sechs Niederlagen am Stück und am Ende doch noch das Podest. Die Apokalypse ist abgesagt, bitte weitergehen.", "Erst 7-3, dann der freie Fall bis zum bitteren Ende. Wenigstens hat der Teamname gehalten, was er versprach."]
     },
     "Hopp Schwiiz": {
@@ -111,48 +83,34 @@
       "notes": {
         "mvp": ["Christian McCaffrey", "Runde 2, geliefert wie ein Schweizer Uhrwerk. Andere haben nur seinen Namen."],
         "best": ["15", "Caleb Williams mit 46.5, dazu Kirk Cousins mit 35.0 auf der Bank. Plötzlich herrschte Überfluss."],
-        "worst": ["7", "Auf dem Feld Bryce Young mit 13.0. Auf der Bank Caleb Williams mit 36.0 und Kirk Cousins mit 34.5."],
-        "win": ["10", "Bis zum Finale hat Buhaaner danach kein Spiel mehr verloren. Weckruf gelungen, gern geschehen."],
-        "loss": ["9", "Ein halber Punkt. Caleb Williams sass mit 32.5 Punkten daneben und hatte Zeit, das nachzurechnen."],
-        "rival": ["Queen of Chaos 0:2", "Vor Königinnen darf man sich verneigen. Verlieren muss man deswegen nicht gleich zweimal."],
-        "strong": ["TE2", "George Kittle und Travis Kelce. Ein Duo wie Fondue und Weisswein."],
-        "weak": ["WR8", "DJ Moore lief zweimal mit null Punkten vom Feld. Konstant ist das auch."],
-        "pick": ["Khalil Shakir", "Schade nur, dass er seine Punkte inzwischen für Queen of Chaos macht."],
-        "flop": ["Jayden Daniels", "Dein erster Pick. In Woche 3 ging er an TM06, Umtausch ohne Kassenbon."],
-        "add": ["Kirk Cousins", "Bis zum Finale der beste Griff vom Waiver Wire in der ganzen Liga. Neutralität war gestern."],
-        "regret": ["Dameon Pierce", "Germie Bernard dürfte es verkraftet haben."],
         "bench": ["Kirk Cousins 13", "Gewonnen hast du trotzdem. Zwei heisse Quarterbacks, ein kaltes Händchen."],
-        "blown": ["7", "Fehlerfrei aufgestellt wäre es bis Woche 16 eine 14-2-Saison gewesen. Lies das ruhig noch einmal."]
+        "totw": ["Christian McCaffrey", "Auf der Bühne der Besten wurde diese Saison erstaunlich oft gejodelt."],
+        "records": ["207.5", "Eine Woche wie 1291, nur mit mehr Touchdowns. In jedem früheren Jahr wäre das Liga-Rekord gewesen."]
       },
+      "quirk": ["⌚", "Das Uhrwerk", "Christian McCaffrey startete bis zum Finale 15-mal für dich und holte jedes Mal mindestens 9.0 Punkte. Kein einziger Aussetzer. In Biel stellt man danach die Uhren."],
+      "thanks": ["🏔️", "Hopp, Hopp, Hopp!", "Aus 2-7 noch 7-8 gemacht, zweimal die alte Bestmarke der Liga überboten und nie aufgegeben. Die Eidgenossen haben gezeigt, was Aufholjagd heisst. Merci vilmal!"],
       "end": ["Mit einem Sieg in die Ferien. Hopp Schwiiz, diesmal ohne Fragezeichen.", "Zum Abschluss noch eine Niederlage. Immerhin landet die Schweiz auch hier ganz neutral im hinteren Mittelfeld."]
     },
     "Saints of Anarchy": {
-      "type": ["Der Bankier", "45.0 Punkte von Tyler Shough, 47.0 und 54.0 von Matthew Stafford, alles auf der Bank. Du führst kein Team, du führst ein Sparkonto."],
+      "type": ["Der Schatzmeister", "45.0 Punkte von Tyler Shough, 47.0 und 54.0 von Matthew Stafford, alles auf der Bank. Dein Orden bewacht den grössten Schatz der Liga, manchmal sogar vor sich selbst."],
       "chapters": [
-        ["⛓️", "Fünfmal Fegefeuer", "Fünf Spiele, fünf Niederlagen. In vier davon hätte dein eigener Kader zum Sieg gereicht. Heilige leiden bekanntlich gern, aber das war fleissig."],
-        ["😇", "Die Auferstehung", "Dann fünf Siege am Stück, darunter ein 181.5 zu 158.0 gegen Buhaaner. Vom Kellerkind zum Riesentöter in fünf Wochen. Anarchie in ihrer schönsten Form."],
+        ["🛡️", "Fünf Dellen im Schild", "Fünf Spiele, fünf Niederlagen. In vier davon hätte dein eigener Kader zum Sieg gereicht. Aber jede gute Heldensage beginnt damit, dass jemand sein Schwert sucht."],
+        ["⚔️", "Die Paladine reiten aus", "Dann fünf Siege am Stück, darunter ein 181.5 zu 158.0 gegen Buhaaner. Fünfmal brannte das Leuchtfeuer auf dem Turm, und die Burgmauer sang bis tief in die Nacht."],
         ["🥐", "Frisch vom Baker", "Apukalypse Now hatte Baker Mayfield aussortiert, du hast ihn geholt. Woche 14, direktes Duell: Er wirft 49.5 Punkte, du gewinnst 199.5 zu 146.5. Rache serviert man ofenwarm."]
       ],
       "notes": {
         "mvp": ["Chuba Hubbard", "In Runde 10 gedraftet. Solche Funde nennt man sonst Bodenschatz."],
         "best": ["10", "George Pickens 43.0, Ja'Marr Chase 35.0. Das war keine Offense, das war Sachbeschädigung."],
-        "worst": ["5", "Raiders-Defense minus 8.0, Tyler Shough 6.0, dafür 54.0 von Matthew Stafford auf der Bank. Ein Gesamtkunstwerk."],
-        "win": ["10", "Die Heiligen hatten Ausgang, Sherlock Mahomes hatte Pech."],
-        "loss": ["2", "Tyler Shough spielte und holte 37.0, Matthew Stafford sass mit 47.0 daneben. Zehn Punkte Unterschied, 6.5 haben gefehlt."],
-        "rival": ["Hopp Schwiiz 1:2", "Immerhin ging das letzte Duell an dich, und zwar in den Playoff-Wochen."],
-        "strong": ["RB1", "Bijan Robinson hast du unterwegs verkauft und bist trotzdem Erster. Der Heiligenschein sitzt."],
-        "weak": ["DST10", "Die Raiders-Defense holte vier Wochen in Folge Minuspunkte. Du hast vier Wochen in Folge vergeben."],
-        "pick": ["Tyler Shough", "In Woche 13 flog er trotzdem raus. Undank ist der Heiligen Lohn."],
-        "flop": ["Terry McLaurin", "In Woche 4 an Hopp Schwiiz abgegeben. Heisse Kartoffel, sauber weitergereicht."],
-        "add": ["Baker Mayfield", "Ein zweiter Frühling, mitten im Dezember."],
-        "regret": ["Brian Robinson Jr.", "Ein Robinson zu viel auf der Insel."],
         "bench": ["Matthew Stafford 5", "Mit ihm wären es 150.5 Punkte geworden. TM06 hatte 153.0. Man kann es drehen, wie man will, es tut weh."],
-        "blown": ["6", "Fehlerfrei aufgestellt wäre das bis Woche 16 eine 13-3-Saison gewesen. Amen."]
+        "totw": ["Chuba Hubbard", "Immer wieder ritt Chuba Hubbard mit den Besten der Liga. Die Rüstung glänzt noch immer."],
+        "records": ["201.0", "In jedem früheren Jahr wäre das Liga-Rekord gewesen. Der Barde schreibt trotzdem ein Lied darüber."]
       },
-      "end": ["Nach fünf Niederlagen zum Start noch Fünfter. Wunder dauern bei Heiligen eben etwas länger.", "Sechster, und auf der Bank liegt noch genug für drei Kirchendächer. Nächstes Jahr bitte abheben."]
+      "quirk": ["🐉", "Drachengold", "Matthew Stafford lag wie ein Drache auf deiner Bank und hortete dort bis zum Finale 324.5 Punkte. Als er in Woche 15 endlich fliegen durfte, spuckte er 31.0 Punkte Feuer."],
+      "thanks": ["🔥", "Das Leuchtfeuer brennt", "Nach 0-5 hätten viele das Schwert in die Ecke gestellt. Du hast es geschliffen und sogar Buhaaner bezwungen. Die Burgmauer singt noch immer. Danke für diese Heldensage!"],
+      "end": ["Nach fünf Niederlagen zum Start noch Fünfter. Das Leuchtfeuer brennt, und auf der Burg wird bis in den Morgen gefeiert.", "Sechster, aber mit erhobenem Banner. Der Orden poliert die Rüstung, nächstes Jahr wird wieder ausgeritten."]
     },
     "Zurich City Ravens": {
-      "type": ["Der abgesetzte König", "2025 Meister, 2026 nur noch Zuschauer beim Finale. Der Pokal hat die Adresse gewechselt, der Rabe krächzt trotzdem."],
+      "type": ["Der abgesetzte König", "2025 Meister, 2026 nur noch Zuschauer beim Finale. Der Champions Ring steckt bald an einem anderen Finger, der Rabe krächzt trotzdem."],
       "chapters": [
         ["🐦‍⬛", "Hochflug", "3-0 zum Start, 5-3 nach acht Wochen. Der Titelverteidiger sass oben auf dem Ast und schaute zufrieden auf die Liga hinunter."],
         ["🍂", "Der Ast bricht", "Woche 9 bis 14: sechs Niederlagen am Stück. Eine davon mit einem einzigen Punkt, 111.0 zu 112.0 gegen Queen of Chaos. Raben gelten sonst als schlau."],
@@ -161,20 +119,13 @@
       "notes": {
         "mvp": ["Amon-Ra St. Brown", "Dein erster Pick, geliefert wie bestellt. Einer musste es ja tun."],
         "best": ["1", "Am ersten Spieltag schon das ganze Pulver verschossen. So laut hat es danach nie mehr gekracht."],
-        "worst": ["6", "Malik Nabers holte 28.0, danach kam lange nichts und dann zweimal 15.0. Der Rest war Federkleid."],
-        "win": ["15", "Nach sechs Niederlagen in Serie musste jemand dafür bezahlen. Sherlock Mahomes stand gerade da."],
-        "loss": ["13", "Ein Punkt. Dalton Kincaid sass mit 14.0 auf der Bank und putzte sich das Gefieder."],
-        "rival": ["Buhaaner 0:2", "Dampfwalze gegen Vogel. Das ging noch nie gut aus."],
-        "strong": ["WR2", "St. Brown, Nabers, Higgins und Wilson. Vier Receiver dieser Sorte, da wird der Ball zur Mangelware."],
-        "weak": ["QB10", "Letzter der Liga. Sieben Wochen lang sass Bo Nix auf der Bank, wir sagen dazu weiter nichts."],
-        "pick": ["Bo Nix", "Danach hast du ihn sehr gut versteckt. Auf der eigenen Bank."],
-        "flop": ["Jaxson Dart", "Woche 1: 46.0 Punkte. Woche 2: 1.5 Punkte. Woche 3: arbeitslos."],
-        "add": ["Kyler Murray", "Er kam für Jaxson Dart und hielt Bo Nix den Stuhl warm. Leider den auf dem Feld."],
-        "regret": ["David Njoku", "Ein Tight End für einen Tight End. Manchmal ist Stillstand der grössere Fortschritt."],
         "bench": ["Bo Nix 7", "Gegen Buhaaner fehlten 28.0 Punkte. Nix hätte 27.0 davon mitgebracht. Es wäre so eine schöne Geschichte geworden."],
-        "blown": ["4", "Der Meister von 2025 hätte sich 2026 selbst schlagen können. Hat er auch."]
+        "totw": ["Tee Higgins", "Bis zum Finale teilten sich elf verschiedene Ravens die Einladungen. Ein ganzer Schwarm kann glänzen."],
+        "records": ["2", "Es brauchte zwei Teams, um dir das abzunehmen. Der Champions Ring von 2025 bleibt trotzdem im Nest. Raben lieben Glitzerzeug."]
       },
-      "end": ["Fünfter nach drei Siegen zum Schluss. Der Rabe ist zerzaust, aber er fliegt wieder.", "Vom Meister zum Sechsten in einem Jahr. Der Pokal schickt dir eine Postkarte."]
+      "quirk": ["🔐", "Lock auf, Lock zu", "Drew Lock startete bis zum Finale einmal für dich. Woche 10, 29.5 Punkte, bester Mann im Team. Danach war das Schloss wieder zu. Schlüsseldienst des Jahres."],
+      "thanks": ["🐦‍⬛", "Flügel hoch!", "Sechs Niederlagen am Stück, und danach fliegt ihr einfach wieder los und gewinnt zweimal hoch. So sehen Champions aus, auch ohne neuen Ring. Danke, Ravens!"],
+      "end": ["Fünfter nach drei Siegen zum Schluss. Der Rabe ist zerzaust, aber er fliegt wieder.", "Vom Meister zum Sechsten in einem Jahr. Der neue Champions Ring glänzt jetzt woanders."]
     },
     "Tackleberry Finn": {
       "type": ["Die Münzwerferin", "Josh Allen oder Brock Purdy? In acht von sechzehn Wochen sass der bessere von beiden auf der Bank. Genau so gut trifft eine Münze."],
@@ -186,19 +137,12 @@
       "notes": {
         "mvp": ["Josh Allen", "Wenn er denn spielen durfte."],
         "best": ["4", "Gewonnen mit genau 2.0 Punkten Vorsprung, während Brock Purdy mit 39.0 zuschaute. Spannung kannst du."],
-        "worst": ["16", "Bester Mann war die Browns-Defense mit 19.0. Mehr muss man dazu nicht sagen."],
-        "win": ["8", "Kein Kantersieg, aber fürs Familienalbum reicht es."],
-        "loss": ["9", "Ladd McConkey holte null Punkte. Er hätte nur einmal ernsthaft loslaufen müssen."],
-        "rival": ["Buhaaner 0:2", "Zwei Spiele, zusammen 176.5 Punkte Rückstand. Das ist kein Gegner, das ist ein Naturereignis."],
-        "strong": ["QB2", "Allen und Purdy: zusammen unschlagbar, einzeln immer der falsche."],
-        "weak": ["RB9", "Saquon Barkley in Runde 3, dahinter Rhamondre Stevenson als Alleinunterhalter."],
-        "pick": ["Brock Purdy", "Und damit begann das ganze Elend mit der Auswahl."],
-        "flop": ["Saquon Barkley", "In Woche 4 holte er einen Punkt, in Woche 12 gar keinen. Das Boot hatte ein Leck."],
-        "add": ["Ryan Flournoy", "Niemand hat seltener am Waiver Wire zugegriffen als du. Treue ist auch eine Strategie."],
-        "regret": ["Darnell Washington", "Ohne die Buccaneers-Defense wurde es dann auch nicht dichter."],
         "bench": ["Josh Allen 14", "Brock Purdy durfte und Josh Allen musste zuschauen. Die Münze lag auf dem Rand."],
-        "blown": ["4", "Huckleberry hätte da längst ein neues Floss gebaut."]
+        "totw": ["CeeDee Lamb", "An schönen Tagen fuhr dieses Floss ganz vorne mit."],
+        "records": ["60.0", "Woche 2, und der Rekord war dein. Sechs Wochen lang durfte sich niemand grösser fühlen als Josh Allen."]
       },
+      "quirk": ["🎣", "Der Fang des Jahres", "Rhamondre Stevenson zog in Woche 12 plötzlich 41.0 Punkte an Land. Gewonnen hast du mit 12.0 Vorsprung. Solche Fische glaubt einem sonst kein Mensch."],
+      "thanks": ["🛶", "Ahoi, Finns!", "Kaum ein Team musste mehr Gegenpunkte einstecken, und trotzdem ging es nach 0-3 zurück ins Rennen. Mit so viel Humor und Treue rudert sonst niemand. Danke fürs Mitfahren!"],
       "end": ["Mit einem Sieg ans Ufer gerettet. Die Meisterin von 2024 geht erhobenen Hauptes von Bord.", "2024 Meisterin, 2025 im Finale, 2026 Letzte. Der Fluss fliesst eben nur in eine Richtung."]
     },
     "Sherlock Mahomes": {
@@ -211,23 +155,16 @@
       "notes": {
         "mvp": ["Jared Goff", "Nicht der Quarterback aus Runde 1, sondern der aus Runde 11. Die Lösung lag die ganze Zeit auf dem Tisch."],
         "best": ["5", "Jared Goff 41.0, Jaylen Warren 38.0. Für einen Spieltag war alles ganz elementar."],
-        "worst": ["16", "Derrick Henry, Drake London und Dalton Schultz mit je null Punkten. Drei Verdächtige, kein Alibi."],
-        "win": ["3", "Da funktionierte die Lupe noch."],
-        "loss": ["4", "Zwei Punkte, und Jared Goff sass mit 41.0 auf der Bank. Das Motiv bleibt unklar."],
-        "rival": ["Buhaaner 0:2", "Jede Detektivin braucht ihren Moriarty. Deiner fährt Dampfwalze."],
-        "strong": ["DST1", "Beste Defense der Liga. Wenn die Verteidigung der Star ist, sagt das viel über den Angriff."],
-        "weak": ["WR10", "Letzter der Liga. Drake London holte in Woche 15 und 16 zusammen null Punkte."],
-        "pick": ["Jared Goff", "Runde 11. Scharf kombiniert, nur leider zu spät aufgestellt."],
-        "flop": ["Lamar Jackson", "Der erste Quarterback des ganzen Drafts. Sechzehn andere waren am Ende besser, Fall abgeschlossen."],
-        "add": ["J.J. McCarthy", "Ein starker Fund. Nur aufgestellt hast du ihn bis zum letzten Spieltag nie, das nennt man Beweismittel zurückhalten."],
-        "regret": ["Tutu Atwell", "Ein Name wie ein Hupkonzert, eine Ausbeute wie eine Schweigeminute."],
         "bench": ["Jared Goff 2", "Gewonnen hast du trotzdem. Im Nachhinein war das der erste Hinweis."],
-        "blown": ["2", "An der Aufstellung lag es also eher nicht. Der Täter sitzt tiefer."]
+        "totw": ["Steelers D/ST", "Am häufigsten glänzte die Verteidigung. Wer Verdächtige so gut festhält, versteht sein Handwerk."],
+        "records": ["13-2", "Alle anderen grossen Rekorde fielen dieses Jahr, deiner steht. Beweisstück A der Liga-Geschichte."]
       },
+      "quirk": ["🧱", "Der perfekte Zugriff", "Die Steelers-Defense holte in Woche 12 ganze 27.0 Punkte. Mehr schaffte bis zum Finale keine Verteidigung der Liga. Alle Verdächtigen wurden vor der Endzone gestellt."],
+      "thanks": ["🔎", "Hut und Lupe ab!", "Queen of Chaos und TM06 geschlagen, den Rekord von 2025 verteidigt und keinen Fall ungelesen liegen lassen. Die Liga wäre ohne ihre Detektivin nur halb so spannend. Danke!"],
       "end": ["Den letzten Platz abgewendet, der Fall ist geschlossen. Die Pfeife darf ausgehen.", "2025 noch 13-2, 2026 Letzte. Manche Fälle legt selbst die Baker Street zu den Akten."]
     },
     "Run CMC": {
-      "type": ["Das Comeback", "2025: null Siege, 15 Niederlagen. 2026: schon in Woche 2 die Dampfwalze Buhaaner gestoppt. Von wegen Laufkundschaft."],
+      "type": ["Das Comeback", "2025: null Siege, 15 Niederlagen. 2026: schon in Woche 2 die Freibeuterin geentert. Von wegen Laufkundschaft."],
       "chapters": [
         ["🏹", "Der Riesenfall", "Woche 2, 171.0 zu 132.0 gegen Buhaaner. In der ganzen Liga-Phase schafften das nur drei Teams, und das erste warst du. Nach 15 Niederlagen im Vorjahr darf man das einrahmen."],
         ["🎰", "Dak oder Drake?", "Woche 5: Drake Maye holt 61.5 Punkte auf der Bank. Woche 10: Dak Prescott holt 60.0 auf der Bank. Beide Male lief der andere auf. Das Casino gewinnt immer."],
@@ -236,20 +173,13 @@
       "notes": {
         "mvp": ["Dak Prescott", "Runde 4 im Draft und Runde 1 auf deiner Bank. Er hat es dir verziehen."],
         "best": ["2", "Dak Prescott 50.0, Davante Adams 39.0. Buhaaner reibt sich heute noch die Augen."],
-        "worst": ["3", "Genau eine Woche nach dem Sieg gegen Buhaaner. Man nennt es Höhenkrankheit."],
-        "win": ["16", "154.0 Punkte, der höchste Wert der Woche in der ganzen Liga. Ausgerechnet im Duell um Platz 9 und 10."],
-        "loss": ["12", "Die Chargers-Defense holte minus 2.0. Bemüht hat sie sich sicher."],
-        "rival": ["TM06 0:2", "Zusammen 133.5 Punkte Rückstand. «Run» heisst in diesem Fall weglaufen."],
-        "strong": ["K1", "Der Kicker ist der Star. Das kann auch nicht jedes Team von sich behaupten."],
-        "weak": ["TE10", "Letzter der Liga. Hunter Henry, Mark Andrews und Mike Gesicki, und keiner wollte so richtig."],
-        "pick": ["Adonai Mitchell", "Runde 20, also praktisch die Fundkiste am Ausgang."],
-        "flop": ["Drake Maye", "Und wenn er explodierte, sass er auf deiner Bank. Runde 1 hat Humor."],
-        "add": ["Bryce Young", "Des einen Altpapier, des anderen 56.0 Punkte."],
-        "regret": ["Jaylin Noel", "Du triffst am Waiver Wire einfach nicht daneben. Vielleicht nächstes Mal mit verbundenen Augen."],
         "bench": ["Drake Maye 5", "Bis zum Finale liess niemand in der Liga mehr Punkte von einem einzelnen Spieler liegen. Auch ein Rekord."],
-        "blown": ["4", "Vier Siege lagen bereit, man hätte sie nur aufheben müssen."]
+        "totw": ["Kenneth Walker III", "Letztes Jahr ohne Sieg, dieses Jahr regelmässig bei den Besten der Liga. Den Smoking bitte gleich anbehalten."],
+        "records": ["60.5", "In jedem früheren Jahr wäre das die beste Spieler-Woche der Liga gewesen. Merk dir den Tag."]
       },
-      "end": ["Von 0-15 auf Platz 7. Wenn das so weitergeht, reservieren wir schon mal den Pokal.", "Platz 8 nach 0-15 im Vorjahr. Es geht aufwärts, nur eben zu Fuss."]
+      "quirk": ["🐺", "Nur gegen Favoriten", "Sechs Siege bis zum Finale, und jedes Mal warst du der Aussenseiter. Wer gegen dich als Favoritin oder Favorit antritt, sollte vorher schlecht schlafen."],
+      "thanks": ["🏃‍♀️", "Von null auf Applaus", "Nach einer Saison ohne Sieg wieder anzutreten braucht Herz. Und wie du gejubelt hast, einmal sogar über die Freibeuterin! Das war das schönste Comeback der Liga. Danke!"],
+      "end": ["Von 0-15 auf Platz 7. Wenn das so weitergeht, messen wir schon mal deinen Ringfinger.", "Platz 8 nach 0-15 im Vorjahr. Es geht aufwärts, nur eben zu Fuss."]
     }
   }
 }

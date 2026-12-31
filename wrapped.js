@@ -9,25 +9,101 @@
   var SPARE = {
     mvp: ['Einer trägt, der Rest hält das Trikot.', 'Ohne ihn wäre das hier ein kurzer Rückblick.', 'Bitte einmal kräftig auf die Schulter klopfen.'],
     best: ['An diesem Tag hättest du auch mit verbundenen Augen gewonnen gegen fast jeden.', 'So laut war es sonst nie.', 'Einrahmen, aufhängen, jedem Besuch zeigen.'],
-    worst: ['Decken wir den Mantel des Schweigens darüber.', 'An manchen Tagen bleibt man besser liegen.', 'Diese Woche hat es offiziell nie gegeben.'],
-    win: ['Der Gegner spricht bis heute nicht darüber.', 'Das war kein Spiel, das war eine Ansage.', 'Mitleid gab es an diesem Tag keines.'],
-    loss: ['Das tut auch heute noch weh.', 'So knapp, so gemein.', 'Ein Kicker mehr oder weniger, und die Welt sähe anders aus.'],
-    rival: ['Dieses Kapitel darf nächste Saison gern umgeschrieben werden.', 'Manche Gegner verfolgen einen bis in den Schlaf.', 'Rache ist fürs nächste Jahr vorgemerkt.'],
-    strong: ['Hier fürchtet sich die Konkurrenz zu Recht.', 'Wenigstens darauf war Verlass.', 'Davon hätten andere gern ein Stück.'],
-    weak: ['Da ist noch Luft nach oben, sehr viel Luft.', 'Eine Einladung für den nächsten Draft.', 'Darüber reden wir beim nächsten Bier.'],
-    pick: ['Diesen Griff erzählst du noch deinen Enkeln.', 'Die anderen haben geschlafen, du nicht.', 'Schnäppchenjagd auf höchstem Niveau.'],
-    flop: ['Am Draft-Tag sah das noch nach einer guten Idee aus.', 'Reden wir von etwas anderem.', 'Kopf hoch, das passiert den Besten.'],
-    add: ['Augen auf am Waiver Wire, das zahlt sich aus.', 'Des einen Abfall, des anderen Schatz.', 'Ein Griff mit Fingerspitzengefühl.'],
-    regret: ['Der Umtausch ist leider ausgeschlossen.', 'Nicht jeder Transfer ist eine Liebesgeschichte.', 'Der Waiver Wire nimmt, der Waiver Wire gibt.'],
     bench: ['Er sass bequem, du eher nicht.', 'Die teuerste Sitzgelegenheit der Saison.', 'Von da aus zählt es leider nicht.'],
-    blown: ['Die Punkte waren da, nur am falschen Ort.', 'Hinterher ist man immer schlauer.', 'Die Bank bedankt sich für die gute Verpflegung.'],
-    moves: ['Stillstand sieht anders aus.', 'Der Drucker für die Trikotnamen läuft heiss.', 'Ein Kader ist schliesslich kein Museum.'],
-    calm: ['Vertrauen ist auch eine Strategie.', 'Wer nicht rennt, stolpert auch nicht.', 'Ruhe im Karton, Ruhe im Kader.'],
-    lucky: ['Danke an den Spielplan, Blumen bitte direkt dorthin.', 'Auch Glück muss man erst einmal haben.', 'Das Kleeblatt bleibt am besten im Portemonnaie.'],
-    unlucky: ['Der Spielplan hatte offenbar etwas gegen dich.', 'Beschwerden bitte direkt an die Football-Götter.', 'Irgendwo lacht gerade eine schwarze Katze.'],
-    even: ['Gerechter geht es nicht. Ausreden sind damit gestrichen.', 'Kein Glück, kein Pech, nur du.']
+    totw: ['Ein Stammplatz auf der grossen Bühne.', 'Applaus, Blumen, Konfetti. Das volle Programm.', 'Die Ligaspitze kennt eure Trikots inzwischen auswendig.'],
+    peak: ['Oben gibt es Kuchen und die beste Aussicht der Liga.', 'Picknick auspacken, du hast es dir verdient.', 'Und das alles ohne Seilbahn.']
   };
   var POS = { QB: 'Quarterback', RB: 'Running Backs', WR: 'Wide Receiver', TE: 'Tight Ends', K: 'Kicker', DST: 'Defense' };
+
+  /* Schweizer Gipfel für den Höhenmeter-Vergleich, von hoch nach tief */
+  var PEAKS = [['Titlis', 3238], ['Gornergrat', 3089], ['Schilthorn', 2970], ['Faulhorn', 2681], ['Säntis', 2502], ['Lauberhorn', 2472], ['Niesen', 2362], ['Stockhorn', 2190], ['Pilatus', 2128], ['Rigi', 1797]];
+
+  /* Welche Liga-Bestmarken früherer Saisons in dieser Saison gefallen sind, in der Reihenfolge der Wochen.
+     Jeder Rekord: { kind, week, team, player, points, before, beforeTeam }; der letzte je Art gilt heute. */
+  function records(d, year){
+    var S = global.PlaybookSeason, L = global.PlaybookLineups, hall = (d.history && d.history.hallOfFame) || {}, out = [], old = {}, names = {}, over = [];
+    (d.standings || []).forEach(function(t){ names[t.id] = t.name; });
+    function mark(key){ return (hall[key] || []).filter(function(x){ return x.year < year; }).sort(function(a, b){ return b.points - a.points; })[0]; }
+    var team = old.week = mark('mostTeamPointsWeek'), player = old.player = mark('mostPlayerPointsWeek');
+    old.season = mark('mostTeamPointsSeason');
+    function hit(kind, now, before, start){
+      if(now.points <= start.points) return before;
+      over.push({ kind: kind, team: now.team, player: now.player, points: now.points, week: now.week });
+      if(now.points <= before.points) return before;
+      out.push({ kind: kind, week: now.week, team: now.team, player: now.player, points: now.points, before: before.points, beforeTeam: before.team });
+      return now;
+    }
+    var games = S.teamGames(d.scoreboard).sort(function(a, b){ return a.week - b.week || b.my - a.my; });
+    if(team) games.forEach(function(g){ team = hit('week', { team: g.team, points: g.my, week: g.week }, team, old.week); });
+    if(player && d.lineups) Object.keys(d.lineups.weeks).map(Number).sort(function(a, b){ return a - b; }).forEach(function(w){
+      L.weekRoster(d.lineups, w).forEach(function(p){ if(p.started) player = hit('player', { team: names[p.teamId], player: p.name, points: p.points, week: w }, player, old.player); });
+    });
+    /* Punkte der Saison: nur die Liga-Phase, so führt sie auch die Hall of Fame */
+    if(old.season && (d.standings || []).every(function(t){ return t.wins + t.losses + (t.ties || 0) >= S.REGULAR_WEEKS; })){
+      var season = old.season;
+      d.standings.slice().sort(function(a, b){ return b.pointsFor - a.pointsFor; }).forEach(function(t){ season = hit('season', { team: t.name, points: t.pointsFor }, season, old.season); });
+    }
+    return { broken: out, over: over, old: old };
+  }
+
+  /* Kleine Honorierungen: Rangliste über alle Teams je Titel. Nur Erfreuliches, Rang 1 bis 3 zählt. */
+  function honours(d, name){
+    var S = global.PlaybookSeason, L = global.PlaybookLineups, pool = {}, order = [];
+    if(!d.lineups) return [];
+    function put(title, team, value, show, sub){
+      if(!pool[title]){ pool[title] = []; order.push(title); }
+      pool[title].push({ team: team, value: value, show: show, sub: sub });
+    }
+    var games = S.teamGames(d.scoreboard).sort(function(a, b){ return a.week - b.week; }), stats = (d.seasonStats && d.seasonStats.teams) || {};
+    d.standings.forEach(function(t){
+      var my = games.filter(function(g){ return g.team === t.name; }), run = 0, serie = 0, close = 0, bench = 0, rockets = 0, used = {}, top = {};
+      if(my.length < 6) return;
+      my.forEach(function(g){
+        run = g.my > g.them ? run + 1 : 0; serie = Math.max(serie, run);
+        if(g.my > g.them && g.my - g.them <= 10) close++;
+        L.weekRoster(d.lineups, g.week, t.id).forEach(function(p){
+          if(!p.started){ bench += p.points; return; }
+          used[p.id] = 1;
+          if(p.points >= 30) rockets++;
+          if(!top[p.pos] || p.points > top[p.pos].points) top[p.pos] = { name: p.name, points: p.points, week: g.week };
+        });
+      });
+      function sum(list){ return list.reduce(function(s, g){ return s + g.my; }, 0); }
+      var mean = sum(my) / my.length, spread = Math.sqrt(my.reduce(function(s, g){ return s + Math.pow(g.my - mean, 2); }, 0) / my.length);
+      var low = my.slice().sort(function(a, b){ return a.my - b.my; })[0], against = my.reduce(function(s, g){ return s + g.them; }, 0), late = (sum(my.slice(-5)) - sum(my.slice(0, 5))) / 5, n = Object.keys(used).length;
+      [['RB', 'Laufwunder'], ['WR', 'Fangmaschine'], ['TE', 'Riese des Tages'], ['QB', 'Kanonenarm'], ['K', 'Goldener Fuss'], ['DST', 'Betonmauer']].forEach(function(x){
+        var p = top[x[0]];
+        if(p) put(x[1], t.name, p.points, S.num(p.points), p.name + ', Woche ' + p.week);
+      });
+      if(stats[t.id]) put('Favoritenschreck', t.name, stats[t.id].upsetWins || 0, stats[t.id].upsetWins || 0, 'Siege als Aussenseiter');
+      if(late > 0) put('Spätzünder', t.name, late, S.signed(late), 'Punkte pro Woche, Schluss gegen Start');
+      put('Raketenbasis', t.name, rockets, rockets, 'Auftritte mit 30 oder mehr Punkten');
+      put('Lauf des Jahres', t.name, serie, serie, 'Siege am Stück');
+      spread = Math.round(spread * 10) / 10;
+      put('Schweizer Uhrwerk', t.name, -spread, '±' + S.num(spread), 'kleinste Schwankung von Woche zu Woche');
+      put('Achterbahn-Ticket', t.name, spread, '±' + S.num(spread), 'grösste Schwankung, nie langweilig');
+      put('Sicherheitsnetz', t.name, low.my, S.num(low.my), 'selbst in der schwächsten Woche');
+      put('Treue Seele', t.name, -n, n, 'Spieler genügten für die ganze Saison');
+      put('Grösste Garderobe', t.name, n, n, 'verschiedene Spieler aufgestellt');
+      put('Krimi-Nerven', t.name, close, close, 'Siege mit höchstens 10 Punkten Vorsprung');
+      put('Schatzkammer', t.name, bench, S.num(bench), 'Punkte in Reserve auf der Bank');
+      put('Dickes Fell', t.name, against, S.num(against), 'Gegenpunkte tapfer weggesteckt');
+      put('Sofort hellwach', t.name, my[0].my, S.num(my[0].my), 'Punkte gleich am ersten Spieltag');
+      [['WR', 'Lufthoheit', 'Punkte aller Wide Receiver'], ['RB', 'Laufkultur', 'Punkte aller Running Backs']].forEach(function(x){
+        var p = stats[t.id] && stats[t.id].positions[x[0]];
+        if(p) put(x[1], t.name, p.total, S.num(p.total), x[2]);
+      });
+      put('Blitzstart', t.name, sum(my.slice(0, 3)), S.num(sum(my.slice(0, 3))), 'Punkte in den ersten drei Wochen');
+    });
+    var won = [];
+    order.forEach(function(title, i){
+      var me = pool[title].filter(function(x){ return x.team === name; })[0];
+      if(!me || !me.value) return;
+      var rank = pool[title].filter(function(x){ return x.value > me.value; }).length + 1, tied = pool[title].filter(function(x){ return x.value === me.value; }).length;
+      if(rank <= 3 && rank + tied <= 5) won.push({ rank: rank, i: i, row: [['🥇', '🥈', '🥉'][rank - 1] + ' ' + title, String(me.show), me.sub] });
+    });
+    return won.sort(function(a, b){ return a.rank - b.rank || a.i - b.i; }).slice(0, 5).map(function(x){ return x.row; });
+  }
 
   /* story = data/wrapped-story.json. Ein Kommentar dort gilt nur zusammen mit dem Schlüssel, zu dem er geschrieben wurde. */
   function cards(d, name, year, story){
@@ -38,10 +114,11 @@
     for(var c = 0; c < name.length; c++) seed += name.charCodeAt(c);
     function rec(w, l, t){ return w + '-' + l + (t ? '-' + t : ''); }
     function add(id, icon, kicker, big, fact, text){ out.push({ id: id, icon: icon, kicker: kicker, big: String(big), fact: fact || '', text: text || '' }); }
+    function list(id, kicker, big, rows){ out.push({ id: id, icon: '', kicker: kicker, big: big, fact: '', text: '', rows: rows }); }
     function spare(kind){ var v = SPARE[kind]; return v[(seed + kind.length) % v.length]; }
     function say(kind, key){ return notes[kind] && notes[kind][0] === String(key) ? notes[kind][1] : spare(kind); }
     function chapter(i){ var k = (tale.chapters || [])[i]; if(k) add('chapter' + (i + 1), k[0], 'Kapitel ' + (i + 1), k[1], '', k[2]); }
-    function versus(g){ return S.num(g.my) + ' – ' + S.num(g.them) + ' gegen ' + g.opp + ' in Woche ' + g.week + '.'; }
+    function versus(g){ return 'Woche ' + g.week + ' gegen ' + g.opp + ', ' + S.num(g.my) + ' – ' + S.num(g.them); }
     function weeks(n){ return n + (n === 1 ? ' Woche' : ' Wochen'); }
     function byGap(a, b){ return (b.my - b.them) - (a.my - a.them); }
 
@@ -51,7 +128,7 @@
     var rank = byPoints.findIndex(function(t){ return t.id === me.id; }) + 1;
 
     /* Alles aus den damaligen Aufstellungen, Spieler zählen nur als Starter für dieses Team */
-    var stars = [], used = 0, blown = 0, seat = null;
+    var stars = [], used = 0, seat = null, rockets = 0, honour = {};
     if(d.lineups){
       var by = {};
       games.forEach(function(g){
@@ -61,31 +138,41 @@
           if(!p.started){ if(!seat || p.points > seat.points) seat = { name: p.name, pos: p.pos, points: p.points, game: g, roster: roster }; return; }
           var r = by[p.id] = by[p.id] || { name: p.name, points: 0, weeks: 0 };
           r.points += p.points; r.weeks++;
+          if(p.points >= 30) rockets++;
         });
-        if(g.my < g.them && L.best(d.lineups, g.week, me.id).total > g.them) blown++;
+        L.best(d.lineups, g.week).rows.forEach(function(r){
+          if(!r.p) return;
+          var h = honour[r.p.teamId] = honour[r.p.teamId] || { count: 0, by: {} }, x = h.by[r.p.name] = h.by[r.p.name] || { name: r.p.name, n: 0, points: 0 };
+          h.count++; x.n++; x.points += r.p.points;
+        });
       });
       stars = Object.keys(by).map(function(id){ return by[id]; }).sort(function(a, b){ return b.points - a.points; });
       used = stars.length;
     }
 
     add('intro', '🏈', 'Saison-Wrapped ' + year, name, '', 'Deine Saison in Karten. Alles ist wirklich passiert, auch wenn du manches lieber vergessen würdest.' + (over ? '' : ' Zwischenstand vor dem letzten Spieltag.'));
-    add('record', '📋', 'Bilanz der Liga-Phase', rec(me.wins, me.losses, me.ties), S.num(me.pointsFor) + ' Punkte, ' + (rank === 1 ? 'so viele wie kein anderes Team.' : 'Rang ' + rank + ' von ' + byPoints.length + ' nach Punkten.'),
-      me.wins > 9 ? 'Das liest sich gut. Lies es ruhig noch einmal.' : me.wins > 6 ? 'Mal Held, mal Mitläufer. Langweilig war es nie.' : 'Zahlen können grausam sein. Diese hier haben es besonders gut geübt.');
-    if(tale.type) add('type', '🃏', 'Dein Saison-Typ', tale.type[0], '', tale.type[1]);
+    var basics = rec(me.wins, me.losses, me.ties) + ' in der Liga-Phase, ' + S.num(me.pointsFor) + ' Punkte, Rang ' + rank + ' von ' + byPoints.length + ' nach Punkten.';
+    if(tale.type) add('type', '🃏', 'Dein Saison-Typ', tale.type[0], basics, tale.type[1]);
+    else add('type', '📋', 'Bilanz der Liga-Phase', rec(me.wins, me.losses, me.ties), basics);
     chapter(0);
 
     var mvp = stars[0];
     if(mvp) add('mvp', '⭐', 'Wertvollster Spieler', mvp.name, S.num(mvp.points) + ' Punkte als Starter in ' + weeks(mvp.weeks) + '.', say('mvp', mvp.name));
+    var elite = honour[me.id];
+    if(elite){
+      var regular = Object.keys(elite.by).map(function(k){ return elite.by[k]; }).sort(function(a, b){ return b.n - a.n || b.points - a.points; })[0];
+      var ahead = Object.keys(honour).filter(function(id){ return honour[id].count > elite.count; }).length;
+      add('totw', '🏅', 'Im Team der Woche', elite.count, (elite.count === 1 ? 'Nomination' : 'Nominationen') + ' in ' + weeks(played) + '.' + (ahead === 0 ? ' Mehr hat niemand in der Liga.' : ahead < 3 ? ' Platz ' + (ahead + 1) + ' in der Liga.' : '') + (regular.n > 1 ? ' Am häufigsten dabei: ' + regular.name + ', ' + regular.n + '-mal.' : '') + (rockets > 1 ? ' Dazu ' + rockets + ' Auftritte mit 30 oder mehr Punkten.' : ''), say('totw', regular.name));
+    }
 
     if(played){
-      var sorted = games.slice().sort(function(a, b){ return b.my - a.my; }), top = sorted[0], low = sorted[played - 1];
+      var top = games.slice().sort(function(a, b){ return b.my - a.my; })[0], duels = [];
       var better = all.filter(function(g){ return g.my > top.my; }).length;
       add('best', '🚀', 'Beste Woche', S.num(top.my), 'Punkte in Woche ' + top.week + ' gegen ' + top.opp + '.' + (better === 0 ? ' Mehr hat diese Saison niemand geholt.' : better < 10 ? ' Platz ' + (better + 1) + ' aller Team-Wochen der Liga.' : ''), say('best', top.week));
-      add('worst', '🕳️', 'Schlechteste Woche', S.num(low.my), 'Punkte in Woche ' + low.week + ' gegen ' + low.opp + '.', say('worst', low.week));
-      var wins = games.filter(function(g){ return g.my > g.them; }).sort(byGap), losses = games.filter(function(g){ return g.my < g.them; }).sort(byGap);
-      if(wins.length) add('win', '💪', 'Höchster Sieg', '+' + S.num(wins[0].my - wins[0].them), versus(wins[0]), say('win', wins[0].week));
-      if(losses.length) add('loss', '💔', 'Knappste Niederlage', '−' + S.num(losses[0].them - losses[0].my), versus(losses[0]), say('loss', losses[0].week));
-      chapter(1);
+      var wins = games.filter(function(g){ return g.my > g.them; }).sort(byGap), losses = games.filter(function(g){ return g.my < g.them; }).sort(byGap), tight = wins[wins.length - 1];
+      if(wins.length) duels.push(['💪 Höchster Sieg', '+' + S.num(wins[0].my - wins[0].them), versus(wins[0])]);
+      if(wins.length > 1) duels.push(['😅 Knappster Sieg', '+' + S.num(tight.my - tight.them), versus(tight)]);
+      if(losses.length) duels.push(['💔 Knappste Niederlage', '−' + S.num(losses[0].them - losses[0].my), versus(losses[0])]);
 
       var opp = {};
       games.forEach(function(g){
@@ -93,64 +180,91 @@
         if(g.my > g.them) r.w++; else if(g.my < g.them) r.l++;
         r.gap += g.my - g.them;
       });
-      var fear = Object.keys(opp).map(function(k){ return opp[k]; }).sort(function(a, b){ return (a.w - a.l) - (b.w - b.l) || b.l - a.l || a.gap - b.gap; })[0];
-      if(fear.l > fear.w) add('rival', '👹', 'Angstgegner', fear.name, 'Bilanz ' + fear.w + ':' + fear.l + ', total ' + S.signed(fear.gap) + ' Punkte.', say('rival', fear.name + ' ' + fear.w + ':' + fear.l));
+      var foes = Object.keys(opp).map(function(k){ return opp[k]; }).sort(function(a, b){ return (a.w - a.l) - (b.w - b.l) || b.l - a.l || a.gap - b.gap; }), fear = foes[0];
+      var buddy = foes.filter(function(f){ return f.w > f.l; }).sort(function(a, b){ return (b.w - b.l) - (a.w - a.l) || b.w - a.w || b.gap - a.gap; })[0];
+      if(buddy) duels.push(['🤗 Lieblingsgegner', buddy.w + ':' + buddy.l, buddy.name]);
+      if(fear.l > fear.w) duels.push(['👹 Angstgegner', fear.w + ':' + fear.l, fear.name]);
+      if(duels.length) list('duels', 'Siege, Dramen, Lieblingsgegner', 'Deine Duelle', duels);
+      chapter(1);
     }
 
-    /* Rang jeder Position im Schnitt pro Woche */
-    var teams = (d.seasonStats && d.seasonStats.teams) || {}, mine = teams[me.id];
-    if(mine && mine.positions){
-      var avg = function(t, pos){ var p = t.positions && t.positions[pos]; return p && p.games ? p.total / p.games : 0; };
-      var ranks = Object.keys(POS).filter(function(pos){ return mine.positions[pos]; }).map(function(pos){
-        var v = avg(mine, pos);
-        return { pos: pos, avg: v, rank: Object.keys(teams).filter(function(id){ return avg(teams[id], pos) > v; }).length + 1 };
-      }).sort(function(a, b){ return a.rank - b.rank; });
-      var line = function(r){ return 'Rang ' + r.rank + ' von ' + Object.keys(teams).length + ' in der Liga, ' + S.num(r.avg) + ' Punkte pro Woche.'; };
-      /* Bei Gleichstand die Position, zu der ein Kommentar geschrieben ist */
-      var pickPos = function(kind, end){ var tied = ranks.filter(function(r){ return r.rank === end.rank; }); return tied.filter(function(r){ return notes[kind] && notes[kind][0] === r.pos + r.rank; })[0] || end; };
-      var hi = ranks.length && pickPos('strong', ranks[0]), lo = ranks.length && pickPos('weak', ranks[ranks.length - 1]);
-      if(hi && hi.rank !== lo.rank){
-        add('strong', '💎', 'Dein Prunkstück', POS[hi.pos], line(hi), say('strong', hi.pos + hi.rank));
-        add('weak', '🚧', 'Deine Baustelle', POS[lo.pos], line(lo), say('weak', lo.pos + lo.rank));
-      }
-    }
-
+    var mine = d.seasonStats && d.seasonStats.teams && d.seasonStats.teams[me.id], hands = [];
     var picks = S.draftReview(d.power, d.seasonStats).picks.filter(function(p){ return p.team === name && p.pos !== 'K' && p.pos !== 'DST'; }).sort(function(a, b){ return b.value - a.value; });
-    function drafted(p){ return 'Runde ' + p.round + '. Als ' + p.pos + ' Nummer ' + p.draftRank + ' gedraftet, auf Rang ' + p.finishRank + ' gelandet.'; }
+    function drafted(p){ return p.name + ', Runde ' + p.round + ', ' + p.pos + '-Rang ' + p.finishRank; }
     var hit = picks[0], miss = picks.filter(function(p){ return p.round <= 8 && p.value < 0; }).pop();
-    if(hit && hit.value > 0) add('pick', '🎯', 'Bester Pick im Draft', hit.name, drafted(hit), say('pick', hit.name));
-    if(miss) add('flop', '💸', 'Fehlgriff im Draft', miss.name, drafted(miss), say('flop', miss.name));
+    if(hit && hit.value > 0) hands.push(['🎯 Bester Pick', S.signed(hit.value), drafted(hit)]);
 
     var waiver = ((d.analyses && d.analyses.waiverBalance) || []).filter(function(t){ return t.teamId === me.id; })[0];
     function gained(m){ var x = m && /(?:sichert sich| holt) (.+)$/.exec(m.title); return x && x[1]; }
-    var good = waiver && waiver.best && waiver.best.net > 0 && gained(waiver.best), bad = waiver && waiver.worst && gained(waiver.worst);
-    if(good) add('add', '🧲', 'Bester Zugang', good, S.signed(waiver.best.net) + ' Punkte hat dieser Transfer gebracht.', say('add', good));
-    if(bad && bad !== good) add('regret', '🙈', waiver.worst.net < 0 ? 'Transfer zum Vergessen' : 'Schwächster Zugang', bad, S.signed(waiver.worst.net) + ' Punkte hat dieser Transfer ' + (waiver.worst.net < 0 ? 'gekostet.' : 'gebracht.'), say('regret', bad));
-    if(used) add('moves', '🎠', 'Kader-Karussell', used, 'verschiedene Spieler standen in ' + weeks(played) + ' in deiner Startaufstellung.', spare(used >= 32 ? 'moves' : 'calm'));
+    var good = waiver && waiver.best && waiver.best.net > 0 && gained(waiver.best);
+    if(good) hands.push(['🧲 Bester Zugang', S.signed(waiver.best.net), good]);
+    var loyal = stars.slice(1).sort(function(a, b){ return b.weeks - a.weeks || b.points - a.points; })[0];
+    if(loyal && loyal.weeks > 7) hands.push(['🫡 Treuester Begleiter', loyal.weeks + '×', loyal.name + ', ' + S.num(loyal.points) + ' Punkte']);
+    if(used) hands.push(['🎠 Kader-Karussell', used, 'verschiedene Spieler aufgestellt']);
+    if(miss) hands.push(['💸 Teurer Irrtum', S.signed(miss.value), drafted(miss)]);
+    if(hands.length) list('hands', 'Draft und Transfers, in Punkten', 'Deine Griffe', hands);
 
     if(seat){
       var starter = seat.roster.filter(function(p){ return p.started && p.pos === seat.pos; }), only = starter.length === 1 ? starter[0] : null;
-      add('bench', '🛋️', 'Teuerster Bankplatz', seat.name, S.num(seat.points) + ' Punkte auf der Bank in Woche ' + seat.game.week + '.' + (only ? ' ' + only.name + ' spielte und holte ' + S.num(only.points) + '.' : ''), say('bench', seat.name + ' ' + seat.game.week));
+      add('bench', '🛋️', 'Teuerster Bankplatz', seat.name, S.num(seat.points) + ' Punkte auf der Bank in Woche ' + seat.game.week + '.' + (only ? ' ' + only.name + ' spielte und holte ' + S.num(only.points) + '.' : '') +
+        (mine && mine.benchGapTotal ? ' Mit der jeweils besten Aufstellung wären es über die ganze Saison ' + S.num(mine.benchGapTotal) + ' Punkte mehr gewesen.' : ''), say('bench', seat.name + ' ' + seat.game.week));
     }
-    /* Gleiche Saisonsumme wie beim Award «Bank-Krone», also mit den Playoff-Wochen */
-    if(mine && mine.benchGapTotal) add('blown', '🪑', 'Auf der Bank verschenkt', S.num(mine.benchGapTotal), 'Punkte in ' + weeks(mine.games) + '.' + (blown ? ' ' + (blown === 1 ? 'Eine Niederlage wäre' : blown + ' Niederlagen wären') + ' mit der besten Aufstellung ein Sieg gewesen.' : ''), say('blown', blown));
-
-    var luck = S.allPlay(d.scoreboard).filter(function(r){ return r.team === name; })[0];
-    if(luck) add('luck', luck.luck > 0 ? '🍀' : luck.luck < 0 ? '🐈‍⬛' : '⚖️', luck.luck > 0 ? 'Glück gehabt' : luck.luck < 0 ? 'Pech gehabt' : 'Ausgleichende Gerechtigkeit', S.signed(luck.luck), 'Siege im Vergleich dazu, was deine Punkte im Schnitt wert waren.', spare(luck.luck > 0 ? 'lucky' : luck.luck < 0 ? 'unlucky' : 'even'));
     chapter(2);
+
+    /* Ab hier wird nur noch gefeiert */
+    if(played){
+      var total = games.reduce(function(sum, g){ return sum + g.my; }, 0), at = PEAKS.findIndex(function(x){ return x[1] < total; }), next = PEAKS[at - 1];
+      if(at >= 0) add('peak', '⛰️', 'Jeder Punkt ein Höhenmeter', Math.floor(total) + ' m', 'Damit steht dein Team höher als der Gipfel ' + PEAKS[at][0] + ' (' + PEAKS[at][1] + ' m).' + (next ? ' Bis zum nächsten Gipfel, ' + next[0] + ', fehlen ' + Math.ceil(next[1] - total) + ' m.' : ''), spare('peak'));
+    }
+    if(tale.quirk) add('quirk', tale.quirk[0], 'Kurioses', tale.quirk[1], '', tale.quirk[2]);
+
+    var rec26 = records(d, year), KIND = { week: 'Team-Woche', season: 'Team-Saison', player: 'Spieler-Woche' }, now = {};
+    rec26.broken.forEach(function(x){ now[x.kind] = x; });
+    var own = rec26.broken.filter(function(x){ return x.team === name; }), above = rec26.over.filter(function(x){ return x.team === name && x.kind !== 'season'; }), lost = Object.keys(now).filter(function(k){ return rec26.old[k].team === name && now[k].team !== name; });
+    function told(key, fallback){ return notes.records && notes.records[0] === key ? notes.records[1] : fallback; }
+    if(own.length) add('records', '📈', own.length === 1 ? 'Rekord gebrochen' : 'Rekorde gebrochen', own.length === 1 ? S.num(own[0].points) : own.length + ' Rekorde', own.map(function(x){
+      return KIND[x.kind] + ': ' + (x.player ? x.player + ' mit ' + S.num(x.points) + ' Punkten' : S.num(x.points) + ' Punkte') + (x.week ? ' in Woche ' + x.week : '') + ', vorher ' + S.num(x.before) + '.' + (now[x.kind] !== x ? ' Später von ' + now[x.kind].team + ' überboten.' : '');
+    }).join(' '), told(own.map(function(x){ return S.num(x.points); }).join(' '), 'Das steht jetzt in den Geschichtsbüchern.'));
+    else if(above.length){
+      var peak = above.slice().sort(function(a, b){ return b.points - a.points; })[0];
+      add('records', '📈', 'Besser als der alte Rekord', S.num(peak.points), (peak.player ? peak.player + ' in Woche ' + peak.week : 'Punkte in Woche ' + peak.week) + '. Der alte Liga-Rekord lag bei ' + S.num(rec26.old[peak.kind].points) + '.' + (above.length > 1 ? ' Insgesamt ' + above.length + '-mal warst du darüber.' : ''), told(S.num(peak.points), 'Nur waren andere noch einen Tick schneller.'));
+    } else if(lost.length) add('records', '📜', 'Rekorde weitergereicht', lost.length === 1 ? '1 Bestmarke' : lost.length + ' Bestmarken', lost.map(function(k){ return KIND[k] + ': deine ' + S.num(rec26.old[k].points) + ' von ' + rec26.old[k].year + ' gegen ' + S.num(now[k].points) + ' von ' + now[k].team + '.'; }).join(' '), told(String(lost.length), 'Rekorde sind Leihgaben. Hol sie dir zurück.'));
+    else {
+      /* Beste Bilanz früherer Saisons, falls sie diese Saison niemand erreicht hat */
+      var past = [];
+      Object.keys((d.history && d.history.seasons) || {}).forEach(function(y){ if(y < year) d.history.seasons[y].finalStandings.forEach(function(t){ past.push({ year: y, name: t.name, w: t.wins, l: t.losses, t: t.ties }); }); });
+      past.sort(function(a, b){ return b.w - a.w; });
+      var lead = d.standings.slice().sort(function(a, b){ return b.wins - a.wins; })[0];
+      if(past[0] && past[0].name === name && past[0].w > lead.wins) add('records', '🛡️', 'Rekord verteidigt', rec(past[0].w, past[0].l, past[0].t), 'Deine Bilanz von ' + past[0].year + ' bleibt die beste der Liga-Geschichte. ' + lead.name + ' kam dieses Jahr mit ' + rec(lead.wins, lead.losses, lead.ties) + ' am nächsten.', told(rec(past[0].w, past[0].l, past[0].t), 'Daran dürfen sich andere noch lange die Zähne ausbeissen.'));
+    }
+    var fallen = Object.keys(KIND).filter(function(k){ return now[k]; });
+    if(fallen.length) list('marks', 'Rekorde der Liga', 'Rekordsaison', fallen.map(function(k){
+      var x = now[k], o = rec26.old[k];
+      return [KIND[k], S.num(x.points), (x.player ? x.player + ', ' : '') + x.team + (x.week ? ', Woche ' + x.week : ''), 'Bisher ' + S.num(o.points) + ', ' + o.team + ' ' + o.year];
+    }));
+
+    /* Medaillen; die grossen Saison-Awards stehen zuoberst */
+    var won = over ? S.awards(d).filter(function(a){ return a.teams.indexOf(name) >= 0 && a.title !== 'Meistertitel' && a.title !== 'Draft-Fehlgriff' && a.title !== 'Bank-Krone'; }).map(function(a){ return ['🎖️ ' + a.title, 'Award', a.teams.length > 1 ? 'geteilt mit ' + S.joinNames(a.teams.filter(function(t){ return t !== name; })) : 'der einzige der Liga']; }) : [];
+    var medals = won.slice(0, 2).concat(honours(d, name)).slice(0, 5);
+    if(medals.length) list('honours', 'Kleine Honorierungen', 'Medaillenspiegel', medals);
 
     var place = S.placements(d.bracket)[me.id], champion = over && place === 1;
     if(over){
-      var won = S.awards(d).filter(function(a){ return a.teams.indexOf(name) >= 0 && a.title !== 'Meistertitel'; }).map(function(a){ return a.title; });
-      if(won.length) add('awards', '🎖️', won.length === 1 ? 'Dein Award' : 'Deine Awards', won.length, S.joinNames(won) + '.', 'Bitte einen Platz im Regal freiräumen.');
       var last = games.filter(function(g){ return g.week === 17; })[0];
-      add('end', champion ? '🏆' : '🏁', champion ? 'Meistertitel ' + year : 'Endplatzierung', champion ? 'Meister!' : 'Platz ' + place, last ? 'Woche 17: ' + S.num(last.my) + ' – ' + S.num(last.them) + ' gegen ' + last.opp + '.' : '',
+      add('end', champion ? TITLE_ICON : '🏁', champion ? 'Meistertitel ' + year : 'Endplatzierung', champion ? 'Champion!' : 'Platz ' + place, last ? 'Woche 17: ' + S.num(last.my) + ' – ' + S.num(last.them) + ' gegen ' + last.opp + '.' : '',
         tale.end && last && last.my !== last.them ? tale.end[last.my > last.them ? 0 : 1] : 'Bis zur nächsten Saison.');
     } else add('end', '⏳', 'Das letzte Kapitel', 'Fortsetzung folgt', '', 'Woche 17 schreibt das Ende. Danach steht hier, auf welchem Platz deine Saison endet.');
 
     out.push({ id: 'summary', icon: '', kicker: 'Saison ' + year + ' auf einen Blick', big: name, fact: '', text: '',
       stars: stars.slice(0, 5).map(function(p){ return [p.name, S.num(p.points)]; }),
       stats: [['Bilanz', rec(me.wins, me.losses, me.ties)], ['Punkte', S.num(me.pointsFor)], ['Beste Woche', played ? S.num(top.my) : '–'], over ? ['Endplatz', String(place)] : ['Saison-Typ', tale.type ? tale.type[0] : '–']] });
+    /* Letzte Karte: Dank, und sobald die Saisonreise geschrieben ist, der Verweis auf den News-Artikel */
+    var journey = d.recap && String(d.recap.season) === String(year) && d.recap.teams && d.recap.teams[me.id], ready = !!(journey && journey.recap);
+    if(tale.thanks || ready){
+      var bye = tale.thanks || ['🗞️', 'Deine Saisonreise', ''];
+      add('thanks', bye[0], 'Zum Schluss', bye[1], '', bye[2] + (ready ? ' Deine ganze Saisonreise steht in den News.' : ''));
+      if(ready) out[out.length - 1].link = 'news.html#' + year + '-saison-team-' + me.id;
+    }
     return out;
   }
 
@@ -171,7 +285,7 @@
   /* Schriftgrössen und Umbrüche einer Karte: einmal rechnen, dann für jedes Bild der Animation verwenden */
   function plan(ctx, card){
     if(card.plan) return card.plan;
-    var P = global.PlaybookShare, inner = W - 2 * PAD, size = 214, lines, list = !!card.stars;
+    var P = global.PlaybookShare, inner = W - 2 * PAD, size = 214, lines, list = !!(card.stars || card.rows);
     do { size -= 6; ctx.font = size + 'px Anton, sans-serif'; lines = P.wrap(ctx, card.big.toUpperCase(), inner); }
     while(size > 60 && (lines.length * size * 1.14 > (list ? 170 : 330) || lines.some(function(l){ return ctx.measureText(l.join(' ')).width > inner; })));
     var top = list ? 250 : 430, end = top + size + (lines.length - 1) * size * 1.14, text = 54, fact, body, room = H - 150;
@@ -185,13 +299,13 @@
 
   /* Übergang zur Karte und Art, wie der Text hereinkommt, passend zum Thema der Karte. Nachbarn unterscheiden sich immer. */
   var MOVES = {
-    intro: ['iris', 'rise'], record: ['stripes', 'sides'], type: ['flip', 'type'], chapter1: ['page', 'type'], mvp: ['iris', 'stamp'],
-    best: ['ball', 'rise', 1], worst: ['fall', 'drop'], win: ['zoom', 'stamp', 1], loss: ['tear', 'sides'], chapter2: ['page', 'type'],
-    rival: ['stripes', 'stamp'], strong: ['iris', 'sides'], weak: ['blocks', 'drop'], pick: ['ball', 'rise', 1], flop: ['fall', 'drop'],
-    add: ['push', 'sides'], regret: ['slant', 'drop'], moves: ['flip', 'spin'], bench: ['push', 'sides'], blown: ['tear', 'drop'],
-    luck: ['iris', 'spin'], chapter3: ['page', 'type'], awards: ['zoom', 'stamp', 1], end: ['ball', 'stamp'], summary: ['blocks', 'sides']
+    intro: ['iris', 'rise'], type: ['flip', 'type'], chapter1: ['page', 'type'], mvp: ['iris', 'stamp'], totw: ['zoom', 'spin', 1], best: ['ball', 'rise', 1],
+    duels: ['stripes', 'sides'], chapter2: ['page', 'type'], hands: ['push', 'drop'], bench: ['tear', 'drop'], chapter3: ['fall', 'type'],
+    peak: ['slant', 'rise'], quirk: ['flip', 'type'], records: ['zoom', 'stamp', 1], marks: ['stripes', 'sides'], honours: ['blocks', 'drop', 1],
+    end: ['ball', 'stamp'], summary: ['push', 'sides'], thanks: ['iris', 'type', 1]
   };
   var CHANGE = 0.3;
+  var TITLE_ICON = '🏆'; // Symbol für den Titel auf der Schlusskarte
   function bounce(x){
     x = Math.max(0, Math.min(1, x));
     return x < 0.6 ? Math.pow(x / 0.6, 2) : 1 - 0.14 * (1 - Math.pow((x - 0.8) / 0.2, 2));
@@ -306,7 +420,7 @@
         for(var k = 1; k < 5; k++){ ctx.fillRect(24, y + k * 27, 26, 4); ctx.fillRect(W - 50, y + k * 27, 26, 4); }
       }
       ctx.textAlign = 'left'; ctx.fillStyle = look.ink;
-      P.fitText(ctx, index && !card.stars ? team : 'SWISS LEAGUE', PAD, 110, inner - 130, 32, '600 $px "IBM Plex Mono", monospace', 20);
+      P.fitText(ctx, index && !card.stars && card.id !== 'marks' ? team : 'SWISS LEAGUE', PAD, 110, inner - 130, 32, '600 $px "IBM Plex Mono", monospace', 20);
       ctx.textAlign = 'right'; ctx.font = '600 32px "IBM Plex Mono", monospace'; ctx.fillText((index + 1) + '/' + count, W - PAD, 110);
       ctx.textAlign = 'left';
 
@@ -318,7 +432,7 @@
         ctx.translate(PAD + 60, 250); ctx.scale(0.4 + 0.6 * k, 0.4 + 0.6 * k); ctx.rotate((1 - k) * -0.5);
         ctx.fillStyle = look.ink; ctx.font = '130px sans-serif'; ctx.fillText(card.icon, -66, 46);
       }, 0);
-      reveal(0.2, function(){ ctx.fillStyle = look.ink; P.fitText(ctx, card.kicker.toUpperCase(), PAD, card.stars ? 220 : 396, inner, 40, '600 $px "IBM Plex Mono", monospace', 24); });
+      reveal(0.2, function(){ ctx.fillStyle = look.ink; P.fitText(ctx, card.kicker.toUpperCase(), PAD, card.stars || card.rows ? 220 : 396, inner, 40, '600 $px "IBM Plex Mono", monospace', 24); });
 
       /* Zahlen zählen hoch, Wörter gleiten Zeile für Zeile herein */
       var number = /^([+−]?)(\d+)(\.\d)?$/.exec(card.big);
@@ -336,6 +450,7 @@
       });
 
       if(card.stars) table(ctx, card, p, look, reveal);
+      else if(card.rows) rows(ctx, card, p, look, reveal);
       else {
         var at = p.end + 96;
         p.fact.forEach(function(l, i){
@@ -350,7 +465,7 @@
       }
       ctx.fillStyle = look.ink; ctx.font = '700 40px "Source Serif 4", Georgia, serif'; ctx.fillText('Fantasy Playbook', PAD, H - 74);
       ctx.textAlign = 'right'; ctx.font = '600 32px "IBM Plex Mono", monospace'; ctx.fillText('Saison ' + year, W - PAD, H - 76);
-      if(move[2] || (card.id === 'end' && card.icon === '🏆')) confetti(ctx, t);
+      if(move[2] || (card.id === 'end' && card.icon === TITLE_ICON)) confetti(ctx, t);
       ctx.restore();
     }
   }
@@ -371,6 +486,21 @@
         var x = PAD + (i % 2) * (inner / 2 + 12), at = 910 + (i >> 1) * 150;
         ctx.fillStyle = look.ink; ctx.font = '600 28px "IBM Plex Mono", monospace'; ctx.fillText(s[0].toUpperCase(), x, at);
         ctx.fillStyle = look.big; P.fitText(ctx, s[1].toUpperCase(), x, at + 80, inner / 2 - 20, 68, '$px Anton, sans-serif', 24);
+      }, null, 'text', i);
+    });
+  }
+
+  /* Listenkarte: links Titel, rechts Wert, darunter ein oder zwei kleine Zeilen */
+  function rows(ctx, card, p, look, reveal){
+    var P = global.PlaybookShare, inner = W - 2 * PAD, first = p.end + 100, step = Math.min(210, (H - 170 - first) / card.rows.length);
+    card.rows.forEach(function(r, i){
+      reveal(0.36 + i * 0.07, function(){
+        var y = first + i * step;
+        ctx.textAlign = 'right'; ctx.fillStyle = look.big; ctx.font = '66px Anton, sans-serif'; ctx.fillText(String(r[1]), W - PAD, y + 8);
+        var room = inner - ctx.measureText(String(r[1])).width - 30;
+        ctx.textAlign = 'left'; ctx.fillStyle = look.ink; P.fitText(ctx, r[0], PAD, y, room, 52, '700 $px "Source Serif 4", Georgia, serif', 28);
+        ctx.globalAlpha *= 0.86;
+        r.slice(2).forEach(function(t, k){ P.fitText(ctx, t, PAD, y + 50 + k * 48, k ? inner : room, 39, '600 $px "Source Serif 4", Georgia, serif', 24); });
       }, null, 'text', i);
     });
   }

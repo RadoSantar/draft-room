@@ -26,3 +26,9 @@ Alles, was Texte prüft oder steuert, steht neu in `scripts/text-tools.mjs` (rei
 Geprüft: Erzeugen, Überarbeiten und Abbrechen mit nachgestellter Claude-Antwort, Saisonende mit simulierter Woche 17, Seiten mit
 Playwright bei 360 und 390 Pixeln. Nicht geprüft: echter Sync (ESPN und Claude sind von hier nicht erreichbar), also auch nicht, wie gut
 die ersten echten Texte in den neuen Formen werden.
+
+## Nachtrag: Champions Ring statt Pokal
+Andi: Es gibt keinen Pokal, sondern den Champions Ring. Vier alte Texte sind korrigiert (zwei Recaps,
+ein Running Gag, eine Team-Einschätzung). `teamRulesNote` nennt den Ring als Preis, `findIssues` lehnt
+«Pokal», «Trophäe» und «Cup» in neuen Texten ab. «Trophäe» als Redewendung in alten Transfer-Texten
+bleibt. Symbole und Zeichnungen zeigen weiter den Pokal, bis Andi die Beispiele mit Ring gesehen hat.
