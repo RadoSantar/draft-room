@@ -202,7 +202,7 @@
     if(loyal && loyal.weeks > 7) hands.push(['🫡 Treuester Begleiter', loyal.weeks + '×', loyal.name + ', ' + S.num(loyal.points) + ' Punkte']);
     if(used) hands.push(['🎠 Kader-Karussell', used, 'verschiedene Spieler aufgestellt']);
     if(miss) hands.push(['💸 Teurer Irrtum', S.signed(miss.value), drafted(miss)]);
-    if(hands.length) list('hands', 'Draft und Waiver Wire', 'Deine Griffe', hands);
+    if(hands.length) list('hands', 'Draft und Transfers, in Punkten', 'Deine Griffe', hands);
 
     if(seat){
       var starter = seat.roster.filter(function(p){ return p.started && p.pos === seat.pos; }), only = starter.length === 1 ? starter[0] : null;
