@@ -24,13 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zc">
+<link rel="stylesheet" href="theme.css?v=20261231zd">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231zc"></script>
-<script src="share.js?v=20261231zc"></script>
-<script src="season.js?v=20261231zc"></script>
-<script src="lineups.js?v=20261231zc"></script>
+<script src="shared.js?v=20261231zd"></script>
+<script src="share.js?v=20261231zd"></script>
+<script src="season.js?v=20261231zd"></script>
+<script src="lineups.js?v=20261231zd"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -881,6 +881,12 @@
             '<span class="week-recap-tag">🏆 Saison ' + esc(sr.season || '') + (sr.champion ? ' · Meister: ' + esc(sr.champion) : '') + '</span>' +
             '<span class="week-recap-head"><span class="week-recap-headline">' + esc(sr.headline) + '</span><span class="week-recap-arrow">▸</span></span>' +
           '</summary><div class="season-recap-body details-content">' + body(sr.recap) + shareBtn(sr.headline, 'season-recap-main', 'Saison-Rückblick') + '</div></details>';
+        if(sr.championStory && sr.championStory.recap){
+          html += '<details class="week-recap js-animatable" id="season-recap-champion"><summary>' +
+              '<span class="week-recap-tag">Die Reise des Meisters · ' + esc(sr.championStory.name) + '</span>' +
+              '<span class="week-recap-head"><span class="week-recap-headline">' + esc(sr.championStory.headline) + '</span><span class="week-recap-arrow">▸</span></span>' +
+            '</summary><div class="season-recap-body details-content">' + body(sr.championStory.recap) + shareBtn(sr.championStory.headline, 'season-recap-champion', 'Die Reise des Meisters') + '</div></details>';
+        }
         if(teams.length){
           html += '<div class="season-team-recaps">' + teams.map(function(t){
             return '<details class="season-team-recap js-animatable' + (t.name === myTeam ? ' is-mine' : '') + '" id="season-recap-team-' + t.id + '"><summary>' +

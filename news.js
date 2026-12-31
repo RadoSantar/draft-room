@@ -1,6 +1,6 @@
 /* Fantasy Playbook – News-Seite. Baut aus den vorhandenen Texten (Spieltag, Spiele, Transfers, Vorschau)
    Artikel mit fester Adresse: news.html#2026-w16-spieltag, #2026-w16-spiel-8-9, #2026-w16-transfers,
-   #2026-w16-vorschau, #2026-w16-team-der-woche. Nach dem Finale kommen #2026-saison und #2026-saison-team-7 dazu. Die Saison steckt in der Adresse, damit alte Links nach dem Jahreswechsel stimmen. */
+   #2026-w16-vorschau, #2026-w16-team-der-woche. Nach dem Finale kommen #2026-saison, #2026-saison-meister und #2026-saison-team-7 dazu. Die Saison steckt in der Adresse, damit alte Links nach dem Jahreswechsel stimmen. */
 (function(){
   var SEASON = 2026, FIRST_WEEKS = 3, AFTER = 18; /* AFTER = Saison-Rückblicke, sie stehen vor allen Wochen */
   var shared = window.DraftRoomShared, root = document.getElementById('news'), bilder = window.PlaybookBilder, lineups = window.PlaybookLineups;
@@ -67,7 +67,7 @@
 
   function add(a){
     a.id = SEASON + (a.week === AFTER ? '-' : '-w' + String(a.week).padStart(2, '0') + '-') + a.slug;
-    a.text = clean(a.text); a.title = clean(a.title);
+    a.text = a.type === 'saison' ? String(a.text || '').trim() : clean(a.text); a.title = clean(a.title);
     a.teams = a.elf ? a.elf.rows.map(function(r){ return r.team; }).filter(function(t, i, l){ return l.indexOf(t) === i; }) : a.team ? [a.team] : a.home ? [a.home, a.away] : teamsIn(a.title + ' ' + a.text);
     var inTitle = teamsIn(a.title);
     a.picTeams = a.pair || (a.home ? a.teams : inTitle.concat(a.teams.filter(function(t){ return inTitle.indexOf(t) < 0; })));
@@ -109,7 +109,7 @@
 
   /* In Listen steht das Resultat des Siegers zuerst, passend zum Titel. */
   function score(a){ return a.hs == null ? '' : Math.max(a.hs, a.as).toFixed(1) + ':' + Math.min(a.hs, a.as).toFixed(1); }
-  function detail(a){ return score(a) || (a.team ? (a.place ? 'Platz ' + a.place + ' · ' : '') + a.team : RUBRIK[a.type]); }
+  function detail(a){ return score(a) || a.label || (a.team ? (a.place ? 'Platz ' + a.place + ' · ' : '') + a.team : RUBRIK[a.type]); }
   function row(a){
     return '<article class="n-art n-row"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><h3>' + esc(a.title) + '</h3><span class="n-score">' + detail(a) + (score(a) || a.team ? '' : ' · ' + period(a.week)) + '</span></div></a></article>';
   }
@@ -268,6 +268,8 @@
     if(sr && +sr.season === SEASON){
       var teams = Object.keys(sr.teams || {}).map(function(id){ return sr.teams[id]; }).filter(function(t){ return t && t.headline && t.recap; }).sort(function(x, y){ return (x.place || 99) - (y.place || 99); });
       if(sr.headline && sr.recap) add({ type: 'saison', slug: 'saison', week: AFTER, title: sr.headline, text: sr.recap, pair: [sr.champion || (teams[0] || {}).name, (teams[1] || {}).name] });
+      var cs = sr.championStory;
+      if(cs && cs.recap) add({ type: 'saison', slug: 'saison-meister', week: AFTER, title: cs.headline, text: cs.recap, team: cs.name, label: 'Die Reise des Meisters', motif: cs.motif, pair: [cs.name, (teams[1] || {}).name] });
       teams.forEach(function(t, i){ add({ type: 'saison', slug: 'saison-team-' + t.id, week: AFTER, title: t.headline, text: t.recap, team: t.name, place: t.place, path: teamPath(t.name, (res[4] && res[4].data) || []), motif: t.motif, pair: [t.name, (teams[i ? i - 1 : 1] || {}).name] }); });
     }
     if(!articles.length){ root.innerHTML = '<p class="n-empty">Die News konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
