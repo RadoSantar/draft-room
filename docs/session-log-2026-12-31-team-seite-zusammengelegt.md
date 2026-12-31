@@ -21,3 +21,9 @@ Auftrag von Andi: Es gab zwei Team-Seiten. Das Aussehen der Team-Seite gefällt 
 
 Geprüft mit Playwright bei 320, 390 und 1100 px, alle zehn Teams als eigenes Team, Zustand nach dem Finale mit erfundenen Siegern,
 Free Agents mit erfundener ESPN-Antwort (ESPN ist aus der Cloud nicht erreichbar).
+
+## Nachtrag: Award «Härtester Spielplan»
+
+Neu in `awards()` (season.js) für die Hall of Fame: meiste Gegenpunkte pro Woche in der Liga-Phase. Im Wrapped ausgelassen, weil dort die
+Medaille «Dickes Fell» dasselbe auszeichnet. Für 2024 und 2025 gibt es keine Gegenpunkte. `data/league-history.json` wird von Hand
+gepflegt: Die Werte von 2026 müssen dort hinein, bevor die neue Saison die Daten überschreibt.
