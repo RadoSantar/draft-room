@@ -88,14 +88,27 @@
   }
   .set-control select option{color:#1a1a1a;background:#fff;}
   /* Schalter für An/Aus, rechtsbündig in derselben Spalte; die ganze Zeile ist antippbar */
-  .set-row.set-group-head{border-top:1px solid var(--card-border);}
-  .set-group-head .set-label{grid-column:1 / -1;}
-  .set-switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;border-top:1px solid var(--card-border);cursor:pointer;}
   .set-switch{appearance:none;-webkit-appearance:none;flex:0 0 auto;position:relative;width:52px;height:30px;border-radius:15px;border:2px solid var(--ink-soft);background:var(--chalk);cursor:pointer;transition:background .15s ease;}
   .set-switch::before{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink-soft);transition:transform .15s ease;}
   .set-switch:checked{background:var(--turf);border-color:var(--turf);}
   .set-switch:checked::before{background:#fff;transform:translateX(22px);}
   .set-switch:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  /* Ordnen: Griff links, Schalter rechts, Pfeile klappen beim Antippen des Griffs darunter auf */
+  .set-intro{margin-top:14px;}
+  .ord-list{list-style:none;padding:0 14px 0 4px;}
+  .ord-row{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;border-top:1px solid var(--card-border);}
+  .ord-row:first-child{border-top-color:transparent;}
+  .ord-row.is-dragged{background:var(--card);position:relative;z-index:2;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.25);}
+  .ord-grip{width:48px;height:52px;border:none;background:none;cursor:grab;touch-action:none;}
+  .ord-grip::before,.ord-sample::before{content:'';display:block;width:20px;height:14px;margin:0 auto;background:linear-gradient(var(--label) 0 2px,transparent 2px 6px,var(--label) 6px 8px,transparent 8px 12px,var(--label) 12px 14px);}
+  .ord-sample{display:inline-block;vertical-align:-1px;}
+  .ord-row.is-dragged .ord-grip{cursor:grabbing;}
+  .ord-label{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;line-height:1.3;cursor:pointer;}
+  .ord-move{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 10px 10px;}
+  .ord-move[hidden]{display:none;}
+  .ord-move button,.ord-reset{min-height:44px;font:600 15px 'Source Serif 4', serif;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:10px;cursor:pointer;}
+  .ord-reset{padding:0 16px;}
+  .ord-grip:focus-visible,.ord-move button:focus-visible,.ord-reset:focus-visible{outline:2px solid var(--amber);outline-offset:-2px;border-radius:10px;}
   .set-status{font-size:12px;color:var(--ink-soft);min-height:18px;margin-top:8px;}
   @media (max-width:640px){
     header.topbar{padding:12px 16px;}
@@ -160,16 +173,12 @@
     <div class="set-row">
       <label class="set-label" for="rivalSelect">Lieblings&shy;rivale</label>
       <div class="set-control"><select id="rivalSelect" aria-describedby="descRival"></select></div>
-      <p class="set-desc" id="descRival">Eure direkten Duelle dieser Saison stehen immer auf der Startseite. Gilt nur auf diesem Gerät.</p>
-    </div>
-    <div role="group" aria-labelledby="blocksLabel" aria-describedby="descBlocks">
-      <div class="set-row set-group-head">
-        <span class="set-label" id="blocksLabel">Startseite anpassen</span>
-        <p class="set-desc" id="descBlocks">Schalte aus, was du auf der Startseite nicht sehen willst. Gilt nur auf diesem Gerät.</p>
-      </div>
-      <div id="blockSwitches"></div>
+      <p class="set-desc" id="descRival">Eure direkten Duelle dieser Saison stehen dann auf der Startseite. Gilt nur auf diesem Gerät.</p>
     </div>
   </div>
+  <p class="copy set-intro">Schalte ein, was du sehen willst. Zum Ordnen ziehst du eine Zeile an den Strichen <span class="ord-sample" aria-hidden="true"></span>, oder du tippst sie an und nimmst die Pfeile. Gilt nur auf diesem Gerät.</p>
+  <div id="homeLists"></div>
+  <button type="button" class="ord-reset" id="homeReset">Zurück auf Standard</button>
 
   <h2 class="section-head" id="app">Als App auf dem Handy</h2>
   <div class="set-card" id="appCard" style="padding:14px 16px"></div>
@@ -227,21 +236,101 @@
   teamSelect.addEventListener('change', fillRivals);
   rivalSelect.addEventListener('change', function(){ shared.setRival(rivalSelect.value); });
 
-  var switches = document.getElementById('blockSwitches');
-  var hiddenBlocks = shared.getHiddenBlocks();
-  shared.HOME_BLOCKS.forEach(function(block){
-    var row = document.createElement('label');
-    row.className = 'set-switch-row';
-    var input = document.createElement('input');
-    input.type = 'checkbox';
-    input.className = 'set-switch';
-    input.setAttribute('role', 'switch');
-    input.id = 'block-' + block.id;
-    input.checked = hiddenBlocks.indexOf(block.id) < 0;
-    input.addEventListener('change', function(){ shared.setBlockHidden(block.id, !input.checked); });
-    row.append(block.label, input);
-    switches.appendChild(row);
+  /* ---------- Startseite zusammenstellen: Blöcke, Schlagzeilen, Kacheln ---------- */
+  var listsEl = document.getElementById('homeLists');
+  var LISTS = [['blocks', 'Aufbau'], ['news', 'Schlagzeilen'], ['tiles', 'Kacheln «Direkt zu»']];
+  function esc(t){ return t.replace(/&/g, '&amp;'); }
+  function rowHtml(e){
+    return '<li class="ord-row" data-id="' + e.id + '">' +
+      '<button type="button" class="ord-grip" aria-label="' + esc(e.label) + ' verschieben" aria-expanded="false"></button>' +
+      '<label class="ord-label"><span>' + esc(e.label) + '</span><input type="checkbox" class="set-switch" role="switch"' + (e.on ? ' checked' : '') + '></label>' +
+      '<span class="ord-move" hidden><button type="button" data-move="-1">▲ Nach oben</button><button type="button" data-move="1">▼ Nach unten</button></span></li>';
+  }
+  function drawLists(){
+    listsEl.innerHTML = LISTS.map(function(l){
+      return '<details class="fold-btn" data-list="' + l[0] + '"><summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">' + l[1] + '</span>' +
+        '<span class="sched-week-date"></span></span></div><span class="sched-week-arrow" aria-hidden="true"></span></summary>' +
+        '<div class="details-content"><ul class="ord-list set-card">' + shared.getHomeList(l[0]).map(rowHtml).join('') + '</ul></div></details>';
+    }).join('');
+    listsEl.querySelectorAll('[data-list]').forEach(count);
+  }
+  function count(box){
+    var all = box.querySelectorAll('.set-switch');
+    box.querySelector('.sched-week-date').textContent = box.querySelectorAll('.set-switch:checked').length + ' von ' + all.length + ' eingeschaltet';
+  }
+  function save(box){
+    shared.setHomeList(box.dataset.list, Array.prototype.map.call(box.querySelectorAll('.ord-row'), function(r){ return { id: r.dataset.id, on: r.querySelector('.set-switch').checked }; }));
+    count(box);
+  }
+  /* Pfeile zeigen immer nur bei einer Zeile */
+  function openArrows(row){
+    listsEl.querySelectorAll('.ord-row').forEach(function(r){
+      r.querySelector('.ord-move').hidden = r !== row;
+      r.querySelector('.ord-grip').setAttribute('aria-expanded', String(r === row));
+    });
+  }
+  function move(row, dir){
+    var other = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if(!other) return;
+    /* die andere Zeile wandert, so behält der gedrückte Knopf den Fokus */
+    if(dir < 0) row.after(other); else row.before(other);
+    save(row.closest('[data-list]'));
+  }
+  listsEl.addEventListener('change', function(e){ save(e.target.closest('[data-list]')); });
+  listsEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-move]'), grip = e.target.closest('.ord-grip');
+    if(b) move(b.closest('.ord-row'), Number(b.dataset.move));
+    if(grip && !dragged) openArrows(grip.getAttribute('aria-expanded') === 'true' ? null : grip.closest('.ord-row'));
   });
+  listsEl.addEventListener('keydown', function(e){
+    if(!e.target.closest('.ord-grip') || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    move(e.target.closest('.ord-row'), e.key === 'ArrowUp' ? -1 : 1);
+  });
+  /* Ziehen mit Finger oder Maus. dragged bleibt bis nach dem click stehen, damit Loslassen keine Pfeile öffnet. */
+  var dragged = false;
+  listsEl.addEventListener('pointerdown', function(e){
+    var grip = e.target.closest('.ord-grip');
+    dragged = false;
+    if(!grip || e.button) return;
+    var row = grip.closest('.ord-row'), startY = e.clientY + window.scrollY;
+    grip.setPointerCapture(e.pointerId);
+    function onMove(ev){
+      if(ev.pointerId !== e.pointerId) return;
+      var dy = ev.clientY + window.scrollY - startY;
+      if(!dragged){
+        if(Math.abs(dy) < 5) return;
+        dragged = true;
+        openArrows(null);
+        row.classList.add('is-dragged');
+      }
+      var prev = row.previousElementSibling, next = row.nextElementSibling;
+      if(prev && -dy > prev.offsetHeight / 2){ startY -= prev.offsetHeight; dy += prev.offsetHeight; row.after(prev); }
+      else if(next && dy > next.offsetHeight / 2){ startY += next.offsetHeight; dy -= next.offsetHeight; row.before(next); }
+      row.style.transform = 'translateY(' + dy + 'px)';
+      if(ev.clientY > window.innerHeight - 60) window.scrollBy(0, 10);
+      else if(ev.clientY < 110) window.scrollBy(0, -10);
+    }
+    function end(ev){
+      if(ev.pointerId !== e.pointerId) return;
+      grip.removeEventListener('pointermove', onMove);
+      grip.removeEventListener('pointerup', end);
+      grip.removeEventListener('pointercancel', end);
+      row.style.transform = '';
+      row.classList.remove('is-dragged');
+      if(dragged) save(row.closest('[data-list]'));
+    }
+    grip.addEventListener('pointermove', onMove);
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+  });
+  document.getElementById('homeReset').addEventListener('click', function(){
+    LISTS.forEach(function(l){ shared.setHomeList(l[0], null); });
+    var open = Array.prototype.map.call(listsEl.querySelectorAll('details[open]'), function(d){ return d.dataset.list; });
+    drawLists();
+    open.forEach(function(id){ listsEl.querySelector('[data-list="' + id + '"]').open = true; });
+  });
+  drawLists();
 
   var valueSelect = document.getElementById('valueModeSelect');
   valueSelect.value = shared.getValueMode();

@@ -7,8 +7,10 @@ Von Andi zum Bauen freigegeben am 31.12.
   Ausnahme sind die kleinen Pfeile im Ranking-Verlauf. `--hash` bleibt für Flächen und Linien. In der Tabelle steht «PA / Diff» darum in der schmaleren Serifenschrift.
 - **Football-Knopf (8)**: `initFabHiding()` in shared.js setzt `body.is-reading` beim Runterscrollen. Unter 900px Breite verschwinden dann
   Football und Pfeil nach oben. Beim Hochscrollen, ganz oben, ganz unten, im offenen Menü und mit Tastatur-Fokus sind sie da.
-- **Startseite (26)**: sechs Kacheln statt zwölf Karten, dieselben Seiten wie die grossen Routen im Menü. Der Block heisst neu «Direkt zu»,
-  die id in `HOME_BLOCKS` bleibt `areas`, damit gespeicherte Einstellungen gelten.
+- **Startseite (26)**: Kacheln statt zwölf Karten. Auf Andis Wunsch stellt sich jeder die Startseite im Profil selbst zusammen: Blöcke,
+  Schlagzeilen und Kacheln ein- und ausschalten und ordnen (ziehen, Pfeile oder Tastatur). Alles steht in `HOME_LISTS` in shared.js, dort auch
+  der Standard. Andi nannte fünf Kacheln (Mein Team, Spielplan, Regeln & Guide, Hall of Fame, Profil), die sechste (Transfermarkt) ist Claudes Wahl.
+  Gespeichert nur auf dem Gerät: `draftroom-home-blocks`, `-news`, `-tiles`, dazu weiter `draftroom-home-hidden`. Alte Einstellungen gelten weiter.
 - **Transfermarkt (27)**: `initTxFilter()` in power-rankings.html, Auswahl nach Team und Art. Gescheiterte Claims und abgelehnte Trades sind
   zuerst ausgeblendet. Bis 40 Treffer stehen die Wochen gleich offen. Ein Link auf einen ausgeblendeten Eintrag (Suche, Team-Seite) zeigt alles.
 - **Vorschaubilder (54)**: jede Seite hat `og:`-Angaben und ein Bild aus `vorschau/`. Das alte `og-image.png` (mit Draft-Datum 2026) ist weg.
