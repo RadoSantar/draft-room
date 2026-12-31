@@ -15,13 +15,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231r">
+<link rel="stylesheet" href="theme.css?v=20261231s">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231r"></script>
-<script src="share.js?v=20261231r"></script>
-<script src="season.js?v=20261231r"></script>
-<script src="lineups.js?v=20261231r"></script>
+<script src="shared.js?v=20261231s"></script>
+<script src="share.js?v=20261231s"></script>
+<script src="season.js?v=20261231s"></script>
+<script src="lineups.js?v=20261231s"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -270,12 +270,6 @@
   .week-preview[open] .week-preview-arrow{transform:rotate(90deg);}
   .week-preview-body{color:var(--chalk);margin:0;padding:0 16px 16px;}
   .wt-body{padding:0 16px 16px;}
-  .wt-row{display:grid;grid-template-columns:44px minmax(0,1fr) 52px;gap:0 8px;align-items:center;min-height:42px;padding:5px 0;border-top:1px solid var(--card-border);font-size:14.5px;line-height:1.25;}
-  .wt-row:first-child{border-top:none;}
-  .wt-row .lu-pts{text-align:right;}
-  .wt-row.is-mine strong{color:var(--turf);}
-  .wt-row.is-mine{background:rgba(233,167,59,.16);margin:0 -10px;padding-left:10px;padding-right:10px;}
-  .wt-total{font-weight:700;color:var(--turf);border-top:2px solid var(--turf);}
   .pf-list{margin:0 0 12px 18px;font-size:14px;line-height:1.6;}
   .sched-team{display:flex;align-items:center;gap:6px;flex:1;min-width:0;}
   .sched-team.side-a{justify-content:flex-end;text-align:right;}
@@ -683,21 +677,12 @@
           '<span class="week-recap-head"><span class="week-recap-headline">Die elf Besten der Liga</span><span class="week-recap-arrow">▸</span></span>' +
         '</summary><div class="wt-body details-content"></div></details>';
     }
-    function weekTeamRows(data, week){
-      var names = {};
-      SCOREBOARD.forEach(function(w){ (w.games || []).forEach(function(g){ names[g.homeId] = g.homeName; names[g.awayId] = g.awayName; }); });
-      var best = window.PlaybookLineups.best(data, week);
-      return { total: best.total, rows: best.rows.filter(function(r){ return r.p; }).map(function(r){ return { slot: r.slot, p: r.p, team: names[r.p.teamId] || '' }; }) };
-    }
     function fillWeekTeam(el){
       var body = el.querySelector('.wt-body');
       if(body.innerHTML) return;
       window.PlaybookLineups.load().then(function(data){
         if(!data){ body.innerHTML = '<p>Das Team der Woche konnte nicht geladen werden.</p>'; return; }
-        var t = weekTeamRows(data, el.dataset.weekTeam), myTeam = window.DraftRoomShared.getMyTeam();
-        body.innerHTML = '<div class="lu wt">' + t.rows.map(function(r){
-            return '<div class="wt-row' + (r.team === myTeam ? ' is-mine' : '') + '"><span class="lu-slot">' + r.slot + '</span><span class="lu-name"><strong>' + r.p.name + '</strong><small>' + r.team + (r.p.started ? '' : ' · auf der Bank') + '</small></span><span class="lu-pts">' + r.p.points.toFixed(1) + '</span></div>';
-          }).join('') + '<div class="wt-row wt-total"><span></span><span>Total</span><span class="lu-pts">' + t.total.toFixed(1) + '</span></div></div>' +
+        body.innerHTML = window.PlaybookLineups.weekTeamHtml(window.PlaybookLineups.weekTeam(data, el.dataset.weekTeam, SCOREBOARD)) +
           window.PlaybookShare.buttonHtml('week-team', 'Team der Woche ' + el.dataset.weekTeam, 'schedule.html#week-team-' + el.dataset.weekTeam);
       });
     }
@@ -969,15 +954,6 @@
     }
 
     /* Tabelle als Bild: teilt die Ansicht, die gerade offen ist (Conference oder Liga) */
-    window.PlaybookShare.register('week-team', function(btn){
-      var card = btn.closest('[data-week-team]'), week = card.dataset.weekTeam, my = window.DraftRoomShared.getMyTeam();
-      var rows = Array.prototype.map.call(card.querySelectorAll('.wt-row:not(.wt-total)'), function(el){
-        var team = el.querySelector('small').textContent;
-        return { mine: team.split(' · ')[0] === my, cells: [el.querySelector('.lu-slot').textContent, el.querySelector('strong').textContent, team, el.querySelector('.lu-pts').textContent] };
-      });
-      return { title: 'Das Team der Woche ' + week, kicker: 'Woche ' + week, note: 'Zusammen ' + card.querySelector('.wt-total .lu-pts').textContent + ' Punkte. Zur Auswahl standen alle Spieler, die in dieser Woche in einem Kader der Liga waren.',
-        cols: [{ label: 'Pos', width: 100 }, { label: 'Spieler', serif: true }, { label: 'Team', width: 400 }, { label: 'Punkte', width: 130, align: 'right' }], groups: [{ rows: rows }] };
-    });
     function registerStandingsShare(rows){
       var my = window.DraftRoomShared.getMyTeam(), box = document.getElementById('standingsShare');
       box.innerHTML = window.PlaybookShare.buttonHtml('standings', 'Tabelle', 'schedule.html#standings', 'Tabelle als Bild teilen');
