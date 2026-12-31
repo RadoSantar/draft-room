@@ -2045,3 +2045,7 @@ Logo für Lord of the Rings
 ## 2026-12-31 – `5a54337` Merge pull request #48 from RadoSantar/claude/project-thread-9stn1k
 
 Mein Team ohne Teamauswahl
+
+## 2026-12-31 – `f899986` Merge pull request #49 from RadoSantar/claude/project-thread-85xkz9
+
+Bild beim Teilen auch auf Startseite, Spielplan und Transfermarkt
