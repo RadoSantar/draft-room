@@ -31,4 +31,6 @@ Von Andi gutgeheissen am 31.12. Eigene Route im Menü, Kachel und Link «Alle Ne
 
 - Nach dem Finale zeigt die News-Seite `data/season-recap.json`: den grossen Rückblick (`news.html#2026-saison`) und einen Artikel pro
   Team (`news.html#2026-saison-team-7`, Team-ID). Sie stehen über allen Wochen, die Rubrik erscheint erst, wenn es sie gibt.
+- Team-Artikel zeigen darunter «Alle Stationen» mit Links auf die Spielberichte. Feld `motif` pro Team bestimmt das Bild und
+  blendet den Hinweis ein, dass die Fankurve erfunden ist (Saisonreisen, eigener Thread).
 - Intern haben sie Woche 18 (`AFTER` in news.js). Geprüft mit nachgestellten Texten bei 360 Pixeln, echte gibt es erst am 5.1.2027.

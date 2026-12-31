@@ -34,6 +34,7 @@
      am längsten nicht zu sehen war. Von alt nach neu gerechnet, darum behalten alte Artikel ihr Bild. */
   function motifs(a){
     var t = a.title, d = a.hs == null ? null : Math.abs(a.hs - a.as);
+    if(a.motif && bilder.scenes.indexOf(a.motif) >= 0) return [a.motif];
     if(a.type === 'saison') return !a.team || a.place === 1 ? ['pokal'] : ['fans', 'lauf', 'kabine', 'jubel', 'zeitung', 'sofa', 'wurf', 'linie'];
     if(a.type === 'transfers') return ['karton', 'waage', 'wagen', 'vertrag', 'tausch'];
     if(a.type !== 'spiel' && a.week === 17) return ['pokal'];
@@ -55,7 +56,7 @@
       /* Beim Spieltag trägt das Bild die Farben der besten Teams der Woche, ausser auf der Bank. */
       var t = a.type === 'spieltag' && pick !== 'bank' && best[a.week] ? best[a.week] : a.picTeams, win = a.hs == null ? t[0] : a.hs >= a.as ? a.home : a.away;
       var lose = a.hs == null ? t[1] : win === a.home ? a.away : a.home;
-      a.pic = [pick, { a: pick === 'bank' && a.home ? lose : t[0], b: t[1], win: win, lose: lose, week: a.week, seed: seed, look: a.week >= 12 && seed % 4 === 0 ? 5 : seed % 5,
+      a.pic = [pick, { a: pick === 'bank' && a.home ? lose : t[0], b: t[1], win: win, lose: lose, week: Math.min(a.week, 17), seed: seed, look: a.week >= 12 && seed % 4 === 0 ? 5 : seed % 5,
         score: a.top, as: a.hs == null ? '' : a.hs.toFixed(1), bs: a.as == null ? '' : a.as.toFixed(1) }];
     });
   }
@@ -114,6 +115,24 @@
   function card(a, lead){
     return '<article class="n-art ' + (lead ? 'n-lead' : 'n-card') + '"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><span class="n-kick">' + RUBRIK[a.type] + '</span><h3>' + esc(a.title) + '</h3><p>' + esc(shared.plainRefs(a.text).replace(/^#{2,4}\s*/gm, '').slice(0, 320)) + '</p></div></a></article>';
   }
+  /* Alle Spiele eines Teams mit Link zum Spielbericht. Teams mit von Hand geschriebener Saisonreise (motif)
+     bekommen den Hinweis auf die erfundene Fankurve. */
+  function pathHtml(a){
+    return '<div class="no-share"><h3 class="n-path-title">Alle Stationen</h3><ol class="n-path">' + a.path.map(function(p){
+      var g = meeting(p.week, a.team, p.opp), result = p.my.toFixed(1) + ':' + p.them.toFixed(1), word = p.won ? 'Sieg' : p.tie ? 'Remis' : 'Verloren';
+      var inner = '<small>Woche ' + p.week + '</small><b>' + word + '</b><span>' + result + '</span>';
+      return '<li' + (p.won ? ' class="won"' : '') + '>' + (g ? '<a href="#' + g.id + '" aria-label="Woche ' + p.week + ' gegen ' + esc(p.opp) + ', ' + word + ' ' + result + '">' + inner + '</a>' : '<div>' + inner + '</div>') + '</li>';
+    }).join('') + '</ol>' + (a.motif ? '<p class="n-cap">Spiele, Punkte und Transfers stimmen. Die Fankurve und alles, was sie erlebt, ist erfunden.</p>' : '') + '</div>';
+  }
+  function teamPath(name, weeks){
+    var path = [];
+    weeks.forEach(function(w){ w.games.forEach(function(g){
+      var home = g.homeName === name;
+      if((!home && g.awayName !== name) || !g.winner || g.winner === 'UNDECIDED') return;
+      path.push({ week: w.week, opp: home ? g.awayName : g.homeName, my: home ? g.homeScore : g.awayScore, them: home ? g.awayScore : g.homeScore, won: g.winner === (home ? 'HOME' : 'AWAY'), tie: g.winner === 'TIE' });
+    }); });
+    return path;
+  }
   function dates(week){
     var r = shared.WEEK_DATES && shared.WEEK_DATES[week];
     return r ? '<small>' + esc(r.replace(/\.(?=–)|\.(?=\d{4})/g, '.').replace('–', ' – ')) + '</small>' : '';
@@ -170,7 +189,7 @@
     root.innerHTML = '<article class="n-article"><a class="n-back" href="#">Alle News</a>' + picture(a, true) + '<p class="n-cap">Illustration: Fantasy Playbook</p>' +
       '<span class="n-kick">' + (a.team ? detail(a) : RUBRIK[a.type]) + ' · ' + period(a.week) + '</span><h1 tabindex="-1">' + esc(a.title) + '</h1>' +
       (a.home && a.hs != null ? '<div class="n-result"><span>' + esc(a.home) + '</span><b' + (a.hs > a.as ? ' class="win"' : '') + '>' + a.hs.toFixed(1) + '</b><i>:</i><b' + (a.as > a.hs ? ' class="win"' : '') + '>' + a.as.toFixed(1) + '</b><span>' + esc(a.away) + '</span></div>' : '') +
-      '<div class="n-body details-content">' + body + shared.shareButtonHtml(a.title, 'news.html#' + a.id, (a.team || RUBRIK[a.type]) + ' · ' + period(a.week)) + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml((a.type === 'saison' ? 'Mehr zur ' : 'Mehr aus ') + period(a.week), same) + '</article>';
+      '<div class="n-body details-content">' + body + (a.path && a.path.length ? pathHtml(a) : '') + shared.shareButtonHtml(a.title, 'news.html#' + a.id, (a.team || RUBRIK[a.type]) + ' · ' + period(a.week)) + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml((a.type === 'saison' ? 'Mehr zur ' : 'Mehr aus ') + period(a.week), same) + '</article>';
   }
   function route(e){
     var a = byId[decodeURIComponent(location.hash.slice(1))];
@@ -224,7 +243,7 @@
     if(sr && +sr.season === SEASON){
       var teams = Object.keys(sr.teams || {}).map(function(id){ return sr.teams[id]; }).filter(function(t){ return t && t.headline && t.recap; }).sort(function(x, y){ return (x.place || 99) - (y.place || 99); });
       if(sr.headline && sr.recap) add({ type: 'saison', slug: 'saison', week: AFTER, title: sr.headline, text: sr.recap, pair: [sr.champion || (teams[0] || {}).name, (teams[1] || {}).name] });
-      teams.forEach(function(t, i){ add({ type: 'saison', slug: 'saison-team-' + t.id, week: AFTER, title: t.headline, text: t.recap, team: t.name, place: t.place, pair: [t.name, (teams[i ? i - 1 : 1] || {}).name] }); });
+      teams.forEach(function(t, i){ add({ type: 'saison', slug: 'saison-team-' + t.id, week: AFTER, title: t.headline, text: t.recap, team: t.name, place: t.place, path: teamPath(t.name, (res[4] && res[4].data) || []), motif: t.motif, pair: [t.name, (teams[i ? i - 1 : 1] || {}).name] }); });
     }
     if(!articles.length){ root.innerHTML = '<p class="n-empty">Die News konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
     var order = ['spieltag', 'transfers', 'spiel', 'vorschau'];

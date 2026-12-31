@@ -14,7 +14,7 @@
     var box = btn.closest('.details-content');
     if(!box) return '';
     var copy = box.cloneNode(true);
-    copy.querySelectorAll('.share-btn, .start-news-link, .tx-an-label, .article-title, .article-number, details').forEach(function(n){ n.remove(); });
+    copy.querySelectorAll('.share-btn, .no-share, .start-news-link, .tx-an-label, .article-title, .article-number, details').forEach(function(n){ n.remove(); });
     /* Das Resultat steht im Bild am Schluss, weil die Schlagzeile der Titel ist */
     copy.querySelectorAll('.article-score').forEach(function(n){ n.textContent = 'Endstand: ' + n.textContent; n.parentNode.append(n); });
     copy.querySelectorAll('br').forEach(function(n){ n.replaceWith('\n'); });

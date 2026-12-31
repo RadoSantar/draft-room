@@ -170,7 +170,7 @@
     }));
 
     var texts = [];
-    function add(week, rank, tag, title, text, href, names){ text = shared.plainRefs(text); if(text) texts.push({ week: week, rank: rank, title: title, text: text, meta: tag, href: href, names: names }); }
+    function add(week, rank, tag, title, text, href, names){ text = shared.plainRefs(text).replace(/^#{2,4}\s*/gm, ''); if(text) texts.push({ week: week, rank: rank, title: title, text: text, meta: tag, href: href, names: names }); }
     var g = (res[5] && res[5].data) || {}, w = (res[6] && res[6].data) || {}, pv = (res[7] && res[7].data) || {}, col = (res[8] && res[8].weeks) || {}, sr = res[9];
     Object.keys(g).forEach(function(k){ add(g[k].week, 1, 'Spiel-Recap · Woche ' + g[k].week + (g[k].headline ? ' · ' + g[k].homeName + ' – ' + g[k].awayName : ''), g[k].headline || g[k].homeName + ' – ' + g[k].awayName, g[k].recap, 'schedule.html#game-recap-' + k, g[k].homeName + ' ' + g[k].awayName); });
     Object.keys(w).forEach(function(k){ add(Number(k), 2, 'Spieltag · Woche ' + k, w[k].headline, w[k].recap, 'schedule.html#week-recap-' + k); });
