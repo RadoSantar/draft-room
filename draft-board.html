@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Draft Board – Fantasy Playbook</title>
 <meta name="description" content="Eigenes Draft Board vorbereiten: Spieler nach ADP sortiert, selbst umsortierbar, mit Live-Tracking während des Drafts.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Draft Board · Fantasy Playbook">
+<meta property="og:description" content="Deine eigene Rangliste für den nächsten Draft.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/draft.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E4638">
@@ -15,10 +24,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231s">
+<link rel="stylesheet" href="theme.css?v=20261231t">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231s"></script>
+<script src="shared.js?v=20261231t"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -71,10 +80,10 @@
   main{max-width:820px;margin:0 auto;padding:32px 24px 96px;}
   .kicker{
     font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
+    font-size:12px;
     letter-spacing:.08em;
     text-transform:uppercase;
-    color:var(--hash);
+    color:var(--label);
     margin-bottom:6px;
   }
   h1{font-size:clamp(30px,5vw,42px);margin-bottom:14px;}
@@ -119,18 +128,18 @@
   .roster-panel-head{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:rgba(0,0,0,0.2);}
   .roster-panel-title{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--amber);}
   .roster-panel-count{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--chalk);opacity:.85;}
-  .roster-panel-empty{padding:8px 18px;font-size:13px;color:var(--chalk);opacity:.6;font-style:italic;}
-  .roster-targets{padding:10px 18px;font-size:11px;color:var(--chalk);opacity:.75;border-bottom:1px solid rgba(255,255,255,0.08);}
-  .roster-section-label{font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--hash);text-transform:uppercase;letter-spacing:.05em;padding:10px 18px 4px;}
+  .roster-panel-empty{padding:8px 18px;font-size:13px;color:var(--chalk);opacity:.8;font-style:italic;}
+  .roster-targets{padding:10px 18px;font-size:12px;color:var(--chalk);opacity:.75;border-bottom:1px solid rgba(255,255,255,0.08);}
+  .roster-section-label{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);text-transform:uppercase;letter-spacing:.05em;padding:10px 18px 4px;}
   .roster-slot-row{display:flex;align-items:baseline;gap:10px;padding:4px 18px;}
-  .roster-slot-row .slot-label{min-width:44px;color:var(--hash);font-size:11px;}
-  .roster-slot-row .slot-player{font-family:'Source Serif 4', serif;font-size:14px;opacity:.4;}
+  .roster-slot-row .slot-label{min-width:44px;color:var(--label-dark);font-size:12px;}
+  .roster-slot-row .slot-player{font-family:'Source Serif 4', serif;font-size:14px;opacity:.7;}
   .roster-slot-row.filled .slot-player{opacity:1;}
-  .roster-slot-row .slot-player .team{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--hash);}
+  .roster-slot-row .slot-player .team{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
   .roster-player-row{display:flex;justify-content:space-between;gap:8px;padding:4px 18px;}
   .roster-player-row .name{font-family:'Source Serif 4', serif;font-size:14px;}
-  .roster-player-row .name .team{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--hash);}
-  .roster-player-row .team{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--hash);}
+  .roster-player-row .name .team{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
+  .roster-player-row .team{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
 
   .db-list{background:var(--turf);border-radius:10px;overflow:hidden;color:var(--chalk);margin-top:10px;}
   .db-row{
@@ -168,13 +177,13 @@
   }
   .db-row.is-dragging .db-drag-handle{cursor:grabbing;opacity:1;}
   .db-row.is-shiftable{transition:transform .15s ease;}
-  .db-rank{color:var(--hash);min-width:24px;}
+  .db-rank{color:var(--label-dark);min-width:24px;}
   .db-name{font-family:'Source Serif 4', serif;font-size:14px;flex:1;}
-  .db-team{color:var(--hash);margin-left:6px;}
+  .db-team{color:var(--label-dark);margin-left:6px;}
   .db-pos-tag{
     background:rgba(233,167,59,0.2);
     color:var(--amber);
-    font-size:10px;
+    font-size:12px;
     letter-spacing:.03em;
     border-radius:4px;
     padding:1px 5px;
@@ -185,7 +194,7 @@
   .db-sort-toggle{display:flex;gap:6px;}
   .db-sort-btn{
     font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
+    font-size:12px;
     text-transform:uppercase;
     letter-spacing:.04em;
     background:var(--card);
@@ -200,7 +209,7 @@
   .db-status-group{display:flex;gap:6px;flex:0 0 auto;}
   .db-status-btn{
     font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
+    font-size:12px;
     text-transform:uppercase;
     letter-spacing:.04em;
     border:1px solid rgba(255,255,255,0.25);
@@ -278,7 +287,7 @@
   <div class="kicker">Eigenes Cheat-Sheet</div>
   <h1>Draft Board</h1>
   <p class="copy">Bereite deine persönliche Draft-Rangliste vor: Start ist die Live-ADP von ESPN, am Griff-Symbol links kannst du Spieler per Maus oder Touch in deine eigene Reihenfolge ziehen. Unter "Alle" sortierst du positionsübergreifend (z.B. 1. ein QB, 2. ein RB, 3. noch ein RB …), die einzelnen Positions-Tabs geben dir zusätzlich eine reine Positions-Liste. Am Draft-Tag markierst du Spieler einfach mit "Draft" bzw. "Vergeben", um zu tracken, wer schon weg ist.</p>
-  <p class="copy">Ohne Team im <a href="profil.html">Profil</a> wird alles nur auf diesem Gerät im Browser gespeichert. Wählst du auf mehreren Geräten dasselbe Team, synct sich deine Reihenfolge und dein Draft-Status automatisch zwischen ihnen. <span class="mono" id="syncStatus" style="font-size:11px;"></span></p>
+  <p class="copy">Ohne Team im <a href="profil.html">Profil</a> wird alles nur auf diesem Gerät im Browser gespeichert. Wählst du auf mehreren Geräten dasselbe Team, synct sich deine Reihenfolge und dein Draft-Status automatisch zwischen ihnen. <span class="mono" id="syncStatus" style="font-size:12px;"></span></p>
 
   <div class="db-layout">
     <aside class="db-side-col">

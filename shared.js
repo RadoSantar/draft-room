@@ -281,7 +281,7 @@
     global.addEventListener('pageshow', function(e){ if(e.persisted && settingsStamp() !== before) global.location.reload(); });
   }
   function settingsStamp(){
-    try { return [getMyTeam(), localStorage.getItem(THEME_KEY) || '', localStorage.getItem(VALUE_MODE_KEY) || '', getRival(), getHiddenBlocks().join(' ')].join('|'); } catch(e){ return ''; }
+    try { return [getMyTeam(), localStorage.getItem(THEME_KEY) || '', localStorage.getItem(VALUE_MODE_KEY) || '', getRival(), ['blocks', 'news', 'tiles'].map(function(n){ return getHomeList(n).map(function(e){ return e.id + e.on; }).join(' '); }).join('|')].join('|'); } catch(e){ return ''; }
   }
   function renderHeaderProfile(){
     var link = document.getElementById('headerProfile');
@@ -319,26 +319,61 @@
     try { if(href) localStorage.setItem(START_PAGE_KEY, href); else localStorage.removeItem(START_PAGE_KEY); } catch(e){}
   }
 
-  /* Blöcke der Startseite, die sich auf profil.html ausblenden lassen. Gespeichert werden nur die
-     ausgeblendeten, neue Blöcke sind also von selbst sichtbar. start.html schreibt die Liste ganz oben
-     als data-hide an <html> und blendet per CSS aus, damit beim Laden nichts aufblitzt. */
+  /* Startseite zum Selberzusammenstellen (profil.html): Blöcke, Schlagzeilen und Kacheln lassen sich ein- und
+     ausschalten und ordnen. Gespeichert wird pro Liste die Reihenfolge aller ids, ausgeschaltete mit «-» davor,
+     zum Beispiel "team -news schedule". off: am Anfang ausgeschaltet. Neue Einträge einfach hier ergänzen, bei
+     Leuten mit eigener Reihenfolge erscheinen sie am Schluss. Ausgeschaltete Blöcke stehen zusätzlich in
+     HIDDEN_BLOCKS_KEY: start.html schreibt sie ganz oben als data-hide an <html>, damit beim Laden nichts aufblitzt. */
   var HIDDEN_BLOCKS_KEY = 'draftroom-home-hidden';
-  var HOME_BLOCKS = [
-    { id: 'countdown', label: 'Countdown' },
-    { id: 'matchup', label: 'Duell der Woche' },
-    { id: 'table', label: 'Playoffs und Tabelle' },
-    { id: 'news', label: 'Schlagzeilen' },
-    { id: 'areas', label: 'Alle Bereiche' }
-  ];
-  function getHiddenBlocks(){
-    var saved = '';
-    try { saved = localStorage.getItem(HIDDEN_BLOCKS_KEY) || ''; } catch(e){}
-    return HOME_BLOCKS.map(function(b){ return b.id; }).filter(function(id){ return saved.split(' ').indexOf(id) >= 0; });
+  var HOME_LISTS = {
+    blocks: { key: 'draftroom-home-blocks', items: [
+      { id: 'countdown', label: 'Countdown' },
+      { id: 'matchup', label: 'Duell der Woche' },
+      { id: 'table', label: 'Playoffs und Tabelle' },
+      { id: 'rival', label: 'Lieblingsrivale' },
+      { id: 'news', label: 'Schlagzeilen' },
+      { id: 'areas', label: 'Kacheln «Direkt zu»' }
+    ] },
+    news: { key: 'draftroom-home-news', items: [
+      { id: 'game', label: 'Mein Spiel' },
+      { id: 'transfers', label: 'Trades und Transfers' },
+      { id: 'matchday', label: 'Vorschau und Rückblick' }
+    ] },
+    tiles: { key: 'draftroom-home-tiles', items: [
+      { id: 'team', label: 'Mein Team', href: 'my-team.html', icon: 'team' },
+      { id: 'schedule', label: 'Spielplan', href: 'schedule.html', icon: 'cal' },
+      { id: 'guide', label: 'Regeln & Guide', href: 'index.html#guide', icon: 'book' },
+      { id: 'hof', label: 'Hall of Fame', href: 'hall-of-fame.html', icon: 'cup' },
+      { id: 'profile', label: 'Profil', href: 'profil.html', icon: 'sliders' },
+      { id: 'transfers', label: 'Transfermarkt', href: 'power-rankings.html?view=transfers', icon: 'swap' },
+      { id: 'news', label: 'News', href: 'news.html', icon: 'news', off: true },
+      { id: 'rankings', label: 'Power Rankings', href: 'power-rankings.html', icon: 'rank', off: true },
+      { id: 'teams', label: 'Teams', href: 'team.html', icon: 'teams', off: true },
+      { id: 'search', label: 'Suche', href: 'suche.html', icon: 'search', off: true }
+    ] }
+  };
+  /* Alle Einträge einer Liste in der eigenen Reihenfolge, on: eingeschaltet */
+  function getHomeList(name){
+    var list = HOME_LISTS[name], saved = '', hidden = '';
+    try {
+      saved = localStorage.getItem(list.key) || '';
+      if(name === 'blocks') hidden = localStorage.getItem(HIDDEN_BLOCKS_KEY) || '';
+    } catch(e){}
+    var order = saved.split(' ').map(function(x){ return x.replace('-', ''); });
+    function rank(item){ var i = order.indexOf(item.id); return i < 0 ? 100 + list.items.indexOf(item) : i; }
+    return list.items.slice().sort(function(a, b){ return rank(a) - rank(b); }).map(function(item){
+      var on = order.indexOf(item.id) >= 0 ? saved.split(' ').indexOf('-' + item.id) < 0 : !item.off;
+      if(name === 'blocks') on = hidden.split(' ').indexOf(item.id) < 0;
+      return { id: item.id, label: item.label, href: item.href, icon: item.icon, on: on };
+    });
   }
-  function setBlockHidden(id, hidden){
-    var list = getHiddenBlocks().filter(function(x){ return x !== id; });
-    if(hidden) list.push(id);
-    try { if(list.length) localStorage.setItem(HIDDEN_BLOCKS_KEY, list.join(' ')); else localStorage.removeItem(HIDDEN_BLOCKS_KEY); } catch(e){}
+  /* entries: [{ id, on }] in der gewünschten Reihenfolge, null stellt den Standard wieder her */
+  function setHomeList(name, entries){
+    function put(key, value){ if(value) localStorage.setItem(key, value); else localStorage.removeItem(key); }
+    try {
+      put(HOME_LISTS[name].key, entries && entries.map(function(e){ return (e.on ? '' : '-') + e.id; }).join(' '));
+      if(name === 'blocks') put(HIDDEN_BLOCKS_KEY, entries && entries.filter(function(e){ return !e.on; }).map(function(e){ return e.id; }).join(' '));
+    } catch(e){}
   }
 
   /* Lieblingsrivale für die Startseite. Das eigene Team zählt nie als Rivale. */
@@ -362,6 +397,12 @@
     cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
     search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+    news: '<path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2M7.5 8h6M7.5 12h6M7.5 16h4"/>',
+    rank: '<path d="M5 20v-6M12 20V4M19 20V9"/>',
+    cup: '<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 15v5M8.5 20h7"/>',
+    book: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.500 14 5 12 6.500zM12 6.500V20"/>',
+    sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    teams: '<path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20a6.500 6.500 0 0 1 13 0M16 4.500a3.500 3.500 0 0 1 0 6M18 14a6.500 6.500 0 0 1 3.500 6"/>',
     more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
   };
   function icon(name){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; }
@@ -666,8 +707,27 @@
       fab.setAttribute('aria-label', open ? 'Navigation schliessen' : 'Navigation öffnen');
     }
     fab.addEventListener('click', function(){ setOpen(menu.hidden); });
+    initFabHiding();
     backdrop.addEventListener('click', function(){ setOpen(false); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !menu.hidden){ setOpen(false); fab.focus(); } });
+  }
+
+  /* Auf dem Handy liegt der Football über den Resultaten. Beim Runterscrollen verschwindet er samt Pfeil
+     nach oben, beim Hochscrollen, ganz oben und ganz unten ist er da (body.is-reading, siehe theme.css). */
+  function initFabHiding(){
+    var STEP = 14; // so weit muss man in eine Richtung scrollen, sonst flackert es
+    var from = global.scrollY;
+    function update(){
+      var y = Math.max(0, global.scrollY), height = document.documentElement.scrollHeight;
+      var atEnd = y < 60 || y + global.innerHeight > height - 40;
+      if(atEnd){ document.body.classList.remove('is-reading'); from = y; return; }
+      if(Math.abs(y - from) < STEP) return;
+      document.body.classList.toggle('is-reading', y > from);
+      from = y;
+    }
+    global.addEventListener('scroll', update, { passive: true });
+    /* Auf- und Zuklappen oder nachgeladene Daten ändern die Höhe, ohne dass jemand scrollt */
+    if(global.ResizeObserver) new ResizeObserver(function(){ from = global.scrollY; }).observe(document.body);
   }
 
   /* ---- Anzeigetafel: Header wird zur Stadion-Tafel mit dem eigenen Live-Stand, darunter eine
@@ -1108,9 +1168,9 @@
     START_PAGES: START_PAGES,
     getStartPage: getStartPage,
     setStartPage: setStartPage,
-    HOME_BLOCKS: HOME_BLOCKS,
-    getHiddenBlocks: getHiddenBlocks,
-    setBlockHidden: setBlockHidden,
+    getHomeList: getHomeList,
+    setHomeList: setHomeList,
+    iconHtml: icon,
     getRival: getRival,
     setRival: setRival,
     loadRivalry: loadRivalry,
