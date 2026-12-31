@@ -384,6 +384,7 @@
     { id: 'calendar', href: 'kalender.html', label: 'Kalender', desc: 'Termine eintragen oder abonnieren' },
     { id: 'wrapped', href: 'wrapped.html', label: 'Saison-Wrapped', desc: 'Die Saison jedes Teams als Story', afterSeason: true },
     { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps', icon: 'search', pinned: true },
+    { id: 'draftorder', href: 'draft-reihenfolge.html', label: 'Draft-Reihenfolge', desc: 'Wer beim nächsten Draft wann pickt', group: 'tools' },
     { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig', group: 'tools' },
     { id: 'profile', href: 'profil.html', label: 'Profil', desc: 'Mein Team, Design und Einstellungen', icon: 'team', pinned: true }
   ];
@@ -395,6 +396,7 @@
     if(file === 'power-rankings.html') return isTransfersView() ? 'transfers' : 'rankings';
     if(file === 'hall-of-fame.html') return 'hof';
     if(file === 'draft-board.html') return 'draft';
+    if(file === 'draft-reihenfolge.html') return 'draftorder';
     if(file === 'profil.html') return 'profile';
     if(file === 'suche.html') return 'search';
     if(file === 'team.html') return 'teams';
@@ -761,11 +763,10 @@
   function loadMatchup(team){
     if(!team) return Promise.resolve(null);
     return Promise.all([
-      getJsonSafe('data/scoreboard.json'), getJsonSafe('data/live-snapshots.json'),
-      getJsonSafe('data/week-previews.json'), getJsonSafe('data/playoff-bracket.json')
+      getJsonSafe('data/scoreboard.json'), getJsonSafe('data/live-snapshots.json'), getJsonSafe('data/playoff-bracket.json')
     ]).then(function(res){
       var weeks = ((res[0] && res[0].data) || []).slice().sort(function(a, b){ return a.week - b.week; });
-      var live = res[1], previews = (res[2] && res[2].data) || {}, bracket = res[3];
+      var live = res[1], bracket = res[2];
       function involves(g){ return g.homeName === team || g.awayName === team; }
       var found = null, last = null;
       weeks.forEach(function(wk){
@@ -811,12 +812,28 @@
           if(pg.teamA && pg.teamB && [pg.teamA.name, pg.teamB.name].indexOf(team) >= 0 && [pg.teamA.name, pg.teamB.name].indexOf(m.opp) >= 0) m.label = pg.label;
         });
       }
-      var pv = previews[m.week];
-      if(pv && pv.headline && m.state !== 'final') m.previewHeadline = pv.headline;
+      /* Bisherige Duelle dieser Saison, ohne das angezeigte */
+      m.duels = [];
+      weeks.forEach(function(wk){
+        (wk.games || []).forEach(function(g){
+          if(wk.week === m.week || g.winner === 'UNDECIDED' || !involves(g) || (g.homeName !== m.opp && g.awayName !== m.opp)) return;
+          var home = g.homeName === team;
+          m.duels.push({ week: wk.week, my: home ? g.homeScore : g.awayScore, them: home ? g.awayScore : g.homeScore });
+        });
+      });
       return m;
     });
   }
   function fmtScore(n){ return (n == null ? 0 : n).toFixed(1); }
+  function duelsText(m){
+    if(!m.duels.length) return 'Erstes Duell gegen ' + m.opp + ' in dieser Saison.';
+    var wins = m.duels.filter(function(d){ return d.my > d.them; }).length;
+    var losses = m.duels.filter(function(d){ return d.my < d.them; }).length;
+    var d = m.duels[m.duels.length - 1];
+    var end = d.my > d.them ? 'gewonnen' : (d.my < d.them ? 'verloren' : 'geteilt');
+    return 'Diese Saison ' + wins + ' : ' + losses + ' gegen ' + m.opp + '. ' + (m.duels.length > 1 ? 'Zuletzt in' : 'In') +
+      ' Woche ' + d.week + ' mit ' + fmtScore(d.my) + ' zu ' + fmtScore(d.them) + ' ' + end + '.';
+  }
   function matchupHtml(m){
     if(!m) return '';
     var title = (m.label ? m.label + ' · ' : '') + 'Woche ' + m.week;
@@ -827,7 +844,7 @@
       '<div class="mu-top"><span class="mu-kicker">🏈 ' + escHtml(title) + '</span><span class="mu-state">' + stateLabel + '</span></div>' +
       '<div class="mu-row"><span class="mu-name is-mine">' + escHtml(m.team) + '</span><span class="mu-score">' + (showScore ? fmtScore(m.my) : '–') + '</span></div>' +
       '<div class="mu-row"><span class="mu-name">' + escHtml(m.opp) + '</span><span class="mu-score">' + (showScore ? fmtScore(m.them) : '–') + '</span></div>' +
-      (m.previewHeadline ? '<div class="mu-preview">🔮 ' + escHtml(m.previewHeadline) + '</div>' : '') +
+      (m.state !== 'final' ? '<div class="mu-duels">⚔️ ' + escHtml(duelsText(m)) + '</div>' : '') +
       '<div class="mu-link">Zum Spielplan →</div>' +
     '</a>';
   }

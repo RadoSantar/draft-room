@@ -309,6 +309,20 @@ export function playoffSwingText(game, odds) {
 // jeden Fakt (z.B. positionale Dominanz oder eine Serie gibt es nicht immer) – das allein sorgt
 // schon für Abwechslung, die Kategorie-Deckelung sorgt zusätzlich dafür, dass verfügbare, aber
 // schon oft genutzte Fakten anderen Spielen mit weniger Auswahl Platz machen.
+// Ohne diesen Zusatz las Claude «war schon 2x Highscorer» als Leistung DIESER Woche und krönte im
+// Überblick zu Woche 10 TM06 (195) statt Hopp Schwiiz (206).
+function tallyThisWeek(s) {
+  if (!s.thisWeek) return '';
+  const { names, score } = s.thisWeek;
+  return ` DIESE Woche ${names.length > 1 ? 'waren' : 'war'} es ${names.join(' und ')} mit ${score.toFixed(1)} Punkten.`;
+}
+// Höchste und tiefste Punktzahl der Woche: { high: { names, score }, low: { names, score } }.
+export function weekExtremes(games) {
+  const sides = games.flatMap((g) => [{ name: g.homeName, score: g.homeScore }, { name: g.awayName, score: g.awayScore }]);
+  const pick = (score) => ({ score, names: sides.filter((s) => s.score === score).map((s) => s.name) });
+  return { high: pick(Math.max(...sides.map((s) => s.score))), low: pick(Math.min(...sides.map((s) => s.score))) };
+}
+
 function collectFacts(game) {
   const facts = [];
 
@@ -586,8 +600,8 @@ function collectFacts(game) {
   if (game.scoringLeaderTally) {
     const s = game.scoringLeaderTally;
     facts.push({ category: 'scoringLeaderTally', text: s.type === 'high'
-      ? `Serientäter oben: ${s.team} war diese Saison schon ${s.count}x Wochen-Highscorer der gesamten Liga.`
-      : `Serientäter unten: ${s.team} war diese Saison schon ${s.count}x Wochen-Lowscorer der gesamten Liga.` });
+      ? `Serientäter oben: ${s.team} war in FRÜHEREN Wochen dieser Saison schon ${s.count}x Wochen-Highscorer der gesamten Liga.${tallyThisWeek(s)}`
+      : `Serientäter unten: ${s.team} war in FRÜHEREN Wochen dieser Saison schon ${s.count}x Wochen-Lowscorer der gesamten Liga.${tallyThisWeek(s)}` });
   }
 
   if (game.ironMan) {
@@ -1168,7 +1182,8 @@ export function buildPrompt(game, facts, categoryUsage, playoffOdds = null) {
   const projFavorite = game.homeProj >= game.awayProj ? game.homeName : game.awayName;
   const projDivergesFromRecord = homeRecordBefore && awayRecordBefore && !evenRecords && projFavorite !== favorite;
 
-  let context = `Woche ${game.week}: ${game.homeName}${homeRecordBefore ? ` (Bilanz vor diesem Spiel: ${fmtRecord(homeRecordBefore)})` : ''} gegen ${game.awayName}${awayRecordBefore ? ` (Bilanz vor diesem Spiel: ${fmtRecord(awayRecordBefore)})` : ''}. Kaderstärke-Projektion für diese Woche: ${game.homeName} ${game.homeProj.toFixed(0)}, ${game.awayName} ${game.awayProj.toFixed(0)}. `;
+  let context = `Woche ${game.week}: ${game.homeName}${homeRecordBefore ? ` (Bilanz vor diesem Spiel: ${fmtRecord(homeRecordBefore)})` : ''} gegen ${game.awayName}${awayRecordBefore ? ` (Bilanz vor diesem Spiel: ${fmtRecord(awayRecordBefore)})` : ''}. `;
+  if (game.homeProj || game.awayProj) context += `Kaderstärke-Projektion für diese Woche: ${game.homeName} ${game.homeProj.toFixed(0)}, ${game.awayName} ${game.awayProj.toFixed(0)}. `;
   if (game.playoffTier) context += playoffContextText(game) + ' Die reguläre Saison ist vorbei, Bilanzen und Tabellenplätze stammen von dort. ';
   context += championsNote(game.champions);
   context += `Endstand: ${game.homeName} ${game.homeScore.toFixed(1)} : ${game.awayScore.toFixed(1)} ${game.awayName}. `;
@@ -1245,7 +1260,9 @@ export async function generateRecapsForGames(games, existingByKey, playoffOdds =
       // 900 statt 600: mit den 13 neuen Fakten-Kategorien sind Prompts im Schnitt länger, was die
       // Antwort öfter an die alte Grenze stossen liess (siehe callClaude()'s max_tokens-Truncation-
       // Check) - 2 von 5 Recaps sind deshalb im ersten Live-Lauf mit den neuen Kategorien fehlgeschlagen.
-      const recap = await callClaude(prompt, undefined, 900);
+      // Seit 31.12.2026 4000: auch 900 war zu knapp, daran scheiterten die Recaps 10-6-8 und 11-10-7. Das
+      // Limit ist nur eine Obergrenze, die Länge steuert der SYSTEM_PROMPT.
+      const recap = await callClaude(prompt, undefined, 4000);
       out[key] = { week: game.week, homeName: game.homeName, awayName: game.awayName, recap };
       console.log('Recap generiert:', game.homeName, 'vs', game.awayName);
     } catch (err) {
@@ -1310,6 +1327,8 @@ export function buildWeekPrompt(games, openBeforeMonday, playoffOdds = null) {
   if (openBeforeMonday && openBeforeMonday.open >= 1) {
     context += `\nLiga-weiter Fakt: ${openBeforeMonday.open} von ${openBeforeMonday.total} Matchups dieser Woche waren beim Anpfiff des Monday Night Football noch mit höchstens 15 Punkten Vorsprung offen - selbst wo der Vorsprung am Ende hielt, war es zu dem Zeitpunkt noch nicht sicher entschieden.\n`;
   }
+  const { high, low } = weekExtremes(games);
+  context += `\nHöchste Punktzahl DIESER Woche: ${high.names.join(' und ')} (${high.score.toFixed(1)}). Tiefste: ${low.names.join(' und ')} (${low.score.toFixed(1)}). Nenne niemand anderen Highscorer oder Lowscorer der Woche. "Tabellennachbar" nur, wenn die Tabellenplätze hier stehen und direkt aufeinander folgen.\n`;
   context += buildPlayoffOddsNote(playoffOdds, 'recap');
   context += '\nSchreibe jetzt den Wochenüberblick.';
   return context;
