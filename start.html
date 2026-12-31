@@ -35,12 +35,12 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231u">
+<link rel="stylesheet" href="theme.css?v=20261231v">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231u"></script>
-<script src="calendar.js?v=20261231u"></script>
-<script src="share.js?v=20261231u"></script>
+<script src="shared.js?v=20261231v"></script>
+<script src="calendar.js?v=20261231v"></script>
+<script src="share.js?v=20261231v"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -220,6 +220,7 @@ try {
   .cd-unit b{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:24px;line-height:1.15;color:var(--turf);}
 
   /* Im Profil ausgeblendete Blöcke, siehe data-hide oben */
+  html[data-hide~="season"] [data-block="season"],
   html[data-hide~="countdown"] [data-block="countdown"],
   html[data-hide~="matchup"] [data-block="matchup"],
   html[data-hide~="table"] [data-block="table"],
@@ -280,6 +281,11 @@ try {
 
   <!-- Reihenfolge aus dem Profil: das Skript darunter ordnet die Blöcke um, bevor etwas gezeichnet wird -->
   <div id="homeBlocks">
+  <div class="start-section" data-block="season" id="seasonSection" hidden>
+    <h2 class="section-head">Deine Saison</h2>
+    <div id="seasonCards"></div>
+  </div>
+
   <div data-block="countdown"><div class="cd-card" id="countdown" role="timer" hidden></div></div>
 
   <div class="start-section" data-block="matchup" id="matchupSection">
@@ -325,7 +331,7 @@ try {
   }).join('');
   if(!tiles.length) document.getElementById('areasSection').hidden = true;
   /* Duell und Tabelle direkt untereinander teilen sich die Überschrift «Diese Woche» */
-  var shown = blocks.filter(function(b){ return b.on && (b.id !== 'rival' || shared.getRival()); }).map(function(b){ return b.id; });
+  var shown = blocks.filter(function(b){ return b.on && b.id !== 'season' && (b.id !== 'rival' || shared.getRival()); }).map(function(b){ return b.id; });
   document.getElementById('tableSection').classList.toggle('is-joined', shown.indexOf('table') === shown.indexOf('matchup') + 1 && shown.indexOf('matchup') >= 0);
   document.getElementById('allHidden').hidden = shown.length > 0;
 })();
@@ -409,7 +415,9 @@ try {
     if(!team) return '<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann steht hier auch der Recap deines Spiels.</div>';
     var teams = (season && season.teams) || {};
     var teamRecap = Object.keys(teams).map(function(id){ return teams[id]; }).filter(function(t){ return t.name === team; })[0];
-    if(teamRecap) return itemHtml('📖 Deine Saison · ' + esc(team), teamRecap.headline, paragraphs(teamRecap.recap), 'schedule.html#season-recap-team-' + teamRecap.id, 'Alle Team-Rückblicke');
+    /* Steht schon im Block «Deine Saison», hier nur, wenn der ausgeblendet ist */
+    var blockOff = (document.documentElement.getAttribute('data-hide') || '').split(' ').indexOf('season') >= 0;
+    if(teamRecap && blockOff) return itemHtml('📖 Deine Saison · ' + esc(team), teamRecap.headline, paragraphs(teamRecap.recap), 'news.html#' + season.season + '-saison-team-' + teamRecap.id, 'Als Artikel lesen');
     var gameRecaps = (news.games && news.games.data) || {};
     var key = Object.keys(gameRecaps).filter(function(k){ return gameRecaps[k].homeName === team || gameRecaps[k].awayName === team; })
       .sort(function(a, b){ return gameRecaps[b].week - gameRecaps[a].week; })[0];
@@ -600,7 +608,7 @@ try {
       '<div class="champ-kicker">' + (team === champ ? 'Du bist Meister ' : 'Meister ') + (draftYear - 1) + '</div>' +
       '<h2 class="champ-name">' + esc(champ) + '</h2>' +
       '<div class="champ-result">' + row(champ, aWon ? fin.scoreA : fin.scoreB, true) + row(loser, aWon ? fin.scoreB : fin.scoreA, false) + '</div>' +
-      '<div class="champ-links"><a href="wrapped.html">Saison-Wrapped</a><a href="draft-reihenfolge.html">Draft-Reihenfolge</a></div>' +
+      '<div class="champ-links"><a href="draft-reihenfolge.html">Draft-Reihenfolge</a></div>' +
       '<canvas class="champ-confetti" aria-hidden="true"></canvas>';
     el.hidden = false;
     document.body.classList.add('has-champ-card');
@@ -608,6 +616,13 @@ try {
     var seen = false;
     try { seen = !!sessionStorage.getItem('draftroom-confetti'); sessionStorage.setItem('draftroom-confetti', '1'); } catch(e){}
     if(!seen) throwConfetti(el);
+  }
+  /* Wrapped und Saisonreise des eigenen Teams, nur solange auch der Meister gefeiert wird */
+  function renderSeason(recap){
+    document.getElementById('seasonCards').innerHTML = team ? window.DraftRoomShared.seasonCardsHtml(team, recap)
+      : '<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann findest du hier dein Saison-Wrapped und deine Saisonreise.</div>';
+    document.getElementById('seasonSection').hidden = false;
+    if((document.documentElement.getAttribute('data-hide') || '').split(' ').indexOf('season') < 0) document.getElementById('allHidden').hidden = true;
   }
   var confettiRun = 0;
   function throwConfetti(card){
@@ -655,11 +670,12 @@ try {
       head.textContent = 'Willkommen';
     }
   }
-  Promise.all([getJson('data/playoff-bracket.json'), getJson('data/league-history.json')]).then(function(res){
+  Promise.all([getJson('data/playoff-bracket.json'), getJson('data/league-history.json'), getJson('data/season-recap.json')]).then(function(res){
     var fin = res[0] && res[0].champBracket && res[0].champBracket.final;
     if(fin && fin.winner && fin.teamA && fin.teamB){
       reigningChamp = (fin.winner === 'A' ? fin.teamA : fin.teamB).name;
       renderChampion(fin);
+      renderSeason(res[2]);
     } else {
       var seasons = (res[1] && res[1].seasons) || {};
       var years = Object.keys(seasons).filter(function(y){ return seasons[y] && seasons[y].champion; }).sort();

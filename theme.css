@@ -816,3 +816,18 @@ details.fold-btn > .details-content{padding-top:10px;}
 .article-number{float:right;width:118px;margin:4px 0 10px 16px;padding:8px 0;border-top:3px solid var(--amber);border-bottom:1px solid var(--amber);text-align:center;}
 .article-number strong{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:34px;line-height:1.2;}
 .article-number span{display:block;font-family:'IBM Plex Mono', monospace;font-size:12px;line-height:1.35;}
+
+/* Saison-Wrapped und Saisonreise nach dem Finale (seasonCardsHtml in shared.js) */
+.season-cards{display:grid;gap:10px;margin:12px 0 18px;}
+.season-card{display:flex;align-items:center;gap:14px;min-width:0;padding:14px 16px;text-decoration:none;border:2px solid var(--amber);border-radius:14px;}
+.season-card.is-wrapped{color:#F3EFE4;background:linear-gradient(120deg,#1E4638,#2f6a55);}
+.season-card.is-journey{color:var(--ink);background:var(--card);}
+.season-card:active{transform:scale(.985);}
+.season-card:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+.season-card-pic{flex:none;width:52px;font-size:42px;line-height:1.2;text-align:center;}
+.season-card-pic img{display:block;width:52px;height:auto;}
+.season-card-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:1.4;}
+.season-card-kicker{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--label);}
+.is-wrapped .season-card-kicker{color:#E9A73B;}
+.season-card strong{font-family:'Anton', sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:.01em;overflow-wrap:break-word;}
+.is-journey strong{color:var(--turf);}

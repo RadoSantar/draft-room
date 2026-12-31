@@ -60,3 +60,9 @@ Kalender-Abo. Neue Anleitungen immer damit bauen. Wortlaut nach Apple- und Googl
 - Noch offen: nach dem Sync vom 5.1.2027 die Schlusskarten mit echten Resultaten gegenlesen.
 - Gekürzt (Andi: 34 bis 37 Karten sind zu viele, 15 bis 20 gewünscht): 19 Karten je Team. Siege, Niederlagen und Gegner stehen auf «Deine Duelle», Draft und Transfers auf «Deine Griffe», Awards im Medaillenspiegel, Dank und Saisonreise auf der letzten Karte. Weg sind schlechteste Woche, Prunkstück, Baustelle, Glück/Pech und Liga-Geschichte samt Texten (in Commit febe730 noch vorhanden).
 - Die Liga hat keinen Pokal, sondern einen Champions Ring (Andi, 31.12.2026). Nur die Texte sagen Champions Ring, Symbole bleiben auf Andis Wunsch beim Pokal (`TITLE_ICON` in `wrapped.js`).
+
+## Nachtrag: Wrapped und Saisonreise auf der Startseite (31.12.2026)
+- Andi fragte, ob beides auf der Startseite angepriesen wird. Bisher nur ein Knopf in der Meister-Karte (Wrapped) und eine Schlagzeile (Saisonreise).
+- Neu nach dem Finale: Block «Deine Saison» direkt unter der Meister-Karte mit zwei grossen Karten fürs gewählte Team, dieselben Karten auf Team-Seite und «Mein Team» (`seasonCardsHtml` in `shared.js`, Stil in `theme.css`).
+- Der Block steht als `season` in `HOME_LISTS`. `first: true` stellt ihn auch bei eigener Reihenfolge zuoberst, bis man ihn selbst verschiebt.
+- Ist er eingeschaltet, zeigt die Schlagzeile weiter das letzte Spiel, sonst die Saisonreise.
