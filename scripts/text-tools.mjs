@@ -55,6 +55,7 @@ export function teamRulesNote(text) {
 - Schweizer Rechtschreibung: immer "ss", nie das scharfe S.
 - Teamnamen in der Einzahl bekommen ein Verb in der Einzahl und weder Artikel noch Endung: "Buhaaner gewinnt", nie "die Buhaaner gewinnen", "den Buhaanern" oder "der Buhaaner". Pronomen richten sich nach der Managerin oder dem Manager.
 - Die Spitznamen unten dürfen pro Text ein- bis zweimal vorkommen, damit sich der Teamname nicht dauernd wiederholt. Beim ersten Mal steht immer der volle Teamname. Erfinde keine weiteren Spitznamen für Teams. "CMC" allein ist verboten, so heisst auch ein Spieler.
+- Der Preis für den Titel ist der Champions Ring. Einen Pokal, eine Trophäe oder einen Cup gibt es in dieser Liga nicht, auch nicht als Bild oder Redewendung.
 - Keine Sternchen, keine Rauten, keine andere Formatierung.
 - Verständlich bleiben: keine Begriffe wie Kaderstärke, Projektion, Erwartungswert, Standardabweichung oder Chalk. Sag, was es bedeutet.${lines.length ? '\n' + lines.join('\n') : ''}`;
 }
@@ -211,6 +212,8 @@ export function findIssues(text, facts, o = {}) {
       const nickVerb = s.match(NICK_VERB_RE);
       if (nickVerb) add('hard', `"${nickVerb[0]}": ${nickVerb[1] ? 'dieser Spitzname steht in der Mehrzahl' : 'dieser Spitzname steht in der Einzahl'}.`);
 
+      const cup = s.match(/[A-Za-zÄÖÜäöü-]*(?:[Pp]okal(?!yp)|[Tt]rophäe|[Tt]rophy)[a-zäöü]*|\bCup\b/);
+      if (cup) add('hard', `"${cup[0]}": Es gibt keinen Pokal, der Meister bekommt den Champions Ring.`);
       const jargon = s.match(/Kaderstärke\S*|\S*[Pp]rojektion\S*|Erwartungswert\S*|\bChalk\b|Netto-?[Bb]ilanz|Standardabweichung|Snapshot|Datenpunkt/);
       if (jargon) add('soft', `"${jargon[0]}" versteht am Handy niemand, sag es in normalen Worten.`);
       if (o.noOutlook && /(?:nächste|kommende)[rn]? Woche/i.test(s)) add('soft', 'Kein Ausblick auf die nächste Woche.');
