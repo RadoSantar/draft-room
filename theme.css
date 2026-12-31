@@ -780,3 +780,15 @@ details.fold-btn > .details-content{padding-top:10px;}
 
 /* Erst nach dem Finale sichtbar, siehe showAfterSeason() in shared.js */
 [data-after-season][hidden]{display:none !important;}
+
+/* ---- Texte von Claude (Recaps, Kolumnen, Vorschauen): articleHtml() in shared.js ---- */
+.article{font-family:'Source Serif 4', Georgia, serif;font-size:16px;line-height:1.55;max-width:64ch;overflow-wrap:break-word;}
+.article::after{content:'';display:block;clear:both;}
+.article p{margin:0 0 12px;font-size:inherit;line-height:inherit;opacity:1;}
+.article .article-lead{font-weight:700;font-size:17px;line-height:1.45;}
+.article .article-title{font-family:'Anton', sans-serif;font-weight:400;font-size:22px;line-height:1.25;letter-spacing:.01em;margin:4px 0 10px;}
+.article .article-score{font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;}
+.article .article-score[hidden]{display:none;}
+.article-number{float:right;width:118px;margin:4px 0 10px 16px;padding:8px 0;border-top:3px solid var(--amber);border-bottom:1px solid var(--amber);text-align:center;}
+.article-number strong{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:34px;line-height:1.2;}
+.article-number span{display:block;font-family:'IBM Plex Mono', monospace;font-size:11.5px;line-height:1.35;}

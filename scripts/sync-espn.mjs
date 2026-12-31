@@ -227,28 +227,6 @@ function findSeasonExtremeFact(game, scoreboard, lastCompletedWeek) {
   return null;
 }
 
-// Gegner der kommenden Woche je Team, inkl. dessen aktueller Bilanz und Conference-Rang – damit
-// generate-recaps.mjs daraus einen echten kleinen Teaser bauen kann statt nur den nackten Namen zu
-// nennen.
-function findNextOpponent(teamId, scoreboard, nextWeek, standingsById, confStandings) {
-  const wk = scoreboard.find((w) => w.week === nextWeek);
-  if (!wk) return null;
-  const g = wk.games.find((gg) => gg.homeId === teamId || gg.awayId === teamId);
-  if (!g) return null;
-  const oppId = g.homeId === teamId ? g.awayId : g.homeId;
-  const oppName = g.homeId === teamId ? g.awayName : g.homeName;
-  const rec = standingsById?.[oppId];
-  const conf = confStandings?.[oppId];
-  return {
-    name: oppName,
-    wins: rec?.wins ?? null,
-    losses: rec?.losses ?? null,
-    ties: rec?.ties ?? null,
-    confRank: conf?.rank ?? null,
-    conf: conf?.conf ?? null
-  };
-}
-
 // ---- Tiebreaker bei gleicher Bilanz: 1. Head-to-Head, 2. Points For ----
 // Liga-Entscheid (Andi, 16.12.2026): bei Bilanz-Gleichstand zählt zuerst die gemeinsame Bilanz aus
 // den direkten Duellen der punktgleichen Teams (Liga-Phase, nur gewertete Spiele), erst danach die
@@ -893,7 +871,7 @@ function findSurvivedScareFact(game, liveSnapshots) {
 
 // Letzten Zwischenstand VOR Montagabend (grosszügig: vor 18:00 UTC Montag, weit vor jedem
 // realistischen MNF-Kickoff, siehe espn-live-snapshot.yml) aus den Snapshots dieser Woche picken.
-// Erlaubte Tage sind explizit Do/Fr/Sa/So/Mo (vor 18 Uhr) - NICHT einfach "jeder Tag außer Montag-
+// Erlaubte Tage sind explizit Do/Fr/Sa/So/Mo (vor 18 Uhr) - NICHT einfach "jeder Tag ausser Montag-
 // nach-18-Uhr", denn das würde auch einen Snapshot vom FOLGENDEN Dienstag durchlassen (Dienstag
 // ist kein Montag, erfüllt die alte Bedingung also trivial). Bug live beobachtet: für Woche 4 wurde
 // so ein Snapshot vom Dienstagmorgen (nach Ende des MNF) als "vor Montagabend" gewählt, wodurch ein
@@ -1980,13 +1958,6 @@ function findKeyMoments(game, homePerf, awayPerf, ctx) {
     if (extreme) result.seasonExtreme = extreme;
   }
 
-  if (ctx?.scoreboard) {
-    const homeNextOpp = findNextOpponent(game.homeId, ctx.scoreboard, game.week + 1, ctx.standingsById, ctx.confStandings);
-    const awayNextOpp = findNextOpponent(game.awayId, ctx.scoreboard, game.week + 1, ctx.standingsById, ctx.confStandings);
-    if (homeNextOpp) result.homeNextOpp = homeNextOpp;
-    if (awayNextOpp) result.awayNextOpp = awayNextOpp;
-  }
-
   if (ctx?.weekGames) {
     const unluckyLoser = findUnluckyLoserFact(game, ctx.weekGames);
     if (unluckyLoser) result.unluckyLoser = unluckyLoser;
@@ -2196,6 +2167,17 @@ export async function fetchAllTransactions(throughWeek) {
   return all;
 }
 
+// Serie ab 3 Spielen, die genau mit diesem Spiel gerissen ist (für die Todesanzeige, Nummer 12).
+function findEndedStreak(g, streaksBefore) {
+  if (g.winner !== 'HOME' && g.winner !== 'AWAY') return null;
+  const [winId, winName, loseId, loseName] = g.winner === 'HOME' ? [g.homeId, g.homeName, g.awayId, g.awayName] : [g.awayId, g.awayName, g.homeId, g.homeName];
+  const w = streaksBefore[winId], l = streaksBefore[loseId];
+  return [
+    l?.streakType === 'WIN' && { team: loseName, type: 'WIN', length: l.streakLength },
+    w?.streakType === 'LOSS' && { team: winName, type: 'LOSS', length: w.streakLength }
+  ].filter((x) => x && x.length >= 3).sort((a, b) => b.length - a.length)[0] || null;
+}
+
 // Reichert die Spiele einer abgeschlossenen Woche mit Bilanz, Projektion und Storyline-Fakten an.
 function enrichGames(weekGames, week, projById, ctx) {
   // Echte Saison-Bilanz (Stand NACH dieser Woche) mitgeben - selbes Feld wie bei den Vorschau-Spielen
@@ -2206,10 +2188,12 @@ function enrichGames(weekGames, week, projById, ctx) {
     const s = ctx.standingsById[id];
     return s ? { wins: s.wins, losses: s.losses, ties: s.ties } : null;
   };
+  const streaksBefore = currentStreaks(ctx.scoreboard.filter((w) => w.week < week));
   return weekGames.map((g) => {
     const base = {
       ...g,
       week,
+      endedStreak: findEndedStreak(g, streaksBefore),
       champions: pastChampions(ctx.leagueHistory),
       homeProj: projById[g.homeId] || 0,
       awayProj: projById[g.awayId] || 0,

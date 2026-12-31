@@ -2,6 +2,7 @@
 //
 // Drei Arten von Texten, alle von Claude im selben Boulevard-Stil wie die Spiel-Recaps:
 // 1. Pro Transfer eine Sofort-Analyse ("0") auf Basis der bis dahin erzielten Punkte, danach
+//    (bei Claims und Pickups nur, wenn das Urteil kippt oder der Spieler ein Spiel entschieden hat)
 //    Nachbewertungen nach 1, 3, 5, 10 und 15 Spieltagen sowie zum Saisonende ("season") mit den
 //    echten Punkten seit dem Wechsel. Wird auf power-rankings.html beim jeweiligen Eintrag aufklappbar.
 // 2. Pro Woche eine Zusammenfassung über alle Transfers hinweg: wer hat die anderen abgezogen, wer
@@ -30,21 +31,7 @@
 // Rührt NIE team-content.json an.
 import { SEASON, fetchLeagueFiltered, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
 import { callClaude } from './generate-recaps.mjs';
-
-// Managerin (f) / Manager (m) je Team - vom Nutzer bestätigt. Steuert Anrede in den Texten und
-// "Trade-König" vs. "Trade-Königin".
-export const MANAGER_GENDER = {
-  'Buhaaner': 'f',
-  'Queen of Chaos': 'f',
-  'Tackleberry Finn': 'f',
-  'Sherlock Mahomes': 'f',
-  'Run CMC': 'f',
-  'TM06': 'm',
-  'Apukalypse Now': 'm',
-  'Saints of Anarchy': 'm',
-  'Zurich City Ravens': 'm',
-  'Hopp Schwiiz': 'm'
-};
+import { MANAGER_GENDER, managerLabel, splitHeadline as split, verdictOf, decisiveWeeks } from './text-tools.mjs';
 
 const CHECKPOINTS = [1, 3, 5, 10, 15];
 const EXCLUDED_POS = new Set(['K', 'DST']);
@@ -57,13 +44,6 @@ const MAX_CONSECUTIVE_FAILURES = 5;
 const round1 = (x) => Math.round((x || 0) * 10) / 10;
 const fmtPts = (x) => round1(x).toFixed(1);
 const fmtSigned = (x) => (x >= 0 ? '+' : '−') + Math.abs(round1(x)).toFixed(1);
-
-export function managerLabel(teamName) {
-  const g = MANAGER_GENDER[teamName];
-  if (g === 'f') return `${teamName} (Managerin, also "sie")`;
-  if (g === 'm') return `${teamName} (Manager, also "er")`;
-  return teamName;
-}
 
 // ---- Transfers aus transactions.json ----
 export function extractMoves(transactions) {
@@ -210,7 +190,7 @@ function makeStatsHelpers(points, lineups) {
     return { gained, lost, net };
   }
 
-  return { before, sideWindow };
+  return { before, sideWindow, ptsOf };
 }
 
 // Greifbare Aufschlüsselung einer Bilanz für die Prompts: was die Neuzugänge brachten vs. was die
@@ -248,8 +228,7 @@ function beforeLine(info, stats, pid, w) {
   const b = stats.before(pid, w);
   const i = info(pid);
   const paper = [];
-  if (i.proj != null) paper.push(`Saison-Projektion ${fmtPts(i.proj)} Pkt`);
-  if (i.adp != null && i.adp < 999) paper.push(`ADP ${round1(i.adp)}`);
+  if (i.adp != null && i.adp < 999) paper.push(`wird im Draft durchschnittlich als Nummer ${Math.round(i.adp)} gewählt`);
   if (w <= 1 || !b.games) return `${playerLabel(info, pid)}: noch keine Punkte in dieser Saison${paper.length ? ' (' + paper.join(', ') + ')' : ''}.`;
   return `${playerLabel(info, pid)}: bis dahin ${b.games} Spiele, ${fmtPts(b.total)} Pkt total, Ø ${fmtPts(b.avg)} pro Spiel, letzte Wochen: ${b.last3.join(' / ')}.`;
 }
@@ -274,7 +253,7 @@ function initialPrompt(move, teamNames, info, stats) {
   return lines.join('\n') + '\n\n' + task;
 }
 
-function checkpointPrompt(move, teamNames, info, stats, label, endWeek, previousText) {
+function checkpointPrompt(move, teamNames, info, stats, label, endWeek, previousText, reason = '') {
   const lines = [`Art: ${kindLabel(move, teamNames)}`, `Transfer in Woche ${move.week} (${move.date}). Abrechnung ${label} (Wochen ${move.week}-${endWeek}).`, ''];
   const nets = [];
   move.sides.forEach((s) => {
@@ -300,6 +279,7 @@ function checkpointPrompt(move, teamNames, info, stats, label, endWeek, previous
     const sorted = nets.slice().sort((a, b) => b.net - a.net);
     lines.push(`Wer liegt vorne: ${sorted[0].team} hat bisher klar mehr vom Trade als ${sorted[sorted.length - 1].team}.`);
   }
+  if (reason) lines.push('', `Anlass für diese Nachbewertung: ${reason}`);
   if (previousText) lines.push('', `Frühere Einschätzung zu diesem Transfer (darfst du aufgreifen, z.B. "damals hiess es noch..."): ${previousText}`);
   const task = label === 'zum Saisonende'
     ? 'Schreib 2-4 Sätze als endgültiges Urteil über diesen Transfer: Volltreffer, Nullnummer oder Katastrophe?'
@@ -312,7 +292,7 @@ const WEEK_SYSTEM_PROMPT = `Du schreibst die wöchentliche Transfer-Kolumne der 
 FORM (exakt einhalten):
 Zeile 1: Eine knackige Schlagzeile (maximal 8 Wörter, OHNE Anführungszeichen, OHNE Punkt am Ende).
 Dann eine Leerzeile.
-Danach 4-6 Sätze Fliesstext als EIN zusammenhängender Erzählbogen (keine Aufzählung): die 2-4 auffälligsten Geschichten der Woche - Gewinner feiern, Verlierer genüsslich auslachen.
+Danach 4-6 Sätze Fliesstext als EIN zusammenhängender Erzählbogen (keine Aufzählung) in 2 bis 4 kurzen Absätzen, getrennt durch Leerzeilen (der erste Absatz ist EIN Satz und erscheint fett): die 2-4 auffälligsten Geschichten der Woche - Gewinner feiern, Verlierer genüsslich auslachen.
 
 Regeln: Nutze NUR die mitgelieferten Fakten und Zahlen, erfinde nichts. Die Schlagzeile darf zuspitzen, muss aber durch die Fakten gedeckt sein (kein "jeden Trade verloren", wenn einer gewonnen wurde). Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen. Schweizer Rechtschreibung ("ss" statt "ß").
 Die Bewertung eines Transfers ist immer: was die Neuzugänge fürs Team gebracht haben, verglichen mit dem, was die Abgänge im selben Zeitraum anderswo gemacht haben. Erzähl das GREIFBAR ("Neuzugang X brachte 30 Punkte, der abgeschobene Y schenkte der Konkurrenz derweil 45 ein"). Verwende NIE Begriffe wie "Netto-Bilanz", "Bilanz von +15" oder "steht bei −21" - die Differenz als nackte Zahl versteht niemand.
@@ -324,17 +304,14 @@ function crownSystemPrompt(titleM, titleF, what) {
 FORM (exakt einhalten):
 Zeile 1: Eine knackige Schlagzeile (maximal 9 Wörter, OHNE Anführungszeichen, OHNE Punkt am Ende), die den Titel "${titleM}" bzw. "${titleF}" passend zum Geschlecht enthält.
 Dann eine Leerzeile.
-Danach 5-7 Sätze Fliesstext: Krönung der Siegerin bzw. des Siegers mit dem besten Transfer als Beweisstück, kurzer Blick aufs Podest, und zum Schluss Spott für das Schlusslicht mit seinem schlimmsten Fehlgriff.
+Danach 5-7 Sätze Fliesstext in 3 bis 4 kurzen Absätzen, getrennt durch Leerzeilen (der erste Absatz ist EIN Satz und erscheint fett): Krönung der Siegerin bzw. des Siegers mit dem besten Transfer als Beweisstück, kurzer Blick aufs Podest, und zum Schluss Spott für das Schlusslicht mit seinem schlimmsten Fehlgriff.
 
 Regeln: Nutze NUR die mitgelieferten Fakten und Zahlen, erfinde nichts. Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen und Titel. Schweizer Rechtschreibung ("ss" statt "ß").`;
 }
 
 function splitHeadline(raw) {
-  const parts = raw.split(/\n\s*\n/);
-  const headline = (parts.shift() || '').trim().replace(/^#+\s*/, '');
-  const recap = parts.join('\n\n').trim();
-  if (!headline || !recap) throw new Error('Antwort hatte nicht das erwartete Schlagzeile+Text-Format');
-  return { headline, recap };
+  const { headline, body } = split(raw);
+  return { headline, recap: body };
 }
 
 // ---- Hauptlauf ----
@@ -389,10 +366,10 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
   let calls = 0;
   let consecutiveFailures = 0;
   const canCall = () => !!process.env.ANTHROPIC_API_KEY && calls < MAX_CALLS && consecutiveFailures < MAX_CONSECUTIVE_FAILURES;
-  async function generate(prompt, system, maxTokens) {
+  async function generate(prompt, system, maxTokens, opts = {}) {
     calls++;
     try {
-      const text = await callClaude(prompt, system, maxTokens);
+      const text = await callClaude(prompt, system, maxTokens, opts);
       consecutiveFailures = 0;
       return text;
     } catch (e) {
@@ -401,6 +378,28 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
       if (consecutiveFailures === MAX_CONSECUTIVE_FAILURES) console.error(`${MAX_CONSECUTIVE_FAILURES} Fehler in Folge - weitere Claude-Aufrufe in diesem Lauf werden ausgelassen.`);
       return null;
     }
+  }
+
+  // Zuletzt geschriebene Transfer-Texte, damit sich Floskeln nicht wiederholen (Nummer 15).
+  const recentMoveTexts = Object.values(store.moves).flatMap((e) => Object.values(e.entries || {})).filter((e) => e.text)
+    .sort((a, b) => String(b.generatedAt).localeCompare(String(a.generatedAt))).slice(0, 20).map((e) => e.text);
+  const moveOpts = () => ({ recent: recentMoveTexts });
+  const rememberText = (text) => { recentMoveTexts.unshift(text); recentMoveTexts.length = Math.min(recentMoveTexts.length, 20); };
+  const scoreboard = mode === 'full' ? (await readJsonSafe('scoreboard.json', { data: [] })).data : [];
+
+  // Nummer 16: Trades behalten alle Stufen. Bei Claims und Pickups lohnt sich eine neue Bewertung nur,
+  // wenn das Urteil kippt oder der Geholte seit der letzten Bewertung ein Spiel entschieden hat.
+  function reasonForUpdate(move, entry, endWeek) {
+    if (move.kind === 'TRADE') return { due: true, text: '' };
+    const side = move.sides[0];
+    const now = verdictOf(stats.sideWindow(side, move.week, endWeek).net);
+    const last = Object.values(entry.entries).filter((e) => e.endWeek && e.endWeek < endWeek).sort((a, b) => b.endWeek - a.endWeek)[0];
+    const before = last ? verdictOf(last.sides[0].net) : 'offen';
+    const decided = decisiveWeeks(side, last ? last.endWeek + 1 : move.week, endWeek, lineups, scoreboard, stats.ptsOf);
+    const parts = [];
+    if (now !== before) parts.push(before === 'offen' ? (now === 'gut' ? 'Der Transfer zahlt sich inzwischen klar aus.' : 'Der Transfer ist inzwischen klar ein Fehlgriff.') : now === 'offen' ? 'Der klare Vorsprung oder Rückstand von früher ist weg, das Urteil ist wieder offen.' : now === 'gut' ? 'Das Urteil ist gekippt: aus dem Fehlgriff wurde ein Treffer.' : 'Das Urteil ist gekippt: aus dem Treffer wurde ein Fehlgriff.');
+    decided.forEach((d) => parts.push(`In Woche ${d.week} hat ${info(d.pid).name} mit ${fmtPts(d.points)} Punkten das Spiel gegen ${d.opponent} entschieden (Vorsprung am Ende ${fmtPts(d.margin)}).`));
+    return { due: parts.length > 0, text: parts.join(' ') };
   }
 
   // Pro Transfer der Reihe nach (damit jede Nachbewertung die vorige Einschätzung kennt),
@@ -414,8 +413,8 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
     };
 
     if (!entry.entries['0'] && canCall()) {
-      const text = await generate(initialPrompt(move, teamNames, info, stats), MOVE_SYSTEM_PROMPT, 1500);
-      if (text) { entry.entries['0'] = { text, generatedAt: nowIso() }; dirty++; console.log('Sofort-Analyse:', move.title); }
+      const text = await generate(initialPrompt(move, teamNames, info, stats), MOVE_SYSTEM_PROMPT, 1500, moveOpts());
+      if (text) { rememberText(text); entry.entries['0'] = { text, generatedAt: nowIso() }; dirty++; console.log('Sofort-Analyse:', move.title); }
     }
     if (mode !== 'full' || !entry.entries['0']) return;
 
@@ -425,14 +424,17 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
       if (endWeek > lastCompletedWeek) break;
       if (entry.entries[n] || !canCall()) continue;
       const label = n === 1 ? 'nach 1 Spieltag' : `nach ${n} Spieltagen`;
-      const { prompt, sides } = checkpointPrompt(move, teamNames, info, stats, label, endWeek, latestText());
-      const text = await generate(prompt, MOVE_SYSTEM_PROMPT, 1500);
-      if (text) { entry.entries[n] = { text, endWeek, sides, generatedAt: nowIso() }; dirty++; console.log(`Nachbewertung (${n}):`, move.title); }
+      const why = reasonForUpdate(move, entry, endWeek);
+      if (!why.due) continue;
+      const { prompt, sides } = checkpointPrompt(move, teamNames, info, stats, label, endWeek, latestText(), why.text);
+      const text = await generate(prompt, MOVE_SYSTEM_PROMPT, 1500, moveOpts());
+      if (text) { rememberText(text); entry.entries[n] = { text, endWeek, sides, generatedAt: nowIso() }; dirty++; console.log(`Nachbewertung (${n}):`, move.title); }
     }
-    if (lastCompletedWeek >= finalWeek && !entry.entries.season && finalWeek >= move.week && canCall()) {
-      const { prompt, sides } = checkpointPrompt(move, teamNames, info, stats, 'zum Saisonende', finalWeek, latestText());
-      const text = await generate(prompt, MOVE_SYSTEM_PROMPT, 1500);
-      if (text) { entry.entries.season = { text, endWeek: finalWeek, sides, generatedAt: nowIso() }; dirty++; }
+    const finale = lastCompletedWeek >= finalWeek && !entry.entries.season && finalWeek >= move.week && canCall() ? reasonForUpdate(move, entry, finalWeek) : null;
+    if (finale?.due) {
+      const { prompt, sides } = checkpointPrompt(move, teamNames, info, stats, 'zum Saisonende', finalWeek, latestText(), finale.text);
+      const text = await generate(prompt, MOVE_SYSTEM_PROMPT, 1500, moveOpts());
+      if (text) { rememberText(text); entry.entries.season = { text, endWeek: finalWeek, sides, generatedAt: nowIso() }; dirty++; }
     }
     if (dirty >= 20) await save();
   }
@@ -542,7 +544,9 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
         lines.push('', 'AUFGABE: Wähle EINEN Schwerpunkt. Bevorzugt STOFF A (Rückblick, wie sich die bisherigen Trades entwickelt haben: wer lacht inzwischen, wer weint), sofern er eine echte Geschichte hergibt. Nur wenn der Rückblick langweilig ist oder fehlt, nimm STOFF B. Nicht beides vermischen.');
       }
       lines.push('', 'Managerinnen/Manager: ' + [...teams].map(managerLabel).join('; ') + '.');
-      const raw = await generate(lines.join('\n'), WEEK_SYSTEM_PROMPT, 3000);
+      const raw = await generate(lines.join('\n'), WEEK_SYSTEM_PROMPT, 3000, {
+        headline: true, recent: Object.values(store.weeks).sort((a, b) => b.week - a.week).slice(0, 12).map((x) => `${x.headline}\n\n${x.recap}`)
+      });
       if (!raw) continue;
       try {
         store.weeks[w] = { week: w, focus, ...splitHeadline(raw), generatedAt: nowIso() };
@@ -564,7 +568,7 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
       c.balance.forEach((b, i) => {
         lines.push(`${i + 1}. ${managerLabel(b.name)}: ${fmtSigned(b.net)} Pkt aus ${b.moves} Transfers. Bester: ${b.best?.title} (${fmtSigned(b.best?.net)}). Schlimmster: ${b.worst?.title} (${fmtSigned(b.worst?.net)}).`);
       });
-      const raw = await generate(lines.join('\n'), crownSystemPrompt(c.titleM, c.titleF, c.what), 4000);
+      const raw = await generate(lines.join('\n'), crownSystemPrompt(c.titleM, c.titleF, c.what), 4000, { headline: true });
       if (!raw) continue;
       try {
         const winner = c.balance[0];

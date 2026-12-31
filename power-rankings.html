@@ -15,12 +15,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231o">
+<link rel="stylesheet" href="theme.css?v=20261231p">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231o"></script>
-<script src="share.js?v=20261231o"></script>
-<script src="season.js?v=20261231o"></script>
+<script src="shared.js?v=20261231p"></script>
+<script src="share.js?v=20261231p"></script>
+<script src="season.js?v=20261231p"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -190,7 +190,9 @@
   .tx-analysis[open] > summary::after{transform:rotate(90deg);}
   .tx-an-body{padding-top:6px;}
   .tx-an-label{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin:8px 0 2px;}
-  .tx-an-text{font-family:'Source Serif 4', serif;font-style:italic;font-size:13.5px;line-height:1.5;margin:0;max-width:64ch;}
+  .tx-an-text{margin:0;}
+  .tx-an-text .article{font-size:15px;}
+  .tx-an-text .article .article-lead{font-size:15.5px;}
   .tx-an-check{margin-top:6px;border-left:3px solid var(--amber);padding-left:10px;}
   .tx-an-check > summary{cursor:pointer;list-style:none;font-family:'IBM Plex Mono', monospace;font-size:11.5px;font-weight:600;color:var(--turf);padding:3px 0;}
   .tx-an-check > summary::-webkit-details-marker{display:none;}
@@ -207,11 +209,10 @@
   .tx-col-headline{font-family:'Anton', sans-serif;font-size:18px;line-height:1.2;text-transform:uppercase;letter-spacing:.01em;flex:1;}
   .tx-col-arrow{flex:0 0 auto;font-size:14px;color:var(--amber);line-height:1.4;transition:transform .15s ease;}
   .tx-col[open] .tx-col-arrow{transform:rotate(90deg);}
-  .tx-col-body{font-size:13.5px;line-height:1.55;color:var(--chalk);opacity:.92;margin:0;padding:0 14px 14px;}
+  .tx-col-body{color:var(--chalk);margin:0;padding:0 14px 14px;}
   .tx-crown{margin:12px 0 14px;}
   .tx-crown-card{background:var(--turf);color:var(--chalk);border-radius:10px;border-left:4px solid var(--amber);padding:14px 16px;margin-bottom:10px;}
   .tx-crown-card .tx-col-headline{display:block;margin-bottom:8px;}
-  .tx-crown-card p{font-size:13.5px;line-height:1.55;margin:0;opacity:.92;}
   .tx-balance{margin:0;}
   .tx-balance > summary{
     cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;
@@ -872,9 +873,7 @@
     function esc(str){
       return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
-    function paragraphs(str){
-      return esc(str).split(/\n\s*\n/).join('<br><br>');
-    }
+    var article = window.DraftRoomShared.articleHtml;
     function netHtml(net){
       var cls = net > 0 ? 'pos' : (net < 0 ? 'neg' : '');
       return '<span class="tx-an-net ' + cls + '">' + (net > 0 ? '+' : (net < 0 ? '−' : '±')) + Math.abs(net).toFixed(1) + ' Pkt</span>';
@@ -887,7 +886,7 @@
     function analysisHtml(t){
       var a = (analyses.moves || {})[t.id];
       if (!a || !a.entries || !a.entries['0']) return '';
-      var html = '<div class="tx-an-label mono">Sofort-Analyse</div><p class="tx-an-text">' + paragraphs(a.entries['0'].text) + '</p>';
+      var html = '<div class="tx-an-label mono">Sofort-Analyse</div><div class="tx-an-text">' + article(a.entries['0'].text) + '</div>';
       CHECK_ORDER.forEach(function(key){
         var e = a.entries[key];
         if (!e) return;
@@ -895,7 +894,7 @@
           return (e.sides.length > 1 ? esc(teamNameById[sd.teamId] || '') + ' ' : '') + netHtml(sd.net);
         }).join(' · ');
         html += '<details class="tx-an-check js-animatable"><summary>' + checkLabel(key) + (nets ? ' · ' + nets : '') + '</summary>' +
-          '<p class="tx-an-text details-content">' + paragraphs(e.text) + '</p></details>';
+          '<div class="tx-an-text details-content">' + article(e.text) + '</div></details>';
       });
       html += window.DraftRoomShared.shareButtonHtml(t.title, 'power-rankings.html?view=transfers#tx-item-' + encodeURIComponent(t.id), 'Transfermarkt · Woche ' + t.week);
       return '<details class="tx-analysis js-animatable"><summary>Analyse lesen</summary><div class="tx-an-body details-content">' + html + '</div></details>';
@@ -906,12 +905,12 @@
       return '<details class="tx-col js-animatable" id="tx-col-' + wk + '"><summary>' +
           '<span class="tx-col-tag">🗞️ ' + (c.focus === 'trades' ? 'Trade-Kolumne der Woche' : 'Transfer-Kolumne der Woche') + '</span>' +
           '<span class="tx-col-head"><span class="tx-col-headline">' + esc(c.headline) + '</span><span class="tx-col-arrow">▸</span></span>' +
-        '</summary><p class="tx-col-body details-content">' + paragraphs(c.recap) + '<br>' + window.DraftRoomShared.shareButtonHtml(c.headline, 'power-rankings.html?view=transfers#tx-col-' + wk, 'Transfer-Kolumne · Woche ' + wk) + '</p></details>';
+        '</summary><div class="tx-col-body details-content">' + article(c.recap) + '<div>' + window.DraftRoomShared.shareButtonHtml(c.headline, 'power-rankings.html?view=transfers#tx-col-' + wk, 'Transfer-Kolumne · Woche ' + wk) + '</div></div></details>';
     }
     function crownCardHtml(c){
       if (!c) return '';
       return '<div class="tx-crown-card"><span class="tx-col-tag">👑 ' + esc(c.title) + ' der Saison: ' + esc(c.name) + '</span>' +
-        '<span class="tx-col-headline">' + esc(c.headline) + '</span><p>' + paragraphs(c.recap) + '</p></div>';
+        '<span class="tx-col-headline">' + esc(c.headline) + '</span>' + article(c.recap) + '</div>';
     }
     function balanceTableHtml(bal, label, note){
       if (!bal || !bal.length) return '';
