@@ -552,7 +552,7 @@
   }
   /* Verweise auf ältere Artikel: [[2026-w09-spiel-7-8|Linktext]] wird zum Link auf die News-Seite, plainRefs
      lässt nur den Linktext stehen (Suche, Teaser). Geprüft hat sie scripts/article-refs.mjs schon. */
-  function plainRefs(text){ return String(text || '').replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1'); }
+  function plainRefs(text){ return String(text || '').replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1').replace(/^\*\*(.+?)\*\*/gm, '$1'); }
   function refLinks(html){ return plainRefs(html.replace(/\[\[(\d{4}-[a-z0-9-]+)\|([^\]]+)\]\]/g, '<a class="article-ref" href="news.html#$1">$2</a>')); }
   /* o.keepRefs = Verweise unverändert lassen (news.js setzt sie selbst ein und sammelt die Ziele). */
   function articleHtml(text, o){
@@ -572,6 +572,7 @@
       var first = !lead; lead = true;
       var body = escHtml(b).replace(/\n/g, '<br>');
       if(first) return '<p class="article-lead">' + body + '</p>' + (o.number ? '<div class="article-number"><strong>' + escHtml(o.number.value) + '</strong><span>' + escHtml(o.number.label) + '</span></div>' : '');
+      body = body.replace(/^\*\*(.+?)\*\*/, '<strong>$1</strong>'); /* fetter Absatzanfang im Liga-Rückblick */
       if(o.labels) body = body.replace(/^([A-ZÄÖÜ][^:.!?]{1,30}:)/, '<strong>$1</strong>');
       return '<p>' + body + '</p>';
     }).join('');
@@ -725,6 +726,8 @@
       fab.setAttribute('aria-label', open ? 'Navigation schliessen' : 'Navigation öffnen');
     }
     fab.addEventListener('click', function(){ setOpen(menu.hidden); });
+    /* Safari auf dem iPhone zeigt :active (theme.css) nur, wenn die Seite auf Berührungen hört */
+    document.addEventListener('touchstart', function(){}, { passive: true });
     initFabHiding();
     backdrop.addEventListener('click', function(){ setOpen(false); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !menu.hidden){ setOpen(false); fab.focus(); } });

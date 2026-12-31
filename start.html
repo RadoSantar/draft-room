@@ -436,7 +436,7 @@ try {
   }
   function matchdayItem(preview, previewWeek, season, recap, week){
     if(preview) return itemHtml('🔮 Vorschau · Woche ' + previewWeek, preview.headline, paragraphs(preview.preview), 'schedule.html#week-preview-' + previewWeek, 'Im Spielplan lesen');
-    if(season) return itemHtml('🏆 Saison-Rückblick ' + (season.season || ''), season.headline, paragraphs(season.recap), 'schedule.html#season-recap-main', 'Zum Saison-Rückblick');
+    if(season) return itemHtml('🏆 Saison-Rückblick ' + (season.season || ''), season.headline, paragraphs(String(season.recap || '').split(/\n\s*###/)[0]), 'news.html#' + season.season + '-saison', 'Den ganzen Rückblick lesen');
     if(recap) return itemHtml('🗞️ Spieltag · Woche ' + week, recap.headline, paragraphs(recap.recap), 'schedule.html#week-recap-' + week, 'Im Spielplan lesen');
     return '';
   }

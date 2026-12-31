@@ -1,6 +1,6 @@
 /* Fantasy Playbook – News-Seite. Zeigt die Artikel aus news-artikel.js unter fester Adresse:
    news.html#2026-w16-spieltag, #2026-w16-spiel-8-9, #2026-w16-transfers,
-   #2026-w16-vorschau, #2026-w16-team-der-woche. Nach dem Finale kommen #2026-saison und #2026-saison-team-7 dazu. Die Saison steckt in der Adresse, damit alte Links nach dem Jahreswechsel stimmen. */
+   #2026-w16-vorschau, #2026-w16-team-der-woche. Nach dem Finale kommen #2026-saison, #2026-saison-meister und #2026-saison-team-7 dazu. Die Saison steckt in der Adresse, damit alte Links nach dem Jahreswechsel stimmen. */
 (function(){
   var source = window.PlaybookArtikel, SEASON = source.SEASON, AFTER = source.AFTER, NAMES = source.NAMES, teamsIn = source.teamsIn, articles = source.articles, byId = source.byId, FIRST_WEEKS = 3;
   var shared = window.DraftRoomShared, root = document.getElementById('news'), bilder = window.PlaybookBilder, lineups = window.PlaybookLineups;
@@ -55,7 +55,7 @@
 
   /* In Listen steht das Resultat des Siegers zuerst, passend zum Titel. */
   function score(a){ return a.hs == null ? '' : Math.max(a.hs, a.as).toFixed(1) + ':' + Math.min(a.hs, a.as).toFixed(1); }
-  function detail(a){ return score(a) || (a.team ? (a.place ? 'Platz ' + a.place + ' · ' : '') + a.team : RUBRIK[a.type]); }
+  function detail(a){ return score(a) || a.label || (a.team ? (a.place ? 'Platz ' + a.place + ' · ' : '') + a.team : RUBRIK[a.type]); }
   function row(a){
     return '<article class="n-art n-row"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><h3>' + esc(a.title) + '</h3><span class="n-score">' + detail(a) + (score(a) || a.team ? '' : ' · ' + period(a.week)) + '</span></div></a></article>';
   }

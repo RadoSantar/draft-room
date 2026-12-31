@@ -2,12 +2,17 @@
 // (Finale entschieden). Läuft im grossen Dienstags-Sync (sync-espn.mjs) und schreibt
 // data/season-recap.json:
 //   { season, version, generatedAt, throughWeek, champion, headline, recap,
+//     championStory: { id, name, headline, recap, motif, generatedAt },
 //     teams: { [teamId]: { id, name, place, headline, recap, motif, generatedAt } } }
 //
 // Team-Texte: Zuerst gilt die von Hand geschriebene «Reise durch die Saison» aus data/season-stories.json
 // (title, motif, text, end = [Sieg, Niederlage] im letzten Spiel, {eigene}/{gegner} = Punkte). Claude
 // schreibt nur Teams, für die dort nichts steht. Diese Texte haben kein motif, daran erkennt die
 // News-Seite, ob die Zeile mit der erfundenen Fankurve dazugehört.
+//
+// Auch der grosse Liga-Rückblick (league) und die Reise des Meisters (champion, eine Fassung je Finalist)
+// stehen dort. {{finale}}, {{platz3}} usw. im Liga-Text werden nach dem letzten Spieltag durch den Baustein
+// des Siegers aus league.parts ersetzt. Claude schreibt den Liga-Text nur, wenn dort nichts steht.
 //
 // Die Texte entstehen nur EINMAL pro Saison. Fehlt danach noch ein Teil (z.B. weil ein Claude-Call
 // scheiterte oder das Guthaben leer war), holt der nächste Sync genau diesen Teil nach. Ein Bump von
@@ -17,7 +22,7 @@
 // (baut die Fakten aus den aktuellen data/*.json, auch mitten in der Saison, und gibt die Prompts aus)
 
 import { callClaude, championsNote } from './generate-recaps.mjs';
-import { MANAGER_GENDER, managerLabel, splitHeadline as split, loadGags, plainRefs } from './text-tools.mjs';
+import { MANAGER_GENDER, managerLabel, splitHeadline as split, splitSentences, loadGags, plainRefs } from './text-tools.mjs';
 import { loadArticles, refsForSeason } from './article-refs.mjs';
 import { SEASON, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
 
@@ -279,6 +284,69 @@ export function finishStory(story, teamId, bracket) {
   };
 }
 
+// Platzhalter eines entschiedenen Spiels. {held} ist der beste Starter des Siegers.
+function matchVars(m, lineupWeek, playerName) {
+  if (!m || (m.winner !== 'A' && m.winner !== 'B')) return null;
+  const isA = m.winner === 'A', team = isA ? m.teamA : m.teamB;
+  const [win, lose] = isA ? [m.scoreA, m.scoreB] : [m.scoreB, m.scoreA];
+  const top = Object.entries(lineupWeek || {}).filter(([, p]) => p[0] === team.id && p[1]).sort((a, b) => b[1][2] - a[1][2])[0];
+  return { team, diff: win - lose, vars: { sieg: f1(win), niederlage: f1(lose), differenz: f1(win - lose), ...(top ? { held: playerName(top[0]), heldPunkte: f1(top[1][2]) } : {}) } };
+}
+// Setzt die Platzhalter ein. Ein Satz, für den ein Wert fehlt, fällt weg.
+function fill(text, vars) {
+  return text.split('\n').map((line) => (/\{\w+\}/.test(line)
+    ? splitSentences(line).filter((s) => [...s.matchAll(/\{(\w+)\}/g)].every((m) => vars[m[1]] != null)).join(' ').replace(/\{(\w+)\}/g, (all, k) => vars[k])
+    : line)).join('\n');
+}
+// Hat der letzte Spieltag einen Saisonrekord gebrochen, den der geschriebene Text nennt?
+function lateRecords(parts, scoreboard, lineupWeek, week, teamNames, playerName) {
+  const sides = [], margins = [];
+  scoreboard.forEach((wk) => (wk.games || []).forEach((g) => {
+    if (!decided(g)) return;
+    sides.push({ week: wk.week, team: g.homeName, pts: g.homeScore }, { week: wk.week, team: g.awayName, pts: g.awayScore });
+    margins.push({ week: wk.week, team: g.winner === 'AWAY' ? g.awayName : g.homeName, pts: Math.abs(g.homeScore - g.awayScore) });
+  }));
+  const broken = (list, sign) => {
+    const best = (l) => l.slice().sort((a, b) => sign * (b.pts - a.pts))[0];
+    const now = best(list.filter((x) => x.week === week)), before = best(list.filter((x) => x.week < week));
+    return now && before && sign * (now.pts - before.pts) > 0 ? { team: now.team, punkte: f1(now.pts) } : null;
+  };
+  const star = Object.entries(lineupWeek || {}).filter(([, p]) => p[1]).sort((a, b) => b[1][2] - a[1][2])[0];
+  const hits = {
+    hoch: broken(sides, 1), klatsche: broken(margins, 1), knapp: broken(margins, -1), tief: broken(sides, -1),
+    spieler: star && star[1][2] > parts.spielerRekord ? { name: playerName(star[0]), team: teamNames[star[1][0]], punkte: f1(star[1][2]) } : null
+  };
+  return Object.entries(hits).filter(([, v]) => v).map(([k, v]) => fill(parts.nachtrag[k], v)).join('\n\n');
+}
+
+/**
+ * Setzt die Resultate des letzten Spieltags in den geschriebenen Liga-Rückblick und die Reise des
+ * Meisters ein. null, solange nicht alle fünf Spiele entschieden sind.
+ */
+export function finishLeague(stories, { bracket, scoreboard, lineups, teamNames, playerName }) {
+  const { league } = stories || {}, cb = bracket?.champBracket || {}, cons = bracket?.consBracket || {};
+  if (!league?.text) return null;
+  const week = cb.final?.week, lineupWeek = lineups?.weeks?.[week];
+  const slots = { finale: cb.final, platz3: cb.thirdPlace, platz5: cons.place56, platz7: cons.place78, platz9: cons.place910 };
+  const parts = {};
+  for (const [slot, m] of Object.entries(slots)) {
+    const v = matchVars(m, lineupWeek, playerName);
+    const text = v && league.parts[slot][v.team.name];
+    if (!text) return null;
+    parts[slot] = fill(text, v.vars);
+  }
+  const final = matchVars(cb.final, lineupWeek, playerName), champ = final.team;
+  parts.ton = fill(league.parts.ton[final.diff <= 5 ? 'knapp' : final.diff >= 40 ? 'klar' : 'mittel'], final.vars);
+  parts.schluss = league.parts.schluss[champ.name];
+  parts.nachtrag = lateRecords(league.parts, scoreboard, lineupWeek, week, teamNames, playerName);
+  const story = stories.champion?.[champ.name];
+  return {
+    throughWeek: week, champion: champ.name, headline: league.title,
+    recap: league.text.replace(/\{\{(\w+)\}\}/g, (all, k) => parts[k]).replace(/\n{3,}/g, '\n\n'),
+    championStory: story ? { id: champ.id, name: champ.name, headline: story.title, motif: story.motif, recap: fill(story.text, final.vars) } : null
+  };
+}
+
 function statLines(s) {
   const out = [];
   if (s.longestWinStreak != null) out.push(`längste Siegesserie ${s.longestWinStreak}, längste Niederlagenserie ${s.longestLossStreak}`);
@@ -368,8 +436,19 @@ export async function runSeasonRecap({ scoreboard, standings, bracket, teamNames
 
   // Geschriebene Saisonreisen brauchen keinen Claude-Aufruf und kommen deshalb zuerst.
   const stories = await readJsonSafe(STORIES_FILE, null);
-  if (String(stories?.season) === String(SEASON)) {
+  const written = String(stories?.season) === String(SEASON);
+  const playerName = (pid) => playerInfo(Number(pid))?.name || ('Spieler #' + pid);
+  if (written) {
     let added = 0;
+    if (!store.recap) {
+      const done = finishLeague(stories, { bracket, scoreboard, lineups: await readJsonSafe('weekly-lineups.json', { weeks: {} }), teamNames, playerName });
+      if (done) {
+        const { championStory, ...league } = done;
+        Object.assign(store, league, championStory && { championStory: { ...championStory, generatedAt: nowIso() } });
+        added += 1;
+        console.log('Liga-Rückblick eingesetzt, Meister:', done.champion);
+      } else if (stories.league?.text) console.log('Liga-Rückblick wartet, bis alle Spiele des letzten Spieltags entschieden sind.');
+    }
     standings.forEach(({ id }) => {
       if (store.teams[id]?.recap) return;
       const name = teamNames[id];
@@ -379,7 +458,7 @@ export async function runSeasonRecap({ scoreboard, standings, bracket, teamNames
     if (added) {
       store.generatedAt = nowIso();
       await writeJson(FILE, store);
-      console.log(`Saisonreisen eingesetzt: ${added} Teams.`);
+      console.log(`Geschriebene Rückblicke eingesetzt: ${added}.`);
     }
   }
 
@@ -397,7 +476,7 @@ export async function runSeasonRecap({ scoreboard, standings, bracket, teamNames
     gameRecaps: (await readJsonSafe('game-recaps.json', { data: {} })).data,
     leagueHistory: await readJsonSafe('league-history.json', { seasons: {} }),
     gags: await loadGags(),
-    playerName: (pid) => playerInfo(Number(pid))?.name || ('Spieler #' + pid)
+    playerName
   });
 
   const articles = await loadArticles();
@@ -408,7 +487,7 @@ export async function runSeasonRecap({ scoreboard, standings, bracket, teamNames
     await writeJson(FILE, store);
   };
 
-  if (!store.recap) {
+  if (!store.recap && !(written && stories.league?.text)) {
     try {
       const { headline, recap } = splitHeadline(await callClaude(leaguePrompt(facts), LEAGUE_SYSTEM_PROMPT, LEAGUE_MAX_TOKENS, { headline: true, refs: refsForSeason(articles), checks: { words: [900, 1700] } }));
       store.headline = headline; store.recap = recap;
