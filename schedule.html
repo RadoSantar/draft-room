@@ -333,11 +333,14 @@
   .bk-name{font-size:14px;line-height:1.15;min-width:0;}
   .bk-from{display:block;font-family:'IBM Plex Mono', monospace;font-size:9.5px;line-height:1.2;opacity:.75;}
   .bk-score{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;}
+  /* Punktetafel wie in den Duellen, hier ein Feld pro Team */
+  .bk-score{min-width:4.2em;padding:0 .3em;box-sizing:border-box;text-align:center;line-height:1.7;border:1px solid rgba(255,255,255,0.22);border-radius:5px;background:#0B1A13;box-shadow:inset 0 2px 4px rgba(0,0,0,0.55);color:rgba(243,239,228,0.72);font-variant-numeric:tabular-nums;}
+  .bk-score:empty{display:none;}
   .bk-team:not(.is-tbd) .bk-name{position:relative;padding-left:1.75em;}
   .bk-name .team-logo{position:absolute;left:0;top:50%;width:1.4em;transform:translateY(-50%);}
   .bk-team.is-winner .bk-name{font-weight:700;color:var(--amber);}
   .bk-team.is-winner .bk-from{font-weight:500;color:var(--chalk);}
-  .bk-team.is-winner .bk-score{color:var(--amber);}
+  .bk-team.is-winner .bk-score{color:var(--amber);text-shadow:0 0 7px rgba(233,167,59,0.45);}
   .bk-team.is-tbd .bk-name{grid-column:1 / -1;font-style:italic;font-size:13px;opacity:.8;}
   .bk-single{max-width:calc(50% - 12px);}
   @media (max-width:480px){
@@ -373,7 +376,7 @@
     .is-solo .bk-tree .bk-name, .is-solo .bk-pairs .bk-name{font-size:17px;}
     .is-solo .bk-final .bk-name{font-size:20px;}
     .is-solo .bk-team.is-tbd .bk-name{font-size:15px;}
-    .is-solo .bk-tree .bk-score, .is-solo .bk-pairs .bk-score{grid-column:2;font-size:15px;}
+    .is-solo .bk-tree .bk-score, .is-solo .bk-pairs .bk-score{grid-column:2;justify-self:start;margin:4px 0 0 1.95em;font-size:15px;}
     .is-solo .bk-pairs .bk-tag{font-size:11px;}
     .is-solo .bk-seed{font-size:12px;}
     .is-solo .bk-from{font-size:11px;}
@@ -410,10 +413,11 @@
     .game-recap > summary::before{display:none;}
     .game-recap .is-long{display:none;}
     .game-recap .is-short{display:inline;}
-    #standingsBracketWrap:not(.is-solo) .bk-team:not(.is-tbd){height:48px;grid-template-columns:12px minmax(0,1fr);gap:0 4px;align-content:center;padding:0 6px;}
+    #standingsBracketWrap:not(.is-solo) .bk-team:not(.is-tbd){height:54px;grid-template-columns:12px minmax(0,1fr);gap:3px 4px;align-content:center;padding:0 6px;}
     #standingsBracketWrap:not(.is-solo) .bk-name{white-space:nowrap;}
-    #standingsBracketWrap:not(.is-solo) .bk-score{grid-column:2;padding-left:22px;line-height:1.2;}
-    #standingsBracketWrap:not(.is-solo) .bk-score:empty{display:none;}
+    #standingsBracketWrap:not(.is-solo) .bk-score{grid-column:2;justify-self:start;margin-left:22px;line-height:18px;}
+    #standingsBracketWrap:not(.is-solo) .bk-team:has(.bk-from),
+    #standingsBracketWrap:not(.is-solo) .bk-pairs:has(.bk-from) .bk-team{height:64px;}
   }
   @media (max-width:374px){
     .sched-team .name{font-size:12.5px;}

@@ -10,3 +10,5 @@
 - Vorlagen zum Neuzeichnen: Projektdateien, Ordner `team-logos`.
 - Tabelle: statt der Schildchen «Playoffs»/«raus» steht unter der Rangzahl ein Haken oder ein Kreuz (Wunsch von Andi), mit Legende über der Tabelle.
 - Resultate in den Duellen stehen in einer Punktetafel mit zwei festen Feldern (Idee von Andi), der Sieger leuchtet. Gilt auch am Computer.
+
+- Nachtrag: Punktetafel auch im Turnierbaum (ein Feld pro Team, Sieger leuchtet). Geprüft bei 360, 390 und 900px, heute und mit erfundenem Resultat für Woche 17.
