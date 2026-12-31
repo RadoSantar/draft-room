@@ -480,6 +480,51 @@
     return TEAM_NAMES.indexOf(name) >= 0 ? '<a class="team-link" href="' + teamUrl(name) + '">' + escHtml(name) + '</a>' : escHtml(name);
   }
 
+  /* ---- Texte von Claude lesbar darstellen: fetter Einstieg, kurze Absätze, grosse Zahl daneben ----
+     o.number { value, label } = «Zahl des Spiels», o.title = Schlagzeile über dem Text (im geteilten Bild
+     ist sie schon der Titel), o.score = Resultat, o.scoreHidden = Resultat nur für das geteilte Bild. */
+  function splitSentences(text){
+    var out = [], start = 0, re = /[.!?…]+["“”»)]*\s+(?=["„«(]?[A-ZÄÖÜ0-9])/g, m;
+    while((m = re.exec(text))){
+      if(m[0].charAt(0) === '.' && /(?:(?:^|[^\d.:-])(?<!(?:Platz|Woche|Runde|Seed|Nummer|zu|auf|mit|bei) )\b\d{1,2}|\b[A-Z]|\bSt|\bJr|\bSr|\bvs|\bNr|\bca|\bz\.B)$/.test(text.slice(start, m.index))) continue;
+      out.push(text.slice(start, m.index + m[0].length).trim());
+      start = m.index + m[0].length;
+    }
+    if(start < text.length) out.push(text.slice(start).trim());
+    return out;
+  }
+  function articleHtml(text, o){
+    o = o || {};
+    var blocks = String(text || '').split(/\n\s*\n/).map(function(b){ return b.trim(); }).filter(Boolean);
+    /* Ältere Texte sind ein einziger Block: erster Satz als Einstieg, danach je zwei Sätze */
+    if(blocks.length === 1 && !/^#/.test(blocks[0])){
+      var s = splitSentences(blocks[0]);
+      if(s.length > 2){
+        blocks = [s[0]];
+        for(var i = 1; i < s.length; i += 2) blocks.push(s.slice(i, i + 2).join(' '));
+      }
+    }
+    var lead = false, html = blocks.map(function(b){
+      var h = b.match(/^#{2,4}\s*(.+?)(?:\n([\s\S]*))?$/);
+      if(h) return '<h3>' + escHtml(h[1]) + '</h3>' + (h[2] ? '<p>' + escHtml(h[2]).replace(/\n/g, '<br>') + '</p>' : '');
+      var first = !lead; lead = true;
+      var body = escHtml(b).replace(/\n/g, '<br>');
+      if(first) return '<p class="article-lead">' + body + '</p>' + (o.number ? '<div class="article-number"><strong>' + escHtml(o.number.value) + '</strong><span>' + escHtml(o.number.label) + '</span></div>' : '');
+      if(o.labels) body = body.replace(/^([A-ZÄÖÜ][^:.!?]{1,30}:)/, '<strong>$1</strong>');
+      return '<p>' + body + '</p>';
+    }).join('');
+    return '<div class="article">' + (o.title ? '<h4 class="article-title">' + escHtml(o.title) + '</h4>' : '') +
+      (o.score ? '<p class="article-score"' + (o.scoreHidden ? ' hidden' : '') + '>' + escHtml(o.score) + '</p>' : '') + html + '</div>';
+  }
+  /* Spiel-Recap. Zahl und Form stehen bei neuen Texten dabei, ältere zeigen den Vorsprung. */
+  function recapHtml(r, homeScore, awayScore, o){
+    o = o || {};
+    var margin = homeScore == null ? null : Math.abs(homeScore - awayScore);
+    o.number = r.number || (margin == null ? null : { value: margin.toFixed(1), label: margin === 1 ? 'Punkt Vorsprung' : 'Punkte Vorsprung' });
+    o.labels = /^(ticker|urteil|zeugnis|fahndung|kleinanzeige)$/.test(r.form || '');
+    return articleHtml(r.recap, o);
+  }
+
   /* ---- Teilen-Knopf. Was beim Antippen passiert, steht in share.js. ----
      kicker ist die Rubrik im Zeitungsartikel, url ist relativ zur Seite. */
   function shareButtonHtml(title, url, kicker){
@@ -1067,6 +1112,8 @@
     installGuideHtml: installGuideHtml,
     teamUrl: teamUrl,
     teamLinkHtml: teamLinkHtml,
+    articleHtml: articleHtml,
+    recapHtml: recapHtml,
     weekRevealDate: weekRevealDate,
     loadMatchup: loadMatchup,
     matchupHtml: matchupHtml,
