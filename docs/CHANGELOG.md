@@ -2033,3 +2033,7 @@ Award und Rekord zum Team der Woche
 ## 2026-12-31 – `d539b6e` Merge pull request #45 from RadoSantar/claude/project-thread-2lgy7t
 
 Ewige Tabelle auf dem Handy: eine Zeile pro Team
+
+## 2026-12-31 – `fefce5b` Merge pull request #46 from RadoSantar/claude/project-thread-9stn1k
+
+Wochen-Awards zum Sammeln
