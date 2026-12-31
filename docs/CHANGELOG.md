@@ -2017,3 +2017,7 @@ Startseite: Wrapped und Saisonreise nach dem Finale anpreisen
 ## 2026-12-31 – `e3f0215` Merge pull request #41 from RadoSantar/claude/project-thread-9stn1k
 
 Team-Seite und «Mein Team» zusammengelegt
+
+## 2026-12-31 – `40bb18b` Merge pull request #42 from RadoSantar/claude/project-thread-9stn1k
+
+Hall of Fame: Award «Härtester Spielplan»
