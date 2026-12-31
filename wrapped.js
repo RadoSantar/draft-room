@@ -305,7 +305,7 @@
     end: ['ball', 'stamp'], summary: ['push', 'sides'], thanks: ['iris', 'type', 1]
   };
   var CHANGE = 0.3;
-  var TITLE_ICON = '💍'; // Symbol für den Titel auf der Schlusskarte
+  var TITLE_ICON = '🏆'; // Symbol für den Titel auf der Schlusskarte
   function bounce(x){
     x = Math.max(0, Math.min(1, x));
     return x < 0.6 ? Math.pow(x / 0.6, 2) : 1 - 0.14 * (1 - Math.pow((x - 0.8) / 0.2, 2));
