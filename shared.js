@@ -474,10 +474,18 @@
     btn.hidden = true;
   });
 
+  var LOGO_VERSION = '20261231q'; // hochzählen, wenn sich ein Logo ändert
   /* Teamname als Link auf die Team-Seite; Teams früherer Saisons bleiben reiner Text. */
   function teamUrl(name){ return 'team.html?team=' + encodeURIComponent(name); }
   function teamLinkHtml(name){
-    return TEAM_NAMES.indexOf(name) >= 0 ? '<a class="team-link" href="' + teamUrl(name) + '">' + escHtml(name) + '</a>' : escHtml(name);
+    return TEAM_NAMES.indexOf(name) >= 0 ? '<a class="team-link" href="' + teamUrl(name) + '">' + teamLogoHtml(name) + '<span>' + escHtml(name) + '</span></a>' : escHtml(name);
+  }
+  /* Eigenes Team-Logo (icons/teams/). big = grosse Fassung mit breitem Goldrand, sonst die für Listen.
+     alt bleibt leer, weil der Name immer daneben steht. Teams früherer Saisons haben kein Logo. */
+  function teamLogoUrl(name, big){ return 'icons/teams/' + name.toLowerCase().replace(/ /g, '-') + (big ? '' : '-klein') + '.svg?v=' + LOGO_VERSION; }
+  function teamLogoHtml(name, big){
+    if(TEAM_NAMES.indexOf(name) < 0) return '';
+    return '<img class="team-logo' + (big ? ' is-big' : '') + '" src="' + teamLogoUrl(name, big) + '" alt="" width="' + (big ? 64 : 22) + '" height="' + (big ? 73 : 25) + '">';
   }
 
   /* ---- Texte von Claude lesbar darstellen: fetter Einstieg, kurze Absätze, grosse Zahl daneben ----
@@ -1112,6 +1120,8 @@
     installGuideHtml: installGuideHtml,
     teamUrl: teamUrl,
     teamLinkHtml: teamLinkHtml,
+    teamLogoHtml: teamLogoHtml,
+    teamLogoUrl: teamLogoUrl,
     articleHtml: articleHtml,
     recapHtml: recapHtml,
     weekRevealDate: weekRevealDate,

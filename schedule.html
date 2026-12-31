@@ -15,13 +15,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231p">
+<link rel="stylesheet" href="theme.css?v=20261231q">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231p"></script>
-<script src="share.js?v=20261231p"></script>
-<script src="season.js?v=20261231p"></script>
-<script src="lineups.js?v=20261231p"></script>
+<script src="shared.js?v=20261231q"></script>
+<script src="share.js?v=20261231q"></script>
+<script src="season.js?v=20261231q"></script>
+<script src="lineups.js?v=20261231q"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -109,17 +109,28 @@
   .standings-row.head .standings-pf{color:var(--hash);}
   .standings-row.head .standings-pf-sub{opacity:1;}
   .standings-streak{text-align:right;}
-  .standings-badge{display:table;margin-top:3px;padding:1px 6px;border-radius:999px;font-family:'IBM Plex Mono', monospace;font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}
-  .standings-badge.clinched{background:var(--amber);color:var(--turf);}
-  .standings-badge.eliminated{border:1px solid rgba(255,255,255,0.35);color:var(--chalk);opacity:.65;}
-  @media (max-width:380px){
-    .standings-row{grid-template-columns:16px minmax(0,1fr) 40px 88px 36px;column-gap:6px;padding:9px 10px;}
-  }
-  @media (max-width:360px){
-    .standings-row{grid-template-columns:12px minmax(0,1fr) 34px 84px 20px;column-gap:5px;padding:9px 8px;}
-    .standings-row .team-link{padding:3px 6px;font-size:13px;}
+  /* Haken/Kreuz unter der Rangzahl: braucht weder Breite noch eine eigene Zeile */
+  .standings-rank{text-align:center;line-height:1.15;}
+  .standings-mark{display:flex;align-items:center;justify-content:center;width:14px;height:14px;margin:2px auto 0;border-radius:50%;}
+  .standings-mark svg{width:8px;height:8px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .standings-mark.clinched{background:var(--amber);color:var(--turf);}
+  .standings-mark.eliminated{background:#D23B2E;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,0.35);} /* heller Ring, damit es auch auf roten Team-Designs auffällt */
+  .standings-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 -4px;font-size:12.5px;color:var(--ink-soft);}
+  .standings-legend[hidden]{display:none;}
+  .standings-legend span{display:inline-flex;align-items:center;gap:5px;}
+  .standings-legend .standings-mark{margin:0;}
+  /* Handy: Spalten so eng, dass auch die längsten Teamnamen auf einer Zeile bleiben */
+  @media (max-width:480px){
+    .standings-row{grid-template-columns:15px minmax(0,1fr) 34px 82px 18px;column-gap:5px;padding:9px 8px;}
+    .standings-rank{font-size:11.5px;}
+    .standings-row .team-link{gap:4px;padding:3px 5px;}
+    .standings-row .team-logo{width:17px;}
     .standings-row.head .standings-streak{font-size:0;}
-    .sched-game .conf-badge{display:none;}
+  }
+  @media (max-width:389px){.standings-row .team-link{font-size:13px;}}
+  @media (max-width:374px){
+    .standings-row .team-link{gap:3px;padding:3px 4px;font-size:12px;}
+    .standings-row .team-logo{width:15px;}
   }
   .standings-streak.win{color:var(--amber);}
 
@@ -219,6 +230,7 @@
     list-style:none;
     transition:filter .15s ease;
   }
+  .game-recap .is-short{display:none;}
   .game-recap > summary:hover, .game-recap > summary:focus-visible{filter:brightness(1.1);}
   .game-recap > summary:active{filter:brightness(0.92);}
   .game-recap > summary::-webkit-details-marker{display:none;}
@@ -268,6 +280,7 @@
   .sched-team{display:flex;align-items:center;gap:6px;flex:1;min-width:0;}
   .sched-team.side-a{justify-content:flex-end;text-align:right;}
   .sched-team.side-b{justify-content:flex-start;text-align:left;}
+  .sched-team.side-a .team-link{flex-direction:row-reverse;}
   .sched-team .name{font-family:'Source Serif 4', serif;font-size:14px;}
   .conf-badge{
     font-family:'IBM Plex Mono', monospace;
@@ -280,7 +293,12 @@
   .conf-badge.nfc{background:rgba(233,167,59,0.2);color:var(--amber);}
   .conf-badge.afc{background:rgba(255,255,255,0.14);color:var(--chalk);}
   .sched-vs{color:var(--hash);font-size:10px;text-transform:uppercase;flex:0 0 auto;}
-  .sched-score{color:var(--amber);font-size:12px;flex:0 0 auto;font-weight:600;}
+  /* Punktetafel: zwei gleich breite Felder, egal wie viele Stellen das Resultat hat. Sieger leuchtet. */
+  .sched-score{flex:0 0 auto;display:inline-grid;grid-template-columns:52px 52px;overflow:hidden;border:1px solid rgba(255,255,255,0.22);border-radius:6px;background:#0B1A13;box-shadow:inset 0 2px 5px rgba(0,0,0,0.55);font-size:13.5px;font-weight:600;line-height:26px;text-align:center;font-variant-numeric:tabular-nums;}
+  .sched-score b{font-weight:600;color:rgba(243,239,228,0.72);}
+  .sched-score b + .sched-score-sep + b{border-left:1px solid rgba(255,255,255,0.22);}
+  .sched-score b.is-win{color:var(--amber);text-shadow:0 0 7px rgba(233,167,59,0.45);}
+  .sched-score-sep{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
   .sched-game.is-final .side-a.winner .name, .sched-game.is-final .side-b.winner .name{color:var(--amber);}
   .sched-game.is-mine .name{color:var(--amber);font-weight:600;}
 
@@ -315,9 +333,14 @@
   .bk-name{font-size:14px;line-height:1.15;min-width:0;}
   .bk-from{display:block;font-family:'IBM Plex Mono', monospace;font-size:9.5px;line-height:1.2;opacity:.75;}
   .bk-score{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;}
+  /* Punktetafel wie in den Duellen, hier ein Feld pro Team */
+  .bk-score{min-width:4.2em;padding:0 .3em;box-sizing:border-box;text-align:center;line-height:1.7;border:1px solid rgba(255,255,255,0.22);border-radius:5px;background:#0B1A13;box-shadow:inset 0 2px 4px rgba(0,0,0,0.55);color:rgba(243,239,228,0.72);font-variant-numeric:tabular-nums;}
+  .bk-score:empty{display:none;}
+  .bk-team:not(.is-tbd) .bk-name{position:relative;padding-left:1.75em;}
+  .bk-name .team-logo{position:absolute;left:0;top:50%;width:1.4em;transform:translateY(-50%);}
   .bk-team.is-winner .bk-name{font-weight:700;color:var(--amber);}
   .bk-team.is-winner .bk-from{font-weight:500;color:var(--chalk);}
-  .bk-team.is-winner .bk-score{color:var(--amber);}
+  .bk-team.is-winner .bk-score{color:var(--amber);text-shadow:0 0 7px rgba(233,167,59,0.45);}
   .bk-team.is-tbd .bk-name{grid-column:1 / -1;font-style:italic;font-size:13px;opacity:.8;}
   .bk-single{max-width:calc(50% - 12px);}
   @media (max-width:480px){
@@ -353,7 +376,7 @@
     .is-solo .bk-tree .bk-name, .is-solo .bk-pairs .bk-name{font-size:17px;}
     .is-solo .bk-final .bk-name{font-size:20px;}
     .is-solo .bk-team.is-tbd .bk-name{font-size:15px;}
-    .is-solo .bk-tree .bk-score, .is-solo .bk-pairs .bk-score{grid-column:2;font-size:15px;}
+    .is-solo .bk-tree .bk-score, .is-solo .bk-pairs .bk-score{grid-column:2;justify-self:start;margin:4px 0 0 1.95em;font-size:15px;}
     .is-solo .bk-pairs .bk-tag{font-size:11px;}
     .is-solo .bk-seed{font-size:12px;}
     .is-solo .bk-from{font-size:11px;}
@@ -366,6 +389,43 @@
     .sched-game{padding:9px 10px;gap:6px;font-size:12px;}
     .sched-team .name{font-size:13px;}
     .sched-select{width:100%;min-width:0;}
+  }
+  /* Handy: beide Teams nebeneinander in einer Zeile, Resultat oder «vs» in der Mitte darunter */
+  @media (max-width:480px){
+    .sched-game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:9px 8px;}
+    .sched-team{display:contents;}
+    .sched-team .name{grid-row:1;min-width:0;white-space:nowrap;}
+    .sched-team.side-a .name{grid-column:1;justify-self:end;}
+    .sched-team.side-b .name{grid-column:2;justify-self:start;}
+    .sched-team .team-link{gap:4px;padding:3px 6px;}
+    .sched-team .team-logo{width:19px;}
+    .sched-team .conf-badge, .sched-legend{display:none;}
+    .sched-score{grid-row:2;grid-column:1 / -1;justify-self:center;line-height:30px;}
+    /* «vs» sitzt als kleine Marke auf der Naht zwischen beiden Teams */
+    .sched-vs{grid-row:1;grid-column:1 / -1;justify-self:center;align-self:center;z-index:1;width:20px;height:20px;line-height:18px;text-align:center;font-size:9px;border:1px solid rgba(255,255,255,0.25);border-radius:50%;background:var(--turf-2);color:var(--chalk);pointer-events:none;}
+    /* Recap und Aufstellungen links und rechts neben dem Resultat: die Leiste rückt in dessen Zeile hoch */
+    .sched-game.is-final{padding-bottom:10px;}
+    .sched-game.is-final + .game-actions{margin-top:-42px;padding:0 8px 10px;justify-content:space-between;pointer-events:none;}
+    .sched-game.is-final + .game-actions .game-recap{padding:0;pointer-events:auto;}
+    .sched-game.is-final + .game-actions .game-lineup{margin-left:auto;}
+    .game-recap > summary{min-height:32px;min-width:78px;justify-content:center;padding:0 10px;border:1px solid rgba(233,167,59,0.55);border-radius:8px;background:transparent;color:var(--amber);font-size:10.5px;letter-spacing:0;text-transform:none;gap:5px;}
+    .game-recap[open] > summary{background:var(--amber);color:var(--turf);}
+    .game-recap > summary::before{display:none;}
+    .game-recap .is-long{display:none;}
+    .game-recap .is-short{display:inline;}
+    #standingsBracketWrap:not(.is-solo) .bk-team:not(.is-tbd){height:54px;grid-template-columns:12px minmax(0,1fr);gap:3px 4px;align-content:center;padding:0 6px;}
+    #standingsBracketWrap:not(.is-solo) .bk-name{white-space:nowrap;}
+    #standingsBracketWrap:not(.is-solo) .bk-score{grid-column:2;justify-self:start;margin-left:22px;line-height:18px;}
+    #standingsBracketWrap:not(.is-solo) .bk-team:has(.bk-from),
+    #standingsBracketWrap:not(.is-solo) .bk-pairs:has(.bk-from) .bk-team{height:64px;}
+  }
+  @media (max-width:374px){
+    .sched-team .name{font-size:12.5px;}
+    #standingsBracketWrap:not(.is-solo) .bk-name{font-size:11.5px;}
+  }
+  /* Ganz alte, schmale Handys (320px): lieber zweizeilig als unlesbar klein */
+  @media (max-width:345px){
+    .sched-team .name, #standingsBracketWrap:not(.is-solo) .bk-name{white-space:normal;}
   }
 </style>
 </head>
@@ -396,6 +456,7 @@
     <button type="button" class="standings-tab" data-view="league">Liga</button>
     <button type="button" class="standings-tab" data-view="playoffs">Playoffs</button>
   </div>
+  <div class="standings-legend" id="standingsLegend" hidden></div>
   <div class="standings-table" id="standingsTable" style="display:none"></div>
   <div class="standings-conf-wrap" id="standingsConfWrap">
     <div class="standings-div-label mono">NFC</div>
@@ -577,7 +638,7 @@
       if(isFinal){
         var s1 = score.homeName === t1 ? score.homeScore : score.awayScore;
         var s2 = score.homeName === t2 ? score.homeScore : score.awayScore;
-        vsOrScore = '<span class="sched-score mono">' + s1.toFixed(1) + '–' + s2.toFixed(1) + '</span>';
+        vsOrScore = '<span class="sched-score mono"><b' + (s1 > s2 ? ' class="is-win"' : '') + '>' + s1.toFixed(1) + '</b><span class="sched-score-sep">–</span><b' + (s2 > s1 ? ' class="is-win"' : '') + '>' + s2.toFixed(1) + '</b></span>';
         winA = s1 > s2; winB = s2 > s1;
       }
       var recap = isFinal ? findRecap(wk, t1, t2) : null;
@@ -588,8 +649,8 @@
         buttons += '<details class="game-recap' + cls + '" id="' + id + '"' + attrs + '><summary aria-controls="panel-' + id + '">' + label + '</summary></details>';
         panels += '<' + tag + ' class="game-panel details-content" id="panel-' + id + '" hidden>' + content + '</' + tag + '>';
       }
-      if(recap) addPanel('game-recap-' + recap.key, '', 'Recap lesen', '', 'div', window.DraftRoomShared.recapHtml(recap, s1, s2, { title: recap.headline, score: scoreText, scoreHidden: true }) + shareBtn(recap.headline || scoreText, 'game-recap-' + recap.key, 'Spielbericht · Woche ' + wk));
-      if(isFinal) addPanel('lineup-' + wk + '-' + score.homeId + '-' + score.awayId, ' game-lineup', 'Aufstellungen', ' data-week="' + wk + '" data-t1="' + t1 + '" data-t2="' + t2 + '" data-id1="' + (score.homeName === t1 ? score.homeId : score.awayId) + '" data-id2="' + (score.homeName === t2 ? score.homeId : score.awayId) + '"', 'div', '');
+      if(recap) addPanel('game-recap-' + recap.key, '', 'Recap<span class="is-long"> lesen</span>', '', 'div', window.DraftRoomShared.recapHtml(recap, s1, s2, { title: recap.headline, score: scoreText, scoreHidden: true }) + shareBtn(recap.headline || scoreText, 'game-recap-' + recap.key, 'Spielbericht · Woche ' + wk));
+      if(isFinal) addPanel('lineup-' + wk + '-' + score.homeId + '-' + score.awayId, ' game-lineup', '<span class="is-long">Aufstellungen</span><span class="is-short">Kader</span>', ' data-week="' + wk + '" data-t1="' + t1 + '" data-t2="' + t2 + '" data-id1="' + (score.homeName === t1 ? score.homeId : score.awayId) + '" data-id2="' + (score.homeName === t2 ? score.homeId : score.awayId) + '"', 'div', '');
       var link = window.DraftRoomShared.teamLinkHtml;
       return '<div class="sched-game-wrap"' + (isFinal ? ' data-hash-anchor' : '') + '>' +
         (g[6] ? '<div class="sched-game-label mono">' + (BRACKET_LABELS[bracketLabelKey(wk, t1, t2)] || g[6]) + '</div>' : '') +
@@ -847,6 +908,11 @@
     }
 
     var PLAYOFF_STATUS = {};
+    function standingsMarkHtml(ps, silent){
+      if(!ps) return '';
+      var label = ps === 'clinched' ? 'Playoffs sicher' : 'Playoffs nicht mehr erreichbar';
+      return '<i class="standings-mark ' + ps + '"' + (silent ? ' aria-hidden="true"' : ' role="img" aria-label="' + label + '" title="' + label + '"') + '><svg viewBox="0 0 10 10"><path d="' + (ps === 'clinched' ? 'M1.5 5.4 4 8 8.5 2.3' : 'M2 2 8 8M8 2 2 8') + '"/></svg></i>';
+    }
     function standingsRowsHtml(rows){
       var html = '<div class="standings-row head"><span class="standings-rank">#</span><span class="standings-name">Team</span><span class="standings-record">S-N-U</span><span class="standings-pf"><span class="standings-pf-main">Erzielt</span><span class="standings-pf-sub">PA / Diff</span></span><span class="standings-streak">Streak</span></div>';
       html += rows.map(function(r, i){
@@ -854,11 +920,9 @@
         var diff = r.pointsFor - (r.pointsAgainst || 0);
         var diffLabel = (diff >= 0 ? '+' : '') + diff.toFixed(1);
         var ps = PLAYOFF_STATUS[r.id];
-        var badge = ps === 'clinched' ? '<span class="standings-badge clinched" title="Playoffs rechnerisch sicher">✓ Playoffs</span>'
-          : ps === 'eliminated' ? '<span class="standings-badge eliminated" title="Playoffs rechnerisch nicht mehr erreichbar">raus</span>' : '';
         return '<div class="standings-row' + (ps === 'eliminated' ? ' is-eliminated' : '') + '">' +
-          '<span class="standings-rank">' + (i + 1) + '</span>' +
-          '<span class="standings-name">' + window.DraftRoomShared.teamLinkHtml(r.name) + badge + '</span>' +
+          '<span class="standings-rank">' + (i + 1) + standingsMarkHtml(ps) + '</span>' +
+          '<span class="standings-name">' + window.DraftRoomShared.teamLinkHtml(r.name) + '</span>' +
           '<span class="standings-record">' + r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : '') + '</span>' +
           '<span class="standings-pf"><span class="standings-pf-main">' + r.pointsFor.toFixed(1) + '</span><span class="standings-pf-sub">' + (r.pointsAgainst || 0).toFixed(1) + ' / ' + diffLabel + '</span></span>' +
           '<span class="standings-streak' + (r.streakType === 'WIN' ? ' win' : '') + '">' + streakLabel + '</span>' +
@@ -889,6 +953,9 @@
         tableEl.innerHTML = standingsRowsHtml(rows);
         nfcEl.innerHTML = standingsRowsHtml(rows.filter(function(r){ return teams[r.name] === 'NFC'; }));
         afcEl.innerHTML = standingsRowsHtml(rows.filter(function(r){ return teams[r.name] === 'AFC'; }));
+        var marks = Object.keys(PLAYOFF_STATUS).map(function(id){ return PLAYOFF_STATUS[id]; });
+        document.getElementById('standingsLegend').innerHTML = [['clinched', 'Playoffs sicher'], ['eliminated', 'raus']].filter(function(m){ return marks.indexOf(m[0]) >= 0; })
+          .map(function(m){ return '<span>' + standingsMarkHtml(m[0], true) + m[1] + '</span>'; }).join('');
         tabsEl.style.display = '';
         registerStandingsShare(rows);
         setStandingsView(preferPlayoffsView ? 'playoffs' : 'conf');
@@ -926,6 +993,7 @@
     }
 
     function setStandingsView(view){
+      document.getElementById('standingsLegend').hidden = view === 'playoffs';
       document.getElementById('standingsShare').hidden = view === 'playoffs';
       document.querySelectorAll('.standings-tab').forEach(function(b){ b.classList.toggle('is-active', b.dataset.view === view); });
       document.getElementById('standingsTable').style.display = view === 'league' ? '' : 'none';
@@ -956,7 +1024,7 @@
       if(opts.places) sub = decided ? 'Platz ' + opts.places[won ? 0 : 1] : '';
       return '<div class="bk-team' + (won ? ' is-winner' : '') + '">' +
         '<span class="bk-seed" title="Seed ' + team.seed + '">' + team.seed + '</span>' +
-        '<span class="bk-name">' + team.name + (sub ? '<span class="bk-from">' + sub + '</span>' : '') + '</span>' +
+        '<span class="bk-name">' + window.DraftRoomShared.teamLogoHtml(team.name) + team.name + (sub ? '<span class="bk-from">' + sub + '</span>' : '') + '</span>' +
         '<span class="bk-score">' + (decided ? m['score' + side].toFixed(1) : '') + '</span>' +
       '</div>';
     }
