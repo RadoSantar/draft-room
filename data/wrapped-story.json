@@ -17,7 +17,7 @@
       },
       "quirk": ["🔔", "23-mal abgeblitzt", "So oft sagte der Waiver Wire bis zum Finale Nein zu dir, öfter als zu jedem anderen Team. Du hast einfach weiter geklopft. Hartnäckigkeit ist auch ein Talent."],
       "thanks": ["🏴‍☠️", "Leinen los!", "Zwölf Siege in der Liga-Phase, zwei Rekorde und eine Liga, die jeden Dienstag nervös aufs Meer schaute. Es war ein Fest, dir beim Plündern zuzusehen. Danke für diese Saison!"],
-      "end": ["Der erste Titel! Die Beute ist an Bord, der Pokal steht am Bug. Alle anderen dürfen hinterherrudern.", "Die beste Bilanz der Liga-Phase, und am Ende fehlt ein einziger Sieg. Die Schatzkiste war schon in Sichtweite."]
+      "end": ["Der erste Titel! Die Beute ist an Bord, und am Finger funkelt der Champions Ring. Alle anderen dürfen hinterherrudern.", "Die beste Bilanz der Liga-Phase, und am Ende fehlt ein einziger Sieg. Die Schatzkiste war schon in Sichtweite."]
     },
     "Queen of Chaos": {
       "type": ["Die Regentin", "Jeder Thron braucht jemanden, der ihn trägt. Deiner heisst Joe Burrow, und der Mann hat inzwischen Rückenschmerzen."],
@@ -53,7 +53,7 @@
       },
       "quirk": ["👕", "Vier Mannschaften", "48 verschiedene Starter bis zum Finale: Damit füllst du vier komplette Startaufstellungen, und vier Mann bleiben für die Wurstbude übrig."],
       "thanks": ["🎪", "Vorhang auf!", "Kein Team hat mehr gehandelt, probiert und gewagt. Langeweile kam bei den Nullsechsern nie auf, und genau so soll Fantasy sein. Danke für das Spektakel!"],
-      "end": ["Meister nach einer Saison im Umzugswagen. Der Basar schliesst, der Pokal bleibt.", "Bis ins Finale getauscht, gehandelt und gezockt. Nur den Pokal wollte dir am Ende niemand verkaufen."]
+      "end": ["Meister nach einer Saison im Umzugswagen. Der Basar schliesst, der Champions Ring bleibt. Unverkäuflich.", "Bis ins Finale getauscht, gehandelt und gezockt. Nur den Champions Ring wollte dir am Ende niemand verkaufen."]
     },
     "Apukalypse Now": {
       "type": ["Der Prophet", "Dein Teamname war offenbar eine Terminankündigung: 7-3 gestartet, dann sechs Niederlagen am Stück. Weltuntergang nach Fahrplan."],
@@ -110,7 +110,7 @@
       "end": ["Nach fünf Niederlagen zum Start noch Fünfter. Das Leuchtfeuer brennt, und auf der Burg wird bis in den Morgen gefeiert.", "Sechster, aber mit erhobenem Banner. Der Orden poliert die Rüstung, nächstes Jahr wird wieder ausgeritten."]
     },
     "Zurich City Ravens": {
-      "type": ["Der abgesetzte König", "2025 Meister, 2026 nur noch Zuschauer beim Finale. Der Pokal hat die Adresse gewechselt, der Rabe krächzt trotzdem."],
+      "type": ["Der abgesetzte König", "2025 Meister, 2026 nur noch Zuschauer beim Finale. Der Champions Ring steckt bald an einem anderen Finger, der Rabe krächzt trotzdem."],
       "chapters": [
         ["🐦‍⬛", "Hochflug", "3-0 zum Start, 5-3 nach acht Wochen. Der Titelverteidiger sass oben auf dem Ast und schaute zufrieden auf die Liga hinunter."],
         ["🍂", "Der Ast bricht", "Woche 9 bis 14: sechs Niederlagen am Stück. Eine davon mit einem einzigen Punkt, 111.0 zu 112.0 gegen Queen of Chaos. Raben gelten sonst als schlau."],
@@ -121,11 +121,11 @@
         "best": ["1", "Am ersten Spieltag schon das ganze Pulver verschossen. So laut hat es danach nie mehr gekracht."],
         "bench": ["Bo Nix 7", "Gegen Buhaaner fehlten 28.0 Punkte. Nix hätte 27.0 davon mitgebracht. Es wäre so eine schöne Geschichte geworden."],
         "totw": ["Tee Higgins", "Bis zum Finale teilten sich elf verschiedene Ravens die Einladungen. Ein ganzer Schwarm kann glänzen."],
-        "records": ["2", "Es brauchte zwei Teams, um dir das abzunehmen. Der Pokal von 2025 bleibt trotzdem in der Vitrine."]
+        "records": ["2", "Es brauchte zwei Teams, um dir das abzunehmen. Der Champions Ring von 2025 bleibt trotzdem im Nest. Raben lieben Glitzerzeug."]
       },
       "quirk": ["🔐", "Lock auf, Lock zu", "Drew Lock startete bis zum Finale einmal für dich. Woche 10, 29.5 Punkte, bester Mann im Team. Danach war das Schloss wieder zu. Schlüsseldienst des Jahres."],
-      "thanks": ["🐦‍⬛", "Flügel hoch!", "Sechs Niederlagen am Stück, und danach fliegt ihr einfach wieder los und gewinnt zweimal hoch. So sehen Champions aus, auch ohne Pokal. Danke, Ravens!"],
-      "end": ["Fünfter nach drei Siegen zum Schluss. Der Rabe ist zerzaust, aber er fliegt wieder.", "Vom Meister zum Sechsten in einem Jahr. Der Pokal schickt dir eine Postkarte."]
+      "thanks": ["🐦‍⬛", "Flügel hoch!", "Sechs Niederlagen am Stück, und danach fliegt ihr einfach wieder los und gewinnt zweimal hoch. So sehen Champions aus, auch ohne neuen Ring. Danke, Ravens!"],
+      "end": ["Fünfter nach drei Siegen zum Schluss. Der Rabe ist zerzaust, aber er fliegt wieder.", "Vom Meister zum Sechsten in einem Jahr. Der neue Champions Ring glänzt jetzt woanders."]
     },
     "Tackleberry Finn": {
       "type": ["Die Münzwerferin", "Josh Allen oder Brock Purdy? In acht von sechzehn Wochen sass der bessere von beiden auf der Bank. Genau so gut trifft eine Münze."],
@@ -179,7 +179,7 @@
       },
       "quirk": ["🐺", "Nur gegen Favoriten", "Sechs Siege bis zum Finale, und jedes Mal warst du der Aussenseiter. Wer gegen dich als Favoritin oder Favorit antritt, sollte vorher schlecht schlafen."],
       "thanks": ["🏃‍♀️", "Von null auf Applaus", "Nach einer Saison ohne Sieg wieder anzutreten braucht Herz. Und wie du gejubelt hast, einmal sogar über die Freibeuterin! Das war das schönste Comeback der Liga. Danke!"],
-      "end": ["Von 0-15 auf Platz 7. Wenn das so weitergeht, reservieren wir schon mal den Pokal.", "Platz 8 nach 0-15 im Vorjahr. Es geht aufwärts, nur eben zu Fuss."]
+      "end": ["Von 0-15 auf Platz 7. Wenn das so weitergeht, messen wir schon mal deinen Ringfinger.", "Platz 8 nach 0-15 im Vorjahr. Es geht aufwärts, nur eben zu Fuss."]
     }
   }
 }

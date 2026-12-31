@@ -59,3 +59,4 @@ Kalender-Abo. Neue Anleitungen immer damit bauen. Wortlaut nach Apple- und Googl
 - Texte: neue Spitznamen (Freibeuterin statt Dampfwalze), Saints als Paladinorden ohne Kirche. Gipfelhöhen nachgeschlagen (swissactivities.com, deine-berge.de).
 - Noch offen: nach dem Sync vom 5.1.2027 die Schlusskarten mit echten Resultaten gegenlesen.
 - Gekürzt (Andi: 34 bis 37 Karten sind zu viele, 15 bis 20 gewünscht): 19 Karten je Team. Siege, Niederlagen und Gegner stehen auf «Deine Duelle», Draft und Transfers auf «Deine Griffe», Awards im Medaillenspiegel, Dank und Saisonreise auf der letzten Karte. Weg sind schlechteste Woche, Prunkstück, Baustelle, Glück/Pech und Liga-Geschichte samt Texten (in Commit febe730 noch vorhanden).
+- Die Liga hat keinen Pokal, sondern einen Champions Ring (Andi, 31.12.2026). Texte und Schlusskarte angepasst (💍).

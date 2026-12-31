@@ -251,7 +251,7 @@
     var place = S.placements(d.bracket)[me.id], champion = over && place === 1;
     if(over){
       var last = games.filter(function(g){ return g.week === 17; })[0];
-      add('end', champion ? '🏆' : '🏁', champion ? 'Meistertitel ' + year : 'Endplatzierung', champion ? 'Meister!' : 'Platz ' + place, last ? 'Woche 17: ' + S.num(last.my) + ' – ' + S.num(last.them) + ' gegen ' + last.opp + '.' : '',
+      add('end', champion ? '💍' : '🏁', champion ? 'Meistertitel ' + year : 'Endplatzierung', champion ? 'Champion!' : 'Platz ' + place, last ? 'Woche 17: ' + S.num(last.my) + ' – ' + S.num(last.them) + ' gegen ' + last.opp + '.' : '',
         tale.end && last && last.my !== last.them ? tale.end[last.my > last.them ? 0 : 1] : 'Bis zur nächsten Saison.');
     } else add('end', '⏳', 'Das letzte Kapitel', 'Fortsetzung folgt', '', 'Woche 17 schreibt das Ende. Danach steht hier, auf welchem Platz deine Saison endet.');
 
@@ -464,7 +464,7 @@
       }
       ctx.fillStyle = look.ink; ctx.font = '700 40px "Source Serif 4", Georgia, serif'; ctx.fillText('Fantasy Playbook', PAD, H - 74);
       ctx.textAlign = 'right'; ctx.font = '600 32px "IBM Plex Mono", monospace'; ctx.fillText('Saison ' + year, W - PAD, H - 76);
-      if(move[2] || (card.id === 'end' && card.icon === '🏆')) confetti(ctx, t);
+      if(move[2] || (card.id === 'end' && card.icon === '💍')) confetti(ctx, t);
       ctx.restore();
     }
   }
