@@ -11,5 +11,5 @@ Nur Entwurf auf dem Branch, weder im Menü noch in `sw.js`, nicht live.
   Die Claude-Vorlagen kennen die Schreibweise noch nicht (passt zu Vorschlag 17).
 - **Bilder** (`news-bilder.js`): acht selbst gezeichnete SVG-Motive, Farben je Team, Motiv nach Rubrik und Schlagzeile. Keine Fotos
   oder Logos. Teamfarben sind vorläufig, Wappen (24) gehören in `emblem()`.
-- Titel der Spielberichte kommen aus dem Resultat, bis es eigene Schlagzeilen gibt (14, Feld `headline`).
+- Seit Paket B (PR 31): Schlagzeilen aus `headline`, Absätze und Zahl des Spiels über `recapHtml()`/`articleHtml()` aus shared.js.
 - Vor dem Livegang: OK von Andi, Eintrag in `MORE_LINKS` und `currentPageId()` (shared.js), `FILES` in sw.js, Teilen-Knopf.

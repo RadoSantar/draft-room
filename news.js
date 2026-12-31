@@ -9,13 +9,12 @@
 
   var RUBRIK = { spieltag: 'Spieltag', transfers: 'Transfers', spiel: 'Spielbericht', vorschau: 'Vorschau' };
   var TABS = [['', 'Alle'], ['spieltag', 'Spieltag'], ['spiel', 'Spiele'], ['transfers', 'Transfers'], ['vorschau', 'Vorschau']];
-  /* Woran man die Teams im Text erkennt; Mehrzahl-Namen brauchen im Titel ein anderes Verb. */
+  /* Woran man die Teams im Text erkennt (Spitznamen wie in scripts/text-tools.mjs). */
   var NAMES = {
-    'Saints of Anarchy': /Saints/, 'Zurich City Ravens': /Ravens/, 'Run CMC': /Run CMC/, 'Tackleberry Finn': /Tackleberry|Finn/,
-    'Sherlock Mahomes': /Sherlock/, 'Hopp Schwiiz': /Hopp Schwiiz/, 'TM06': /TM06/, 'Buhaaner': /Buhaaner/,
-    'Apukalypse Now': /Apukalypse|\bApu\b/, 'Queen of Chaos': /Queen/
+    'Saints of Anarchy': /Saints/, 'Zurich City Ravens': /Ravens/, 'Run CMC': /Run CMC|Runners/, 'Tackleberry Finn': /Tackleberry|Finn/,
+    'Sherlock Mahomes': /Sherlock|Detektivin/, 'Hopp Schwiiz': /Hopp Schwiiz|Eidgenossen/, 'TM06': /TM06|Nullsechser/, 'Buhaaner': /Buhaaner|Dampfwalze/,
+    'Apukalypse Now': /Apukalypse|\bApus?\b/, 'Queen of Chaos': /Queen/
   };
-  var PLURAL = { 'Saints of Anarchy': 1, 'Zurich City Ravens': 1 };
   var articles = [], byId = {}, state = { rubrik: '', team: '', week: '', weeks: FIRST_WEEKS }, frontScroll = 0;
 
   function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -30,15 +29,6 @@
   }
   function sentences(text){ return text.replace(/([.!?…]["“»]?)\s+(?=[A-ZÄÖÜ"„«])/g, '$1\u0001').split('\u0001'); }
 
-  /* Vorläufiger Titel aus dem Resultat. Schreibt Claude später eigene Schlagzeilen (Vorschlag 14), hat headline Vorrang. */
-  function gameTitle(g, odd){
-    if(g.hs === g.as) return g.home + ' und ' + g.away + ' trennen sich unentschieden';
-    var w = g.hs > g.as ? g.home : g.away, l = g.hs > g.as ? g.away : g.home, d = Math.abs(g.hs - g.as), p = PLURAL[w];
-    if(d <= 5) return odd ? w + (p ? ' zittern' : ' zittert') + ' sich gegen ' + l + ' ins Ziel' : w + (p ? ' retten' : ' rettet') + ' sich hauchdünn gegen ' + l;
-    if(d <= 25) return odd ? w + (p ? ' ringen ' : ' ringt ') + l + ' nieder' : w + (p ? ' setzen' : ' setzt') + ' sich gegen ' + l + ' durch';
-    if(d <= 55) return odd ? w + (p ? ' schlagen ' : ' schlägt ') + l + ' deutlich' : w + (p ? ' lassen ' : ' lässt ') + l + ' keine Chance';
-    return odd ? w + (p ? ' fegen ' : ' fegt ') + l + ' vom Platz' : w + (p ? ' überrollen ' : ' überrollt ') + l;
-  }
   function motif(a){
     var t = a.title;
     if(a.type === 'spiel') return 'duell';
@@ -78,9 +68,9 @@
       if(target !== a && a.links.indexOf(target) < 0) a.links.push(target);
       return '<a href="#' + target.id + '">' + label + '</a>';
     }
-    var parts = sentences(a.text).map(function(s){
+    function linked(s){
       var teams = a.type === 'spiel' ? a.teams : teamsIn(s);
-      return esc(s).split(/(\[\[[^\]|]+\|[^\]]+\]\])/).map(function(chunk){
+      return s.split(/(\[\[[^\]|]+\|[^\]]+\]\])/).map(function(chunk){
         var m = chunk.match(/^\[\[([^\]|]+)\|([^\]]+)\]\]$/);
         if(m) return byId[m[1]] ? link(byId[m[1]], m[2]) : m[2];
         if(a.type === 'transfers') return chunk;
@@ -90,14 +80,10 @@
           return hits.length === 1 ? link(hits[0], all) : all;
         });
       }).join('');
-    });
-    var paras = [], cur = '';
-    parts.forEach(function(p, i){
-      cur += (cur ? ' ' : '') + p;
-      if(i === 0 || cur.replace(/<[^>]+>/g, '').length > 230){ paras.push(cur); cur = ''; }
-    });
-    if(cur) paras.push(cur);
-    return paras.map(function(p){ return '<p>' + p + '</p>'; }).join('');
+    }
+    /* Aufbau (Einstieg, Absätze, Zahl des Spiels) wie im Spielplan aus shared.js, Verweise kommen danach hinein. */
+    var html = a.type === 'spiel' ? shared.recapHtml(a, a.hs, a.as) : shared.articleHtml(a.text);
+    return html.replace(/(<p[^>]*>)([\s\S]*?)<\/p>/g, function(all, open, inner){ return open + sentences(inner).map(linked).join(' ') + '</p>'; });
   }
 
   /* In Listen steht das Resultat des Siegers zuerst, passend zum Titel. */
@@ -106,7 +92,7 @@
     return '<article class="n-art n-row"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><h3>' + esc(a.title) + '</h3><span class="n-score">' + (score(a) || RUBRIK[a.type] + ' · Woche ' + a.week) + '</span></div></a></article>';
   }
   function card(a, lead){
-    return '<article class="n-art ' + (lead ? 'n-lead' : 'n-card') + '"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><span class="n-kick">' + RUBRIK[a.type] + '</span><h3>' + esc(a.title) + '</h3><p>' + esc(a.text.replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, '$1').slice(0, 320)) + '</p></div></a></article>';
+    return '<article class="n-art ' + (lead ? 'n-lead' : 'n-card') + '"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><span class="n-kick">' + RUBRIK[a.type] + '</span><h3>' + esc(a.title) + '</h3><p>' + esc(a.text.replace(/^#{2,4}\s*/gm, '').replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, '$1').slice(0, 320)) + '</p></div></a></article>';
   }
   function dates(week){
     var r = shared.WEEK_DATES && shared.WEEK_DATES[week];
@@ -198,11 +184,11 @@
     }); });
     Object.keys(recaps).forEach(function(k){ add({ type: 'spieltag', slug: 'spieltag', week: +k, title: recaps[k].headline, text: recaps[k].recap, top: top[k] }); });
     Object.keys(cols).forEach(function(k){ add({ type: 'transfers', slug: 'transfers', week: +k, title: cols[k].headline, text: cols[k].recap }); });
-    Object.keys(games).forEach(function(k, i){
+    Object.keys(games).forEach(function(k){
       var r = results[k], g = { home: games[k].homeName, away: games[k].awayName, hs: null, as: null };
       if(r){ var same = r.homeName === g.home; g.hs = same ? r.homeScore : r.awayScore; g.as = same ? r.awayScore : r.homeScore; }
-      g.type = 'spiel'; g.slug = 'spiel-' + k.split('-').slice(1).join('-'); g.week = games[k].week; g.text = games[k].recap;
-      g.title = games[k].headline || (r ? gameTitle(g, i % 2) : g.home + ' gegen ' + g.away);
+      g.type = 'spiel'; g.slug = 'spiel-' + k.split('-').slice(1).join('-'); g.week = games[k].week; g.text = g.recap = clean(games[k].recap); g.form = games[k].form; g.number = games[k].number;
+      g.title = games[k].headline || g.home + ' gegen ' + g.away;
       add(g);
     });
     Object.keys(previews).forEach(function(k){
