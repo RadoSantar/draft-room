@@ -328,7 +328,7 @@
     { id: 'matchup', label: 'Duell der Woche' },
     { id: 'table', label: 'Playoffs und Tabelle' },
     { id: 'news', label: 'Schlagzeilen' },
-    { id: 'areas', label: 'Alle Bereiche' }
+    { id: 'areas', label: 'Direkt zu (Kacheln)' }
   ];
   function getHiddenBlocks(){
     var saved = '';
@@ -661,8 +661,27 @@
       fab.setAttribute('aria-label', open ? 'Navigation schliessen' : 'Navigation öffnen');
     }
     fab.addEventListener('click', function(){ setOpen(menu.hidden); });
+    initFabHiding();
     backdrop.addEventListener('click', function(){ setOpen(false); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !menu.hidden){ setOpen(false); fab.focus(); } });
+  }
+
+  /* Auf dem Handy liegt der Football über den Resultaten. Beim Runterscrollen verschwindet er samt Pfeil
+     nach oben, beim Hochscrollen, ganz oben und ganz unten ist er da (body.is-reading, siehe theme.css). */
+  function initFabHiding(){
+    var STEP = 14; // so weit muss man in eine Richtung scrollen, sonst flackert es
+    var from = global.scrollY, lastHeight = 0;
+    function update(){
+      var y = Math.max(0, global.scrollY), height = document.documentElement.scrollHeight;
+      var atEnd = y < 60 || y + global.innerHeight > height - 40;
+      /* Auf- und Zuklappen verschiebt die Seite, ohne dass jemand scrollt */
+      if(height !== lastHeight){ lastHeight = height; from = y; if(!atEnd) return; }
+      if(atEnd){ document.body.classList.remove('is-reading'); from = y; return; }
+      if(Math.abs(y - from) < STEP) return;
+      document.body.classList.toggle('is-reading', y > from);
+      from = y;
+    }
+    global.addEventListener('scroll', update, { passive: true });
   }
 
   /* ---- Anzeigetafel: Header wird zur Stadion-Tafel mit dem eigenen Live-Stand, darunter eine

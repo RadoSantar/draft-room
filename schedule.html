@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Spielplan – Fantasy Playbook</title>
 <meta name="description" content="Der komplette Saison-Spielplan: 15 Wochen, 5 Spiele pro Woche, nach Team filterbar.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Spielplan · Fantasy Playbook">
+<meta property="og:description" content="Tabelle, Playoffs und alle Wochen mit Recaps.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/spielplan.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E4638">
@@ -15,13 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231r">
+<link rel="stylesheet" href="theme.css?v=20261231s">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231r"></script>
-<script src="share.js?v=20261231r"></script>
-<script src="season.js?v=20261231r"></script>
-<script src="lineups.js?v=20261231r"></script>
+<script src="shared.js?v=20261231s"></script>
+<script src="share.js?v=20261231s"></script>
+<script src="season.js?v=20261231s"></script>
+<script src="lineups.js?v=20261231s"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -74,10 +83,10 @@
   main{max-width:820px;margin:0 auto;padding:32px 24px 96px;}
   .kicker{
     font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
+    font-size:12px;
     letter-spacing:.08em;
     text-transform:uppercase;
-    color:var(--hash);
+    color:var(--label);
     margin-bottom:6px;
   }
   h1{font-size:clamp(30px,5vw,42px);margin-bottom:14px;}
@@ -100,13 +109,13 @@
     border-bottom:1px solid rgba(255,255,255,0.08);
   }
   .standings-row:last-child{border-bottom:none;}
-  .standings-row.head{color:var(--hash);font-size:10px;text-transform:uppercase;letter-spacing:.05em;}
-  .standings-rank{color:var(--hash);}
+  .standings-row.head{color:var(--label-dark);font-size:12px;text-transform:uppercase;letter-spacing:.05em;}
+  .standings-rank{color:var(--label-dark);}
   .standings-name{font-family:'Source Serif 4', serif;font-size:14px;line-height:1.3;min-width:0;overflow-wrap:anywhere;}
   .standings-record{text-align:right;font-variant-numeric:tabular-nums;}
   .standings-pf{text-align:right;color:var(--amber);display:flex;flex-direction:column;align-items:flex-end;line-height:1.3;font-variant-numeric:tabular-nums;}
-  .standings-pf-sub{font-size:9.5px;color:var(--chalk);opacity:.6;letter-spacing:0;white-space:nowrap;}
-  .standings-row.head .standings-pf{color:var(--hash);}
+  .standings-pf-sub{font-family:'Source Serif 4', serif;font-size:12px;color:var(--chalk);opacity:.8;letter-spacing:-.01em;white-space:nowrap;}
+  .standings-row.head .standings-pf{color:var(--label-dark);}
   .standings-row.head .standings-pf-sub{opacity:1;}
   .standings-streak{text-align:right;}
   /* Haken/Kreuz unter der Rangzahl: braucht weder Breite noch eine eigene Zeile */
@@ -121,11 +130,13 @@
   .standings-legend .standings-mark{margin:0;}
   /* Handy: Spalten so eng, dass auch die längsten Teamnamen auf einer Zeile bleiben */
   @media (max-width:480px){
-    .standings-row{grid-template-columns:15px minmax(0,1fr) 34px 82px 18px;column-gap:5px;padding:9px 8px;}
-    .standings-rank{font-size:11.5px;}
+    .standings-row{grid-template-columns:15px minmax(0,1fr) 34px 84px 18px;column-gap:5px;padding:9px 8px;}
+    .standings-rank{font-size:12px;}
     .standings-row .team-link{gap:4px;padding:3px 5px;}
     .standings-row .team-logo{width:17px;}
     .standings-row.head .standings-streak{font-size:0;}
+    .standings-row.head{letter-spacing:-.03em;}
+    .standings-row.head .standings-record{white-space:nowrap;}
   }
   @media (max-width:389px){.standings-row .team-link{font-size:13px;}}
   @media (max-width:374px){
@@ -142,7 +153,7 @@
   .calc-link:hover,.calc-link:focus-visible{border-color:var(--amber);outline:none;}
   .standings-tab{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:6px 14px;border-radius:999px;border:1px solid rgba(0,0,0,0.15);background:transparent;color:var(--ink-soft);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;}
   .standings-tab.is-active{background:var(--turf);color:var(--chalk);border-color:var(--turf);}
-  .standings-div-label{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin:18px 0 4px;}
+  .standings-div-label{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin:18px 0 4px;}
   .standings-div-label:first-of-type{margin-top:14px;}
 
   .sched-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0;}
@@ -192,7 +203,7 @@
 
   .sched-week{margin-bottom:16px;}
   .sched-week.is-week-hidden{display:none;}
-  .sched-week-type{font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--hash);text-transform:uppercase;letter-spacing:.05em;}
+  .sched-week-type{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);letter-spacing:-.03em;}
 
   .sched-games{background:var(--turf);border-radius:10px;overflow:hidden;color:var(--chalk);}
   .sched-game-wrap{border-bottom:1px solid rgba(255,255,255,0.08);}
@@ -206,7 +217,7 @@
     font-family:'IBM Plex Mono', monospace;
     font-size:13px;
   }
-  .sched-game-label{padding:9px 14px 0;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--amber);}
+  .sched-game-label{padding:9px 14px 0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--amber);}
   .game-actions{display:flex;flex-wrap:wrap;gap:0 8px;padding:0 14px 10px;}
   .game-recap{max-width:100%;padding:0 0 4px;}
   .game-panels{position:relative;}
@@ -219,7 +230,7 @@
     align-items:center;
     gap:6px;
     font-family:'IBM Plex Mono', monospace;
-    font-size:11.5px;
+    font-size:12px;
     font-weight:600;
     text-transform:uppercase;
     letter-spacing:.04em;
@@ -242,7 +253,7 @@
   .week-recap summary{cursor:pointer;list-style:none;padding:14px 16px;}
   .week-recap summary::-webkit-details-marker{display:none;}
   .week-recap summary:hover, .week-recap summary:focus-visible{opacity:.9;}
-  .week-recap-tag{font-family:'IBM Plex Mono', monospace;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);display:block;margin-bottom:5px;}
+  .week-recap-tag{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);display:block;margin-bottom:5px;}
   .week-recap-head{display:flex;align-items:flex-start;gap:10px;}
   .week-recap-headline{font-family:'Anton', sans-serif;font-size:19px;line-height:1.2;text-transform:uppercase;letter-spacing:.01em;margin:0;flex:1;}
   .week-recap-arrow{flex:0 0 auto;font-size:14px;color:var(--amber);line-height:1.4;transition:transform .15s ease;}
@@ -255,7 +266,7 @@
   .season-team-recap[open]{border-color:var(--amber);}
   .season-team-recap summary{cursor:pointer;list-style:none;padding:12px 14px;}
   .season-team-recap summary::-webkit-details-marker{display:none;}
-  .season-team-recap .week-recap-tag{color:var(--hash);}
+  .season-team-recap .week-recap-tag{color:var(--label);}
   .season-team-recap .week-recap-headline{color:var(--turf);font-size:16px;}
   .season-team-recap-body{font-size:14px;line-height:1.6;color:var(--ink);padding:0 14px 14px;}
   .season-team-recap.is-mine{border-left:4px solid var(--amber);}
@@ -263,7 +274,7 @@
   .week-preview summary{cursor:pointer;list-style:none;padding:14px 16px;}
   .week-preview summary::-webkit-details-marker{display:none;}
   .week-preview summary:hover, .week-preview summary:focus-visible{opacity:.9;}
-  .week-preview-tag{font-family:'IBM Plex Mono', monospace;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);display:block;margin-bottom:5px;}
+  .week-preview-tag{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);display:block;margin-bottom:5px;}
   .week-preview-head{display:flex;align-items:flex-start;gap:10px;}
   .week-preview-headline{font-family:'Anton', sans-serif;font-size:19px;line-height:1.2;text-transform:uppercase;letter-spacing:.01em;margin:0;flex:1;}
   .week-preview-arrow{flex:0 0 auto;font-size:14px;color:var(--amber);line-height:1.4;transition:transform .15s ease;}
@@ -284,7 +295,7 @@
   .sched-team .name{font-family:'Source Serif 4', serif;font-size:14px;}
   .conf-badge{
     font-family:'IBM Plex Mono', monospace;
-    font-size:9px;
+    font-size:12px;
     padding:1px 5px;
     border-radius:3px;
     letter-spacing:.03em;
@@ -292,7 +303,7 @@
   }
   .conf-badge.nfc{background:rgba(233,167,59,0.2);color:var(--amber);}
   .conf-badge.afc{background:rgba(255,255,255,0.14);color:var(--chalk);}
-  .sched-vs{color:var(--hash);font-size:10px;text-transform:uppercase;flex:0 0 auto;}
+  .sched-vs{color:var(--label);font-size:12px;text-transform:uppercase;flex:0 0 auto;}
   /* Punktetafel: zwei gleich breite Felder, egal wie viele Stellen das Resultat hat. Sieger leuchtet. */
   .sched-score{flex:0 0 auto;display:inline-grid;grid-template-columns:52px 52px;overflow:hidden;border:1px solid rgba(255,255,255,0.22);border-radius:6px;background:#0B1A13;box-shadow:inset 0 2px 5px rgba(0,0,0,0.55);font-size:13.5px;font-weight:600;line-height:26px;text-align:center;font-variant-numeric:tabular-nums;}
   .sched-score b{font-weight:600;color:rgba(243,239,228,0.72);}
@@ -310,7 +321,7 @@
      Links immer Woche 16, rechts Woche 17. Alle Teamzeilen sind gleich hoch, damit nichts verrutscht. */
   #standingsBracketWrap{margin-top:14px;}
   .bk-weeks, .bk-tree, .bk-pairs{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);}
-  .bk-weeks{font-family:'IBM Plex Mono', monospace;font-size:10.5px;color:var(--ink-soft);margin-bottom:4px;}
+  .bk-weeks{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);margin-bottom:4px;}
   .bk-weeks span:last-child{grid-column:3;}
   .bk-tree{grid-template-rows:1fr 1fr;}
   .bk-tree .bk-card{align-self:center;margin:5px 0;}
@@ -324,14 +335,14 @@
   .bk-pairs .bk-card:nth-child(even){grid-column:3;}
   .bk-card{background:var(--turf);color:var(--chalk);border-radius:8px;overflow:hidden;min-width:0;}
   .bk-card.bk-final{border:2px solid var(--amber);box-shadow:0 4px 14px rgba(233,167,59,0.25);}
-  .bk-tag{font-family:'IBM Plex Mono', monospace;font-size:10px;font-weight:600;letter-spacing:.02em;line-height:1.3;padding:5px 9px 0;opacity:.8;}
+  .bk-tag{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;letter-spacing:.02em;line-height:1.3;padding:5px 9px 0;opacity:.8;}
   .bk-final .bk-tag{background:var(--amber);color:var(--turf);padding:4px 9px;opacity:1;}
   .bk-team{display:grid;grid-template-columns:17px minmax(0,1fr) auto;align-items:center;gap:5px;height:38px;padding:0 9px;}
   .bk-pairs .bk-team, .bk-single .bk-team, .bk-final .bk-team{height:46px;}
   .bk-team + .bk-team{border-top:1px solid rgba(255,255,255,0.12);}
-  .bk-seed{font-family:'IBM Plex Mono', monospace;font-size:11px;text-align:right;opacity:.7;}
+  .bk-seed{font-family:'IBM Plex Mono', monospace;font-size:12px;text-align:right;opacity:.7;}
   .bk-name{font-size:14px;line-height:1.15;min-width:0;}
-  .bk-from{display:block;font-family:'IBM Plex Mono', monospace;font-size:9.5px;line-height:1.2;opacity:.75;}
+  .bk-from{display:block;font-family:'IBM Plex Mono', monospace;font-size:12px;line-height:1.2;opacity:.75;}
   .bk-score{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;}
   /* Punktetafel wie in den Duellen, hier ein Feld pro Team */
   .bk-score{min-width:4.2em;padding:0 .3em;box-sizing:border-box;text-align:center;line-height:1.7;border:1px solid rgba(255,255,255,0.22);border-radius:5px;background:#0B1A13;box-shadow:inset 0 2px 4px rgba(0,0,0,0.55);color:rgba(243,239,228,0.72);font-variant-numeric:tabular-nums;}
@@ -345,10 +356,11 @@
   .bk-single{max-width:calc(50% - 12px);}
   @media (max-width:480px){
     .bk-weeks, .bk-tree, .bk-pairs{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);}
-    .bk-team{padding:0 7px;gap:4px;grid-template-columns:14px minmax(0,1fr) auto;}
+    .bk-team{padding:0 7px;gap:4px;grid-template-columns:15px minmax(0,1fr) auto;}
+    .bk-seed{letter-spacing:-.04em;}
     .bk-tag{padding-left:7px;padding-right:7px;}
     .bk-name{font-size:12.5px;}
-    .bk-score{font-size:11px;}
+    .bk-score{font-size:12px;}
     .bk-single{max-width:none;}
   }
   /* Ist nur ein Abschnitt offen, bekommt er die grosse Darstellung (Klasse is-solo per JS). */
@@ -377,9 +389,9 @@
     .is-solo .bk-final .bk-name{font-size:20px;}
     .is-solo .bk-team.is-tbd .bk-name{font-size:15px;}
     .is-solo .bk-tree .bk-score, .is-solo .bk-pairs .bk-score{grid-column:2;justify-self:start;margin:4px 0 0 1.95em;font-size:15px;}
-    .is-solo .bk-pairs .bk-tag{font-size:11px;}
+    .is-solo .bk-pairs .bk-tag{font-size:12px;}
     .is-solo .bk-seed{font-size:12px;}
-    .is-solo .bk-from{font-size:11px;}
+    .is-solo .bk-from{font-size:12px;}
     .is-solo .bk-tree .bk-score:empty, .is-solo .bk-pairs .bk-score:empty{display:none;}
   }
 
@@ -402,13 +414,13 @@
     .sched-team .conf-badge, .sched-legend{display:none;}
     .sched-score{grid-row:2;grid-column:1 / -1;justify-self:center;line-height:30px;}
     /* «vs» sitzt als kleine Marke auf der Naht zwischen beiden Teams */
-    .sched-vs{grid-row:1;grid-column:1 / -1;justify-self:center;align-self:center;z-index:1;width:20px;height:20px;line-height:18px;text-align:center;font-size:9px;border:1px solid rgba(255,255,255,0.25);border-radius:50%;background:var(--turf-2);color:var(--chalk);pointer-events:none;}
+    .sched-vs{grid-row:1;grid-column:1 / -1;justify-self:center;align-self:center;z-index:1;width:20px;height:20px;line-height:18px;text-align:center;font-size:12px;letter-spacing:-.06em;text-transform:none;border:1px solid rgba(255,255,255,0.25);border-radius:50%;background:var(--turf-2);color:var(--chalk);pointer-events:none;}
     /* Recap und Aufstellungen links und rechts neben dem Resultat: die Leiste rückt in dessen Zeile hoch */
     .sched-game.is-final{padding-bottom:10px;}
     .sched-game.is-final + .game-actions{margin-top:-42px;padding:0 8px 10px;justify-content:space-between;pointer-events:none;}
     .sched-game.is-final + .game-actions .game-recap{padding:0;pointer-events:auto;}
     .sched-game.is-final + .game-actions .game-lineup{margin-left:auto;}
-    .game-recap > summary{min-height:32px;min-width:78px;justify-content:center;padding:0 10px;border:1px solid rgba(233,167,59,0.55);border-radius:8px;background:transparent;color:var(--amber);font-size:10.5px;letter-spacing:0;text-transform:none;gap:5px;}
+    .game-recap > summary{min-height:32px;min-width:78px;justify-content:center;padding:0 10px;border:1px solid rgba(233,167,59,0.55);border-radius:8px;background:transparent;color:var(--amber);font-size:12px;letter-spacing:0;text-transform:none;gap:5px;}
     .game-recap[open] > summary{background:var(--amber);color:var(--turf);}
     .game-recap > summary::before{display:none;}
     .game-recap .is-long{display:none;}
@@ -421,7 +433,7 @@
   }
   @media (max-width:374px){
     .sched-team .name{font-size:12.5px;}
-    #standingsBracketWrap:not(.is-solo) .bk-name{font-size:11.5px;}
+    #standingsBracketWrap:not(.is-solo) .bk-name{font-size:12px;}
   }
   /* Ganz alte, schmale Handys (320px): lieber zweizeilig als unlesbar klein */
   @media (max-width:345px){

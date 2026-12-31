@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Power Rankings – Fantasy Playbook</title>
 <meta name="description" content="Draft-Analyse aller 10 Teams: Power Rankings, Transaktionen, Stärken/Schwächen und ein dramatischer Saisonausblick, berechnet nach unserem eigenen Scoring-System.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Rankings &amp; Transfers · Fantasy Playbook">
+<meta property="og:description" content="Power Ranking, Trades und Pickups der Swiss League.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/rankings.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E4638">
@@ -15,12 +24,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231r">
+<link rel="stylesheet" href="theme.css?v=20261231s">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231r"></script>
-<script src="share.js?v=20261231r"></script>
-<script src="season.js?v=20261231r"></script>
+<script src="shared.js?v=20261231s"></script>
+<script src="share.js?v=20261231s"></script>
+<script src="season.js?v=20261231s"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -73,10 +82,10 @@
   main{max-width:860px;margin:0 auto;padding:32px 24px 96px;}
   .kicker{
     font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
+    font-size:12px;
     letter-spacing:.08em;
     text-transform:uppercase;
-    color:var(--hash);
+    color:var(--label);
     margin-bottom:6px;
   }
   /* Steht jetzt am Seitenende statt oben - braucht dort Abstand nach oben statt nach unten */
@@ -88,6 +97,15 @@
   p.copy a:hover{text-decoration-color:var(--amber);}
 
   .calc-status{font-family:'IBM Plex Mono', monospace;font-size:13px;color:var(--ink-soft);margin:14px 0;}
+
+  /* Filter nach Team und Art */
+  .tx-filter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 8px;}
+  .tx-filter label{min-width:0;font-size:14px;line-height:1.4;color:var(--ink-soft);}
+  .tx-filter select{display:block;width:100%;height:46px;margin-top:3px;padding:0 8px;font:600 16px 'Source Serif 4', serif;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .tx-filter select:focus-visible,.tx-reset:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .tx-count{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:44px;font-size:14px;line-height:1.4;color:var(--ink-soft);}
+  .tx-reset{min-height:44px;padding:0 4px;font:600 14px 'Source Serif 4', serif;color:var(--turf);text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:3px;background:none;border:none;cursor:pointer;}
+  .tx-item[hidden],.tx-week[hidden],.tx-col[hidden],.tx-reset[hidden]{display:none;}
 
   /* Transactions feed, grouped by week */
   .tx-week{margin:10px 0;}
@@ -150,8 +168,8 @@
   }
   .tx-date{
     font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    color:var(--hash);
+    font-size:12px;
+    color:var(--label);
     flex:0 0 auto;
     min-width:74px;
     padding-top:2px;
@@ -160,7 +178,7 @@
   .tx-badge{
     display:inline-block;
     font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
+    font-size:12px;
     text-transform:uppercase;
     letter-spacing:.04em;
     border-radius:4px;
@@ -170,17 +188,17 @@
   .tx-badge.TRADE{background:rgba(233,167,59,0.2);color:#8a5f10;}
   .tx-badge.DECLINED{background:rgba(184,64,47,0.12);color:var(--endzone);}
   .tx-badge.WAIVER{background:rgba(30,70,56,0.12);color:var(--turf);}
-  .tx-badge.WAIVER_FAILED{background:rgba(184,64,47,0.12);color:var(--endzone-soft);}
+  .tx-badge.WAIVER_FAILED{background:rgba(184,64,47,0.12);color:var(--endzone);}
   .tx-badge.FREEAGENT{background:rgba(30,70,56,0.08);color:var(--ink-soft);}
   .tx-title{font-weight:600;font-size:14.5px;margin-bottom:3px;}
   .tx-detail{font-size:13.5px;color:var(--ink-soft);}
-  .tx-note{font-size:12.5px;color:var(--hash);font-style:italic;margin-top:4px;}
+  .tx-note{font-size:12.5px;color:var(--label);font-style:italic;margin-top:4px;}
 
   /* Transfer-Analysen (Boulevard-Texte zu Trades/Claims, siehe scripts/transaction-analyses.mjs) */
   .tx-analysis{margin-top:8px;}
   .tx-analysis > summary{
     cursor:pointer;display:inline-flex;align-items:center;gap:6px;
-    font-family:'IBM Plex Mono', monospace;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;
+    font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;
     color:var(--turf);background:var(--amber);padding:4px 10px;border-radius:20px;list-style:none;transition:filter .15s ease;
   }
   .tx-analysis > summary:hover, .tx-analysis > summary:focus-visible{filter:brightness(1.1);}
@@ -189,12 +207,12 @@
   .tx-analysis > summary::after{content:'▸';display:inline-block;transition:transform .15s ease;}
   .tx-analysis[open] > summary::after{transform:rotate(90deg);}
   .tx-an-body{padding-top:6px;}
-  .tx-an-label{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin:8px 0 2px;}
+  .tx-an-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin:8px 0 2px;}
   .tx-an-text{margin:0;}
   .tx-an-text .article{font-size:15px;}
   .tx-an-text .article .article-lead{font-size:15.5px;}
   .tx-an-check{margin-top:6px;border-left:3px solid var(--amber);padding-left:10px;}
-  .tx-an-check > summary{cursor:pointer;list-style:none;font-family:'IBM Plex Mono', monospace;font-size:11.5px;font-weight:600;color:var(--turf);padding:3px 0;}
+  .tx-an-check > summary{cursor:pointer;list-style:none;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;color:var(--turf);padding:3px 0;}
   .tx-an-check > summary::-webkit-details-marker{display:none;}
   .tx-an-check > summary::before{content:'+ ';color:var(--amber);font-weight:700;}
   .tx-an-check[open] > summary::before{content:'\2212 ';}
@@ -204,7 +222,7 @@
   .tx-col{background:var(--turf);color:var(--chalk);border-radius:10px;margin:4px 0 6px;border-left:4px solid var(--amber);}
   .tx-col > summary{cursor:pointer;list-style:none;padding:12px 14px;display:block;}
   .tx-col > summary::-webkit-details-marker{display:none;}
-  .tx-col-tag{font-family:'IBM Plex Mono', monospace;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);display:block;margin-bottom:5px;}
+  .tx-col-tag{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);display:block;margin-bottom:5px;}
   .tx-col-head{display:flex;align-items:flex-start;gap:10px;}
   .tx-col-headline{font-family:'Anton', sans-serif;font-size:18px;line-height:1.2;text-transform:uppercase;letter-spacing:.01em;flex:1;}
   .tx-col-arrow{flex:0 0 auto;font-size:14px;color:var(--amber);line-height:1.4;transition:transform .15s ease;}
@@ -222,7 +240,7 @@
   .tx-balance > summary:hover, .tx-balance[open] > summary{border-color:var(--amber);}
   .tx-balance > summary::-webkit-details-marker{display:none;}
   .tx-balance-table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:13.5px;background:var(--card);border:1px solid var(--card-border);border-radius:10px;overflow:hidden;}
-  .tx-balance-table th{font-family:'IBM Plex Mono', monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);text-align:left;padding:8px 10px;border-bottom:1px solid var(--card-border);}
+  .tx-balance-table th{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);text-align:left;padding:8px 10px;border-bottom:1px solid var(--card-border);}
   .tx-balance-table td{padding:7px 10px;border-bottom:1px solid var(--card-border);vertical-align:top;}
   .tx-balance-table tr:last-child td{border-bottom:none;}
   .tx-balance-table .num{text-align:right;font-family:'IBM Plex Mono', monospace;white-space:nowrap;}
@@ -255,18 +273,20 @@
   }
   .rank-info{flex:1;min-width:0;}
   .rank-name{font-family:'Source Serif 4', serif;font-size:16px;font-weight:600;}
-  .rank-owner{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--hash);}
-  .rank-move{font-family:'IBM Plex Mono', monospace;font-size:11px;margin-left:8px;font-weight:700;}
+  .rank-owner{display:block;margin:1px 0 0 27px;line-height:1.3;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
+  .rank-move{font-family:'IBM Plex Mono', monospace;font-size:12px;margin-left:8px;font-weight:700;}
   .rank-move.up{color:#7fd99a;}
-  .rank-move.down{color:var(--endzone-soft);}
+  .rank-move.down{color:var(--neg-dark);}
+  .team-card-head .rank-move.up{color:var(--turf);}
+  .team-card-head .rank-move.down{color:var(--endzone);}
   .rank-tagline{font-size:12px;color:var(--chalk);opacity:.8;margin-top:2px;display:none;}
   .rank-score{font-family:'IBM Plex Mono', monospace;font-size:15px;color:var(--amber);text-align:right;flex:0 0 auto;white-space:nowrap;}
-  .rank-score small{display:block;font-size:9px;color:var(--chalk);opacity:.7;text-transform:uppercase;letter-spacing:.05em;}
+  .rank-score small{display:block;font-size:12px;color:var(--chalk);opacity:.8;line-height:1.3;}
 
   .rank-tabs{display:flex;gap:8px;margin:20px 0 0;}
   .rank-tab{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:6px 14px;border-radius:999px;border:1px solid var(--card-border);background:transparent;color:var(--ink-soft);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;}
   .rank-tab.is-active{background:var(--turf);color:var(--chalk);border-color:var(--turf);}
-  .rank-div-label{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hash);margin:18px 0 4px;}
+  .rank-div-label{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--label);margin:18px 0 4px;}
   .rank-div-label:first-of-type{margin-top:14px;}
 
   /* Team cards */
@@ -281,13 +301,13 @@
   .team-card > summary{cursor:pointer;list-style:none;}
   .team-card > summary::-webkit-details-marker{display:none;}
   .team-card-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px;}
-  .team-card-arrow{margin-left:auto;font-size:16px;color:var(--amber);transition:transform .15s ease;flex:0 0 auto;}
+  .team-card-arrow{margin-left:auto;font-size:16px;color:var(--label);transition:transform .15s ease;flex:0 0 auto;}
   .team-card[open] .team-card-arrow{transform:rotate(90deg);}
   .team-card-body{margin-top:14px;}
   .team-rank-badge{
     font-family:'Anton', sans-serif;
     font-size:32px;
-    color:var(--amber);
+    color:var(--turf);
     flex:0 0 auto;
   }
   .team-card h2{font-size:26px;margin:0;}
@@ -316,36 +336,36 @@
     margin-bottom:16px;
   }
   .team-stat{flex:1;min-width:120px;}
-  .team-stat-label{font-family:'IBM Plex Mono', monospace;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--hash);}
+  .team-stat-label{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--label-dark);}
   .team-stat-value{font-family:'Anton', sans-serif;font-size:24px;color:var(--chalk);}
   .team-stat-value.amber{color:var(--amber);}
 
   .pos-table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px;}
   .pos-table th{
     font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
+    font-size:12px;
     text-transform:uppercase;
     letter-spacing:.05em;
-    color:var(--hash);
+    color:var(--label);
     text-align:right;
     padding:4px 6px;
     border-bottom:1px solid var(--card-border);
   }
   .pos-table th:first-child{text-align:left;}
   .pos-table td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--card-border);}
-  .pos-table td:first-child{text-align:left;font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--ink-soft);}
+  .pos-table td:first-child{text-align:left;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);}
   .pos-table td.delta.pos{color:var(--turf);font-weight:600;}
-  .pos-table td.delta.neg{color:var(--endzone-soft);font-weight:600;}
+  .pos-table td.delta.neg{color:var(--endzone);font-weight:600;}
   .pos-table tr:last-child td{border-bottom:none;}
 
   .recap-details{margin-top:16px;}
   .recap-details summary{
     cursor:pointer;
     font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
+    font-size:12px;
     text-transform:uppercase;
     letter-spacing:.08em;
-    color:var(--hash);
+    color:var(--label);
     padding:8px 0;
     list-style:none;
   }
@@ -366,7 +386,7 @@
   .trade-update summary{
     cursor:pointer;
     font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
+    font-size:12px;
     text-transform:uppercase;
     letter-spacing:.05em;
     color:#8a5f10;
@@ -388,7 +408,7 @@
   }
   .hype-label{
     font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
+    font-size:12px;
     text-transform:uppercase;
     letter-spacing:.08em;
     color:var(--amber);
@@ -418,9 +438,9 @@
   .board-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px;}
   .board-table th{
     font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
+    font-size:12px;
     text-transform:uppercase;
-    color:var(--hash);
+    color:var(--label);
     text-align:left;
     padding:5px 6px;
     border-bottom:1px solid var(--card-border);
@@ -430,7 +450,7 @@
   .board-table td.num, .board-table th.num{text-align:right;font-family:'IBM Plex Mono', monospace;}
   .board-table .pos-tag{
     font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
+    font-size:12px;
     background:rgba(233,167,59,0.15);
     color:var(--turf);
     border-radius:4px;
@@ -442,10 +462,10 @@
   .history-table{width:100%;border-collapse:collapse;background:var(--turf);color:var(--chalk);font-size:12.5px;white-space:nowrap;}
   .history-table th{
     font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
+    font-size:12px;
     text-transform:uppercase;
     letter-spacing:.04em;
-    color:var(--hash);
+    color:var(--label-dark);
     text-align:center;
     padding:8px 10px;
     border-bottom:1px solid rgba(255,255,255,0.12);
@@ -462,8 +482,8 @@
   }
   .history-table tr:last-child td{border-bottom:none;}
   .history-cell.up{color:#7fd99a;}
-  .history-cell.down{color:var(--endzone-soft);}
-  .history-cell .arrow{font-size:9px;margin-left:2px;}
+  .history-cell.down{color:var(--neg-dark);}
+  .history-cell .arrow{font-size:10px;margin-left:2px;}
 
   @media (max-width:640px){
     header.topbar{padding:12px 16px;flex-wrap:wrap;}
@@ -471,7 +491,7 @@
     .team-card{padding:16px 14px 14px;}
     .team-card h2{font-size:21px;}
     .pos-table{font-size:12px;}
-    .board-table{font-size:11px;}
+    .board-table{font-size:12px;}
     .tx-item{flex-direction:column;gap:4px;}
     .hype-text{font-size:15px;}
   }
@@ -503,6 +523,19 @@
     <p>Bank-Punkte zählen mit (gemessen wird der Wert der Spieler, nicht die Aufstellung), und ein abgeworfener Spieler zählt auch, wenn ihn niemand holt – das ist, was du hättest haben können. Bei einem Trade wird jede Seite so gerechnet. Kicker und D/ST werden bei Claims und Pickups nicht ausgewertet.</p>
   </div></div></details>
   <div id="txCrown" class="tx-crown"></div>
+  <div class="tx-filter" id="txFilter" hidden>
+    <label>Team<select id="txTeam"><option value="">Alle Teams</option></select></label>
+    <label>Art<select id="txKind">
+      <option value="done">Alle Transfers</option>
+      <option value="TRADE">Trades</option>
+      <option value="WAIVER">Waiver-Claims</option>
+      <option value="FREEAGENT">Free Agents</option>
+      <option value="WAIVER_FAILED">Gescheiterte Claims</option>
+      <option value="DECLINED">Abgelehnte Trades</option>
+      <option value="all">Alles, auch Gescheitertes</option>
+    </select></label>
+  </div>
+  <div class="tx-count" id="txCountRow" hidden><span id="txCount" aria-live="polite"></span><button type="button" class="tx-reset" id="txReset" hidden>Filter löschen</button></div>
   <div id="txWeeks"></div>
   </div>
 
@@ -632,7 +665,7 @@
     var rows = t.board.map(function(p){
       return '<tr><td class="num">' + p.r + '.' + p.rp + '</td><td class="num">#' + p.ov + '</td>' +
         '<td><span class="pos-tag">' + POS_LABEL[p.pos] + '</span></td>' +
-        '<td>' + p.name + ' <span class="mono" style="color:var(--hash);font-size:11px;">' + p.team + '</span></td>' +
+        '<td>' + p.name + ' <span class="mono" style="color:var(--label);font-size:12px;">' + p.team + '</span></td>' +
         '<td class="num">' + (p.proj !== null ? fmt(p.proj) : '–') + '</td>' +
         '<td class="num">' + fmt(p.adp) + '</td></tr>';
     }).join('');
@@ -666,7 +699,7 @@
       '<span class="rank-num mono">' + sosRank + '</span>' +
       '<span class="rank-info">' +
         '<span class="rank-name">' + window.DraftRoomShared.teamLogoHtml(t.name) + ' ' + t.name + '</span>' +
-        '<span class="rank-owner mono"> · ' + TEAM_CONF[t.name] + '</span>' +
+        '<span class="rank-owner mono">' + TEAM_CONF[t.name] + '</span>' +
       '</span>' +
       '<span class="rank-score">' + fmt(t.sos) + '<small>Ø Gegner</small></span>' +
     '</a>';
@@ -935,9 +968,63 @@
     }
     document.getElementById('txCrown').innerHTML = crownHtml();
 
+    /* Filter nach Team und Art. Gescheitertes und Abgelehntes ist anfangs ausgeblendet. Mit gesetztem Filter
+       stehen kurze Listen gleich offen da, die Wochen-Kolumnen gehören nur zur ungefilterten Ansicht. */
+    function initTxFilter(){
+      var OPEN_UP_TO = 40;
+      var teamEl = document.getElementById('txTeam'), kindEl = document.getElementById('txKind');
+      var countEl = document.getElementById('txCount'), resetEl = document.getElementById('txReset');
+      TEAMS.slice().sort(function(a, b){ return a.name.localeCompare(b.name, 'de'); }).forEach(function(t){ teamEl.appendChild(new Option(t.name, t.id)); });
+      function matches(item){
+        var type = item.dataset.type, kind = kindEl.value;
+        if (teamEl.value && item.dataset.teams.split(' ').indexOf(teamEl.value) < 0) return false;
+        if (kind === 'all') return true;
+        return kind === 'done' ? type !== 'WAIVER_FAILED' && type !== 'DECLINED' : type === kind;
+      }
+      function apply(byUser){
+        var filtered = !!teamEl.value || (kindEl.value !== 'done' && kindEl.value !== 'all'), total = 0;
+        var weeks = Array.prototype.slice.call(txWeeksEl.querySelectorAll('.tx-week'));
+        weeks.forEach(function(week){
+          var n = 0;
+          week.querySelectorAll('.tx-item').forEach(function(item){ item.hidden = !matches(item); if (!item.hidden) n++; });
+          var column = week.querySelector('.tx-col');
+          if (column) column.hidden = filtered;
+          week.hidden = !n && (filtered || !column);
+          week.querySelector('.tx-week-count').textContent = '(' + n + ')';
+          total += n;
+        });
+        if (byUser) weeks.forEach(function(week){ week.open = filtered && total <= OPEN_UP_TO; });
+        var hiddenCount = tx.length - total;
+        countEl.textContent = !total ? 'Dazu gibt es keine Einträge.' :
+          total + (total === 1 ? ' Eintrag' : ' Einträge') + (!filtered && hiddenCount ? '. ' + hiddenCount + ' gescheiterte Claims und abgelehnte Trades sind ausgeblendet.' : '');
+        if (teamEl.value && kindEl.value === 'DECLINED') countEl.textContent += (total ? '. ' : ' ') + 'ESPN nennt bei abgelehnten Trades die Teams nicht immer.';
+        resetEl.hidden = !filtered && kindEl.value === 'done';
+      }
+      /* Ein Link auf einen ausgeblendeten Eintrag (Suche, Team-Seite) zeigt alles */
+      function showLinked(){
+        var item = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (!item || !item.closest('#txWeeks')) return;
+        if (item.closest('[hidden]')) { teamEl.value = ''; kindEl.value = 'all'; apply(); }
+      }
+      teamEl.addEventListener('change', function(){ apply(true); });
+      kindEl.addEventListener('change', function(){ apply(true); });
+      resetEl.addEventListener('click', function(){ teamEl.value = ''; kindEl.value = 'done'; apply(true); teamEl.focus(); });
+      document.getElementById('txFilter').hidden = false;
+      document.getElementById('txCountRow').hidden = false;
+      teamEl.value = ''; kindEl.value = 'done';
+      apply();
+      if (location.hash) showLinked();
+    }
+
+    /* Beteiligte Teams. Bei abgelehnten Trades nennt ESPN sie nur manchmal, dann stehen sie im Text. */
+    function txTeamIds(t){
+      if (t.legs) return t.legs.map(function(l){ return l.teamId; });
+      if (t.teamId) return [t.teamId];
+      return TEAMS.filter(function(x){ return String(t.detail).indexOf(x.name) >= 0; }).map(function(x){ return x.id; });
+    }
     txWeeksEl.innerHTML = weekNums.map(function(wk){
       var items = byWeek[wk].map(function(t){
-        return '<div class="tx-item" id="tx-item-' + esc(t.id) + '">' +
+        return '<div class="tx-item" data-type="' + t.type + '" data-teams="' + txTeamIds(t).join(' ') + '" id="tx-item-' + esc(t.id) + '">' +
           '<div class="tx-date mono">' + t.date + '</div>' +
           '<div class="tx-body">' +
             '<span class="tx-badge ' + t.type + '">' + TX_BADGE_LABEL[t.type] + '</span>' +
@@ -948,8 +1035,10 @@
           '</div>' +
         '</div>';
       }).join('');
-      return '<details class="tx-week js-animatable" id="tx-week-' + wk + '"><summary>Woche ' + wk + ' (' + byWeek[wk].length + ')</summary><div class="tx-feed details-content">' + weekColumnHtml(wk) + items + '</div></details>';
+      return '<details class="tx-week js-animatable" id="tx-week-' + wk + '"><summary>Woche ' + wk + ' <span class="tx-week-count">(' + byWeek[wk].length + ')</span></summary><div class="tx-feed details-content">' + weekColumnHtml(wk) + items + '</div></details>';
     }).join('');
+
+    initTxFilter();
 
     renderHistory(historyWrap, TEAMS);
     renderDraftReview(TEAMS);

@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hall of Fame – Fantasy Playbook</title>
 <meta name="description" content="Meister, Allzeit-Rekorde und die Geschichte der Liga – pro Jahr und über alle Saisons hinweg.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Hall of Fame · Fantasy Playbook">
+<meta property="og:description" content="Meister, Rekorde und Rivalitäten der Swiss League.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/hall-of-fame.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E4638">
@@ -15,12 +24,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231r">
+<link rel="stylesheet" href="theme.css?v=20261231s">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231r"></script>
-<script src="season.js?v=20261231r"></script>
-<script src="share.js?v=20261231r"></script>
+<script src="shared.js?v=20261231s"></script>
+<script src="season.js?v=20261231s"></script>
+<script src="share.js?v=20261231s"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -73,10 +82,10 @@
   main{max-width:860px;margin:0 auto;padding:32px 24px 96px;}
   .kicker{
     font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
+    font-size:12px;
     letter-spacing:.08em;
     text-transform:uppercase;
-    color:var(--hash);
+    color:var(--label);
     margin-bottom:6px;
   }
   /* Steht jetzt am Seitenende statt oben - braucht dort Abstand nach oben statt nach unten */
@@ -98,26 +107,26 @@
     margin:20px 0 8px;
     text-align:center;
   }
-  .hof-champion-kicker{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:8px;}
+  .hof-champion-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:8px;}
   .hof-champion-name{font-size:clamp(28px,6vw,44px);line-height:1.1;color:var(--chalk);}
   .hof-champion-record{font-size:14px;color:rgba(243,239,228,0.75);margin-top:8px;}
 
   /* Allzeit-Rekorde */
   .hof-stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:14px 0;}
   .hof-stat-tile{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:14px 16px;}
-  .hof-stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--hash);margin-bottom:6px;}
+  .hof-stat-label{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--label);margin-bottom:6px;}
   .hof-stat-value{font-size:19px;color:var(--turf);}
   .hof-stat-sub{font-size:12px;color:var(--ink-soft);margin-top:4px;}
-  .hof-live-tag{color:var(--amber);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;}
+  .hof-live-tag{color:var(--amber);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;}
 
   /* Ewige Tabelle */
   .hof-career-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;}
   .hof-career-table th{
     font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
+    font-size:12px;
     text-transform:uppercase;
     letter-spacing:.05em;
-    color:var(--hash);
+    color:var(--label);
     text-align:right;
     padding:5px 8px;
     border-bottom:1px solid var(--card-border);
@@ -125,7 +134,7 @@
   .hof-career-table th:first-child{text-align:left;}
   .hof-career-table td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--card-border);}
   .hof-career-table td:first-child{text-align:left;font-family:'Source Serif 4', serif;}
-  .hof-badge{font-size:11px;margin-left:4px;}
+  .hof-badge{font-size:12px;margin-left:4px;}
   .hof-callout{background:var(--card);border:1px solid var(--card-border);border-left:4px solid var(--amber);border-radius:6px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--ink-soft);}
   .hof-callout strong{color:var(--ink);}
 
@@ -137,7 +146,7 @@
     padding:12px 16px;
     margin-bottom:8px;
   }
-  .hof-highlight-label{font-family:'IBM Plex Mono', monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--turf);margin-bottom:4px;}
+  .hof-highlight-label{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--turf);margin-bottom:4px;}
   .hof-highlight-body{font-size:14.5px;}
   .hof-highlight-body strong{color:var(--ink);}
 
@@ -151,7 +160,7 @@
   .hof-award{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px;background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:12px 14px;margin-bottom:8px;}
   .hof-award.is-mine{border-color:var(--amber);}
   .hof-award-icon{font-size:24px;line-height:1.3;}
-  .hof-award-title{font-family:'IBM Plex Mono', monospace;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--hash);line-height:1.4;}
+  .hof-award-title{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--label);line-height:1.4;}
   .hof-award-team{font-size:17px;font-weight:700;line-height:1.3;color:var(--turf);}
   .hof-award-text{font-size:14px;line-height:1.45;color:var(--ink-soft);}
 
@@ -183,7 +192,7 @@
   .hof-year-records{margin-top:14px;font-size:13px;}
   .hof-year-records div{margin-bottom:4px;}
   .hof-playoff-details{margin-top:12px;font-size:13px;}
-  .hof-playoff-details summary{cursor:pointer;font-family:'IBM Plex Mono', monospace;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--amber);}
+  .hof-playoff-details summary{cursor:pointer;font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--amber);}
   .hof-playoff-line{margin:6px 0 0 2px;color:rgba(243,239,228,0.85);}
   .hof-note{font-size:12.5px;color:rgba(243,239,228,0.6);margin-top:10px;font-style:italic;}
 
