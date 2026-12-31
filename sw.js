@@ -19,6 +19,9 @@ var FILES = [
   'vendor/hyphen.js', 'vendor/hyphen-de.js',
   'manifest.json', 'icons/wappen-192.png', 'icons/wappen-apple-180.png', 'icons/favicon.svg'
 ].concat([
+  'apukalypse-now', 'buhaaner', 'hopp-schwiiz', 'queen-of-chaos', 'run-cmc', 'saints-of-anarchy', 'sherlock-mahomes',
+  'tackleberry-finn', 'tm06', 'zurich-city-ravens'
+].reduce(function(all, n){ return all.concat('icons/teams/' + n + '.svg', 'icons/teams/' + n + '-klein.svg'); }, [])).concat([
   'conference-standings-history', 'game-recaps', 'league-history', 'live-snapshots', 'playoff-bracket',
   'playoff-picture', 'power-rankings', 'power-rankings-history', 'power-rating', 'roster', 'rostered-ids',
   'scoreboard', 'season-personality', 'season-recap', 'season-stats', 'standings', 'suggestion-history',

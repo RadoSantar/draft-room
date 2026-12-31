@@ -252,6 +252,19 @@
 
   /* t = Fortschritt der Einblendung von 0 bis 1; ohne t kommt die fertige Karte. last = Bild der vorigen Karte
      für den Übergang, back = es geht rückwärts. */
+  /* Team-Logos fürs Titelbild vorab laden; fehlt eines, bleibt dort das Icon der Karte */
+  var logos = {};
+  function loadLogos(){
+    var shared = global.DraftRoomShared;
+    return Promise.all(shared.TEAM_NAMES.map(function(name){
+      return new Promise(function(done){
+        var img = new Image();
+        img.onload = function(){ logos[name] = img; done(); };
+        img.onerror = done;
+        img.src = shared.teamLogoUrl(name, true);
+      });
+    }));
+  }
   function draw(canvas, card, index, count, team, year, scale, t, last, back){
     var P = global.PlaybookShare, ctx = canvas.getContext('2d'), look = looks()[index % 4], inner = W - 2 * PAD;
     if(t == null) t = 1;
@@ -297,7 +310,11 @@
       ctx.textAlign = 'right'; ctx.font = '600 32px "IBM Plex Mono", monospace'; ctx.fillText((index + 1) + '/' + count, W - PAD, 110);
       ctx.textAlign = 'left';
 
-      if(card.icon) reveal(0.1, function(k){
+      if(index === 0 && logos[team]) reveal(0.1, function(k){
+        ctx.translate(PAD + 90, 240); ctx.scale(0.4 + 0.6 * k, 0.4 + 0.6 * k); ctx.rotate((1 - k) * -0.5);
+        ctx.drawImage(logos[team], -90, -103, 180, 205);
+      }, 0);
+      else if(card.icon) reveal(0.1, function(k){
         ctx.translate(PAD + 60, 250); ctx.scale(0.4 + 0.6 * k, 0.4 + 0.6 * k); ctx.rotate((1 - k) * -0.5);
         ctx.fillStyle = look.ink; ctx.font = '130px sans-serif'; ctx.fillText(card.icon, -66, 46);
       }, 0);
@@ -358,5 +375,5 @@
     });
   }
 
-  global.PlaybookWrapped = { cards: cards, draw: draw };
+  global.PlaybookWrapped = { cards: cards, draw: draw, loadLogos: loadLogos };
 })(window);
