@@ -2005,3 +2005,7 @@ Champions Ring statt Pokal in den Texten
 ## 2026-12-31 – `5818c74` Merge pull request #38 from RadoSantar/claude/project-thread-k4msea
 
 Wrapped: Zahlen, Rekorde, Medaillen und Saisonreise
+
+## 2026-12-31 – `6127b1c` Merge pull request #37 from RadoSantar/claude/project-thread-2d5pxi
+
+Saisonreisen: eine Geschichte pro Team nach dem Finale
