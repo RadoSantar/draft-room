@@ -91,6 +91,59 @@
     };
   }
 
+  /* Was wäre im Draft möglich gewesen? Beste Startaufstellung (1 QB, 2 RB, 2 WR, 2 Flex, 2 TE, K, DEF) nach
+     Saisonpunkten aus den echten Draft-Plätzen eines Teams. Zu haben ist an jedem Platz nur, wer innert der
+     nächsten REACH Picks wirklich wegging, die anderen Teams picken wie gehabt. Ohne diese Grenze hätten fast alle
+     Teams denselben perfekten Draft. points = { Spieler-ID: Punkte }. Teams in der Reihenfolge des Drafts. */
+  var REACH = 10, DRAFT_POS = ['QB', 'RB', 'WR', 'TE', 'K', 'DST'], DRAFT_MIN = [1, 2, 2, 2, 1, 1], DRAFT_FLEX = 2;
+  function possibleDraft(power, points){
+    var all = [];
+    (power || []).forEach(function(t){
+      (t.board || []).forEach(function(p){
+        all.push({ id: p.id, name: p.name, pos: p.pos, round: p.r, overall: p.ov, team: t.name, points: points[p.id] || 0 });
+      });
+    });
+    all.sort(function(a, b){ return a.overall - b.overall; });
+    function flexUsed(c){ return Math.max(0, c[1] - DRAFT_MIN[1]) + Math.max(0, c[2] - DRAFT_MIN[2]); }
+    function full(c){ return flexUsed(c) === DRAFT_FLEX && c.every(function(n, i){ return n >= DRAFT_MIN[i]; }); }
+    /* Geht die Spieler in Draft-Reihenfolge durch. Zustand: letzter benutzter Platz und Anzahl je Position. Plätze, die
+       für spätere Spieler nicht mehr infrage kommen, zählen als gleich, sonst dauert es auf dem Handy zu lang. */
+    function best(picks, reach){
+      var states = new Map([['', { last: -1, slot: -1, count: [0, 0, 0, 0, 0, 0], code: 0, sum: 0, player: null, prev: null }]]), top = null;
+      all.forEach(function(p){
+        var pos = DRAFT_POS.indexOf(p.pos), open = [];
+        picks.forEach(function(own, i){ if(own.overall <= p.overall && p.overall < own.overall + reach) open.push(i); });
+        if(pos < 0 || !open.length) return;
+        var next = new Map();
+        function put(s){
+          var last = Math.max(s.last, open[0] - 1), key = last * 1e6 + s.code, old = next.get(key);
+          if(!old || old.sum < s.sum) next.set(key, last === s.last ? s : { last: last, slot: s.slot, count: s.count, code: s.code, sum: s.sum, player: s.player, prev: s.prev });
+        }
+        states.forEach(function(s){
+          put(s);
+          if(s.count[pos] >= DRAFT_MIN[pos] && ((pos !== 1 && pos !== 2) || flexUsed(s.count) >= DRAFT_FLEX)) return;
+          var count = s.count.slice();
+          count[pos]++;
+          open.forEach(function(i){
+            /* bei Gleichstand den echten Pick behalten */
+            if(i > s.last) put({ last: i, slot: i, count: count, code: s.code + Math.pow(8, pos), sum: s.sum + p.points + (picks[i].id === p.id ? 0.001 : 0), player: p, prev: s });
+          });
+        });
+        states = next;
+      });
+      states.forEach(function(s){ if(full(s.count) && (!top || s.sum > top.sum)) top = s; });
+      if(!top) return null;
+      var rows = [];
+      for(var s = top; s.player; s = s.prev) rows.unshift({ pick: picks[s.slot], player: s.player, same: picks[s.slot].id === s.player.id });
+      return { rows: rows, points: rows.reduce(function(sum, r){ return sum + r.player.points; }, 0) };
+    }
+    return (power || []).map(function(t){
+      var picks = all.filter(function(p){ return p.team === t.name; });
+      var real = best(picks, 1), possible = best(picks, REACH);
+      return real && possible ? { team: t.name, first: picks[0].overall, real: real.points, possible: possible.points, share: real.points / possible.points, rows: possible.rows } : null;
+    }).filter(Boolean).sort(function(a, b){ return a.first - b.first; });
+  }
+
   /* Alle Einträge mit dem höchsten Wert, damit bei Gleichstand niemand fehlt. */
   function topAll(list, value){
     var best = null;
@@ -355,6 +408,6 @@
   global.PlaybookSeason = {
     records: records, bestRecords: bestRecords, seasonSummary: seasonSummary, closeSeason: closeSeason, withArchive: withArchive, awardsByYear: awardsByYear, weekAwards: weekAwards,
     REGULAR_WEEKS: REGULAR_WEEKS, isOver: isOver, placements: placements, teamGames: teamGames, allPlay: allPlay,
-    draftReview: draftReview, topAll: topAll, joinNames: joinNames, awards: awards, num: num, signed: signed
+    draftReview: draftReview, possibleDraft: possibleDraft, topAll: topAll, joinNames: joinNames, awards: awards, num: num, signed: signed
   };
 })(window);
