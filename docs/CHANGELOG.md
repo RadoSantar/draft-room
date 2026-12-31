@@ -2009,3 +2009,7 @@ Wrapped: Zahlen, Rekorde, Medaillen und Saisonreise
 ## 2026-12-31 – `6127b1c` Merge pull request #37 from RadoSantar/claude/project-thread-2d5pxi
 
 Saisonreisen: eine Geschichte pro Team nach dem Finale
+
+## 2026-12-31 – `557019b` Merge pull request #40 from RadoSantar/claude/project-thread-k4msea
+
+Startseite: Wrapped und Saisonreise nach dem Finale anpreisen
