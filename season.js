@@ -118,6 +118,51 @@
     return Object.keys(count).map(function(team){ return { team: team, count: count[team], weeks: Object.keys(done).length }; });
   }
 
+  /* Wochen-Awards: jede gespielte Woche neu vergeben, sammeln sich pro Team. teams = { Name: [Wochen] }, bei Gleichstand
+     zählt die Woche für alle. Drei davon brauchen d.lineups. id nie ändern, das Archiv speichert sie. */
+  function weekAwards(d){
+    var L = global.PlaybookLineups, all = teamGames(d.scoreboard), names = {}, weeks = [];
+    (d.standings || []).forEach(function(s){ names[s.id] = s.name; });
+    all.forEach(function(g){ if(weeks.indexOf(g.week) < 0) weeks.push(g.week); });
+    function margin(g){ return g.my - g.them; }
+    function my(g){ return g.my; }
+    function won(w){ return w.games.filter(function(g){ return margin(g) > 0; }); }
+    function lost(w){ return w.games.filter(function(g){ return margin(g) < 0; }); }
+    function low(value){ return function(x){ return -value(x); }; }
+    var defs = [
+      ['week-win', '👑', 'Wochensieger', 'meiste Punkte der Liga', function(w){ return topAll(w.games, my); }],
+      ['week-player', '🌟', 'Spieler der Woche', 'bester aufgestellter Spieler', function(w){
+        return topAll((w.lineups ? L.weekRoster(d.lineups, w.week) : []).filter(function(p){ return p.started; }), function(p){ return p.points; }).map(function(p){ return { team: names[p.teamId] }; });
+      }],
+      ['week-eleven', '🏅', 'Elf der Woche', 'meiste Spieler im Team der Woche', function(w){
+        var count = {};
+        (w.lineups ? L.weekTeam(d.lineups, w.week, d.scoreboard).rows : []).forEach(function(r){ count[r.team] = (count[r.team] || 0) + 1; });
+        return topAll(Object.keys(count).map(function(t){ return { team: t, n: count[t] }; }), function(x){ return x.n; });
+      }],
+      ['week-blowout', '💥', 'Kantersieg', 'höchster Sieg', function(w){ return topAll(won(w), margin); }],
+      ['week-thriller', '😅', 'Krimi', 'knappster Sieg', function(w){ return topAll(won(w), low(margin)); }],
+      ['week-lineup', '🧠', 'Goldenes Händchen', 'am wenigsten auf der Bank verschenkt', function(w){
+        return topAll((w.lineups ? d.standings || [] : []).filter(function(s){ return w.games.some(function(g){ return g.team === s.name; }); }).map(function(s){
+          var used = L.weekRoster(d.lineups, w.week, s.id).reduce(function(sum, p){ return sum + (p.started ? p.points : 0); }, 0);
+          return { team: s.name, gap: Math.round((L.best(d.lineups, w.week, s.id).total - used) * 100) / 100 };
+        }), low(function(x){ return x.gap; }));
+      }],
+      ['week-last', '🏮', 'Rote Laterne', 'wenigste Punkte der Liga', function(w){ return topAll(w.games, low(my)); }],
+      ['week-unlucky', '💔', 'Pech der Woche', 'meiste Punkte und trotzdem verloren', function(w){ return topAll(lost(w), my); }],
+      ['week-lucky', '🤞', 'Duselsieg', 'wenigste Punkte und trotzdem gewonnen', function(w){ return topAll(won(w), low(my)); }]
+    ];
+    return defs.map(function(x){
+      var teams = {};
+      weeks.forEach(function(week){
+        x[4]({ week: week, games: all.filter(function(g){ return g.week === week; }), lineups: !!(L && d.lineups && d.lineups.weeks[week]) }).forEach(function(r){
+          var list = teams[r.team] = teams[r.team] || [];
+          if(list.indexOf(week) < 0) list.push(week);
+        });
+      });
+      return { id: x[0], icon: x[1], title: x[2], text: x[3], teams: teams };
+    }).filter(function(a){ return Object.keys(a.teams).length; });
+  }
+
   function awards(d){
     var out = [];
     function add(icon, title, teams, text){ if(teams.length) out.push({ icon: icon, title: title, teams: teams, text: text }); }
@@ -173,7 +218,7 @@
 
   /* ---- Saison-Archiv: was über den Saisonwechsel hinaus bleiben soll ----
      data/season-archive.json, geschrieben von scripts/archive-season.mjs im Dienstags-Sync, sobald das Finale entschieden ist:
-     { seasons: { 2026: { teams: { id: Name }, season, hallOfFame, awards, records } } }. season und hallOfFame haben das
+     { seasons: { 2026: { teams: { id: Name }, season, hallOfFame, awards, weekAwards, records } } }. season und hallOfFame haben das
      Format von league-history.json. Ein Eintrag von Hand in league-history.json hat immer Vorrang. */
 
   /* Rekorde, die es erst ab 2026 gibt. id nie ändern, danach werden die Jahre verglichen. low: der kleinste Wert gewinnt. */
@@ -297,17 +342,18 @@
     if(p) out.push({ icon: '⭐', title: 'Beste Spieler-Woche', teams: [p.team], text: p.player + ' (' + p.pos + ') in Woche ' + p.week + ' mit ' + num(p.points) + ' Punkten.' });
     return out;
   }
-  /* [{ year, awards }], neuestes Jahr zuerst. live: Awards der laufenden Saison. */
-  function awardsByYear(history, archive, year, live){
+  /* [{ year, awards, weekly }], neuestes Jahr zuerst. live, liveWeekly: awards() und weekAwards() der laufenden Saison. */
+  function awardsByYear(history, archive, year, live, liveWeekly){
     var seasons = (archive && archive.seasons) || {}, years = [year];
     Object.keys((history && history.seasons) || {}).concat(Object.keys(seasons)).forEach(function(y){ if(years.indexOf(Number(y)) < 0) years.push(Number(y)); });
     return years.sort(function(a, b){ return b - a; }).map(function(y){
-      return { year: y, awards: (seasons[y] && seasons[y].awards) || (y === year ? live : oldAwards(history, y)) };
+      return { year: y, awards: (seasons[y] && seasons[y].awards) || (y === year ? live : oldAwards(history, y)),
+        weekly: (seasons[y] && seasons[y].weekAwards) || (y === year && liveWeekly) || [] };
     });
   }
 
   global.PlaybookSeason = {
-    records: records, bestRecords: bestRecords, seasonSummary: seasonSummary, closeSeason: closeSeason, withArchive: withArchive, awardsByYear: awardsByYear,
+    records: records, bestRecords: bestRecords, seasonSummary: seasonSummary, closeSeason: closeSeason, withArchive: withArchive, awardsByYear: awardsByYear, weekAwards: weekAwards,
     REGULAR_WEEKS: REGULAR_WEEKS, isOver: isOver, placements: placements, teamGames: teamGames, allPlay: allPlay,
     draftReview: draftReview, topAll: topAll, joinNames: joinNames, awards: awards, num: num, signed: signed
   };
