@@ -114,12 +114,11 @@
   .standings-mark{display:flex;align-items:center;justify-content:center;width:14px;height:14px;margin:2px auto 0;border-radius:50%;}
   .standings-mark svg{width:8px;height:8px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   .standings-mark.clinched{background:var(--amber);color:var(--turf);}
-  .standings-mark.eliminated{border:1px solid rgba(255,255,255,0.4);color:var(--chalk);opacity:.75;}
+  .standings-mark.eliminated{background:#D23B2E;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,0.35);} /* heller Ring, damit es auch auf roten Team-Designs auffällt */
   .standings-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 -4px;font-size:12.5px;color:var(--ink-soft);}
   .standings-legend[hidden]{display:none;}
   .standings-legend span{display:inline-flex;align-items:center;gap:5px;}
   .standings-legend .standings-mark{margin:0;}
-  .standings-legend .standings-mark.eliminated{border-color:currentColor;color:var(--ink-soft);opacity:1;}
   /* Handy: Spalten so eng, dass auch die längsten Teamnamen auf einer Zeile bleiben */
   @media (max-width:480px){
     .standings-row{grid-template-columns:15px minmax(0,1fr) 34px 82px 18px;column-gap:5px;padding:9px 8px;}
