@@ -2021,3 +2021,7 @@ Team-Seite und «Mein Team» zusammengelegt
 ## 2026-12-31 – `40bb18b` Merge pull request #42 from RadoSantar/claude/project-thread-9stn1k
 
 Hall of Fame: Award «Härtester Spielplan»
+
+## 2026-12-31 – `b9a4975` Merge pull request #43 from RadoSantar/claude/project-thread-9stn1k
+
+Awards pro Jahr, Rekorde seit 2026 und Saison-Archiv
