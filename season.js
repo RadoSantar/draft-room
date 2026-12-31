@@ -147,7 +147,7 @@
 
     /* Gegenpunkte pro Woche in der Liga-Phase, gleich gerechnet wie «Gegner-Schnitt» auf der Team-Seite */
     var hard = topAll((d.standings || []).filter(function(s){ return s.wins + s.losses + (s.ties || 0) > 0 && s.pointsAgainst > 0; }), function(s){ return s.pointsAgainst / (s.wins + s.losses + (s.ties || 0)); });
-    if(hard.length) add('🧗', 'Härtester Spielplan', hard.map(function(s){ return s.name; }), 'Die Gegner holten im Schnitt ' + num(hard[0].pointsAgainst / (hard[0].wins + hard[0].losses + (hard[0].ties || 0))) + ' Punkte pro Woche, mehr als bei allen anderen Teams.');
+    if(hard.length) add('🧗', 'Härtester Spielplan', hard.map(function(s){ return s.name; }), num(hard[0].pointsAgainst / (hard[0].wins + hard[0].losses + (hard[0].ties || 0))) + ' Punkte pro Woche von den Gegnern kassiert.');
 
     var st = (d.seasonStats || {}).teams || {};
     var bench = topAll(Object.keys(st).map(function(id){ return { name: names[id], v: st[id].benchGapTotal || 0, games: st[id].games }; }).filter(function(t){ return t.name && t.v > 0; }), function(t){ return t.v; });
