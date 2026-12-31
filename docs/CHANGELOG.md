@@ -1969,3 +1969,7 @@ Menü aufgeräumt: Hall of Fame gross, Rest unter Liga und Tools
 ## 2026-12-31 – `22b0572` Merge pull request #29 from RadoSantar/claude/project-thread-d8e9uo
 
 Paket A zum Saisonende: Recaps nachholen, Meister-Feier, Draft-Reihenfolge
+
+## 2026-12-31 – `4cdecbd` Merge pull request #30 from RadoSantar/claude/project-thread-px4nol
+
+Neues App-Icon: Wappen
