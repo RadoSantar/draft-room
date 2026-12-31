@@ -24,12 +24,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231x">
+<link rel="stylesheet" href="theme.css?v=20261231y">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231x"></script>
-<script src="season.js?v=20261231x"></script>
-<script src="share.js?v=20261231x"></script>
+<script src="shared.js?v=20261231y"></script>
+<script src="season.js?v=20261231y"></script>
+<script src="share.js?v=20261231y"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -247,6 +247,10 @@
       <h2 class="section-head">Allzeit-Rekorde</h2>
       <div id="hofAllTime"></div>
 
+      <h2 class="section-head">Rekorde seit 2026</h2>
+      <p class="copy">Für 2024 und 2025 gibt es dazu keine Zahlen. Ab jetzt zählt jede Saison.</p>
+      <div id="hofRecords"></div>
+
       <h2 class="section-head">Ewige Tabelle</h2>
       <p class="copy">Karriere-Bilanz jedes Teams über alle Saisons hinweg (inkl. laufender Saison). ⭐ markiert ein Gründungsmitglied.</p>
       <div id="hofCallouts"></div>
@@ -339,31 +343,6 @@
     '</div>';
   }
 
-  // Berechnet aus scoreboard.json/standings.json/season-stats.json den bisherigen Stand der
-  // laufenden Saison - dieselben drei Kategorien wie league-history.json's hallOfFame pro
-  // Vorjahr, nur live statt fix. Nur entschiedene Spiele zählen (winner !== 'UNDECIDED'), damit
-  // kein laufendes Spiel fälschlich als Rekord auftaucht.
-  function computeCurrentSeasonSummary(scoreboard, standings, seasonStats){
-    var bestTeamSeason = null;
-    (standings || []).forEach(function(s){
-      if(!bestTeamSeason || s.pointsFor > bestTeamSeason.points) bestTeamSeason = { team: s.name, points: s.pointsFor };
-    });
-
-    var bestTeamWeek = null;
-    (scoreboard || []).forEach(function(wk){
-      (wk.games || []).forEach(function(g){
-        if(g.winner === 'UNDECIDED') return;
-        if(!bestTeamWeek || g.homeScore > bestTeamWeek.points) bestTeamWeek = { team: g.homeName, week: wk.week, points: g.homeScore };
-        if(g.awayScore > bestTeamWeek.points) bestTeamWeek = { team: g.awayName, week: wk.week, points: g.awayScore };
-      });
-    });
-
-    var topPlayer = seasonStats && seasonStats.records && seasonStats.records.topWeeklyPerformances && seasonStats.records.topWeeklyPerformances[0];
-    var bestPlayerWeek = topPlayer ? { player: topPlayer.name, pos: topPlayer.pos, team: topPlayer.team, week: topPlayer.week, points: topPlayer.points } : null;
-
-    return { year: CURRENT_SEASON_YEAR, bestTeamSeason: bestTeamSeason, bestTeamWeek: bestTeamWeek, bestPlayerWeek: bestPlayerWeek };
-  }
-
   // Kombiniert die fixen Vorjahres-Rekorde aus league-history.json.hallOfFame mit dem Live-Stand
   // der laufenden Saison und ermittelt pro Kategorie den aktuellen Allzeit-Spitzenwert.
   function computeAllTime(leagueHistory, liveSummary){
@@ -420,6 +399,12 @@
     allTimeEl.innerHTML = '<div class="hof-stat-grid">' + tiles.join('') + '</div>';
   }
 
+  function renderRecords(list, over){
+    document.getElementById('hofRecords').innerHTML = list.length ? '<div class="hof-stat-grid">' + list.map(function(x){
+      return statTileHtml(x.title, x.display, '<strong>' + S.joinNames(x.teams) + '</strong>' + (x.text ? '<br>' + x.text : '') + '<br>' + x.years.join(', ') + (!over && x.live ? ' <span class="hof-live-tag">live</span>' : ''));
+    }).join('') + '</div>' : '<p class="copy">Noch nicht genug Daten.</p>';
+  }
+
   function standingsRowsHtml(list, getRank, getName, getRecord){
     return list.map(function(item, i){
       return '<div class="hof-standings-row"><span class="hof-standings-rank mono">' + getRank(item, i) + '</span>' +
@@ -448,7 +433,7 @@
     return '<details class="hof-playoff-details js-animatable"><summary>Playoff-Ergebnisse</summary><div class="details-content">' + lines.join('') + '</div></details>';
   }
 
-  function seasonCardHtml(year, season, hofRecordsForYear, isLive, liveStandings){
+  function seasonCardHtml(year, season, hofRecordsForYear, isLive, liveStandings, awards){
     var yearLabel = '<span class="hof-season-year display">' + year + '</span>';
     var podium;
     if(isLive){
@@ -477,10 +462,10 @@
     var playoffHtml = isLive ? '' : playoffDetailsHtml(season.playoffs);
     var noteHtml = (!isLive && season.note) ? '<div class="hof-note">' + season.note + '</div>' : '';
 
-    return '<div class="hof-season-card"><div class="hof-season-head">' + yearLabel + '</div>' + podium + standingsHtml + recordsHtml + playoffHtml + noteHtml + '</div>';
+    return '<div class="hof-season-card"><div class="hof-season-head">' + yearLabel + '</div>' + podium + standingsHtml + (awards && awards.length ? '<details class="hof-playoff-details js-animatable"><summary>Awards</summary><div class="details-content">' + awards.map(function(a){ return '<div class="hof-playoff-line">' + a.icon + ' ' + a.title + ': <strong>' + S.joinNames(a.teams) + '</strong>, ' + a.text + '</div>'; }).join('') + '</div></details>' : recordsHtml) + playoffHtml + noteHtml + '</div>';
   }
 
-  function renderSeasons(leagueHistory, standings, liveSummary){
+  function renderSeasons(leagueHistory, standings, liveSummary, awardYears){
     var years = Object.keys((leagueHistory && leagueHistory.seasons) || {}).map(Number).sort(function(a, b){ return b - a; });
     var hofByYear = {};
     ['mostTeamPointsSeason', 'mostTeamPointsWeek', 'mostPlayerPointsWeek'].forEach(function(key){
@@ -495,7 +480,7 @@
       ? seasonCardHtml(CURRENT_SEASON_YEAR, finished, hofByYear[CURRENT_SEASON_YEAR], false, null)
       : seasonCardHtml(CURRENT_SEASON_YEAR, null, null, true, standings || []);
     seasonsEl.innerHTML = years.filter(function(y){ return y !== CURRENT_SEASON_YEAR; }).map(function(y){
-      return seasonCardHtml(y, leagueHistory.seasons[y], hofByYear[y], false, null);
+      return seasonCardHtml(y, leagueHistory.seasons[y], hofByYear[y], false, null, (awardYears.filter(function(a){ return a.year === y; })[0] || {}).awards);
     }).join('');
   }
 
@@ -630,35 +615,6 @@
     });
   }
 
-  /* Nach dem Finale zählt die laufende Saison sofort als abgeschlossen (Meister, Endplatzierung, Rekorde),
-     auch wenn sie in league-history.json noch nicht von Hand eingetragen ist. Ein Eintrag dort hat Vorrang. */
-  function closeSeason(leagueHistory, standings, liveSummary, bracket){
-    if(!S.isOver(bracket)) return;
-    var year = CURRENT_SEASON_YEAR, place = S.placements(bracket);
-    var rows = (standings || []).map(function(s){
-      return { rank: place[s.id], name: s.name, wins: s.wins, losses: s.losses, ties: s.ties, pointsFor: s.pointsFor };
-    }).sort(function(a, b){ return a.rank - b.rank; });
-    function match(m){
-      return m && m.winner ? { week: m.week, team1: m.teamA.name, seed1: m.teamA.seed, score1: m.scoreA, team2: m.teamB.name, seed2: m.teamB.seed, score2: m.scoreB, winner: (m.winner === 'A' ? m.teamA : m.teamB).name } : null;
-    }
-    var cb = bracket.champBracket;
-    leagueHistory.seasons = leagueHistory.seasons || {};
-    if(!leagueHistory.seasons[year]) leagueHistory.seasons[year] = {
-      champion: rows[0].name, runnerUp: rows[1].name, thirdPlace: cb.thirdPlace && cb.thirdPlace.winner ? rows[2].name : null, finalStandings: rows,
-      playoffs: { winnersBracket: { semifinal: [match(cb.semiA), match(cb.semiB)].filter(Boolean), championship: match(cb.final), thirdPlaceGame: match(cb.thirdPlace) },
-        consolationBracket: { fifthPlaceGame: match((bracket.consBracket || {}).place56) } }
-    };
-    var hof = leagueHistory.hallOfFame = leagueHistory.hallOfFame || {};
-    function addOnce(key, entry){
-      hof[key] = hof[key] || [];
-      if(entry && !hof[key].some(function(r){ return r.year === year; })) hof[key].push(Object.assign({ year: year }, entry));
-    }
-    addOnce('champions', { team: leagueHistory.seasons[year].champion });
-    addOnce('mostTeamPointsSeason', liveSummary.bestTeamSeason);
-    addOnce('mostTeamPointsWeek', liveSummary.bestTeamWeek);
-    addOnce('mostPlayerPointsWeek', liveSummary.bestPlayerWeek);
-  }
-
   // Rivalitäten: Team-Paare, die im Spielplan der laufenden Saison zweimal (oder öfter)
   // aufeinandertreffen ("Doppel-Duelle", siehe Hinweis auf schedule.html) - nur für diese Saison,
   // da ältere Spielpläne (2024/2025) nicht gespeichert sind, nur die Endstände.
@@ -728,29 +684,34 @@
     fetch('data/season-stats.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { records: { topWeeklyPerformances: [] } }; }),
     fetch('data/power-rankings.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { data: [] }; }),
     fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
-    fetch('data/transaction-analyses.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return {}; })
+    fetch('data/transaction-analyses.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return {}; }),
+    fetch('data/season-archive.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; })
   ]).then(function(results){
-    var leagueHistory = results[0];
+    var archive = results[7], leagueHistory = S.withArchive(results[0], archive);
     var scoreboard = results[1].data || [];
     var standings = results[2].data || [];
     var seasonStats = results[3];
     var power = results[4].data || [];
     leagueHistoryRef = leagueHistory;
 
-    var liveSummary = computeCurrentSeasonSummary(scoreboard, standings, seasonStats);
+    var liveSummary = S.seasonSummary(CURRENT_SEASON_YEAR, scoreboard, standings, seasonStats);
     var bracket = results[5], over = S.isOver(bracket);
-    closeSeason(leagueHistory, standings, liveSummary, bracket);
+    S.closeSeason(leagueHistory, CURRENT_SEASON_YEAR, standings, liveSummary, bracket);
     /* Ist die Saison im Archiv, zählt sie von dort und nicht noch einmal live */
     var archived = !!(leagueHistory.seasons && leagueHistory.seasons[CURRENT_SEASON_YEAR]);
     var allTime = computeAllTime(leagueHistory, archived ? null : liveSummary);
-    renderAwards(S.awards({ power: power, standings: standings, seasonStats: seasonStats, scoreboard: scoreboard, bracket: bracket, analyses: results[6] }), over);
+    var seasonData = { power: power, standings: standings, seasonStats: seasonStats, scoreboard: scoreboard, bracket: bracket, analyses: results[6] };
+    var awards = S.awards(seasonData);
+    renderAwards(awards, over);
+    renderRecords(S.bestRecords(archive, CURRENT_SEASON_YEAR, S.records(seasonData)), over);
+    var awardYears = S.awardsByYear(leagueHistory, archive, CURRENT_SEASON_YEAR, awards);
 
     renderChampionHero(leagueHistory);
     renderAllTime(allTime);
     renderCareerTable(computeCareerTable(leagueHistory, archived ? [] : standings));
     renderHighlights(computeSeasonHighlights(seasonStats, scoreboard, power));
     renderRivalries(computeRivalries(scoreboard));
-    renderSeasons(leagueHistory, standings, liveSummary);
+    renderSeasons(leagueHistory, standings, liveSummary, awardYears);
     window.DraftRoomShared.initAnimatableDetails();
 
     statusKickerEl.textContent = 'Vorjahre von Hand aus ESPN gepflegt · laufende Saison live berechnet';

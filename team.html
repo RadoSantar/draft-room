@@ -24,13 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231x">
+<link rel="stylesheet" href="theme.css?v=20261231y">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231x"></script>
-<script src="season.js?v=20261231x"></script>
-<script src="lineups.js?v=20261231x"></script>
-<script src="team-tips.js?v=20261231x"></script>
+<script src="shared.js?v=20261231y"></script>
+<script src="season.js?v=20261231y"></script>
+<script src="lineups.js?v=20261231y"></script>
+<script src="team-tips.js?v=20261231y"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -100,6 +100,9 @@
   .tt-modes button[aria-pressed="true"]{color:var(--chalk);background:var(--turf);border-color:var(--turf);}
   .tt-modes button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .tt-kader .tt-group th{padding:12px 12px 6px;border-top:1px solid var(--card-border);color:var(--turf);}
+  .tm-item.tm-award{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px;}
+  .tm-award-icon{font-size:24px;line-height:1.3;}
+  .tm-award strong{color:var(--turf);font-size:16px;}
   .tt-row{margin-bottom:6px;}
   .tt-row > summary{display:grid;grid-template-columns:minmax(0,1fr) 14px;gap:0 8px;align-items:center;min-height:52px;padding:6px 14px;cursor:pointer;list-style:none;line-height:1.3;background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
   .tt-row > summary::-webkit-details-marker{display:none;}
@@ -266,7 +269,7 @@
     return out;
   }
 
-  var files = ['standings', 'playoff-bracket', 'scoreboard', 'roster', 'season-stats', 'transactions', 'league-history', 'season-recap', 'playoff-picture'];
+  var files = ['standings', 'playoff-bracket', 'scoreboard', 'roster', 'season-stats', 'transactions', 'league-history', 'season-recap', 'playoff-picture', 'season-archive'];
   var ownFiles = own ? ['power-rankings', 'rostered-ids', 'waiver-trends', 'suggestion-history'] : [];
   Promise.all([Promise.all(files.map(getJson)), Promise.all(ownFiles.map(getJson)), own ? shared.loadMatchup(team).catch(function(){ return null; }) : null]).then(function(all){
     var r = all[0], personal = all[1], matchup = all[2];
@@ -338,6 +341,9 @@
     var numbers = statsHtml(me, ((r[4] && r[4].teams) || {})[me.id], games, standings, r[2] && r[2].data);
     if(numbers) html += chapter('statistiken', 'Statistiken', 'Punkte, Duelle, beste Spieler', numbers);
 
+    /* --- Awards pro Jahr, erst beim Öffnen berechnet --- */
+    html += chapter('awards', 'Awards', 'Auszeichnungen pro Saison', '<div id="tmAwards"><p class="copy">Wird geladen…</p></div>');
+
     /* --- Kader --- */
     var stats = (r[4] && r[4].players) || {};
     if(tips){
@@ -363,7 +369,7 @@
       (moves.length > FIRST_TRANSFERS ? '<button type="button" class="tm-more" id="tmMore">Alle ' + moves.length + ' Transfers anzeigen</button>' : '') : '<p class="copy">Diese Saison noch kein Transfer.</p>');
 
     /* --- Titel und frühere Saisons --- */
-    var hist = r[6] || {}, seasons = hist.seasons || {}, rows = [];
+    var hist = S.withArchive(r[6], r[9]), seasons = hist.seasons || {}, rows = [];
     if(over && !seasons[CURRENT_YEAR]) rows.push({ year: CURRENT_YEAR, rank: place[me.id], rec: rec(me) });
     Object.keys(seasons).sort().reverse().forEach(function(y){
       var s = (seasons[y].finalStandings || []).filter(function(x){ return x.name === team; })[0];
@@ -385,9 +391,26 @@
     if(more) more.addEventListener('click', function(){ document.getElementById('tmMoves').innerHTML = moves.map(moveHtml).join(''); more.remove(); });
     /* Vorab laden, damit die Zeilen gleich auf die volle Höhe aufklappen */
     if(games.length) window.PlaybookLineups.load();
-    var playersLoaded = false;
+    var playersLoaded = false, awardsLoaded = false;
+    function awardsHtml(live){
+      return S.awardsByYear(hist, r[9], CURRENT_YEAR, live).map(function(y){
+        var mine = y.awards.filter(function(a){ return a.teams.indexOf(team) >= 0; }), running = y.year === CURRENT_YEAR && !over && !((r[9] || {}).seasons || {})[y.year];
+        /* Jahre, in denen es das Team unter diesem Namen noch nicht gab, fallen weg */
+        if(!mine.length && y.year !== CURRENT_YEAR && !((hist.seasons[y.year] || {}).finalStandings || []).some(function(s){ return s.name === team; })) return '';
+        return '<h3 class="fx-sub">Saison ' + y.year + (running ? ' (Zwischenstand)' : '') + '</h3>' + (mine.length ? mine.map(function(a){
+          var others = a.teams.filter(function(t){ return t !== team; });
+          return '<div class="tm-item tm-award"><span class="tm-award-icon" aria-hidden="true">' + a.icon + '</span><div><strong>' + esc(a.title) + '</strong><br>' + esc(a.text) + (others.length ? '<br><span class="tm-meta">geteilt mit ' + esc(S.joinNames(others)) + '</span>' : '') + '</div></div>';
+        }).join('') : '<p class="copy">Kein Award in dieser Saison.</p>');
+      }).join('') + '<p class="fx-note">Für 2024 und 2025 sind nur vier Awards bekannt: Meistertitel, Punktemaschine, beste Team-Woche und beste Spieler-Woche.</p><a class="tm-more" href="hall-of-fame.html">Alle Awards in der Hall of Fame</a>';
+    }
     body.addEventListener('toggle', function(e){
       var d = e.target;
+      if(d.open && d.id === 'awards' && !awardsLoaded){
+        awardsLoaded = true;
+        Promise.all([personal[0] || getJson('power-rankings'), getJson('transaction-analyses')]).then(function(x){
+          document.getElementById('tmAwards').innerHTML = awardsHtml(S.awards({ power: (x[0] && x[0].data) || [], standings: standings, seasonStats: r[4] || {}, scoreboard: (r[2] && r[2].data) || [], bracket: bracket, analyses: x[1] || {} }));
+        });
+      }
       if(d.open && d.id === 'statistiken' && !playersLoaded && games.length){
         playersLoaded = true;
         Promise.all([personal[0] || getJson('power-rankings'), getJson('weekly-lineups'), getJson('transaction-analyses')]).then(function(x){

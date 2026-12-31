@@ -69,6 +69,11 @@ jobs:
         continue-on-error: true
         run: node scripts/build-calendar.mjs
 
+      # Awards und Rekorde nach dem Finale fest speichern, darf den Sync nie aufhalten
+      - name: Saison archivieren
+        continue-on-error: true
+        run: node scripts/archive-season.mjs
+
       - name: Änderungen committen
         run: |
           git config user.name "espn-sync-bot"

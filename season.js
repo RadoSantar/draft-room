@@ -146,8 +146,8 @@
     if(good.length) add('🍀', 'Glückskind', good.map(function(r){ return r.team; }), num(good[0].luck) + ' Siege mehr, als die Punkte wert waren.');
 
     /* Gegenpunkte pro Woche in der Liga-Phase, gleich gerechnet wie «Gegner-Schnitt» auf der Team-Seite */
-    var hard = topAll((d.standings || []).filter(function(s){ return s.wins + s.losses + (s.ties || 0) > 0 && s.pointsAgainst > 0; }), function(s){ return s.pointsAgainst / (s.wins + s.losses + (s.ties || 0)); });
-    if(hard.length) add('🧗', 'Härtester Spielplan', hard.map(function(s){ return s.name; }), num(hard[0].pointsAgainst / (hard[0].wins + hard[0].losses + (hard[0].ties || 0))) + ' Punkte pro Woche von den Gegnern kassiert.');
+    var hard = topAll((d.standings || []).filter(function(s){ return played(s) > 0 && s.pointsAgainst > 0; }), perWeekAgainst);
+    if(hard.length) add('🧗', 'Härtester Spielplan', hard.map(function(s){ return s.name; }), num(perWeekAgainst(hard[0])) + ' Punkte pro Woche von den Gegnern kassiert.');
 
     var st = (d.seasonStats || {}).teams || {};
     var bench = topAll(Object.keys(st).map(function(id){ return { name: names[id], v: st[id].benchGapTotal || 0, games: st[id].games }; }).filter(function(t){ return t.name && t.v > 0; }), function(t){ return t.v; });
@@ -155,7 +155,141 @@
     return out;
   }
 
+  /* ---- Saison-Archiv: was über den Saisonwechsel hinaus bleiben soll ----
+     data/season-archive.json, geschrieben von scripts/archive-season.mjs im Dienstags-Sync, sobald das Finale entschieden ist:
+     { seasons: { 2026: { teams: { id: Name }, season, hallOfFame, awards, records } } }. season und hallOfFame haben das
+     Format von league-history.json. Ein Eintrag von Hand in league-history.json hat immer Vorrang. */
+
+  /* Rekorde, die es erst ab 2026 gibt. id nie ändern, danach werden die Jahre verglichen. low: der kleinste Wert gewinnt. */
+  var LOW_RECORDS = ['closest-win', 'cheapest-win', 'worst-week'];
+  function records(d){
+    var out = [], names = {}, games = teamGames(d.scoreboard), st = (d.seasonStats || {}).teams || {};
+    (d.standings || []).forEach(function(s){ names[s.id] = s.name; });
+    function add(id, title, list, value, display, team, text){
+      var low = LOW_RECORDS.indexOf(id) >= 0, best = topAll(list, function(x){ return low ? -value(x) : value(x); });
+      if(best.length) out.push({ id: id, title: title, value: Math.round(value(best[0]) * 100) / 100, display: display(value(best[0])), teams: best.map(team).filter(function(t, i, all){ return all.indexOf(t) === i; }), text: text ? best.map(text).join(', ') : '' });
+    }
+    function gameTeam(g){ return g.team; }
+    function against(g){ return 'Woche ' + g.week + ' gegen ' + g.opp; }
+    function margin(g){ return g.my - g.them; }
+    function my(g){ return g.my; }
+    var won = games.filter(function(g){ return margin(g) > 0; }), lost = games.filter(function(g){ return margin(g) < 0; });
+    add('biggest-win', 'Höchster Sieg', won, margin, function(v){ return '+' + num(v); }, gameTeam, against);
+    add('closest-win', 'Knappster Sieg', won, margin, function(v){ return '+' + num(v); }, gameTeam, against);
+    add('bitter-loss', 'Bitterste Niederlage', lost, my, num, gameTeam, against);
+    add('cheapest-win', 'Billigster Sieg', won, my, num, gameTeam, against);
+    add('worst-week', 'Schwächste Woche', games, my, num, gameTeam, against);
+    function teamField(id, title, field, display, text){
+      add(id, title, Object.keys(st).filter(function(k){ return names[k] && st[k][field] > 0; }), function(k){ return st[k][field]; }, display, function(k){ return names[k]; }, null);
+      if(text && out.length && out[out.length - 1].id === id) out[out.length - 1].text = text;
+    }
+    teamField('win-streak', 'Längste Siegesserie', 'longestWinStreak', function(v){ return v + (v === 1 ? ' Sieg' : ' Siege'); }, 'in Folge');
+    teamField('week-highs', 'Meiste Wochenbestwerte', 'weeksAsHighScorer', function(v){ return v + 'x'; }, 'meiste Punkte der Liga');
+    add('most-moves', 'Fleissigster Transfermarkt', ((d.analyses || {}).waiverBalance || []).filter(function(t){ return t.moves > 0; }), function(t){ return t.moves; }, String, function(t){ return t.name; }, null);
+    if(out.length && out[out.length - 1].id === 'most-moves') out[out.length - 1].text = 'Transfers in einer Saison';
+    add('hardest-schedule', 'Härtester Spielplan', (d.standings || []).filter(function(s){ return played(s) > 0 && s.pointsAgainst > 0; }), perWeekAgainst, num, function(s){ return s.name; }, null);
+    if(out.length && out[out.length - 1].id === 'hardest-schedule') out[out.length - 1].text = 'Gegenpunkte pro Woche';
+    return out;
+  }
+  function played(s){ return s.wins + s.losses + (s.ties || 0); }
+  function perWeekAgainst(s){ return s.pointsAgainst / played(s); }
+
+  /* Bestwert pro Rekord über alle archivierten Jahre und die laufende Saison. live: records() der laufenden Saison. */
+  function bestRecords(archive, year, live){
+    var seasons = (archive && archive.seasons) || {}, all = {}, order = [];
+    function take(list, y, isLive){
+      (list || []).forEach(function(x){
+        if(!all[x.id]){ all[x.id] = []; order.push(x.id); }
+        all[x.id].push({ x: x, year: y, live: isLive });
+      });
+    }
+    /* Ist das Jahr schon archiviert, gilt das Archiv */
+    if(!seasons[year]) take(live, year, true);
+    Object.keys(seasons).forEach(function(y){ take(seasons[y].records, Number(y), false); });
+    return order.map(function(id){
+      var low = LOW_RECORDS.indexOf(id) >= 0, best = topAll(all[id], function(e){ return low ? -e.x.value : e.x.value; }), x = best[0].x;
+      return { id: id, title: x.title, display: x.display, years: best.map(function(e){ return e.year; }).sort(), live: best.some(function(e){ return e.live; }), text: best.length === 1 ? x.text : '',
+        teams: best.reduce(function(t, e){ return t.concat(e.x.teams); }, []).filter(function(t, i, list){ return list.indexOf(t) === i; }) };
+    });
+  }
+
+  /* Bestwerte der laufenden Saison, gleiche drei Kategorien wie hallOfFame in league-history.json. Nur entschiedene Spiele. */
+  function seasonSummary(year, scoreboard, standings, seasonStats){
+    var season = topAll(standings || [], function(s){ return s.pointsFor; })[0], week = topAll(teamGames(scoreboard), function(g){ return g.my; })[0];
+    var p = (((seasonStats || {}).records || {}).topWeeklyPerformances || [])[0];
+    return {
+      year: year,
+      bestTeamSeason: season ? { team: season.name, points: season.pointsFor } : null,
+      bestTeamWeek: week ? { team: week.team, week: week.week, points: week.my } : null,
+      bestPlayerWeek: p ? { player: p.name, pos: p.pos, team: p.team, week: p.week, points: p.points } : null
+    };
+  }
+
+  /* Nach dem Finale zählt die laufende Saison sofort als abgeschlossen (Meister, Endplatzierung, Rekorde),
+     auch wenn sie in league-history.json noch nicht von Hand eingetragen ist. Ein Eintrag dort hat Vorrang. */
+  function closeSeason(history, year, standings, summary, bracket){
+    if(!isOver(bracket)) return;
+    var place = placements(bracket), cb = bracket.champBracket;
+    var rows = (standings || []).map(function(s){
+      return { rank: place[s.id], name: s.name, wins: s.wins, losses: s.losses, ties: s.ties, pointsFor: s.pointsFor };
+    }).sort(function(a, b){ return a.rank - b.rank; });
+    function match(m){
+      return m && m.winner ? { week: m.week, team1: m.teamA.name, seed1: m.teamA.seed, score1: m.scoreA, team2: m.teamB.name, seed2: m.teamB.seed, score2: m.scoreB, winner: (m.winner === 'A' ? m.teamA : m.teamB).name } : null;
+    }
+    history.seasons = history.seasons || {};
+    if(!history.seasons[year]) history.seasons[year] = {
+      champion: rows[0].name, runnerUp: rows[1].name, thirdPlace: cb.thirdPlace && cb.thirdPlace.winner ? rows[2].name : null, finalStandings: rows,
+      playoffs: { winnersBracket: { semifinal: [match(cb.semiA), match(cb.semiB)].filter(Boolean), championship: match(cb.final), thirdPlaceGame: match(cb.thirdPlace) },
+        consolationBracket: { fifthPlaceGame: match((bracket.consBracket || {}).place56) } }
+    };
+    addToHall(history, 'champions', year, { team: history.seasons[year].champion });
+    addToHall(history, 'mostTeamPointsSeason', year, summary.bestTeamSeason);
+    addToHall(history, 'mostTeamPointsWeek', year, summary.bestTeamWeek);
+    addToHall(history, 'mostPlayerPointsWeek', year, summary.bestPlayerWeek);
+  }
+  function addToHall(history, key, year, entry){
+    var hof = history.hallOfFame = history.hallOfFame || {};
+    hof[key] = hof[key] || [];
+    if(entry && !hof[key].some(function(x){ return x.year === year; })) hof[key].push(Object.assign({ year: year }, entry));
+  }
+
+  /* league-history.json, ergänzt um archivierte Jahre, die dort noch fehlen */
+  function withArchive(history, archive){
+    history = history || {};
+    history.seasons = history.seasons || {};
+    var seasons = (archive && archive.seasons) || {};
+    Object.keys(seasons).forEach(function(y){
+      if(!history.seasons[y] && seasons[y].season) history.seasons[y] = seasons[y].season;
+      Object.keys(seasons[y].hallOfFame || {}).forEach(function(key){
+        seasons[y].hallOfFame[key].forEach(function(entry){ addToHall(history, key, Number(y), entry); });
+      });
+    });
+    return history;
+  }
+
+  /* Awards aus den Jahren vor dem Archiv: nur, was die Hall of Fame von ESPN hergibt */
+  function oldAwards(history, year){
+    var s = (history.seasons || {})[year] || {}, hof = history.hallOfFame || {}, out = [];
+    function entry(key){ return (hof[key] || []).filter(function(x){ return x.year === year; })[0]; }
+    var f = s.playoffs && s.playoffs.winnersBracket && s.playoffs.winnersBracket.championship, first = f && f.team1 === f.winner;
+    if(s.champion) out.push({ icon: '🏆', title: 'Meistertitel', teams: [s.champion], text: 'Finale gegen ' + s.runnerUp + (f ? ' mit ' + num(first ? f.score1 : f.score2) + ' – ' + num(first ? f.score2 : f.score1) : '') + ' gewonnen.' });
+    var pf = entry('mostTeamPointsSeason'), week = entry('mostTeamPointsWeek'), p = entry('mostPlayerPointsWeek');
+    if(pf) out.push({ icon: '🔥', title: 'Punktemaschine', teams: [pf.team], text: num(pf.points) + ' Punkte in der Saison.' });
+    if(week) out.push({ icon: '🚀', title: 'Beste Team-Woche', teams: [week.team], text: num(week.points) + ' Punkte in Woche ' + week.week + '.' });
+    if(p) out.push({ icon: '⭐', title: 'Beste Spieler-Woche', teams: [p.team], text: p.player + ' (' + p.pos + ') in Woche ' + p.week + ' mit ' + num(p.points) + ' Punkten.' });
+    return out;
+  }
+  /* [{ year, awards }], neuestes Jahr zuerst. live: Awards der laufenden Saison. */
+  function awardsByYear(history, archive, year, live){
+    var seasons = (archive && archive.seasons) || {}, years = [year];
+    Object.keys((history && history.seasons) || {}).concat(Object.keys(seasons)).forEach(function(y){ if(years.indexOf(Number(y)) < 0) years.push(Number(y)); });
+    return years.sort(function(a, b){ return b - a; }).map(function(y){
+      return { year: y, awards: (seasons[y] && seasons[y].awards) || (y === year ? live : oldAwards(history, y)) };
+    });
+  }
+
   global.PlaybookSeason = {
+    records: records, bestRecords: bestRecords, seasonSummary: seasonSummary, closeSeason: closeSeason, withArchive: withArchive, awardsByYear: awardsByYear,
     REGULAR_WEEKS: REGULAR_WEEKS, isOver: isOver, placements: placements, teamGames: teamGames, allPlay: allPlay,
     draftReview: draftReview, topAll: topAll, joinNames: joinNames, awards: awards, num: num, signed: signed
   };
