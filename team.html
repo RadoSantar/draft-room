@@ -24,13 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zb">
+<link rel="stylesheet" href="theme.css?v=20261231zc">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231zb"></script>
-<script src="season.js?v=20261231zb"></script>
-<script src="lineups.js?v=20261231zb"></script>
-<script src="team-tips.js?v=20261231zb"></script>
+<script src="shared.js?v=20261231zc"></script>
+<script src="season.js?v=20261231zc"></script>
+<script src="lineups.js?v=20261231zc"></script>
+<script src="team-tips.js?v=20261231zc"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -307,7 +307,8 @@
     var games = S.teamGames(r[2] && r[2].data).filter(function(g){ return g.team === team; }).sort(function(a, b){ return b.week - a.week; });
 
     /* --- Platz und Bilanz --- */
-    var html = '<label class="tm-pick"><span>Team</span><select id="tmSelect">' + shared.TEAM_NAMES.slice().sort(function(a, b){ return a.localeCompare(b, 'de'); }).map(function(n){
+    /* Über «Mein Team» geöffnet bleibt es beim eigenen Team, die Auswahl gibt es nur nach Antippen eines Teams */
+    var html = wantsMine ? '' : '<label class="tm-pick"><span>Team</span><select id="tmSelect">' + shared.TEAM_NAMES.slice().sort(function(a, b){ return a.localeCompare(b, 'de'); }).map(function(n){
       return '<option' + (n === team ? ' selected' : '') + '>' + esc(n) + '</option>';
     }).join('') + '</select></label>';
     html += '<div class="tm-tiles">' + tile('Bilanz', rec(me), placeText(me, idx)) + tile('Punkte', me.pointsFor.toFixed(1), 'in der Liga-Phase');
@@ -389,7 +390,7 @@
     shared.openHashTarget();
     var moreGames = document.getElementById('tmMoreGames');
     if(moreGames) moreGames.addEventListener('click', function(){ body.querySelectorAll('.tm-game[hidden]').forEach(function(d){ d.hidden = false; }); moreGames.remove(); });
-    document.getElementById('tmSelect').addEventListener('change', function(e){ location.href = shared.teamUrl(e.target.value); });
+    if(!wantsMine) document.getElementById('tmSelect').addEventListener('change', function(e){ location.href = shared.teamUrl(e.target.value); });
     var more = document.getElementById('tmMore');
     if(more) more.addEventListener('click', function(){ document.getElementById('tmMoves').innerHTML = moves.map(moveHtml).join(''); more.remove(); });
     /* Vorab laden, damit die Zeilen gleich auf die volle Höhe aufklappen */
