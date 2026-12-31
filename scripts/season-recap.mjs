@@ -2,7 +2,12 @@
 // (Finale entschieden). Läuft im grossen Dienstags-Sync (sync-espn.mjs) und schreibt
 // data/season-recap.json:
 //   { season, version, generatedAt, throughWeek, champion, headline, recap,
-//     teams: { [teamId]: { id, name, place, headline, recap, generatedAt } } }
+//     teams: { [teamId]: { id, name, place, headline, recap, motif, generatedAt } } }
+//
+// Team-Texte: Zuerst gilt die von Hand geschriebene «Reise durch die Saison» aus data/season-stories.json
+// (title, motif, text, end = [Sieg, Niederlage] im letzten Spiel, {eigene}/{gegner} = Punkte). Claude
+// schreibt nur Teams, für die dort nichts steht. Diese Texte haben kein motif, daran erkennt die
+// News-Seite, ob die Zeile mit der erfundenen Fankurve dazugehört.
 //
 // Die Texte entstehen nur EINMAL pro Saison. Fehlt danach noch ein Teil (z.B. weil ein Claude-Call
 // scheiterte oder das Guthaben leer war), holt der nächste Sync genau diesen Teil nach. Ein Bump von
@@ -17,6 +22,7 @@ import { loadArticles, refsForSeason } from './article-refs.mjs';
 import { SEASON, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
 
 const FILE = 'season-recap.json';
+const STORIES_FILE = 'season-stories.json';
 const VERSION = 1;
 const CONCURRENCY = 3;
 // Grosszügige Obergrenzen: die Länge steuert der Prompt, das Limit ist nur der Deckel. Wird es
@@ -255,6 +261,24 @@ export function buildSeasonFacts(d) {
   };
 }
 
+/**
+ * Setzt das passende Ende in eine geschriebene Saisonreise ein. null, solange das letzte Spiel des
+ * Teams (Finale, Platz 3 oder Platzierungsspiel) nicht entschieden ist.
+ */
+export function finishStory(story, teamId, bracket) {
+  const cb = bracket?.champBracket || {}, cons = bracket?.consBracket || {};
+  const m = [cb.final, cb.thirdPlace, cons.place56, cons.place78, cons.place910]
+    .find((x) => x?.teamA?.id === teamId || x?.teamB?.id === teamId);
+  if (!story?.text || !story.end || !m || (m.winner !== 'A' && m.winner !== 'B')) return null;
+  const isA = m.teamA.id === teamId;
+  const end = story.end[(m.winner === 'A') === isA ? 0 : 1];
+  const own = f1(isA ? m.scoreA : m.scoreB), opp = f1(isA ? m.scoreB : m.scoreA);
+  return {
+    place: finalPlacements(bracket)[teamId], headline: story.title, motif: story.motif,
+    recap: `${story.text}\n\n${end}`.replaceAll('{eigene}', own).replaceAll('{gegner}', opp)
+  };
+}
+
 function statLines(s) {
   const out = [];
   if (s.longestWinStreak != null) out.push(`längste Siegesserie ${s.longestWinStreak}, längste Niederlagenserie ${s.longestLossStreak}`);
@@ -337,13 +361,31 @@ async function pool(items, n, fn) {
  */
 export async function runSeasonRecap({ scoreboard, standings, bracket, teamNames, playerInfo }) {
   if (!isSeasonOver(bracket) && !process.env.SEASON_RECAP_FORCE) return;
-  if (!process.env.ANTHROPIC_API_KEY) { console.log('Saison-Rückblick: kein ANTHROPIC_API_KEY, übersprungen.'); return; }
-
   const existing = await readJsonSafe(FILE, null);
   const fresh = !existing || existing.version !== VERSION || existing.season !== SEASON || process.env.SEASON_RECAP_FORCE;
   const store = fresh ? { season: SEASON, version: VERSION, teams: {} } : existing;
-  const missingTeams = standings.map((s) => s.id).filter((id) => !store.teams?.[id]?.recap);
-  if (!fresh && store.recap && !missingTeams.length) return;
+  store.teams = store.teams || {};
+
+  // Geschriebene Saisonreisen brauchen keinen Claude-Aufruf und kommen deshalb zuerst.
+  const stories = await readJsonSafe(STORIES_FILE, null);
+  if (String(stories?.season) === String(SEASON)) {
+    let added = 0;
+    standings.forEach(({ id }) => {
+      if (store.teams[id]?.recap) return;
+      const name = teamNames[id];
+      const done = finishStory(stories.stories?.[name], id, bracket);
+      if (done) { store.teams[id] = { id, name, ...done, generatedAt: nowIso() }; added += 1; }
+    });
+    if (added) {
+      store.generatedAt = nowIso();
+      await writeJson(FILE, store);
+      console.log(`Saisonreisen eingesetzt: ${added} Teams.`);
+    }
+  }
+
+  const missingTeams = standings.map((s) => s.id).filter((id) => !store.teams[id]?.recap);
+  if (store.recap && !missingTeams.length) return;
+  if (!process.env.ANTHROPIC_API_KEY) { console.log('Saison-Rückblick: kein ANTHROPIC_API_KEY, Rest übersprungen.'); return; }
 
   const facts = buildSeasonFacts({
     scoreboard, standings, bracket, teamNames,
@@ -377,12 +419,11 @@ export async function runSeasonRecap({ scoreboard, standings, bracket, teamNames
     }
   }
 
-  store.teams = store.teams || {};
   await pool(missingTeams, CONCURRENCY, async (tid) => {
     const t = facts.teams[tid];
     if (!t) return;
     try {
-      const { headline, recap } = splitHeadline(await callClaude(teamPrompt(facts, t), TEAM_SYSTEM_PROMPT, TEAM_MAX_TOKENS, { headline: true, refs: refsForSeason(articles, t.name), recent: Object.values(store.teams).map((x) => `${x.headline}\n\n${x.recap}`), checks: { words: [400, 750] } }));
+      const { headline, recap } = splitHeadline(await callClaude(teamPrompt(facts, t), TEAM_SYSTEM_PROMPT, TEAM_MAX_TOKENS, { headline: true, refs: refsForSeason(articles, t.name), recent: Object.values(store.teams).filter((x) => !x.motif).map((x) => `${x.headline}\n\n${x.recap}`), checks: { words: [400, 750] } }));
       store.teams[tid] = { id: tid, name: t.name, place: t.place, headline, recap, generatedAt: nowIso() };
       console.log(`Saison-Rückblick ${t.name} geschrieben:`, headline);
     } catch (e) {
