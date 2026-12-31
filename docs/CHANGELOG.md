@@ -1977,3 +1977,7 @@ Neues App-Icon: Wappen
 ## 2026-12-31 – `ee16fa4` Merge pull request #31 from RadoSantar/claude/project-thread-0264wj
 
 Paket B: bessere Texte
+
+## 2026-12-31 – `b829237` Merge pull request #33 from RadoSantar/claude/project-thread-941cxu
+
+Eigene Team-Logos für alle zehn Teams
