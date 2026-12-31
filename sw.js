@@ -17,7 +17,7 @@ var FILES = [
   'wrapped.html', 'vergleich.html', 'kalender.html', 'playoff-rechner.html', 'draft-reihenfolge.html',
   'theme.css', 'shared.js', 'sync.js', 'season.js', 'share.js', 'lineups.js', 'calendar.js', 'wrapped.js', 'playoff-calc.js',
   'vendor/hyphen.js', 'vendor/hyphen-de.js',
-  'manifest.json', 'icons/icon-192.png', 'icons/apple-touch-icon.png'
+  'manifest.json', 'icons/wappen-192.png', 'icons/wappen-apple-180.png', 'icons/favicon.svg'
 ].concat([
   'conference-standings-history', 'game-recaps', 'league-history', 'live-snapshots', 'playoff-bracket',
   'playoff-picture', 'power-rankings', 'power-rankings-history', 'power-rating', 'roster', 'rostered-ids',
