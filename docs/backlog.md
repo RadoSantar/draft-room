@@ -24,7 +24,7 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
   Dienstag 05:00 UTC ein erfolgreicher Sync lief, und startet keinen zweiten, wenn gerade einer läuft.
 
 ## Offen
-- **News-Seite (31.12.2026)**: `SEASON` in news.js
+- **News-Seite (31.12.2026)**: `SEASON` in news-artikel.js
   mit dem Saison-Archiv (Vorschlag 52) umstellen. Nach dem 5.1.2027 die ersten Verweise gegenlesen (siehe session-log-2026-12-31-news-seite.md).
 - **Saisonreisen (31.12.2026)**: Geschichte pro Team aus `data/season-stories.json`, erscheint nach dem Finale. Nach dem
   Sync vom 5.1.2027 die Enden gegenlesen, für 2027 neu schreiben (siehe session-log-2026-12-31-saisonreisen.md).

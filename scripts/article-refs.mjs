@@ -1,7 +1,7 @@
 // Verweise auf ältere Artikel (31.12.2026). Claude bekommt zu jedem neuen Text eine kurze Liste passender
 // früherer Artikel samt nachgerechneten Fakten und setzt Verweise als [[REF1|Linktext]]. Erst applyRefs()
 // macht daraus die feste Adresse der News-Seite: [[2026-w09-spiel-7-8|Linktext]].
-// Die Adressen müssen zu news.js passen (add() dort). Angezeigt werden die Links von shared.js und news.js.
+// Die Adressen müssen zu news-artikel.js passen (add() dort). Angezeigt werden die Links von shared.js und news.js.
 import { SEASON, readJsonSafe } from './espn-client.mjs';
 import { TEAM_NAMES, TEAM_NICKNAMES, plainRefs, splitSentences } from './text-tools.mjs';
 
