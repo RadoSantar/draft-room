@@ -22,7 +22,7 @@ export const TEAM_NAMES = Object.keys(MANAGER_GENDER);
 
 // Von Andi am 31.12.2026 gewählte Spitznamen. Keine anderen verwenden. plural steuert das Verb.
 export const TEAM_NICKNAMES = {
-  // Buhaaner: noch offen. «die Dampfwalze» passt nur zu dieser Saison, Andi sucht einen Namen, der bleibt.
+  'Buhaaner': { text: 'die Freibeuterin', plural: false },
   'Queen of Chaos': { text: 'die Queen', plural: false },
   'TM06': { text: 'die Nullsechser', plural: true },
   'Apukalypse Now': { text: 'die Apus', plural: true },
