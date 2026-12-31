@@ -9,7 +9,8 @@ Nur Entwurf auf dem Branch, weder im Menü noch in `sw.js`, nicht live.
 - **Verweise**: `[[2026-w09-spiel-7-8|Linktext]]` im Text wird zum Link; unbekannte Adressen bleiben normaler Text.
   Zusätzlich wird «Woche 9» automatisch verlinkt, wenn genau ein Duell der genannten Teams in dieser Woche stattfand.
   Die Claude-Vorlagen kennen die Schreibweise noch nicht (passt zu Vorschlag 17).
-- **Bilder** (`news-bilder.js`): acht selbst gezeichnete SVG-Motive, Farben je Team, Motiv nach Rubrik und Schlagzeile. Keine Fotos
+- **Bilder** (`news-bilder.js`): 28 selbst gezeichnete SVG-Motive, Farben je Team, dazu Tageszeit,
+  Sonne oder Schnee. `motifs()` in news.js grenzt nach Inhalt ein, `choosePictures()` nimmt das am längsten nicht gezeigte. Keine Fotos
   oder Logos. Teamfarben sind vorläufig, Wappen (24) gehören in `emblem()`.
 - Seit Paket B (PR 31): Schlagzeilen aus `headline`, Absätze und Zahl des Spiels über `recapHtml()`/`articleHtml()` aus shared.js.
 - Vor dem Livegang: OK von Andi, Eintrag in `MORE_LINKS` und `currentPageId()` (shared.js), `FILES` in sw.js, Teilen-Knopf.

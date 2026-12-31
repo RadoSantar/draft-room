@@ -29,20 +29,36 @@
   }
   function sentences(text){ return text.replace(/([.!?…]["“»]?)\s+(?=[A-ZÄÖÜ"„«])/g, '$1\u0001').split('\u0001'); }
 
-  function motif(a){
-    var t = a.title;
-    if(a.type === 'spiel') return 'duell';
-    if(a.type === 'transfers') return 'tausch';
-    if(/krimi|zitter|halber punkt/i.test(t)) return 'krimi';
-    if(/bank/i.test(t)) return 'bank';
-    if(a.week === 17) return 'pokal';
-    if(a.type === 'vorschau') return 'taktik';
-    if(/rekord|sprengt|punkten|gala|sensation/i.test(t)) return 'tafel';
-    return 'stadion';
+  /* Bildwahl: Die Fakten bestimmen, welche Motive passen (knapp, klar, Bank, Finale), dann kommt jenes dran, das
+     am längsten nicht zu sehen war. Von alt nach neu gerechnet, darum behalten alte Artikel ihr Bild. */
+  function motifs(a){
+    var t = a.title, d = a.hs == null ? null : Math.abs(a.hs - a.as);
+    if(a.type === 'transfers') return ['karton', 'waage', 'wagen', 'vertrag', 'tausch'];
+    if(a.type !== 'spiel' && a.week === 17) return ['pokal'];
+    if(/\bbank\b|-bank/i.test(t)) return ['bank'];
+    if(a.type === 'vorschau') return ['kugel', 'kalender', 'muenze', 'taktik', 'linie'];
+    if(a.type === 'spieltag') return /krimi|zitter|halber punkt/i.test(t) ? ['krimi', 'kette', 'sofa'] : /rekord|sprengt|punkten|gala|sensation/i.test(t) ? ['tafel', 'zeitung', 'fans'] : ['stadion', 'zeitung', 'sofa', 'fans', 'crash'];
+    if(/walz|planier/i.test(t)) return ['walze'];
+    if(d != null && d <= 5) return ['kette', 'krimi', 'fang', 'crash', 'resultat'];
+    if(d != null && d >= 55) return ['walze', 'jubel', 'fans', 'resultat', 'lauf'];
+    return ['lauf', 'wurf', 'fang', 'jubel', 'linie', 'crash', 'resultat', 'fans', 'kabine', 'sofa', 'duell'];
+  }
+  function choosePictures(best){
+    var last = {}, order = ['vorschau', 'spiel', 'spieltag', 'transfers'];
+    articles.slice().sort(function(a, b){ return a.week - b.week || order.indexOf(a.type) - order.indexOf(b.type) || (a.id < b.id ? -1 : 1); }).forEach(function(a, i){
+      var list = motifs(a), seed = 0, k;
+      for(k = 0; k < a.id.length; k++) seed = (seed * 31 + a.id.charCodeAt(k)) % 9973;
+      var pick = list.map(function(m, n){ return { m: m, at: last[m] || 0, tie: (n + seed) % list.length }; }).sort(function(x, y){ return x.at - y.at || x.tie - y.tie; })[0].m;
+      last[pick] = i + 1;
+      /* Beim Spieltag trägt das Bild die Farben der besten Teams der Woche, ausser auf der Bank. */
+      var t = a.type === 'spieltag' && pick !== 'bank' && best[a.week] ? best[a.week] : a.picTeams, win = a.hs == null ? t[0] : a.hs >= a.as ? a.home : a.away;
+      var lose = a.hs == null ? t[1] : win === a.home ? a.away : a.home;
+      a.pic = [pick, { a: pick === 'bank' && a.home ? lose : t[0], b: t[1], win: win, lose: lose, week: a.week, seed: seed, look: a.week >= 12 && seed % 4 === 0 ? 5 : seed % 5,
+        score: a.top, as: a.hs == null ? '' : a.hs.toFixed(1), bs: a.as == null ? '' : a.as.toFixed(1) }];
+    });
   }
   function picture(a, alt){
-    var t = a.picTeams;
-    return '<div class="n-pic">' + bilder.svg(motif(a), { a: t[0], b: t[1], week: a.week, score: a.top }, alt ? 'Illustration: ' + esc(a.title) : '') + '</div>';
+    return '<div class="n-pic">' + bilder.svg(a.pic[0], a.pic[1], alt ? 'Illustration: ' + esc(a.title) : '') + '</div>';
   }
 
   function add(a){
@@ -177,8 +193,12 @@
   window.addEventListener('hashchange', route);
 
   Promise.all(['week-recaps', 'transaction-analyses', 'game-recaps', 'week-previews', 'scoreboard'].map(getJson)).then(function(res){
-    var recaps = (res[0] && res[0].data) || {}, cols = (res[1] && res[1].weeks) || {}, games = (res[2] && res[2].data) || {}, previews = (res[3] && res[3].data) || {}, results = {}, top = {};
-    ((res[4] && res[4].data) || []).forEach(function(w){ w.games.forEach(function(g){
+    var recaps = (res[0] && res[0].data) || {}, cols = (res[1] && res[1].weeks) || {}, games = (res[2] && res[2].data) || {}, previews = (res[3] && res[3].data) || {}, results = {}, top = {}, best = {};
+    ((res[4] && res[4].data) || []).forEach(function(w){
+      var pts = [];
+      w.games.forEach(function(g){ pts.push([g.homeName, g.homeScore || 0], [g.awayName, g.awayScore || 0]); });
+      best[w.week] = pts.sort(function(x, y){ return y[1] - x[1]; }).slice(0, 2).map(function(x){ return x[0]; });
+      w.games.forEach(function(g){
       results[w.week + '-' + [String(g.homeId), String(g.awayId)].sort().join('-')] = g; /* gleiche Schlüssel wie in game-recaps.json */
       top[w.week] = Math.max(top[w.week] || 0, g.homeScore || 0, g.awayScore || 0);
     }); });
@@ -199,6 +219,7 @@
     if(!articles.length){ root.innerHTML = '<p class="n-empty">Die News konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
     var order = ['spieltag', 'transfers', 'spiel', 'vorschau'];
     articles.sort(function(a, b){ return b.week - a.week || order.indexOf(a.type) - order.indexOf(b.type); });
+    choosePictures(best);
     route();
   });
   window.PlaybookNews = { articles: articles, bodyHtml: bodyHtml };
