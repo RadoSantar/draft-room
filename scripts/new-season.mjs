@@ -1,6 +1,7 @@
 // Saisonwechsel: legt die laufende Saison ins Archiv und macht die Seite leer für die neue. Anleitung: docs/saisonwechsel.md
 //   node scripts/new-season.mjs 2027 --check   prüft nur und ändert nichts
 //   node scripts/new-season.mjs 2027
+//   --frueh erlaubt den Wechsel mehr als einen Monat vor dem Draft
 // Läuft nie automatisch. Kein Text geht verloren: Zuerst wird alles kopiert und verglichen, erst dann geleert.
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -38,6 +39,11 @@ else {
   // Nur die letzten Wochen reichen in den Januar
   if (weeks.some((w, i) => !new RegExp(`^\\d\\d\\.\\d\\d\\.(\\d{4})?–\\d\\d\\.\\d\\d\\.(${next}${i > 13 ? `|${next + 1}` : ''})$`).test(w))) problems.push(`Die Termine der Wochen 1 bis 17 für ${next} sind unvollständig oder haben ein falsches Jahr.`);
   for (const key of ['finalKickoff', 'offseasonFrom']) if (!(new Date(plan.events?.[key]) > new Date(`${next}-12-01`))) problems.push(`events.${key} für ${next} fehlt oder ist falsch.`);
+  const draft = new Date(plan.events?.drafted);
+  if (!(draft > new Date(`${next}-07-15`) && draft < new Date(plan.events?.finalKickoff))) problems.push(`events.drafted für ${next} fehlt oder ist falsch, das ist der Termin des Drafts ${next}.`);
+  else if (draft - Date.now() > 31 * 864e5 && !process.argv.includes('--frueh')) problems.push(`Der Draft ist erst am ${draft.toLocaleDateString('de-CH')}. Gewechselt wird einen Monat davor.`);
+  const unknown = Object.keys(plan.conferences || {}).filter((name) => !teams.some((t) => t.name === name));
+  if (unknown.length) problems.push(`Diese Teams aus den Conferences ${next} gibt es ${old} nicht: ${unknown.join(', ')}. Bei einem neuen Namen zuerst die Teamnamen der Seite nachführen.`);
   const conf = Object.values(plan.conferences || {});
   if (['NFC', 'AFC'].some((c) => conf.filter((x) => x === c).length !== 5)) problems.push(`Für ${next} braucht es je fünf Teams in NFC und AFC.`);
 }
@@ -61,12 +67,14 @@ for (const f of files) {
 writeFileSync(data('league-history.json'), JSON.stringify(S.withArchive(json('league-history'), archive), null, 2) + '\n');
 
 // ---------- Leeren ----------
+// Bis zum ersten Sync nach dem Draft stehen die Teams mit 0-0 da, damit Team-Seite und Suche sie kennen
+const start = teams.map(({ id, name }) => ({ id, name, wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, streakType: null, streakLength: 0 }));
 const emptyMatch = (m) => ({ ...m, teamA: null, teamB: null, scoreA: null, scoreB: null, winner: null });
 const emptyRound = (r) => Object.fromEntries(Object.entries(r).map(([k, m]) => [k, emptyMatch(m)]));
 const gags = json('running-gags').teams;
 const empty = {
   // Vom nächsten Sync neu geschrieben
-  scoreboard: { data: [] }, standings: { data: [] }, roster: { data: [] }, transactions: { data: [] }, 'power-rankings': { data: [] },
+  scoreboard: { data: [] }, standings: { data: start }, roster: { data: [] }, transactions: { data: [] }, 'power-rankings': { data: [] },
   'playoff-picture': { throughWeek: 0, teams: [] },
   'playoff-bracket': { throughWeek: 0, seeds: [], champBracket: emptyRound(bracket.champBracket), consBracket: emptyRound(bracket.consBracket) },
   'rostered-ids': { ids: [] }, 'waiver-trends': { added: [], dropped: [] },

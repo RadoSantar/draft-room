@@ -37,14 +37,14 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zj">
+<link rel="stylesheet" href="theme.css?v=20261231zk">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="season-config.js?v=20261231zj"></script>
-<script src="shared.js?v=20261231zj"></script>
-<script src="calendar.js?v=20261231zj"></script>
-<script src="season.js?v=20261231zj"></script>
-<script src="share.js?v=20261231zj"></script>
+<script src="season-config.js?v=20261231zk"></script>
+<script src="shared.js?v=20261231zk"></script>
+<script src="calendar.js?v=20261231zk"></script>
+<script src="season.js?v=20261231zk"></script>
+<script src="share.js?v=20261231zk"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -352,7 +352,8 @@ try {
      Saison leer ist. In der Woche davor stehen letztes Duell und Turnierbaum noch da. Kein Duell der Woche,
      dafür Deine Saison, Endstand mit Draft-Reihenfolge und die Rückblicke. */
   window.setOffseason = function(over){
-    var off = over && new Date() >= new Date(shared.SEASON_EVENTS.offseasonFrom);
+    /* Vor dem Draft der neuen Saison gilt noch das Bracket der letzten, siehe bracketReady */
+    var off = over && (window.PlaybookConfig.beforeDraft || new Date() >= new Date(shared.SEASON_EVENTS.offseasonFrom));
     seasonOver = over;
     document.documentElement.toggleAttribute('data-offseason', off);
     document.getElementById('matchupHead').textContent = over ? 'Letztes Duell' : 'Diese Woche';
@@ -387,14 +388,15 @@ try {
   /* ---------- Schlagzeilen ---------- */
   var news = { week: null, trades: null, games: null, scores: null, season: null, previews: null };
   function isOffseason(){ return document.documentElement.hasAttribute('data-offseason'); }
-  function getJson(name){
-    return fetch(window.PlaybookConfig.file(name), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  var config = window.PlaybookConfig, lastSeason = config.beforeDraft && config.last;
+  function getJson(name, year){
+    return fetch(config.file(name, year), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
   function esc(str){
     return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   var paragraphs = window.DraftRoomShared.articleHtml, Season = window.PlaybookSeason;
-  var bracketReady = getJson('playoff-bracket').then(function(b){
+  var bracketReady = getJson('playoff-bracket', lastSeason).then(function(b){
     /* Lädt die Datei nicht, bleibt der Stand vom letzten Besuch */
     if(b) window.setOffseason(Season.isOver(b));
     return b;
@@ -442,7 +444,7 @@ try {
     var items = { game: ownGameItem(season), transfers: (isOffseason() && championItem(season)) || transferItem(), matchday: matchdayItem(preview, previewWeek, season, weekRecaps[week], week) };
     var parts = window.DraftRoomShared.getHomeList('news').filter(function(n){ return n.on; }).map(function(n){ return items[n.id]; }).filter(Boolean);
     /* Neue Saison ohne einen einzigen Text: statt einer Lücke ein Knopf zu den Texten der letzten */
-    if(week == null && !preview && !season && window.PlaybookConfig.years.length > 1) parts = [window.DraftRoomShared.seasonPendingHtml('Die ersten Schlagzeilen der Saison ' + window.PlaybookConfig.current + ' kommen nach Woche 1.')];
+    if(week == null && !preview && !season && window.PlaybookConfig.years.length > 1) parts = [window.DraftRoomShared.seasonPendingHtml(lastSeason ? 'Die ersten Schlagzeilen kommen nach Woche 1.' : 'Die ersten Schlagzeilen der Saison ' + config.current + ' kommen nach Woche 1.')];
     if(!parts.length){ section.hidden = true; return; }
     el.innerHTML = parts.join('');
     section.hidden = false;
@@ -507,7 +509,7 @@ try {
   /* ---------- Lieblingsrivale: Bilanz und alle Duelle dieser Saison ---------- */
   function renderRival(){
     var rival = window.DraftRoomShared.getRival();
-    if(!rival) return;
+    if(!rival || lastSeason) return;
     var section = document.getElementById('rivalSection'), el = document.getElementById('rivalCard');
     if(!team){
       el.innerHTML = '<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann siehst du hier dein Duell gegen ' + esc(rival) + '.</div>';
@@ -568,7 +570,7 @@ try {
     var order = isOffseason() ? finalOrder(bracket) : null;
     document.getElementById('tableHead').textContent = order ? 'Endstand' : 'Playoffs';
     if(order){
-      el.innerHTML = '<a class="ck-card ck-final" href="draft-reihenfolge.html"><div class="ck-kicker ck-head"><span>Saison ' + window.PlaybookConfig.current + '</span><span>Pick ' + draftYear + '</span></div>' +
+      el.innerHTML = '<a class="ck-card ck-final" href="draft-reihenfolge.html"><div class="ck-kicker ck-head"><span>Saison ' + (lastSeason || config.current) + '</span><span>Pick ' + draftYear + '</span></div>' +
         order.map(function(t, i){
           return '<div class="ck-row' + (t.name === team ? ' is-mine' : '') + '"><span class="ck-seed">' + (i + 1) + '</span><span class="ck-name">' + window.DraftRoomShared.teamLogoHtml(t.name) + ' ' + esc(t.name) + '</span><span class="ck-rec">' + (order.length - i) + '</span></div>';
         }).join('') + '<span class="ck-link">Zur Draft-Reihenfolge →</span></a>';
@@ -581,7 +583,7 @@ try {
         '<span class="ck-link">Ganzes Bracket →</span></a>';
       return;
     }
-    if(!picture || !picture.teams) return;
+    if(!picture || !picture.teams || !picture.teams.length || !picture.throughWeek){ document.getElementById('tableSection').hidden = true; return; }
     var tagById = {};
     ((bracket && bracket.seeds) || []).forEach(function(sd){ tagById[sd.id] = sd.qualTag; });
     var inTeams = picture.teams.filter(function(t){ return t.seed; }).sort(function(a, b){ return a.seed - b.seed; });
@@ -737,8 +739,7 @@ try {
     var fin = res[0] && res[0].champBracket && res[0].champBracket.final;
     if(fin && fin.winner && fin.teamA && fin.teamB){
       reigningChamp = (fin.winner === 'A' ? fin.teamA : fin.teamB).name;
-      renderChampion(fin, res[2]);
-      renderSeason(res[2]);
+      if(!lastSeason){ renderChampion(fin, res[2]); renderSeason(res[2]); }
     } else {
       var seasons = (res[1] && res[1].seasons) || {};
       var years = Object.keys(seasons).filter(function(y){ return seasons[y] && seasons[y].champion; }).sort();

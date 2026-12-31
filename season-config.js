@@ -2,7 +2,7 @@
    Läuft im Browser vor shared.js und in Node (scripts/espn-client.mjs, build-calendar.mjs, new-season.mjs).
 
    Neue Saison: unten bei SEASONS einen Block mit den Terminen anlegen, das geht jederzeit und ändert noch nichts.
-   Nach dem Draft dann «node scripts/new-season.mjs 2027». Das Skript archiviert die alte Saison und stellt CURRENT um.
+   Einen Monat vor dem Draft dann «node scripts/new-season.mjs 2027». Das Skript archiviert die alte Saison und stellt CURRENT um.
    CURRENT nie von Hand ändern. Anleitung: docs/saisonwechsel.md. */
 (function(global){
   var CURRENT = 2026;
@@ -36,10 +36,15 @@
   };
 
   Object.keys(SEASONS).forEach(function(y){ SEASONS[y].events.draftYear = Number(y) + 1; });
+  /* Zwischen dem Saisonwechsel und dem Draft: Es gibt noch keine Kader und Spiele. Der nächste Draft ist der dieser
+     Saison, die Reihenfolge kommt aus der Endplatzierung der letzten. */
+  var now = SEASONS[CURRENT].events, beforeDraft = new Date() < new Date(now.drafted);
+  if(beforeDraft){ now.draft = now.drafted; now.draftYear = CURRENT; }
   /* Neueste zuerst. Vorbereitete Blöcke für die nächste Saison zählen noch nicht. */
   var years = Object.keys(SEASONS).map(Number).filter(function(y){ return y <= CURRENT; }).sort(function(a, b){ return b - a; });
 
-  /* ---- Alte Saisons ansehen: ?saison=2026 auf diesen Seiten, News-Artikel tragen das Jahr in der Adresse ---- */
+  /* ---- Alte Links bleiben lesbar: ?saison=2026 auf diesen Seiten, News-Artikel tragen das Jahr in der Adresse.
+     In Menüs und Listen kommen alte Saisons nicht vor, der Rückblick darauf steht in Hall of Fame und Team-Seite. ---- */
   var PAGES = ['schedule', 'power-rankings', 'news', 'team', 'vergleich', 'wrapped', 'hall-of-fame', 'suche'];
   function isSeasonPage(path){
     var name = path.split('/').pop().replace(/\.html$/, '');
@@ -74,11 +79,11 @@
 
   global.PlaybookConfig = {
     current: CURRENT, view: view, archived: archived, years: years, seasons: SEASONS, season: SEASONS[view],
-    file: file, link: link, withSeason: withSeason, sharedFiles: SHARED_FILES
+    beforeDraft: beforeDraft, last: years[1] || null, file: file, link: link, withSeason: withSeason, sharedFiles: SHARED_FILES
   };
 
   if(!archived) return;
-  /* data-current: Links, die bewusst zurück zur laufenden Saison führen (Menü, Jahreswahl) */
+  /* data-current: Links, die bewusst zurück zur laufenden Saison führen (Menü, Hinweis oben) */
   ['pointerdown', 'click'].forEach(function(type){
     global.document.addEventListener(type, function(e){
       var a = e.target.closest && e.target.closest('a[href]');

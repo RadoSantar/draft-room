@@ -35,6 +35,13 @@ async function checkSeasonChange() {
   }
 }
 
+// Zwischen Saisonwechsel und Draft hat die neue Liga keine Kader und Spiele, ESPN liefert dann nichts Brauchbares.
+export function waitsForDraft() {
+  const { beforeDraft, season } = globalThis.PlaybookConfig;
+  if (beforeDraft) console.log(`Die Saison ${SEASON} startet erst mit dem Draft (${season.events.drafted}). Bis dahin gibt es nichts zu holen.`);
+  return beforeDraft;
+}
+
 export async function fetchLeague(views, scoringPeriodId) {
   await checkSeasonChange();
   let url = LEAGUE_BASE + '?' + views.map((v) => 'view=' + v).join('&');

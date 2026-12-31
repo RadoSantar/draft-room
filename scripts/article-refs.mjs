@@ -8,12 +8,15 @@ import { TEAM_NAMES, TEAM_NICKNAMES, plainRefs, splitSentences } from './text-to
 const f1 = (x) => Number(x).toFixed(1);
 const REF_RE = /\[\[([^\]|]*)\|([^\]]*)\]\]/g;
 const BROKEN_RE = /\s*[[(]+REF\s?\d+[\])]+/g; // "[[REF1]]", "(REF2)"
-const idOf = (week, slug) => `${SEASON}-w${String(week).padStart(2, '0')}-${slug}`;
+// Artikel der letzten Saison tragen old: Jahr. Für die Reihenfolge liegen sie vor allen Wochen der laufenden Saison.
+const at = (a) => (a.old ? a.week - 100 : a.week);
+const when = (a) => `Woche ${a.week}${a.old ? ` der letzten Saison (${a.old})` : ''}`;
+const saysLastSeason = (s, a) => new RegExp(`(?:letzte|vergangene|vorige)[nr]? (?:Saison|Jahr)|letztes Jahr|Vorjahr|Vorsaison|vor einem Jahr|\\b${a.old}\\b`, 'i').test(s);
 
 // Alle Artikel, auf die verwiesen werden darf. Nur solche, zu denen wir einen belegten Fakt haben:
 // Spielberichte (Resultat), Wochenüberblicke (höchste und tiefste Punktzahl), Kolumnen (neue Trades).
-export function buildArticles({ scoreboard = [], gameRecaps = {}, weekRecaps = {}, columns = {}, transactions = [] }) {
-  const out = [];
+export function buildArticles({ scoreboard = [], gameRecaps = {}, weekRecaps = {}, columns = {}, transactions = [] }, season = SEASON) {
+  const out = [], idOf = (week, slug) => `${season}-w${String(week).padStart(2, '0')}-${slug}`;
   scoreboard.forEach(({ week, games }) => {
     const played = games.filter((g) => g.winner && g.winner !== 'UNDECIDED');
     played.forEach((g) => {
@@ -45,33 +48,39 @@ export function buildArticles({ scoreboard = [], gameRecaps = {}, weekRecaps = {
   });
   return out;
 }
-export async function loadArticles() {
+async function loadSeason(dir, season) {
   const [sb, games, weeks, tx, moves] = await Promise.all([
-    readJsonSafe('scoreboard.json', { data: [] }), readJsonSafe('game-recaps.json', { data: {} }), readJsonSafe('week-recaps.json', { data: {} }),
-    readJsonSafe('transaction-analyses.json', { weeks: {} }), readJsonSafe('transactions.json', { data: [] })
+    readJsonSafe(dir + 'scoreboard.json', { data: [] }), readJsonSafe(dir + 'game-recaps.json', { data: {} }), readJsonSafe(dir + 'week-recaps.json', { data: {} }),
+    readJsonSafe(dir + 'transaction-analyses.json', { weeks: {} }), readJsonSafe(dir + 'transactions.json', { data: [] })
   ]);
-  return buildArticles({ scoreboard: sb.data, gameRecaps: games.data, weekRecaps: weeks.data, columns: tx.weeks, transactions: moves.data });
+  return buildArticles({ scoreboard: sb.data, gameRecaps: games.data, weekRecaps: weeks.data, columns: tx.weeks, transactions: moves.data }, season);
+}
+// Laufende Saison, dazu die Spielberichte der letzten (data/archiv/<Jahr>/, gibt es erst nach einem Saisonwechsel)
+export async function loadArticles() {
+  const last = Number(SEASON) - 1;
+  const [now, before] = await Promise.all([loadSeason('', SEASON), loadSeason(`archiv/${last}/`, last)]);
+  return [...before.filter((a) => a.kind === 'spiel').map((a) => ({ ...a, old: last })), ...now];
 }
 
 // ==== Auswahl je Textart ====
 const both = (a, x, y) => a.teams.includes(x) && a.teams.includes(y);
-const newest = (a, b) => b.week - a.week;
+const newest = (a, b) => at(b) - at(a);
 function pack(list, max, week) {
-  const items = [...new Map(list.filter((a) => a && a.week < week).map((a) => [a.id, a])).values()];
+  const items = [...new Map(list.filter((a) => a && at(a) < week).map((a) => [a.id, a])).values()];
   return items.length ? { items, max, week } : null;
 }
-// Spielbericht: frühere Duelle, Trades zwischen den beiden, dazu das letzte Spiel jedes Teams.
+// Spielbericht: frühere Duelle, auch der letzten Saison, Trades zwischen den beiden, dazu das letzte Spiel jedes Teams.
 export function refsForGame(articles, home, away, week) {
-  const past = articles.filter((a) => a.week < week).sort(newest);
+  const past = articles.filter((a) => at(a) < week).sort(newest);
   return pack([
     ...past.filter((a) => a.kind === 'spiel' && both(a, home, away)),
     ...past.filter((a) => a.kind === 'transfers' && a.pairs.some((p) => p.includes(home) && p.includes(away))).slice(0, 2),
-    ...[home, away].map((t) => past.find((a) => a.kind === 'spiel' && a.teams.includes(t)))
+    ...[home, away].map((t) => past.find((a) => a.kind === 'spiel' && !a.old && a.teams.includes(t)))
   ], 1, week);
 }
 // Wochenüberblick und Vorschau: das jüngste frühere Duell jeder Paarung und der letzte Spieltag.
 export function refsForWeek(articles, games, week) {
-  const past = articles.filter((a) => a.week < week).sort(newest);
+  const past = articles.filter((a) => at(a) < week).sort(newest);
   return pack([
     ...games.map((g) => past.find((a) => a.kind === 'spiel' && both(a, g.homeName, g.awayName))),
     past.find((a) => a.kind === 'spieltag')
@@ -82,7 +91,8 @@ export function refsForColumn(articles, teams, week) {
   return pack(articles.filter((a) => a.kind === 'transfers' && a.week < week && a.pairs.some((p) => p.every((t) => teams.includes(t)))).sort(newest).slice(0, 6), 2, week);
 }
 // Saison-Rückblicke: ein Team mit allen seinen Spielen, die Liga mit Spieltagen, Rekorden und Titelspielen.
-export function refsForSeason(articles, team = null) {
+export function refsForSeason(all, team = null) {
+  const articles = all.filter((a) => !a.old);
   const games = articles.filter((a) => a.kind === 'spiel');
   const chrono = (list) => list.slice().sort((a, b) => a.week - b.week);
   if (team) return pack(chrono(articles.filter((a) => a.kind !== 'spieltag' && a.teams.includes(team))), 3, 99);
@@ -93,16 +103,16 @@ export function refsForSeason(articles, team = null) {
 // ==== Prompt ====
 const KIND = { spiel: 'Spielbericht', spieltag: 'Wochenüberblick', transfers: 'Transfer-Kolumne' };
 // Nur diese Zeilen gelten bei der Prüfung als Fakten, die alten Schlagzeilen ausdrücklich nicht.
-export function refFacts(refs) { return refs ? refs.items.map((a) => `${KIND[a.kind]} Woche ${a.week}: ${a.fact}.`).join('\n') : ''; }
+export function refFacts(refs) { return refs ? refs.items.map((a) => `${KIND[a.kind]} ${when(a)}: ${a.fact}.`).join('\n') : ''; }
 export function refsNote(refs) {
   if (!refs) return '';
-  const list = refs.items.map((a, i) => `REF${i + 1} = ${KIND[a.kind]} Woche ${a.week}: ${a.fact}.${a.title ? ` Schlagzeile damals: "${a.title}"` : ''}`).join('\n');
+  const list = refs.items.map((a, i) => `REF${i + 1} = ${KIND[a.kind]} ${when(a)}: ${a.fact}.${a.title ? ` Schlagzeile damals: "${a.title}"` : ''}`).join('\n');
   return `\n\nFRÜHERE ARTIKEL ZUM VERLINKEN: Diese Texte sind schon erschienen. Verweise auf ${refs.max === 1 ? 'höchstens EINEN' : `ein bis höchstens ${refs.max}`} davon, wenn die alte Geschichte die neue besser macht. Ein früheres Duell derselben Teams ist fast immer einen Verweis wert.
 ${list}
 So setzt du einen Verweis: doppelte eckige Klammern, Nummer, senkrechter Strich, dann zwei bis sechs Wörter, die ganz normal zum Satz gehören. Muster: "Für [[REF1|die Pleite in Woche 3]] gab es jetzt die Quittung."
 Regeln dafür:
 - Über die alte Geschichte darfst du nur behaupten, was hier als Fakt steht. Die alten Schlagzeilen sind zugespitzt und KEINE Fakten.
-- Mach klar, dass es damals war, am besten mit der Woche. Nenne keine Monate. Alte Punktzahlen nie mit den heutigen vermischen.
+- Mach klar, dass es damals war, am besten mit der Woche. Nenne keine Monate. Alte Punktzahlen nie mit den heutigen vermischen.${refs.items.some((a) => a.old) ? '\n- Bei einem Artikel der letzten Saison muss im selben Satz "letzte Saison" stehen, die Woche allein ist missverständlich.' : ''}
 - Nie in der Schlagzeile, nie als Zusatz wie "siehe" oder "hier nachlesen", und die Nummer REF nie ausserhalb der Klammern.
 - Passt nichts, dann ohne Verweis.`;
 }
@@ -122,6 +132,7 @@ export function refIssues(text, refs) {
     for (const m of sentence.matchAll(REF_RE)) {
       const a = targetOf(refs, m[1]);
       if (a && weeks.length && !weeks.some((w) => w === a.week || w === refs.week)) issues.push({ level: 'hard', sentence, msg: `Der verlinkte Artikel ist aus Woche ${a.week}, nicht aus Woche ${weeks[0]}.` });
+      if (a?.old && !saysLastSeason(plainRefs(sentence), a)) issues.push({ level: 'hard', sentence, msg: 'Der verlinkte Artikel ist aus der letzten Saison. Das muss in diesem Satz stehen.' });
     }
   });
   return issues;
@@ -137,6 +148,7 @@ export function applyRefs(text, refs) {
         const a = targetOf(refs, code), label = raw.trim(), words = label.split(/\s+/).length;
         const ok = a && !used.has(a.id) && used.size < refs.max && label.length >= 3 && words <= 10 && !/[.!?]\s|[<>[]/.test(label)
           && (!weeks.length || weeks.some((w) => w === a.week || w === refs.week))
+          && (!a.old || saysLastSeason(plain, a))
           && (!a.teams.length || !named.length || named.some((t) => a.teams.includes(t)));
         if (!ok) return label;
         used.add(a.id);

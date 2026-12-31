@@ -6,7 +6,7 @@
 // ausschliesslich manuell gepflegt.
 import { POS_MAP, TEAM_ABBR, projectedPoints, findSeasonProjection, buildOptimalLineup } from './scoring.mjs';
 import { generateRecapsForGames, weekExtremes, generateWeekRecap, generateWeekPreview, recordBeforeGame, favoriteByRecord, sameRecord } from './generate-recaps.mjs';
-import { SEASON, fetchLeague, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
+import { SEASON, fetchLeague, readJsonSafe, writeJson, nowIso, waitsForDraft } from './espn-client.mjs';
 import { runTransactionAnalyses } from './transaction-analyses.mjs';
 import { runSeasonRecap } from './season-recap.mjs';
 
@@ -1649,6 +1649,8 @@ function buildPreviewMoments(game, ctx) {
     if (defendingChampion) result.defendingChampion = defendingChampion;
     const playoffHistory = findPlayoffHistoryFact(game, ctx.leagueHistory);
     if (playoffHistory) result.playoffHistory = playoffHistory;
+    const lastSeason = !result.rematch && findLastSeasonFact(game, ctx.lastSeason);
+    if (lastSeason) result.lastSeason = lastSeason;
   }
   return result;
 }
@@ -1899,6 +1901,50 @@ function findPlayoffHistoryFact(game, leagueHistory) {
   return null;
 }
 
+// D-Historie 4: die Duelle der letzten Saison, solange sich die beiden Teams diese Saison noch nicht getroffen haben
+// (danach erzählt findRematchFact die Geschichte). Quelle: data/archiv/<Vorjahr>/scoreboard.json.
+async function loadLastSeason() {
+  const year = Number(SEASON) - 1;
+  const { data } = await readJsonSafe(`archiv/${year}/scoreboard.json`, {});
+  return data ? { year, scoreboard: data } : null;
+}
+export function findLastSeasonFact(game, lastSeason) {
+  if (!lastSeason) return null;
+  const names = [game.homeName, game.awayName];
+  const duels = lastSeason.scoreboard.flatMap((w) => w.games.map((g) => ({ ...g, week: w.week })))
+    .filter((g) => ['HOME', 'AWAY'].includes(g.winner) && names.includes(g.homeName) && names.includes(g.awayName))
+    .map((g) => {
+      const home = g.winner === 'HOME';
+      return { week: g.week, winner: home ? g.homeName : g.awayName, loser: home ? g.awayName : g.homeName, high: home ? g.homeScore : g.awayScore, low: home ? g.awayScore : g.homeScore, final: g.week === 17 && g.playoffTier === 'WINNERS_BRACKET' };
+    });
+  if (!duels.length) return null;
+  const last = duels.at(-1);
+  const now = game.winner === 'HOME' ? game.homeName : game.winner === 'AWAY' ? game.awayName : null;
+  return { year: lastSeason.year, duels, wins: names.map((n) => ({ team: n, wins: duels.filter((d) => d.winner === n).length })), revengeFor: last.loser, revenge: now ? now === last.loser : null };
+}
+
+// D-Historie 5: höchster Sieg und schwächste Woche aller archivierten Saisons (data/season-archive.json). Wie beim
+// Allzeit-Rekord oben zählt auch, was diese Saison in einer früheren Woche schon war.
+export function findArchiveRecordFact(game, archive, scoreboard) {
+  const seasons = Object.entries(archive?.seasons || {}).filter(([y]) => Number(y) < Number(SEASON));
+  if (!seasons.length || (game.winner !== 'HOME' && game.winner !== 'AWAY')) return null;
+  const earlier = (scoreboard || []).filter((w) => w.week < game.week).flatMap((w) => w.games).filter((g) => ['HOME', 'AWAY', 'TIE'].includes(g.winner));
+  const old = (id) => seasons.flatMap(([year, s]) => (s.records || []).filter((r) => r.id === id).map((r) => ({ value: r.value, holder: r.teams.join(' und '), year: Number(year) })));
+  const margin = (g) => Math.abs(g.homeScore - g.awayScore);
+  const winner = (g) => (g.homeScore > g.awayScore ? g.homeName : g.awayName);
+  const wins = [...old('biggest-win'), ...earlier.map((g) => ({ value: margin(g), holder: winner(g), year: Number(SEASON) }))];
+  if (old('biggest-win').length) {
+    const best = wins.reduce((a, b) => (b.value > a.value ? b : a));
+    if (margin(game) > best.value) return { type: 'biggestWin', team: winner(game), points: margin(game), prevRecord: best.value, prevHolder: best.holder, prevYear: best.year };
+  }
+  if (old('worst-week').length) {
+    const low = [...old('worst-week'), ...earlier.flatMap((g) => [[g.homeName, g.homeScore], [g.awayName, g.awayScore]]).map(([holder, value]) => ({ value, holder, year: Number(SEASON) }))].reduce((a, b) => (b.value < a.value ? b : a));
+    const [team, points] = game.homeScore < game.awayScore ? [game.homeName, game.homeScore] : [game.awayName, game.awayScore];
+    if (points < low.value) return { type: 'worstWeek', team, points, prevRecord: low.value, prevHolder: low.holder, prevYear: low.year };
+  }
+  return null;
+}
+
 // Baut aus den echten Wochendaten einen Pool möglicher Storyline-Fakten für ein Spiel. Welche davon
 // tatsächlich in den Recap einfliessen, entscheidet generate-recaps.mjs per Zufallsauswahl – so
 // liest sich nicht jedes Spiel nach demselben Schema (siehe buildPrompt() dort).
@@ -2088,10 +2134,12 @@ function findKeyMoments(game, homePerf, awayPerf, ctx) {
   if (ctx?.leagueHistory) {
     const defendingChampion = findDefendingChampionFact(game, ctx.standingsById || {}, ctx.leagueHistory);
     if (defendingChampion) result.defendingChampion = defendingChampion;
-    const allTimeRecord = findAllTimeRecordFact(game, result, ctx.leagueHistory, ctx.scoreboard, ctx.seasonStats);
+    const allTimeRecord = findAllTimeRecordFact(game, result, ctx.leagueHistory, ctx.scoreboard, ctx.seasonStats) || findArchiveRecordFact(game, ctx.archive, ctx.scoreboard);
     if (allTimeRecord) result.allTimeRecord = allTimeRecord;
     const playoffHistory = findPlayoffHistoryFact(game, ctx.leagueHistory);
     if (playoffHistory) result.playoffHistory = playoffHistory;
+    const lastSeason = !result.rematch && findLastSeasonFact(game, ctx.lastSeason);
+    if (lastSeason) result.lastSeason = lastSeason;
   }
 
   return result;
@@ -2219,6 +2267,7 @@ export async function backfillRecaps({ scoreboard, standings, lastCompletedWeek,
   const powerRankingsHistory = await readJsonSafe('power-rankings-history.json', { snapshots: [] });
   const transactions = (await readJsonSafe('transactions.json', { data: [] })).data || [];
   const leagueHistory = await readJsonSafe('league-history.json', { seasons: {} });
+  const archive = await readJsonSafe('season-archive.json', { seasons: {} }), lastSeason = await loadLastSeason();
   let left = BACKFILL_MAX_GAMES;
   for (const { week, games, missing, noOverview } of gaps) {
     if (left <= 0) break;
@@ -2237,7 +2286,7 @@ export async function backfillRecaps({ scoreboard, standings, lastCompletedWeek,
       confStandings: conf ? Object.fromEntries(conf.map((t) => [t.id, t])) : null,
       prevConfRankById: Object.fromEntries((confTeams(week - 1) || []).map((t) => [t.id, t.rank])),
       scoreboard: past, weekGames: games, transactions: transactions.filter((t) => t.week <= week),
-      draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, leagueHistory
+      draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, leagueHistory, archive, lastSeason
     });
     if (todo.length) {
       const wanted = new Set(todo.map((g) => recapKey(week, g)));
@@ -2502,6 +2551,7 @@ export function buildTransactionsFromLog(rawTx, teamNames, playerInfo) {
 }
 
 async function main() {
+  if (waitsForDraft()) return;
   console.log('Lade Liga-Daten von ESPN…');
   const teamData = await fetchLeague(['mTeam', 'mRoster', 'mStandings']);
   const scoreData = await fetchLeague(['mMatchupScore', 'mScoreboard']);
@@ -2820,7 +2870,7 @@ async function main() {
     const powerRankingsHistory = await readJsonSafe('power-rankings-history.json', { snapshots: [] });
     const seasonStats = await readJsonSafe('season-stats.json', { weeksArchived: [], teams: {}, players: {} });
     const leagueHistory = await readJsonSafe('league-history.json', { seasons: {} });
-    const ctx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, weekGames, transactions: existingTransactions, liveSnapshots, seasonPersonality, draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, seasonStats, leagueHistory, playoffOdds };
+    const ctx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, weekGames, transactions: existingTransactions, liveSnapshots, seasonPersonality, draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, seasonStats, leagueHistory, playoffOdds, archive: await readJsonSafe('season-archive.json', { seasons: {} }), lastSeason: await loadLastSeason() };
     const enrichedGames = enrichGames(weekGames, lastCompletedWeek, starterTotalById, ctx);
 
     const oldRecaps = await readJsonSafe('game-recaps.json', { data: {} });
@@ -2948,7 +2998,7 @@ async function main() {
       const starterTotalById = Object.fromEntries(teamsComputed.map((t) => [t.id, t.starterTotal]));
       const standingsById = standingsByIdForTexts(standings, scoreboard);
       const leagueHistory = await readJsonSafe('league-history.json', { seasons: {} });
-      const previewCtx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, leagueHistory, playoffOdds };
+      const previewCtx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, leagueHistory, playoffOdds, lastSeason: await loadLastSeason() };
       const previewGames = upcomingGames.map((g) => {
         const base = {
           ...g,

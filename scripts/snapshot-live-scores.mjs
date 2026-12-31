@@ -6,7 +6,7 @@
 //
 // Bewusst sehr schlank gehalten (nur IDs + Scores, keine Spieler-/Roster-Daten) – Namen werden erst
 // später beim eigentlichen Sync aufgelöst, der die Team-Namen ohnehin schon kennt.
-import { fetchLeague, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
+import { fetchLeague, readJsonSafe, writeJson, nowIso, waitsForDraft } from './espn-client.mjs';
 
 // ESPN-Lineup-Slot-IDs: 20 = Bench, 21 = IR – identisch zu BENCH_SLOT_ID/IR_SLOT_ID in sync-espn.mjs.
 const BENCH_SLOT_ID = 20;
@@ -22,6 +22,7 @@ function sumStarterPoints(side) {
 }
 
 async function main() {
+  if (waitsForDraft()) return;
   // Erster Fetch ohne scoringPeriodId: liefert zuverlässig den winner-Status (UNDECIDED/HOME/AWAY)
   // jeder Woche, um die laufende Woche (targetWeek) zu bestimmen - dafür reicht dieser View.
   const scoreData = await fetchLeague(['mMatchupScore', 'mScoreboard']);

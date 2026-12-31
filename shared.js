@@ -615,33 +615,39 @@
     }).catch(function(){});
   }
 
-  /* ---- Jahreswahl: erscheint auf den Saison-Seiten, sobald eine alte Saison archiviert ist ----
-     Team und Ansicht bleiben beim Wechsel gewählt, die Sprungmarke fällt weg. */
+  /* ---- Saisonwechsel: Hinweise im Archiv und vor dem Draft ---- */
   function pageFile(){
     var name = global.location.pathname.split('/').pop();
     return name.indexOf('.') < 0 ? name + '.html' : name;
   }
-  function isSeasonFile(){ return CONFIG.withSeason(pageFile(), 0) !== pageFile(); }
+  /* Vor dem Draft einer neuen Saison sind diese Seiten leer: nur Titel und Hinweis zeigen */
+  function renderBeforeDraft(){
+    var main = document.querySelector('main');
+    var text = { 'schedule.html': 'Der Spielplan folgt danach.', 'vergleich.html': 'Vergleichen kannst du ab Woche 1.',
+      'power-rankings.html': isTransfersView() ? 'Transfers gibt es danach.' : 'Das erste Ranking folgt danach.' }[pageFile()];
+    if(!main || !text || !CONFIG.beforeDraft || CONFIG.archived) return;
+    main.classList.add('is-before-draft');
+    main.insertAdjacentHTML('beforeend', seasonPendingHtml(text));
+  }
+  /* Wer über einen alten Link in einer früheren Saison landet, sieht das oben und kommt mit einem Knopf zurück */
   function renderSeasonBar(){
     var main = document.querySelector('main');
-    if(!main || CONFIG.years.length < 2 || !isSeasonFile()) return;
-    var bar = document.createElement('nav');
-    bar.className = 'season-bar' + (CONFIG.archived ? ' is-archive' : '');
-    bar.setAttribute('aria-label', 'Saison wählen');
+    if(!main || !CONFIG.archived) return;
+    var q = new URLSearchParams(global.location.search);
+    q.delete('saison');
+    var search = q.toString().replace(/=(?=&|$)/g, '');
+    var bar = document.createElement('div');
+    bar.className = 'season-bar';
     bar.setAttribute('data-current', '');
-    bar.innerHTML = '<span>' + (CONFIG.archived ? 'Archiv' : 'Saison') + '</span>' + CONFIG.years.map(function(y){
-      var q = new URLSearchParams(global.location.search);
-      q.delete('saison');
-      var search = q.toString().replace(/=(?=&|$)/g, ''), url = pageFile() + (search ? '?' + search : '');
-      return '<a href="' + (y === CONFIG.current ? url : CONFIG.withSeason(url, y)) + '"' + (y === CONFIG.view ? ' aria-current="true"' : '') + '>' + y + '</a>';
-    }).join('');
+    bar.innerHTML = '<span>Archiv, Saison ' + CONFIG.view + '</span><a href="' + pageFile() + (search ? '?' + search : '') + '">Zur Saison ' + CONFIG.current + '</a>';
     main.insertBefore(bar, main.firstChild);
   }
 
-  /* Die neue Saison hat hier noch keine Inhalte: Hinweis und ein Knopf zur letzten Saison */
+  /* Die neue Saison hat hier noch keine Inhalte. Bis zum Draft steht der Termin dabei, danach nur text.
+     Der Knopf führt zum Rückblick auf die letzte Saison. */
   function seasonPendingHtml(text){
-    var last = !CONFIG.archived && CONFIG.years[1];
-    return '<div class="season-pending"><p class="copy">' + text + '</p>' + (last ? '<a class="season-pending-link" href="' + CONFIG.withSeason(isSeasonFile() ? pageFile() + (isTransfersView() ? '?view=transfers' : '') : 'news.html', last) + '">Saison ' + last + ' ansehen</a>' : '') + '</div>';
+    if(CONFIG.beforeDraft && !CONFIG.archived) text = 'Die Saison ' + CONFIG.current + ' startet mit dem Draft am ' + new Date(SEASON_EVENTS.drafted).toLocaleDateString('de-CH', { timeZone: 'Europe/Zurich', day: 'numeric', month: 'long', year: 'numeric' }) + '. ' + text;
+    return '<div class="season-pending"><p class="copy">' + text + '</p>' + (CONFIG.last && !CONFIG.archived ? '<a class="season-pending-link" href="hall-of-fame.html#saison-' + CONFIG.last + '">Rückblick auf ' + CONFIG.last + '</a>' : '') + '</div>';
   }
 
   var appNavReady = false;
@@ -650,6 +656,7 @@
     appNavReady = true;
     showAfterSeason();
     renderSeasonBar();
+    renderBeforeDraft();
     if(NAV_STYLE === 'play') return initPlayNav();
     if(NAV_STYLE === 'board') return initBoardNav();
     var cur = currentPageId();

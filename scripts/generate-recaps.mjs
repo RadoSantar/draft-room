@@ -733,6 +733,8 @@ function collectFacts(game) {
     const r = game.allTimeRecord;
     facts.push({ category: 'allTimeRecord', text: r.type === 'playerWeek'
       ? `Liga-Rekord geknackt: ${r.name} von ${r.team} stellt mit ${r.points.toFixed(1)} Punkten einen neuen All-Time-Liga-Rekord auf – der alte Rekord stand bei ${r.prevRecord.toFixed(1)} Punkten (${r.prevHolder}, Saison ${r.prevYear}).`
+      : r.type === 'biggestWin' ? `Liga-Rekord geknackt: ${r.team} feiert mit ${r.points.toFixed(1)} Punkten Vorsprung den höchsten Sieg seit Beginn der Aufzeichnung (Saison 2026) – der alte Rekord stand bei ${r.prevRecord.toFixed(1)} Punkten Vorsprung (${r.prevHolder}, Saison ${r.prevYear}).`
+      : r.type === 'worstWeek' ? `Negativrekord: ${r.team} liefert mit ${r.points.toFixed(1)} Punkten die schwächste Woche seit Beginn der Aufzeichnung (Saison 2026) ab – der alte Tiefstwert stand bei ${r.prevRecord.toFixed(1)} (${r.prevHolder}, Saison ${r.prevYear}).`
       : `Liga-Rekord geknackt: ${r.team} stellt mit ${r.points.toFixed(1)} Team-Punkten in einer Woche einen neuen All-Time-Liga-Rekord auf – der alte Rekord stand bei ${r.prevRecord.toFixed(1)} (${r.prevHolder}, Saison ${r.prevYear}).` });
   }
 
@@ -741,7 +743,19 @@ function collectFacts(game) {
     facts.push({ category: 'playoffHistory', text: `Playoff-Geschichte: ${p.team1} und ${p.team2} standen sich schon in den ${p.year}er-Playoffs gegenüber (${p.score1.toFixed(1)}:${p.score2.toFixed(1)}), damals gewann ${p.winner}.` });
   }
 
+  if (game.lastSeason) facts.push({ category: 'lastSeason', text: lastSeasonText(game.lastSeason) });
+
   return facts;
+}
+
+// Das direkte Duell der letzten Saison, vor dem Spiel (revenge null) und danach. Quelle: findLastSeasonFact() in sync-espn.mjs.
+function lastSeasonText(l) {
+  const games = l.duels.map((d) => `${d.final ? 'im Finale' : `in Woche ${d.week}`} gewann ${d.winner} ${d.high.toFixed(1)}:${d.low.toFixed(1)}`).join(', ');
+  const [a, b] = l.wins;
+  const story = l.revenge === true ? `Die Revanche ist geglückt: ${l.revengeFor} hat das letzte Duell der Saison ${l.year} verloren und dieses Spiel gewonnen.`
+    : l.revenge === false ? `Die Revanche ist missglückt: ${l.revengeFor} hat schon das letzte Duell der Saison ${l.year} verloren und verliert wieder.`
+      : `Offene Rechnung: ${l.revengeFor} hat das letzte Duell verloren. Gelingt diesmal die Revanche?`;
+  return `Rückblick auf letzte Saison (${l.year}), direkte Duelle: ${games}. Bilanz damals: ${a.team} ${a.wins}, ${b.team} ${b.wins} Siege. ${story} Sag immer dazu, dass das letzte Saison war, die Wochen gehören nicht zur laufenden Saison.`;
 }
 
 // Wählt bis zu maxFacts Fakten für ein Spiel aus, bevorzugt Kategorien, die diese Woche noch nicht
@@ -1037,6 +1051,12 @@ const BADGE_POOL = {
   ],
   playoffHistory: [
     'Die alte Playoff-Rechnung', 'Revanche für die Bracket-Geschichte', 'Wiedersehen aus den Playoffs'
+  ],
+  lastSeasonRevenge: [
+    'Revanche mit einem Jahr Anlauf', 'Alte Rechnung beglichen', 'Ein Jahr gewartet, es hat sich gelohnt'
+  ],
+  lastSeasonRepeat: [
+    'Neues Jahr, altes Leid', 'Der Angstgegner bleibt', 'Alles wie letzte Saison'
   ]
 };
 
@@ -1115,7 +1135,9 @@ const BADGE_CATEGORY_TO_FACT_CATEGORY = {
   activeManager: 'leagueActivity',
   defendingChampion: 'defendingChampion',
   allTimeRecord: 'allTimeRecord',
-  playoffHistory: 'playoffHistory'
+  playoffHistory: 'playoffHistory',
+  lastSeasonRevenge: 'lastSeason',
+  lastSeasonRepeat: 'lastSeason'
 };
 
 function pickBadge(game, wasUpset, margin, categoryUsage, capPerCategory) {
@@ -1196,6 +1218,7 @@ function pickBadge(game, wasUpset, margin, categoryUsage, capPerCategory) {
   if (game.defendingChampion) categories.push('defendingChampion');
   if (game.allTimeRecord) categories.push('allTimeRecord');
   if (game.playoffHistory) categories.push('playoffHistory');
+  if (game.lastSeason && game.lastSeason.revenge !== null) categories.push(game.lastSeason.revenge ? 'lastSeasonRevenge' : 'lastSeasonRepeat');
 
   // Fakten-gebundene Kategorien rausfiltern, deren Thema diese Woche schon am Limit ist. Anders als
   // bei den Fakten selbst gibt es hier KEIN Zurückfallen auf die überstrapazierte Kategorie: ein
@@ -1591,8 +1614,11 @@ export function buildWeekPreviewPrompt(games, playoffOdds = null) {
     if (game.playoffTier) line += ' ' + playoffContextText(game);
     const facts = pickFactsForGame(game, categoryUsage, '-preview', 2, 2, collectPreviewFacts);
     facts.forEach((fact) => { line += ' ' + fact.text; });
+    // Zusätzlich zu den zwei Fakten, damit der Rückblick bei keinem Duell ausgelost wird und fehlt
+    if (game.lastSeason) line += ' ' + lastSeasonText(game.lastSeason);
     context += line + '\n';
   });
+  if (games.some((g) => g.lastSeason)) context += 'Nimm den Rückblick auf letzte Saison nur bei den ein bis drei Spielen auf, bei denen er die Geschichte trägt.\n';
   context += buildPlayoffOddsNote(playoffOdds, 'preview');
   context += '\nSchreibe jetzt die Wochen-Vorschau.';
   return context;

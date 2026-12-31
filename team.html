@@ -24,14 +24,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zj">
+<link rel="stylesheet" href="theme.css?v=20261231zk">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="season-config.js?v=20261231zj"></script>
-<script src="shared.js?v=20261231zj"></script>
-<script src="season.js?v=20261231zj"></script>
-<script src="lineups.js?v=20261231zj"></script>
-<script src="team-tips.js?v=20261231zj"></script>
+<script src="season-config.js?v=20261231zk"></script>
+<script src="shared.js?v=20261231zk"></script>
+<script src="season.js?v=20261231zk"></script>
+<script src="lineups.js?v=20261231zk"></script>
+<script src="team-tips.js?v=20261231zk"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -105,6 +105,7 @@
   .tm-award-icon{font-size:24px;line-height:1.3;}
   .tm-weekly td.tm-award-icon{width:46px;padding-right:0;vertical-align:top;}
   .tm-weekly td.num{font-size:18px;font-weight:700;color:var(--turf);}
+  .tm-past td:nth-last-child(3){width:34px;}
   .tm-weekly strong{color:var(--turf);}
   .tm-award strong{color:var(--turf);font-size:16px;}
   .tt-row{margin-bottom:6px;}
@@ -281,7 +282,9 @@
     if(!standings.length){ body.innerHTML = r[0] ? shared.seasonPendingHtml('Die Daten der Saison ' + CURRENT_YEAR + ' folgen.') : '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
     var over = S.isOver(bracket), place = S.placements(bracket);
     var review = over || query.has('saisonende');
-    function placeText(t, i){ return over ? 'Endrang ' + place[t.id] : 'Platz ' + (i + 1) + ' nach der Bilanz'; }
+    /* Neue Saison ohne ein gewertetes Spiel */
+    var empty = !standings.some(function(t){ return t.wins + t.losses + (t.ties || 0); });
+    function placeText(t, i){ return empty ? 'noch kein Spiel' : over ? 'Endrang ' + place[t.id] : 'Platz ' + (i + 1) + ' nach der Bilanz'; }
 
     if(!team){
       if(wantsMine){
@@ -289,7 +292,7 @@
         document.getElementById('tmName').textContent = 'Mein Team';
         document.getElementById('tmIntro').innerHTML = 'Du hast noch kein Team gewählt. <a class="tm-more-link" href="profil.html">Wähle es im Profil</a>, dann stehen hier dein Duell, deine beste Aufstellung und Tipps für deinen Kader. Bis dahin kannst du dir jedes Team ansehen.';
       }
-      var list = standings.map(function(t, i){ return { t: t, i: i, rank: over ? place[t.id] : i + 1 }; }).sort(function(a, b){ return a.rank - b.rank; });
+      var list = standings.map(function(t, i){ return { t: t, i: i, rank: empty ? '–' : over ? place[t.id] : i + 1 }; }).sort(function(a, b){ return empty ? a.t.name.localeCompare(b.t.name, 'de') : a.rank - b.rank; });
       body.innerHTML = '<div class="tm-list">' + list.map(function(x){
         return '<a href="' + shared.teamUrl(x.t.name) + '"><span class="tm-wk">' + x.rank + '</span><span>' + shared.teamLogoHtml(x.t.name) + ' ' + esc(x.t.name) + (x.t.name === myTeam ? '<small>Dein Team</small>' : '') + '</span><span class="tm-score">' + rec(x.t) + '</span></a>';
       }).join('') + '</div>';
@@ -308,6 +311,7 @@
     var games = S.teamGames(r[2] && r[2].data).filter(function(g){ return g.team === team; }).sort(function(a, b){ return b.week - a.week; });
 
     /* --- Platz und Bilanz --- */
+    var rosters = (r[3] && r[3].data) || [], roster = rosters.filter(function(t){ return t.name === team; })[0];
     /* Über «Mein Team» geöffnet bleibt es beim eigenen Team, die Auswahl gibt es nur nach Antippen eines Teams */
     var html = wantsMine ? '' : '<label class="tm-pick"><span>Team</span><select id="tmSelect">' + shared.TEAM_NAMES.slice().sort(function(a, b){ return a.localeCompare(b, 'de'); }).map(function(n){
       return '<option' + (n === team ? ' selected' : '') + '>' + esc(n) + '</option>';
@@ -317,12 +321,13 @@
     if(best) html += tile('Schnitt', (games.reduce(function(sum, g){ return sum + g.my; }, 0) / games.length).toFixed(1), 'Punkte pro Woche') + tile('Beste Woche', best.my.toFixed(1), 'W' + best.week + ', ' + esc(best.opp));
     if(!review) html += playoffTile(r[8], me.id);
     html += '</div>';
+    if(!roster && empty) html += shared.seasonPendingHtml('Kader, Resultate und Statistiken folgen danach.');
 
     if(over) html += shared.seasonCardsHtml(team, r[7]);
     html += '<a class="tm-more tm-compare" href="vergleich.html?a=' + encodeURIComponent(myTeam && myTeam !== team ? myTeam : team) + (myTeam && myTeam !== team ? '&b=' + encodeURIComponent(team) : '') + '">' + (myTeam && myTeam !== team ? 'Mit deinem Team vergleichen' : 'Mit einem anderen Team vergleichen') + '</a>';
 
     /* --- Nur beim eigenen Team: Duell der Woche und persönliche Tipps --- */
-    var rosters = (r[3] && r[3].data) || [], roster = rosters.filter(function(t){ return t.name === team; })[0], tips = own && roster ? window.PlaybookTips : null;
+    var tips = own && roster ? window.PlaybookTips : null;
     if(tips) tips.init({ id: me.id, over: review, roster: rosters, stats: r[4] || {}, power: personal[0], rostered: personal[1], waiver: personal[2], history: personal[3] });
     if(own && !review && (matchup || tips)) html += chapter('woche', 'Diese Woche', matchup ? 'Woche ' + matchup.week + ' gegen ' + esc(matchup.opp) : '', (matchup ? shared.matchupHtml(matchup) : '') + (tips ? tips.digestHtml() : ''), true);
 
@@ -336,7 +341,7 @@
     }
 
     /* --- Resultate, aufklappbar mit Aufstellungen --- */
-    html += chapter('resultate', 'Resultate', games.length ? 'zuletzt ' + games.slice(0, 5).map(function(g){ return g.my > g.them ? 'S' : g.my < g.them ? 'N' : 'U'; }).join(' ') : '', games.length ? '<p class="copy">Antippen zeigt die Aufstellungen beider Teams.</p>' + games.map(function(g, i){
+    if(!empty || roster) html += chapter('resultate', 'Resultate', games.length ? 'zuletzt ' + games.slice(0, 5).map(function(g){ return g.my > g.them ? 'S' : g.my < g.them ? 'N' : 'U'; }).join(' ') : '', games.length ? '<p class="copy">Antippen zeigt die Aufstellungen beider Teams.</p>' + games.map(function(g, i){
       var res = g.my > g.them ? ['S', 'fx-pos'] : (g.my < g.them ? ['N', 'fx-neg'] : ['U', '']);
       return '<details class="tm-game js-animatable" data-week="' + g.week + '" data-opp="' + esc(g.opp) + '"' + (i >= FIRST_GAMES ? ' hidden' : '') + '><summary><span class="tm-wk">W' + g.week + '</span><strong class="' + res[1] + '">' + res[0] + '</strong><span>' + esc(g.opp) + '</span><span class="tm-score">' + g.my.toFixed(1) + ' – ' + g.them.toFixed(1) + '</span></summary>' +
         '<div class="details-content"><div class="tm-lineup"></div><div class="tm-links"><a class="tm-more" href="' + shared.teamUrl(g.opp) + '">Zu ' + esc(g.opp) + '</a><a class="tm-more" href="schedule.html?team=' + encodeURIComponent(team) + '#week-' + g.week + '">Im Spielplan</a></div></div></details>';
@@ -344,7 +349,7 @@
 
     /* --- Statistiken --- */
     var numbers = statsHtml(me, ((r[4] && r[4].teams) || {})[me.id], games, standings, r[2] && r[2].data);
-    if(numbers) html += chapter('statistiken', 'Statistiken', 'Punkte, Duelle, beste Spieler', numbers);
+    if(numbers && games.length) html += chapter('statistiken', 'Statistiken', 'Punkte, Duelle, beste Spieler', numbers);
 
     /* --- Awards pro Jahr, erst beim Öffnen berechnet --- */
     html += chapter('awards', 'Awards', 'pro Saison und zum Sammeln', '<div id="tmAwards"><p class="copy">Wird geladen…</p></div>');
@@ -370,20 +375,19 @@
     function moveHtml(t){
       return '<a class="tm-item" href="power-rankings.html?view=transfers#tx-item-' + encodeURIComponent(t.id) + '"><span class="tm-meta">' + TYPE[t.type] + ' · Woche ' + t.week + ' · ' + esc(t.date) + '</span><br>' + esc(t.detail) + '</a>';
     }
-    html += chapter('transfers', 'Transfers', moves.length + ' diese Saison', moves.length ? '<div id="tmMoves">' + moves.slice(0, FIRST_TRANSFERS).map(moveHtml).join('') + '</div>' +
+    if(!empty || roster) html += chapter('transfers', 'Transfers', moves.length + ' diese Saison', moves.length ? '<div id="tmMoves">' + moves.slice(0, FIRST_TRANSFERS).map(moveHtml).join('') + '</div>' +
       (moves.length > FIRST_TRANSFERS ? '<button type="button" class="tm-more" id="tmMore">Alle ' + moves.length + ' Transfers anzeigen</button>' : '') : '<p class="copy">Diese Saison noch kein Transfer.</p>');
 
-    /* --- Titel und frühere Saisons --- */
+    /* --- Frühere Saisons: Titel, Bilanz gegen jeden Gegner, Resultate pro Jahr. Die alten Spielpläne lädt erst das Öffnen --- */
     var hist = S.withArchive(r[6], r[9]), seasons = hist.seasons || {}, rows = [];
     if(over && !seasons[CURRENT_YEAR]) rows.push({ year: CURRENT_YEAR, rank: place[me.id], rec: rec(me) });
-    Object.keys(seasons).sort().reverse().forEach(function(y){
+    Object.keys(seasons).map(Number).sort(function(a, b){ return b - a; }).forEach(function(y){
       var s = (seasons[y].finalStandings || []).filter(function(x){ return x.name === team; })[0];
       if(s) rows.push({ year: y, rank: s.rank, rec: rec(s) });
     });
     var titles = rows.filter(function(x){ return x.rank === 1; }).map(function(x){ return x.year; });
-    html += chapter('titel', 'Titel und Saisons', titles.length ? 'Meister ' + titles.join(', ') : 'noch kein Meistertitel', '<p class="copy">' + (titles.length ? '🏆 Meister ' + titles.join(', ') : 'Noch kein Meistertitel.') + '</p>' + (rows.length
-      ? '<table class="fx-table"><thead><tr><th>Saison</th><th>Endrang</th><th class="num">Bilanz</th></tr></thead><tbody>' + rows.map(function(x){ return '<tr><td>' + x.year + '</td><td>' + x.rank + '</td><td class="num">' + x.rec + '</td></tr>'; }).join('') + '</tbody></table>'
-      : '<p class="copy">' + CURRENT_YEAR + ' ist die erste Saison unter diesem Namen.</p>') + '<a class="tm-more" href="power-rankings.html#team-' + me.id + '">Draft Recap und Draft Board</a>');
+    html += chapter('titel', 'Frühere Saisons', titles.length ? 'Meister ' + titles.join(', ') : 'noch kein Meistertitel', '<div id="tmPast"><p class="copy">Wird geladen…</p></div>', empty) +
+      '<a class="tm-more tm-compare" href="power-rankings.html#team-' + me.id + '">Draft Recap und Draft Board</a>';
 
     body.innerHTML = html;
     if(tips) tips.mount();
@@ -396,7 +400,52 @@
     if(more) more.addEventListener('click', function(){ document.getElementById('tmMoves').innerHTML = moves.map(moveHtml).join(''); more.remove(); });
     /* Vorab laden, damit die Zeilen gleich auf die volle Höhe aufklappen */
     if(games.length) window.PlaybookLineups.load();
-    var playersLoaded = false, awardsLoaded = false;
+    var playersLoaded = false, awardsLoaded = false, pastLoaded = false;
+    function letter(g){ return g.my > g.them ? ['S', 'fx-pos'] : g.my < g.them ? ['N', 'fx-neg'] : ['U', '']; }
+    /* byYear: Jahr -> gewertete Spiele des Teams. Für 2024 und 2025 gibt es keine Spielpläne, nur Endstand und Playoffs. */
+    function pastHtml(byYear){
+      var vs = {};
+      Object.keys(byYear).map(Number).sort().forEach(function(y){
+        byYear[y].slice().sort(function(a, b){ return a.week - b.week; }).forEach(function(g){
+          var o = vs[g.opp] = vs[g.opp] || { name: g.opp, S: 0, N: 0, U: 0 };
+          o[letter(g)[0]]++;
+          o.last = letter(g)[0] + ' ' + y + ', W' + g.week;
+        });
+      });
+      var list = Object.keys(vs).map(function(k){ return vs[k]; }).sort(function(a, b){ return (b.S - b.N) - (a.S - a.N) || b.S - a.S || a.name.localeCompare(b.name, 'de'); });
+      var years = Object.keys(byYear).filter(function(y){ return byYear[y].length; });
+      var out = '<p class="copy">' + (titles.length ? '🏆 Meister ' + titles.join(', ') : 'Noch kein Meistertitel.') + '</p>';
+      out += rows.map(function(x){
+        var games = (byYear[x.year] || []).slice().sort(function(a, b){ return b.week - a.week; }), content;
+        if(games.length) content = '<table class="fx-table tm-past"><thead><tr><th>Woche</th><th></th><th>Gegner</th><th class="num">Resultat</th></tr></thead><tbody>' + games.map(function(g){
+          return '<tr><td>' + g.week + '</td><td><strong class="' + letter(g)[1] + '">' + letter(g)[0] + '</strong></td><td>' + esc(g.opp) + '</td><td class="num">' + g.my.toFixed(1) + ' – ' + g.them.toFixed(1) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+        else {
+          var p = (seasons[x.year] || {}).playoffs || {}, wb = p.winnersBracket || {}, cb = p.consolationBracket || {};
+          var known = (wb.semifinal || []).map(function(m){ return ['Halbfinale', m]; }).concat([['Finale', wb.championship], ['Spiel um Platz 3', wb.thirdPlaceGame], ['Spiel um Platz 5', cb.fifthPlaceGame]]).filter(function(m){ return m[1] && (m[1].team1 === team || m[1].team2 === team); });
+          content = (known.length ? '<table class="fx-table tm-past"><tbody>' + known.map(function(k){
+            var m = k[1], first = m.team1 === team, won = m.winner === team;
+            return '<tr><td><strong class="' + (won ? 'fx-pos">S' : 'fx-neg">N') + '</strong></td><td>' + esc(first ? m.team2 : m.team1) + '<small>' + k[0] + '</small></td><td class="num">' + (first ? m.score1 : m.score2).toFixed(1) + ' – ' + (first ? m.score2 : m.score1).toFixed(1) + '</td></tr>';
+          }).join('') + '</tbody></table>' : '') + '<p class="fx-note">Die einzelnen Wochen von ' + x.year + ' sind nicht gespeichert.</p>';
+        }
+        return '<details class="tt-row js-animatable"><summary><span><strong>' + x.year + '</strong>Endrang ' + x.rank + ', Bilanz ' + x.rec + '</span></summary><div class="details-content">' + content + '</div></details>';
+      }).join('') || '<p class="copy">' + CURRENT_YEAR + ' ist die erste Saison unter diesem Namen.</p>';
+      if(list.length) out += '<h3 class="fx-sub">Bilanz gegen jeden Gegner</h3><table class="fx-table"><thead><tr><th>Gegner</th><th>Zuletzt</th><th class="num">Bilanz</th></tr></thead><tbody>' + list.map(function(o){
+        return '<tr><td>' + esc(o.name) + '</td><td>' + o.last + '</td><td class="num"><strong class="' + (o.S > o.N ? 'fx-pos' : o.S < o.N ? 'fx-neg' : '') + '">' + o.S + '-' + o.N + (o.U ? '-' + o.U : '') + '</strong></td></tr>';
+      }).join('') + '</tbody></table><p class="fx-note">Alle Spiele ' + (years.length > 1 ? 'seit ' + years[0] : years[0]) + ', auch Playoffs. Siege zuerst, Beispiel: 2-1.</p>';
+      return out;
+    }
+    function loadPast(){
+      pastLoaded = true;
+      var byYear = {}, box = document.getElementById('tmPast');
+      byYear[CURRENT_YEAR] = games;
+      Promise.all(window.PlaybookConfig.years.filter(function(y){ return y !== CURRENT_YEAR; }).map(function(y){
+        return fetch(window.PlaybookConfig.file('scoreboard', y)).then(function(res){ return res.json(); }).then(function(sb){
+          byYear[y] = S.teamGames(sb.data).filter(function(g){ return g.team === team; });
+        });
+      })).then(function(){ box.innerHTML = pastHtml(byYear); shared.initAnimatableDetails(box); })
+        .catch(function(){ pastLoaded = false; box.innerHTML = '<p class="copy">Die Resultate konnten nicht geladen werden. Klapp das Kapitel nochmals auf.</p>'; });
+    }
     function weeklyHtml(list){
       var rows = list.map(function(a){ return { a: a, weeks: a.teams[team] || [] }; }), got = rows.filter(function(x){ return x.weeks.length; }), open = rows.filter(function(x){ return !x.weeks.length; });
       if(!rows.length) return '';
@@ -425,6 +474,7 @@
           document.getElementById('tmAwards').innerHTML = awardsHtml(S.awards(d), S.weekAwards(d));
         });
       }
+      if(d.open && d.id === 'titel' && !pastLoaded) loadPast();
       if(d.open && d.id === 'statistiken' && !playersLoaded && games.length){
         playersLoaded = true;
         Promise.all([personal[0] || getJson('power-rankings'), getJson('weekly-lineups'), getJson('transaction-analyses')]).then(function(x){

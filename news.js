@@ -39,7 +39,8 @@
       var teams = a.type === 'spiel' ? a.teams : a.team ? a.teams.concat(teamsIn(s).filter(function(t){ return t !== a.team; })) : teamsIn(s);
       return s.split(/(\[\[[^\]|]+\|[^\]]+\]\])/).map(function(chunk){
         var m = chunk.match(/^\[\[([^\]|]+)\|([^\]]+)\]\]$/);
-        if(m) return byId[m[1]] ? link(byId[m[1]], m[2]) : m[2];
+        /* Artikel einer früheren Saison sind hier nicht geladen, route() lädt sie beim Antippen */
+        if(m) return byId[m[1]] ? link(byId[m[1]], m[2]) : window.PlaybookConfig.years.indexOf(+m[1].slice(0, 4)) > 0 ? '<a href="#' + m[1] + '">' + m[2] + '</a>' : m[2];
         if(a.type === 'transfers') return chunk;
         return chunk.replace(/Woche (\d+)/g, function(all, n){
           var hits = [];
