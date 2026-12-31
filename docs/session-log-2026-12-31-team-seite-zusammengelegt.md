@@ -38,3 +38,8 @@ von 2026 bleiben, gibt es das Saison-Archiv (nächster Abschnitt).
 - Hall of Fame, Tab «Ewig»: «Rekorde seit 2026» (neun Stück) und Awards bei jeder früheren Saison.
 - Beim Wechsel auf 2027 `SEASON` in `scripts/espn-client.mjs` und die Jahreszahlen in `team.html` und `hall-of-fame.html` zusammen erhöhen.
 - Geprüft bei 320, 390 und 1100 px, dazu mit erfundenem Finale und mit leerer neuer Saison. Der echte Lauf steht am 5.1.2027 an.
+
+## Nachtrag: Team der Woche
+
+Award «Dauergast im Team der Woche» und Rekord `week-team`: Nominationen je Team aus `data/weekly-lineups.json`, Bankspieler zählen mit
+(gleiche Zählung wie im Wrapped, dort ist der Award deshalb ausgelassen). `awards()` und `records()` brauchen dafür `d.lineups`.
