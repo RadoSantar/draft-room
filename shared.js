@@ -670,18 +670,18 @@
      nach oben, beim Hochscrollen, ganz oben und ganz unten ist er da (body.is-reading, siehe theme.css). */
   function initFabHiding(){
     var STEP = 14; // so weit muss man in eine Richtung scrollen, sonst flackert es
-    var from = global.scrollY, lastHeight = 0;
+    var from = global.scrollY;
     function update(){
       var y = Math.max(0, global.scrollY), height = document.documentElement.scrollHeight;
       var atEnd = y < 60 || y + global.innerHeight > height - 40;
-      /* Auf- und Zuklappen verschiebt die Seite, ohne dass jemand scrollt */
-      if(height !== lastHeight){ lastHeight = height; from = y; if(!atEnd) return; }
       if(atEnd){ document.body.classList.remove('is-reading'); from = y; return; }
       if(Math.abs(y - from) < STEP) return;
       document.body.classList.toggle('is-reading', y > from);
       from = y;
     }
     global.addEventListener('scroll', update, { passive: true });
+    /* Auf- und Zuklappen oder nachgeladene Daten ändern die Höhe, ohne dass jemand scrollt */
+    if(global.ResizeObserver) new ResizeObserver(function(){ from = global.scrollY; }).observe(document.body);
   }
 
   /* ---- Anzeigetafel: Header wird zur Stadion-Tafel mit dem eigenen Live-Stand, darunter eine
