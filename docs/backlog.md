@@ -37,6 +37,8 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
 - **Bedienung (18.12.2026)**: Vorschläge 1–8, 11, 12 umgesetzt und seit 18.12. live
   (siehe session-log-2026-12-18-bedienung.md). Offen aus der Liste: 9 Verlaufs-Tabellen, 10 Power Ranking.
 - 12 der 536 Transfer-Texte enthalten noch die Wörter „Netto“/„Bilanz“ – bei Bedarf einzeln prüfen.
+- **Neue Textformen (31.12.2026)**: Nach dem Sync vom 5.1.2027 die ersten Texte gegenlesen und im Protokoll nach «Textprüfung» suchen. Vor
+  Saisonstart 2027 in `running-gags.json` die Wochen zurücksetzen, sie sind ohne Saison abgelegt.
 - **Saisonstart 2027 (22.12.2026)**: `week-recaps.json`, `week-previews.json` und `season-stats.json` sind nur nach
   Woche abgelegt, ohne Saison. Vor Woche 1 müssen die 2026er-Daten archiviert und geleert werden, sonst überspringt der
   Sync alle neuen Wochentexte ("gibt es schon"). Dazu `ESPN_SEASON`/`SEASON` und `TEAM_CONF` prüfen.

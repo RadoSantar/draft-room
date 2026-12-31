@@ -1,21 +1,30 @@
 // Lässt Claude für jedes abgeschlossene Spiel einen kurzen, reisserischen Recap
 // im Stil des Saison-Ausblicks schreiben. Läuft nur, wenn ANTHROPIC_API_KEY gesetzt
 // ist – ohne Key wird dieser Schritt übersprungen, der restliche Sync läuft normal weiter.
+import { teamRulesNote, cleanText, splitHeadline, findIssues, dropSentences, bannedPhrases, banNote, assignForms, formNote, lengthOf, LENGTH_RULES,
+  numberOfGame, loadGags, saveGags, offerGags, gagsNote, splitNotes, rememberGags } from './text-tools.mjs';
+
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 const MODEL = 'claude-sonnet-5';
 
-const SYSTEM_PROMPT = `Du schreibst kurze, extrem reisserische und dramatische Spiel-Recaps (3-6 Sätze, auf Deutsch) für die "Swiss League", eine private Fantasy-Football-Liga. Stil: wie ein Sport-Kommentator, der jedes Spiel als DAS Ereignis der Woche inszeniert – Superlative, Spannungsbogen, ruhig übertreiben. Sei dabei frech, scharfzüngig und schadenfroh: scheu dich nicht vor Spott und Sarkasmus, mit einem Lacher oder einer bissigen Pointe zum Schluss. Der Spott zielt IMMER auf Fantasy-Entscheidungen und -Leistungen (schlechte Bank-Aufstellung, enttäuschender Star, sich selbst besiegendes Team) – niemals auf die realen Personen dahinter persönlich.
+const SYSTEM_PROMPT = `Du schreibst extrem reisserische und dramatische Spiel-Recaps (auf Deutsch) für die "Swiss League", eine private Fantasy-Football-Liga. Stil: wie ein Sport-Kommentator, der jedes Spiel als DAS Ereignis der Woche inszeniert – Superlative, Spannungsbogen, ruhig übertreiben. Dem Spiel ist jeweils eine TEXTFORM und eine LÄNGE zugeteilt, beide sind verbindlich. Sei dabei frech, scharfzüngig und schadenfroh: scheu dich nicht vor Spott und Sarkasmus, mit einem Lacher oder einer bissigen Pointe zum Schluss. Der Spott zielt IMMER auf Fantasy-Entscheidungen und -Leistungen (schlechte Bank-Aufstellung, enttäuschender Star, sich selbst besiegendes Team) – niemals auf die realen Personen dahinter persönlich.
 
-WICHTIGSTE REGEL FÜR DIE FORM: Der Text muss sich wie EIN einziger, zusammenhängender Gedanke lesen – nicht wie eine Liste abgehakter Fakten. Du bekommst oft mehr Fakten mitgeliefert, als reinpassen: wähle die 1-2 stärksten aus, die zusammen EINE Pointe ergeben, und lass den Rest weg. Verbinde sie mit echten Übergängen und Kausalität ("deshalb", "obwohl", "ausgerechnet", "und dann") statt mit Satz-für-Satz-Aneinanderreihung ("Fakt A. Fakt B. Fakt C."). Wenn zwei Fakten nicht organisch zueinander passen, nimm nur den stärkeren.
+WICHTIGSTE REGEL FÜR DIE FORM: Der Text muss sich wie EIN einziger, zusammenhängender Gedanke lesen – nicht wie eine Liste abgehakter Fakten. Du bekommst oft mehr Fakten mitgeliefert, als reinpassen: wähle die 1-2 stärksten aus, die zusammen EINE Pointe ergeben, und lass den Rest weg. Verbinde sie mit echten Übergängen und Kausalität ("deshalb", "obwohl", "und dann") statt mit Satz-für-Satz-Aneinanderreihung ("Fakt A. Fakt B. Fakt C."). Wenn zwei Fakten nicht organisch zueinander passen, nimm nur den stärkeren. Auch in Formen mit festen Absätzen (Ticker, Zeugnis, Urteil) führt alles auf dieselbe Pointe zu.
 
 So gehst du mit den mitgelieferten Fakten um, gruppiert nach Wirkung:
 - Grosse Dramatik/Übertreibung: Standout-Leistung, Kollaps/Comeback, Team-Storyline (Imperium/Dynastie/Erster Sieg/makellose Bilanz), Playoff-Kontext im Gewinner-Bracket. Hier darfst du richtig theatralisch werden, bildhafte Vergleiche einbauen ("legte los wie X").
-- Schadenfreude/Sarkasmus: Bank-Reue, Waiver-Wire-Karma, Pechvogel der Woche, Hässlicher Sieg, Erwartungswert-Bilanz, Draft-Reue/Schnäppchen, Playoff-Rennen (eliminierte Teams mit süffisantem Mitleid, Teams unter Druck ernst), Toilet-Bowl-Kontext (Humor dreht sich um: es geht nur darum, NICHT Letzter zu werden).
-- Wiederkehrender Insider-Gag: Spitzname fürs Spiel (natürlich einflechten, kein angeklebtes Label), Saison-Persönlichkeit ("mal wieder", "wie erwartet").
+- Schadenfreude/Sarkasmus: Bank-Reue, Waiver-Wire-Karma, Pechvogel der Woche, Hässlicher Sieg, schmeichelhafte oder ungerechte Bilanz, Draft-Reue/Schnäppchen, Playoff-Rennen (eliminierte Teams mit süffisantem Mitleid, Teams unter Druck ernst), Toilet-Bowl-Kontext (Humor dreht sich um: es geht nur darum, NICHT Letzter zu werden).
+- Wiederkehrender Insider-Gag: Spitzname fürs Spiel (nur wenn er sich natürlich einflechten lässt, nie als Einstieg und nie erklären, dass das Spiel so heisst), Saison-Persönlichkeit ("mal wieder", "wie erwartet").
 - Vorsichtig formulieren (Näherung, keine erfundene Präzision): alles auf Basis unserer Zwischenstände (Kollaps/Comeback, Frühstarter/Spätzünder, Zittersieg, Monday-Night-Rettung, Dauerhafter Nervenkrieg) – Dramatik ja, aber keine erfundenen exakten Zeitpunkte oder Spielzüge. Vermeide dabei technische Begriffe wie "Snapshot" oder "Datenpunkt" – das ist ein Football-Recap, kein Analytics-Report, sprich stattdessen von "Zwischenstand", "im Wochenverlauf" oder Ähnlichem.
-- Zum Schluss, falls gegeben: ein Ausblick auf die kommende Woche, JE EIN kurzer Teaser-Satz pro Team, locker als Abschluss hingeworfen statt als separater Absatz.
+- Kein Ausblick auf die nächste Woche. Der Schluss gehört der Pointe dieses Spiels.
 
-Nutze nur die im Kontext gegebenen Fakten, erfinde keine Spieler-Stats oder Ereignisse, die nicht gegeben sind. Erfinde insbesondere KEINE Zeitangaben, die nicht gegeben sind – ein "Chalk"-Fakt (Favorit gewinnt wie erwartet) bezieht sich nur auf DIESES eine Spiel/diese Woche, niemals auf "vor der Saison"/"schon beim Draft" o.ä., ausser das steht explizit so im Fakt. Schreib NUR den Fliesstext des Recaps selbst, keine Einleitung wie "Hier ist der Recap", keine Anführungszeichen drumherum, keine Überschrift.`;
+Nutze nur die im Kontext gegebenen Fakten, erfinde keine Spieler-Stats oder Ereignisse, die nicht gegeben sind. Erfinde insbesondere KEINE Zeitangaben, die nicht gegeben sind – ein erwartetes Ergebnis bezieht sich nur auf DIESES eine Spiel/diese Woche, niemals auf "vor der Saison"/"schon beim Draft" o.ä., ausser das steht explizit so im Fakt.
+
+FORM (exakt einhalten):
+Zeile 1: Schlagzeile nur für dieses Spiel (höchstens 8 Wörter, OHNE Anführungszeichen, OHNE Punkt am Ende). Sie nennt die eine Geschichte des Spiels, nicht den zugeteilten Spitznamen und nicht bloss das Resultat.
+Dann eine Leerzeile.
+Danach der Text in kurzen Absätzen (je 1 bis 3 Sätze), getrennt durch Leerzeilen. Der erste Absatz ist EIN Satz, der allein verrät, wer gewonnen hat und warum das eine Geschichte ist (er erscheint fett). Das Resultat steht einmal im Text.
+Keine Einleitung wie "Hier ist der Recap".`;
 
 // Hinweis, der bei einem Wiederholversuch an den Prompt angehängt wird, wenn die vorige Antwort
 // bei max_tokens abgeschnitten wurde. Das Token-Limit selbst bleibt gleich - Claude soll den Text
@@ -113,7 +122,7 @@ async function requestClaude(userPrompt, systemPrompt, maxTokens) {
 // Fakten nie erfinden, Geschichten gern ausschmücken, jeder Text anders, immer reisserisch. Wird in
 // callClaude() an jeden System-Prompt angehängt und gilt damit automatisch auch für neue Textarten.
 export const STORY_RULE = `GRUNDREGEL (geht bei Widersprüchen allen anderen Stilvorgaben vor):
-1. NICHTS ERFINDEN. Alles Nachprüfbare muss in den gelieferten Fakten stehen oder sich daraus eindeutig ausrechnen lassen: Ergebnisse, Punkte, Bilanzen, Serien, Tabellenplätze, Titel und frühere Saisons, Rekorde, direkte Duelle, Favoritenrolle, Aufstellungen, Transfers, Verletzungen, Zitate, Ereignisse und Gründe. Das gilt auch für Schlagzeilen und Beinamen: "Serienmeister", "Dauerrivale", "Angstgegner", "ungeschlagen" oder "Rekord" nur, wenn ein Fakt es belegt. Fehlt dir eine Angabe, lass sie weg. Prüfe vor dem Abgeben jede Zahl, jede Serie und jede Rolle für jedes erwähnte Team.
+1. NICHTS ERFINDEN. Alles Nachprüfbare muss in den gelieferten Fakten stehen: Ergebnisse, Punkte, Bilanzen, Serien, Tabellenplätze, Titel und frühere Saisons, Rekorde, direkte Duelle, Favoritenrolle, Aufstellungen, Transfers, Verletzungen, Zitate, Ereignisse und Gründe. Das gilt auch für Schlagzeilen und Beinamen: "Serienmeister", "Dauerrivale", "Angstgegner", "ungeschlagen" oder "Rekord" nur, wenn ein Fakt es belegt. Fehlt dir eine Angabe, lass sie weg. Übernimm Zahlen genau so, wie sie in den Fakten stehen, und rechne nichts selbst aus, auch keine Differenzen und Summen. Prüfe vor dem Abgeben jede Zahl, jede Serie und jede Rolle für jedes erwähnte Team.
 2. AUSSCHMÜCKEN IST ERWÜNSCHT. Rund um die Fakten darfst du frei fabulieren, solange klar ist, dass es Bild und Meinung ist: Vergleiche, Metaphern, Übertreibungen, Spott, Stimmungsbilder, Vorahnungen. Erlaubt: "zittert sich ins Finale wie ein Seiltänzer im Föhnsturm". Verboten: ein erfundenes Ereignis, das man für wahr halten könnte.
 3. JEDER TEXT ANDERS. Wechsle Einstieg, Satzbau, Bildwelt, Aufbau und Schlusspointe. Keine Standardfloskeln, keine Schablone.
 4. IMMER REISSERISCH: grosse Boulevard-Schlagzeilen-Sprache, Tempo, Drama, Biss.`;
@@ -147,15 +156,13 @@ export function avoidRepeatsNote(texts) {
   return '\n\nSo begannen die letzten Texte. Steig anders ein und wiederhole weder Schlagzeilen-Muster noch Bilder daraus. Das sind KEINE Fakten für den neuen Text:\n' + openings.join('\n');
 }
 const lastWeekTexts = (byWeek, field) => Object.values(byWeek || {})
-  .sort((a, b) => b.week - a.week).slice(0, 4).map((e) => `${e.headline}: ${e[field]}`);
+  .sort((a, b) => b.week - a.week).slice(0, 12).map((e) => `${e.headline}\n\n${e[field]}`);
 
-export async function callClaude(basePrompt, baseSystemPrompt = SYSTEM_PROMPT, maxTokens = 600) {
-  const systemPrompt = baseSystemPrompt + '\n\n' + STORY_RULE;
-  const userPrompt = basePrompt + '\n\n' + nextStoryAngle();
-  // Bis zu 3 Versuche: wird eine Antwort bei max_tokens abgeschnitten (z.B. "...als wäre das nic"),
-  // darf sie nicht als fertiger Text gecacht werden, sonst bliebe das Bruchstück für immer stehen.
-  // Statt dann aufzugeben (so fiel am 1.12.2026 der komplette Wochenüberblick für Woche 12 aus),
-  // wird mit demselben Limit neu angefragt - mit der ausdrücklichen Bitte, kürzer zu schreiben.
+// Bis zu 3 Versuche: wird eine Antwort bei max_tokens abgeschnitten (z.B. "...als wäre das nic"),
+// darf sie nicht als fertiger Text gecacht werden, sonst bliebe das Bruchstück für immer stehen.
+// Statt dann aufzugeben (so fiel am 1.12.2026 der komplette Wochenüberblick für Woche 12 aus),
+// wird mit demselben Limit neu angefragt - mit der ausdrücklichen Bitte, kürzer zu schreiben.
+async function requestComplete(userPrompt, systemPrompt, maxTokens) {
   for (let attempt = 0; attempt <= SHORTER_RETRY_HINTS.length; attempt++) {
     const prompt = attempt === 0 ? userPrompt : userPrompt + '\n\n' + SHORTER_RETRY_HINTS[attempt - 1];
     const { text, stopReason } = await requestClaude(prompt, systemPrompt, maxTokens);
@@ -172,12 +179,77 @@ export async function callClaude(basePrompt, baseSystemPrompt = SYSTEM_PROMPT, m
   throw new Error(`Claude-Antwort wurde auch nach ${SHORTER_RETRY_HINTS.length + 1} Versuchen bei max_tokens abgeschnitten (${maxTokens} Tokens reichten nicht)`);
 }
 
+/**
+ * Schreibt einen Text und prüft ihn gegen seine Fakten (findIssues in text-tools.mjs). Stimmt etwas
+ * nicht, muss Claude genau diese Stellen verbessern. Nach zwei Runden werden nachweislich falsche
+ * Sätze gestrichen. Geht auch das nicht, wirft die Funktion, und der nächste Sync versucht es neu.
+ * @param {string} basePrompt - Fakten + Aufgabe. NUR hier stehende Zahlen gelten als belegt.
+ * @param {Object} o
+ * @param {string[]} [o.recent] - letzte Texte derselben Art (Einstiege und Floskeln meiden), keine Fakten.
+ * @param {string} [o.facts] - Fakten für die Prüfung, falls basePrompt noch Anweisungen mit Zahlen enthält.
+ * @param {Object} [o.checks] - Zusatzangaben für findIssues().
+ * @param {string|null} [o.angle] - Erzählidee, null = keine (z.B. bei fester Textform).
+ * @param {boolean} [o.headline] - beginnt der Text mit einer Schlagzeile?
+ * @param {Function} [o.onNotes] - bekommt die MERKEN-Zeilen für die Running Gags.
+ */
+const MAX_CORRECTIONS = 2;
+export async function callClaude(basePrompt, baseSystemPrompt = SYSTEM_PROMPT, maxTokens = 600, o = {}) {
+  const systemPrompt = [baseSystemPrompt, STORY_RULE, teamRulesNote(basePrompt)].join('\n\n');
+  const banned = bannedPhrases(o.recent, basePrompt);
+  const angle = o.angle === null ? '' : '\n\n' + (o.angle || nextStoryAngle());
+  const userPrompt = basePrompt + avoidRepeatsNote((o.recent || []).slice(0, 6)) + banNote(banned) + angle;
+  const facts = o.facts || basePrompt;
+  const checks = { ...o.checks, banned };
+  const read = (raw) => {
+    const { body, notes } = splitNotes(raw);
+    return { text: cleanText(body), notes };
+  };
+
+  // Ohne sauber getrennte Schlagzeile ist auch ein sonst fehlerfreier Text unbrauchbar.
+  const check = (text) => {
+    const list = findIssues(text, facts, checks);
+    if (o.headline) {
+      try { splitHeadline(text); } catch { list.push({ level: 'hard', sentence: '', msg: 'Das Format stimmt nicht: zuerst nur die Schlagzeile, dann eine Leerzeile, dann der Text.' }); }
+    }
+    return list;
+  };
+
+  let draft = read(await requestComplete(userPrompt, systemPrompt, maxTokens));
+  const notes = draft.notes;
+  let issues = check(draft.text);
+  for (let round = 1; round <= MAX_CORRECTIONS && issues.length; round++) {
+    // Reine Stilfragen sind eine Runde wert, mehr nicht.
+    if (round > 1 && !issues.some((i) => i.level === 'hard')) break;
+    console.log(`Textprüfung, Runde ${round}: ${issues.map((i) => i.msg).join(' | ')}`);
+    const list = issues.map((i) => `- ${i.sentence ? `«${i.sentence}»: ` : ''}${i.msg}`).join('\n');
+    const fix = `${basePrompt}\n\nDEIN ENTWURF:\n${draft.text}\n\nEINE PRÜFUNG HAT DIESE FEHLER GEFUNDEN:\n${list}\n\nSchreib den ganzen Text noch einmal im selben Format. Ändere nur die beanstandeten Stellen und lass alles andere Wort für Wort stehen. Fehlt für eine Aussage der Beleg, streich sie. Keine Erklärung, keine MERKEN-Zeile.`;
+    let next;
+    try {
+      next = read(await requestComplete(fix, systemPrompt, maxTokens));
+    } catch (e) {
+      console.warn('Überarbeitung fehlgeschlagen, es bleibt beim letzten Entwurf:', e.message);
+      break;
+    }
+    const nextIssues = check(next.text);
+    const weight = (list) => list.filter((i) => i.level === 'hard').length * 100 + list.length;
+    if (weight(nextIssues) <= weight(issues)) { draft = next; issues = nextIssues; }
+  }
+  if (issues.some((i) => i.level === 'hard')) {
+    const cut = dropSentences(draft.text, issues, !!o.headline);
+    if (!cut) throw new Error(`Text hat die Faktenprüfung nicht bestanden: ${issues.filter((i) => i.level === 'hard').map((i) => i.msg).join(' | ')}`);
+    console.warn(`Textprüfung: ${issues.filter((i) => i.level === 'hard').length} unbelegte Stelle(n) gestrichen.`);
+    draft.text = cut;
+  }
+  if (notes.length && o.onNotes) o.onNotes(notes);
+  return draft.text;
+}
+
 const WEEK_SYSTEM_PROMPT = `Du schreibst den WOCHENÜBERBLICK für die "Swiss League", eine private Fantasy-Football-Liga – im Stil einer reisserischen Sport-Boulevard-Zeitung (wie die Titelseite einer Boulevard-Sportredaktion): grosse Schlagzeilen-Sprache, zugespitzt, aber unterhaltsam statt gemein. Du bekommst alle Spiele der Woche mit ihren wichtigsten Fakten – daraus bastelst du EINEN zusammenhängenden Überblick über den gesamten Spieltag, keine Aneinanderreihung von Einzelrecaps.
 
 FORM (exakt einhalten):
 Zeile 1: Eine einzige, knackige Schlagzeile (maximal 8 Wörter, reisserisch, OHNE Anführungszeichen, OHNE Punkt am Ende) – wie eine Boulevard-Titelseite, fasst die auffälligste Geschichte der Woche zusammen.
 Dann eine Leerzeile.
-Danach 5-7 Sätze Fliesstext, der die Woche als Ganzes erzählt: wähle 4-5 der interessantesten Geschichten aus den gelieferten Spielen aus (grösster Aussenseiter-Sieg/Upset, beeindruckendste Einzelleistung, dramatischster Kollaps oder knappste Partie, grösste Bank-Fehlentscheidung, auffälligste Team-Storyline) und verwebe sie zu EINEM Erzählbogen mit echten Übergängen, nicht Spiel-für-Spiel abgehakt. Bei wenigen Spielen pro Woche deckt das oft schon alle ab – nur bei wirklich unspektakulären Partien darfst du eine weglassen, statt sie krampfhaft einzubauen.
+Danach 5-7 Sätze Fliesstext in 3 bis 4 kurzen Absätzen, getrennt durch Leerzeilen (der erste Absatz ist EIN Satz und erscheint fett), der die Woche als Ganzes erzählt: wähle 4-5 der interessantesten Geschichten aus den gelieferten Spielen aus (grösster Aussenseiter-Sieg/Upset, beeindruckendste Einzelleistung, dramatischster Kollaps oder knappste Partie, grösste Bank-Fehlentscheidung, auffälligste Team-Storyline) und verwebe sie zu EINEM Erzählbogen mit echten Übergängen, nicht Spiel-für-Spiel abgehakt. Bei wenigen Spielen pro Woche deckt das oft schon alle ab – nur bei wirklich unspektakulären Partien darfst du eine weglassen, statt sie krampfhaft einzubauen.
 
 Stil: frech, schadenfroh, mit Sport-Boulevard-Schlagzeilen-Vokabular ("Drama", "Sensation", "Blamage", "Show"), Spott zielt immer auf Fantasy-Entscheidungen, nie persönlich auf die realen Menschen dahinter. Nutze nur die gelieferten Fakten, erfinde nichts - das gilt ausdrücklich auch für pauschale Saison-Charakterisierungen eines Teams ("eine Saison voller Kantersiege", "bisher dominant", "seit Wochen stark"): jedes Spiel kommt mit der echten Saison-Bilanz (Siege-Niederlagen) - widerspricht eine solche Formulierung dieser Bilanz (z.B. "voller Siege" bei einem Team mit nur 1 Sieg), schreib sie NICHT. Vermeide technische Begriffe wie "Snapshot" oder "Datenpunkt" – sprich stattdessen von "Zwischenstand" oder "im Wochenverlauf". Schreib NUR Schlagzeile + Leerzeile + Fliesstext, keine weitere Einleitung, keine zusätzliche Überschrift wie "Wochenüberblick:".
 
@@ -323,6 +395,16 @@ export function weekExtremes(games) {
   return { high: pick(Math.max(...sides.map((s) => s.score))), low: pick(Math.min(...sides.map((s) => s.score))) };
 }
 
+// «8.3 verdiente Siege» versteht niemand: ganze Siege, und nur wenn sie sich vom echten Wert unterscheiden.
+function deservedWinsText(e) {
+  if (!e) return null;
+  const fair = Math.round(e.expectedWins);
+  if (fair === e.actualWins) return null;
+  return e.lucky
+    ? `Glückliche Bilanz: ${e.team} hat ${e.actualWins} Siege, gemessen an den erzielten und kassierten Punkten wären eher ${fair} verdient.`
+    : `Ungerechte Bilanz: ${e.team} hat nur ${e.actualWins} Siege, gemessen an den erzielten und kassierten Punkten wären eher ${fair} verdient.`;
+}
+
 function collectFacts(game) {
   const facts = [];
 
@@ -347,6 +429,13 @@ function collectFacts(game) {
   if (game.positionalDominance) {
     const d = game.positionalDominance;
     facts.push({ category: 'positionalDominance', text: `Positionale Dominanz: Allein die ${d.pos}s von ${d.team} holten ${d.groupTotal.toFixed(1)} Punkte – mehr als das komplette Team von ${d.opponent} (${d.opponentTotal.toFixed(1)}) zusammen.` });
+  }
+
+  if (game.endedStreak) {
+    const e = game.endedStreak;
+    facts.push({ category: 'streak', text: e.type === 'WIN'
+      ? `Serie gerissen: ${e.team} hatte vor diesem Spiel ${e.length} Siege in Folge, damit ist jetzt Schluss.`
+      : `Serie gerissen: ${e.team} hatte vor diesem Spiel ${e.length} Niederlagen in Folge und gewinnt jetzt endlich wieder.` });
   }
 
   if (game.streak) {
@@ -481,12 +570,8 @@ function collectFacts(game) {
     facts.push({ category: 'seasonPersonality', text: `Saison-Persönlichkeit: ${sp.team} hat sich diese Saison einen Ruf erarbeitet als ${sp.label} (${sp.count} von ${sp.games} Spielen mit Live-Daten passen zu diesem Muster).` });
   }
 
-  if (game.expectation) {
-    const e = game.expectation;
-    facts.push({ category: 'expectation', text: e.lucky
-      ? `Erwartungswert-Bilanz: ${e.team} steht bei ${e.actualWins} Siegen, aus dem Verhältnis von erzielten zu kassierten Punkten wären aber eigentlich nur ${e.expectedWins.toFixed(1)} "verdient" – die Bilanz schmeichelt.`
-      : `Erwartungswert-Bilanz: ${e.team} steht bei nur ${e.actualWins} Siegen, aus dem Verhältnis von erzielten zu kassierten Punkten wären aber eigentlich ${e.expectedWins.toFixed(1)} "verdient" – die Bilanz lügt hier eindeutig zu Ungunsten des Teams.` });
-  }
+  const deserved = deservedWinsText(game.expectation);
+  if (deserved) facts.push({ category: 'expectation', text: deserved });
 
   if (game.draftValue) {
     const d = game.draftValue;
@@ -541,7 +626,7 @@ function collectFacts(game) {
 
   if (game.chalk) {
     const c = game.chalk;
-    facts.push({ category: 'chalk', text: `Reine Zahlen-Beobachtung zu DIESEM einen Spiel: die Punkte-Marge, mit der ${c.team} gewinnt, liegt nah an der rein rechnerischen Erwartung aus der aktuellen Kaderstärke-Projektion (Stand: DIESE Woche). Das ist KEIN Beleg für einen "Favoriten"-Status vor der Saison, beim Draft oder sonst wann in der Vergangenheit - verwende das Wort "Favorit" hier NICHT und erfinde keinen Vorab-Status. Beschreibe es nur als: das Ergebnis passt diese Woche zu den Zahlen.` });
+    facts.push({ category: 'chalk', text: `Keine Überraschung: ${c.team} gewinnt etwa so deutlich, wie es die Aufstellungen DIESER Woche erwarten liessen. Das sagt nichts über die Zeit vor der Saison oder den Draft.` });
   }
 
   if (game.formTrend) {
@@ -568,7 +653,7 @@ function collectFacts(game) {
 
   if (game.consistency) {
     const c = game.consistency;
-    facts.push({ category: 'consistency', text: `Konstanz-Award: ${c.team} hat über die bisherige Saison die geringste Wochen-zu-Wochen-Schwankung der ganzen Liga (±${c.stddev.toFixed(1)} Punkte).` });
+    facts.push({ category: 'consistency', text: `Konstanz-Award: ${c.team} hat über die bisherige Saison die gleichmässigsten Punktzahlen der ganzen Liga, von Woche zu Woche schwankt niemand weniger.` });
   }
 
   if (game.upsetTally) {
@@ -885,7 +970,7 @@ const BADGE_POOL = {
     'Der Sofort-Treffer vom Waiver', 'Frisch geholt, direkt geliefert', 'Der Waiver-Coup der Woche'
   ],
   chalk: [
-    'Genau nach Plan', 'Die Prognose hatte recht', 'Chalk pur'
+    'Genau nach Plan', 'Die Prognose hatte recht', 'Wie bestellt'
   ],
   formTrendUp: [
     'Die Formkurve zeigt steil nach oben', 'Im Aufwind', 'Wird von Woche zu Woche stärker'
@@ -1167,7 +1252,7 @@ export function favoriteByRecord(homeName, awayName, homeRecord, awayRecord, hom
   return homeProj >= awayProj ? homeName : awayName;
 }
 
-export function buildPrompt(game, facts, categoryUsage, playoffOdds = null) {
+export function buildPrompt(game, facts, categoryUsage, playoffOdds = null, form = null) {
   const margin = Math.abs(game.homeScore - game.awayScore);
   const winner = game.winner === 'HOME' ? game.homeName : game.winner === 'AWAY' ? game.awayName : null;
   const loser = game.winner === 'HOME' ? game.awayName : game.winner === 'AWAY' ? game.homeName : null;
@@ -1183,7 +1268,6 @@ export function buildPrompt(game, facts, categoryUsage, playoffOdds = null) {
   const projDivergesFromRecord = homeRecordBefore && awayRecordBefore && !evenRecords && projFavorite !== favorite;
 
   let context = `Woche ${game.week}: ${game.homeName}${homeRecordBefore ? ` (Bilanz vor diesem Spiel: ${fmtRecord(homeRecordBefore)})` : ''} gegen ${game.awayName}${awayRecordBefore ? ` (Bilanz vor diesem Spiel: ${fmtRecord(awayRecordBefore)})` : ''}. `;
-  if (game.homeProj || game.awayProj) context += `Kaderstärke-Projektion für diese Woche: ${game.homeName} ${game.homeProj.toFixed(0)}, ${game.awayName} ${game.awayProj.toFixed(0)}. `;
   if (game.playoffTier) context += playoffContextText(game) + ' Die reguläre Saison ist vorbei, Bilanzen und Tabellenplätze stammen von dort. ';
   context += championsNote(game.champions);
   context += `Endstand: ${game.homeName} ${game.homeScore.toFixed(1)} : ${game.awayScore.toFixed(1)} ${game.awayName}. `;
@@ -1197,10 +1281,10 @@ export function buildPrompt(game, facts, categoryUsage, playoffOdds = null) {
     context += evenRecords
       ? 'Beide Teams gingen mit exakt gleicher Bilanz in dieses Spiel, es gab KEINEN Bilanz-Favoriten und keinen Aussenseiter. '
       : wasUpset
-      ? `${favorite} ging laut Sieg-Niederlage-Bilanz als Favorit in dieses Spiel – ${winner} hat hier also den Bilanz-Außenseiter-Sieg gelandet. `
+      ? `${favorite} ging laut Sieg-Niederlage-Bilanz als Favorit in dieses Spiel – ${winner} hat hier also den Aussenseiter-Sieg gelandet. `
       : `${winner} ging schon laut Bilanz als Favorit in dieses Spiel und bestätigt das hier. `;
     if (projDivergesFromRecord) {
-      context += `Nebenfakt (darfst du kurz erwähnen, aber NICHT als Favoritenstatus framen - eine bessere Projektion macht noch keinen Favoriten): ${projFavorite} hatte diese Woche laut Kaderstärke-Projektion rechnerisch die stärkere Aufstellung, war aber trotzdem nicht der Bilanz-Favorit. `;
+      context += `Nebenfakt (nicht als Favoritenrolle verkaufen): ${projFavorite} war diese Woche auf dem Papier stärker besetzt, hatte aber die schlechtere Bilanz. `;
     }
   }
 
@@ -1210,21 +1294,10 @@ export function buildPrompt(game, facts, categoryUsage, playoffOdds = null) {
   const badge = pickBadge(game, wasUpset, margin, categoryUsage, 2);
   if (badge) context += `Spitzname für dieses Spiel: "${badge}". `;
 
-  const teaser = (teamName, opp) => {
-    if (!opp) return null;
-    let t = `${teamName} trifft nächste Woche auf ${opp.name}`;
-    if (opp.wins != null) {
-      t += ` (Bilanz ${opp.wins}-${opp.losses}${opp.ties ? '-' + opp.ties : ''}`;
-      t += opp.confRank != null ? `, Platz ${opp.confRank} der ${opp.conf})` : ')';
-    }
-    return t + '.';
-  };
-  const homeTeaser = teaser(game.homeName, game.homeNextOpp);
-  const awayTeaser = teaser(game.awayName, game.awayNextOpp);
-  if (homeTeaser || awayTeaser) {
-    context += `Vorschau auf die kommende Woche (für beide Teams je einen eigenen Teaser-Satz schreiben): ${[homeTeaser, awayTeaser].filter(Boolean).join(' ')} `;
-  }
-
+  // Bilanz nach dem Spiel mitgeben: Texte nennen sie gern, und selbst rechnen darf Claude nicht.
+  if (!game.playoffTier && game.homeRecord && game.awayRecord) context += `Neue Bilanz nach diesem Spiel: ${game.homeName} ${fmtRecord(game.homeRecord)}, ${game.awayName} ${fmtRecord(game.awayRecord)}. `;
+  // Der Pflicht-Ausblick auf die nächste Woche ist weg (Nummer 11): er machte jeden Schluss gleich.
+  if (form) context += '\n\n' + formNote(form, lengthOf(game)) + '\n\n';
   context += 'Schreibe jetzt den Recap.';
   return context;
 }
@@ -1245,8 +1318,13 @@ export async function generateRecapsForGames(games, existingByKey, playoffOdds =
   // 4 von 5 Spielen dieselbe "Bank-Reue"-Geschichte als Fakt landet und sich die Recaps redundant
   // lesen - max. 2 Spiele pro Fakten-Kategorie.
   const categoryUsage = {};
+  const keyOf = (g) => g.week + '-' + [g.homeId, g.awayId].sort().join('-');
+  const sameWeek = Object.values(existingByKey).filter((r) => games.length && r.week === games[0].week && r.form).map((r) => r.form);
+  const forms = assignForms(games.filter((g) => !existingByKey[keyOf(g)]), keyOf, sameWeek);
+  const gagStore = await loadGags();
+  let gagsChanged = false;
   for (const game of games) {
-    const key = game.week + '-' + [game.homeId, game.awayId].sort().join('-');
+    const key = keyOf(game);
     if (existingByKey[key]) continue;
     try {
       // maxFacts=2 statt 3: der SYSTEM_PROMPT weist Claude ohnehin an, aus den mitgelieferten
@@ -1255,20 +1333,36 @@ export async function generateRecapsForGames(games, existingByKey, playoffOdds =
       // Erwartungswert/Revanche/Waiver-Karma) unnötig Budget für Kategorien wie "Standout" oder
       // "Bank-Reue", die dadurch schneller an ihre Obergrenze stiessen als nötig.
       const facts = pickFactsForGame(game, categoryUsage, '', 2, 2);
-      const recentRecaps = [...Object.values(out), ...Object.values(existingByKey).sort((a, b) => b.week - a.week)].slice(0, 6).map((r) => r.recap);
-      const prompt = buildPrompt(game, facts, categoryUsage, playoffOdds) + avoidRepeatsNote(recentRecaps);
-      // 900 statt 600: mit den 13 neuen Fakten-Kategorien sind Prompts im Schnitt länger, was die
-      // Antwort öfter an die alte Grenze stossen liess (siehe callClaude()'s max_tokens-Truncation-
-      // Check) - 2 von 5 Recaps sind deshalb im ersten Live-Lauf mit den neuen Kategorien fehlgeschlagen.
+      const recent = [...Object.values(out), ...Object.values(existingByKey).sort((a, b) => b.week - a.week)].slice(0, 15)
+        .map((r) => (r.headline ? r.headline + '\n\n' : '') + r.recap);
+      const form = forms[key];
+      const teams = [game.homeName, game.awayName];
+      const gags = offerGags(gagStore, teams, game.week);
+      const base = buildPrompt(game, facts, categoryUsage, playoffOdds, form);
+      const prompt = base + gagsNote(gags);
+      // Für die Prüfung ohne die Vorgaben zu Form und Länge, deren Zahlen sind keine Fakten.
+      const evidence = [base.split('\n\nTEXTFORM')[0], ...gags.map((x) => x.g.gag)].join('\n');
+      const homeWon = game.winner === 'HOME';
+      const rule = LENGTH_RULES[lengthOf(game)];
+      let notes = [];
       // Seit 31.12.2026 4000: auch 900 war zu knapp, daran scheiterten die Recaps 10-6-8 und 11-10-7. Das
-      // Limit ist nur eine Obergrenze, die Länge steuert der SYSTEM_PROMPT.
-      const recap = await callClaude(prompt, undefined, 4000);
-      out[key] = { week: game.week, homeName: game.homeName, awayName: game.awayName, recap };
+      // Limit ist nur eine Obergrenze, die Länge steuert LENGTH_RULES.
+      const raw = await callClaude(prompt, undefined, 4000, {
+        recent, facts: evidence, headline: true, angle: null, onNotes: (n) => { notes = n; },
+        checks: {
+          ...(game.winner === 'TIE' ? {} : { winner: homeWon ? game.homeName : game.awayName, loser: homeWon ? game.awayName : game.homeName }),
+          words: rule.words, maxSentences: rule.maxSentences, noOutlook: true
+        }
+      });
+      const { headline, body } = splitHeadline(raw);
+      out[key] = { week: game.week, homeName: game.homeName, awayName: game.awayName, headline, recap: body, form, number: numberOfGame(game) };
+      if (rememberGags(gagStore, notes, gags, teams, game.week, evidence)) gagsChanged = true;
       console.log('Recap generiert:', game.homeName, 'vs', game.awayName);
     } catch (err) {
       console.error('Recap fehlgeschlagen für', game.homeName, 'vs', game.awayName, ':', err.message);
     }
   }
+  if (gagsChanged) await saveGags(gagStore);
   return out;
 }
 
@@ -1312,7 +1406,7 @@ export function buildWeekPrompt(games, openBeforeMonday, playoffOdds = null) {
       // (siehe favoriteByRecord() weiter oben in dieser Datei).
       line += wasUpset ? ` Aussenseiter-Sieg laut Bilanz, ${favorite} ging als Bilanz-Favorit in dieses Spiel.` : evenRecords ? ' Beide hatten vorher die gleiche Bilanz, es gab keinen Bilanz-Favoriten.' : '';
       if (projDivergesFromRecord) {
-        line += ` Nebenfakt (nicht als Favoritenstatus framen): ${projFavorite} hatte diese Woche laut Kaderstärke-Projektion die rechnerisch stärkere Aufstellung, war aber trotzdem nicht der Bilanz-Favorit.`;
+        line += ` Nebenfakt (nicht als Favoritenrolle verkaufen): ${projFavorite} war diese Woche auf dem Papier stärker besetzt, hatte aber die schlechtere Bilanz.`;
       }
     }
 
@@ -1347,17 +1441,15 @@ export async function generateWeekRecap(games, existingWeeks, openBeforeMonday, 
   const week = games[0].week;
   if (existingWeeks[week]) return null;
   try {
-    const prompt = buildWeekPrompt(games, openBeforeMonday, playoffOdds) + avoidRepeatsNote(lastWeekTexts(existingWeeks, 'recap'));
+    const prompt = buildWeekPrompt(games, openBeforeMonday, playoffOdds);
     // 4000 statt 2500: am 1.12.2026 (Woche 12) wurde die Antwort bei 2500 abgeschnitten und der
     // Wochenüberblick fiel komplett aus. Das Limit ist nur eine Obergrenze - die Länge selbst
     // steuert der WEEK_SYSTEM_PROMPT, mehr Puffer kostet also nichts extra.
-    const raw = await callClaude(prompt, WEEK_SYSTEM_PROMPT, 4000);
-    const parts = raw.split(/\n\s*\n/);
-    const headline = (parts.shift() || '').trim();
-    const recap = parts.join('\n\n').trim();
-    if (!headline || !recap) {
-      throw new Error('Wochen-Recap-Antwort hatte nicht das erwartete Schlagzeile+Text-Format');
-    }
+    const { high, low } = weekExtremes(games);
+    const records = {};
+    games.forEach((g) => { [[g.homeName, g.homeRecord], [g.awayName, g.awayRecord]].forEach(([n, r]) => { if (r) records[n] = [fmtRecord(r), ...['HOME', 'AWAY', 'TIE'].map((w) => fmtRecord(recordBeforeGame(r, (w === 'HOME') === (n === g.homeName) && w !== 'TIE', w !== 'TIE' && (w === 'HOME') !== (n === g.homeName), w === 'TIE', g.playoffTier)))]; }); });
+    const raw = await callClaude(prompt, WEEK_SYSTEM_PROMPT, 4000, { recent: lastWeekTexts(existingWeeks, 'recap'), headline: true, checks: { high: high.names, low: low.names, records } });
+    const { headline, body: recap } = splitHeadline(raw);
     console.log('Wochen-Recap generiert für Woche', week);
     return { week, headline, recap, generatedAt: new Date().toISOString() };
   } catch (err) {
@@ -1378,11 +1470,11 @@ const WEEK_PREVIEW_SYSTEM_PROMPT = `Du schreibst die WOCHEN-VORSCHAU für die "S
 FORM (exakt einhalten):
 Zeile 1: Eine einzige, knackige Schlagzeile (maximal 8 Wörter, reisserisch, OHNE Anführungszeichen, OHNE Punkt am Ende) - die auffälligste Storyline der kommenden Woche.
 Dann eine Leerzeile.
-Danach 4-6 Sätze Fliesstext: wähle 3-4 der interessantesten Storylines aus (grösstes Prestige-Duell laut Papierform, gefährlichste Serie auf dem Spiel, spannendste Playoff-Implikation, pikanteste Revanche) und verwebe sie zu EINEM Erzählbogen mit echten Übergängen. Nenne nicht jedes Spiel der Woche - nur die Highlights.
+Danach 4-6 Sätze Fliesstext in 2 bis 4 kurzen Absätzen, getrennt durch Leerzeilen (der erste Absatz ist EIN Satz und erscheint fett): wähle 3-4 der interessantesten Storylines aus (grösstes Prestige-Duell laut Papierform, gefährlichste Serie auf dem Spiel, spannendste Playoff-Implikation, pikanteste Revanche) und verwebe sie zu EINEM Erzählbogen mit echten Übergängen. Nenne nicht jedes Spiel der Woche - nur die Highlights.
 
-WICHTIG: Das hier ist eine VORSCHAU, kein Rückblick - schreib im Konjunktiv/Futur ("könnte", "droht", "steht auf dem Spiel", "muss beweisen"), erfinde KEINE Ergebnisse oder Spielverläufe, die noch nicht stattgefunden haben (die Spiele sind noch nicht gespielt!). Nutze nur die gelieferten Fakten (Bilanzen, Serien, Tabellenstände, frühere Duelle, Papierform-Projektion). Behaupte NIE eine Alleinstellung ("einziges Team mit...", "als Einzige(r)...") ausser sie steht explizit als Fakt da - die Bilanzen ALLER Spiele der Woche stehen im Prompt, prüfe sie gegeneinander, bevor du eine Exklusivität formulierst.
+WICHTIG: Das hier ist eine VORSCHAU, kein Rückblick - schreib im Konjunktiv/Futur ("könnte", "droht", "steht auf dem Spiel", "muss beweisen"), erfinde KEINE Ergebnisse oder Spielverläufe, die noch nicht stattgefunden haben (die Spiele sind noch nicht gespielt!). Nutze nur die gelieferten Fakten (Bilanzen, Serien, Tabellenstände, frühere Duelle, wer auf dem Papier stärker besetzt ist). Behaupte NIE eine Alleinstellung ("einziges Team mit...", "als Einzige(r)...") ausser sie steht explizit als Fakt da - die Bilanzen ALLER Spiele der Woche stehen im Prompt, prüfe sie gegeneinander, bevor du eine Exklusivität formulierst.
 
-Stil: frech, Vorfreude/Spannung statt Schadenfreude (die kommt erst nach den Spielen), Sport-Boulevard-Vokabular ("Showdown", "Prüfstein", "Härtetest", "steht auf dem Spiel"). Vermeide technische Begriffe wie "Snapshot" oder "Projektion" im engeren Sinne - sprich von "Papierform" oder "Vorschau-Stärke". Schreib NUR Schlagzeile + Leerzeile + Fliesstext, keine weitere Einleitung, keine Überschrift wie "Vorschau:".`;
+Stil: frech, Vorfreude/Spannung statt Schadenfreude (die kommt erst nach den Spielen), Sport-Boulevard-Vokabular ("Showdown", "Prüfstein", "Härtetest", "steht auf dem Spiel"). Vermeide technische Begriffe wie "Snapshot" oder "Projektion" im engeren Sinne - sag zum Beispiel "auf dem Papier stärker besetzt". Schreib NUR Schlagzeile + Leerzeile + Fliesstext, keine weitere Einleitung, keine Überschrift wie "Vorschau:".`;
 
 // Sammelt Vorschau-taugliche Fakten für ein noch nicht gespieltes Spiel - Gegenstück zu
 // collectFacts(), aber bewusst ohne alles, was tatsächliche Spielleistung voraussetzt (kein
@@ -1415,12 +1507,8 @@ function collectPreviewFacts(game) {
     if (t) facts.push({ category: 'playoffRace', text: t });
   }
 
-  if (game.expectation) {
-    const e = game.expectation;
-    facts.push({ category: 'expectation', text: e.lucky
-      ? `Erwartungswert-Check: ${e.team} steht bei ${e.actualWins} Siegen, verdient hätte laut Punkteverhältnis aber nur ${e.expectedWins.toFixed(1)} - die Bilanz könnte sich diese Woche rächen.`
-      : `Erwartungswert-Check: ${e.team} steht bei nur ${e.actualWins} Siegen, verdient hätte laut Punkteverhältnis aber ${e.expectedWins.toFixed(1)} - eigentlich überfällig für einen Befreiungsschlag.` });
-  }
+  const deserved = deservedWinsText(game.expectation);
+  if (deserved) facts.push({ category: 'expectation', text: deserved });
 
   if (game.rematch) {
     const r = game.rematch;
@@ -1490,7 +1578,7 @@ export function buildWeekPreviewPrompt(games, playoffOdds = null) {
 
     let line = `Spiel ${i + 1}: ${game.homeName} (Bilanz ${homeRecord}) gegen ${game.awayName} (Bilanz ${awayRecord}). ${sameRecord(game.homeRecord, game.awayRecord) ? 'Gleiche Bilanz, kein Bilanz-Favorit.' : `Bilanz-Favorit: ${favorite}.`}`;
     if (projDivergesFromRecord) {
-      line += ` Nebenfakt (nicht als Favoritenstatus framen): ${projFavorite} hat diese Woche laut Kaderstärke-Projektion die rechnerisch stärkere Aufstellung, ist aber trotzdem nicht der Bilanz-Favorit.`;
+      line += ` Nebenfakt (nicht als Favoritenrolle verkaufen): ${projFavorite} ist diese Woche auf dem Papier stärker besetzt, hat aber die schlechtere Bilanz.`;
     }
 
     if (game.playoffTier) line += ' ' + playoffContextText(game);
@@ -1516,14 +1604,12 @@ export async function generateWeekPreview(games, existingPreviews, playoffOdds =
   const week = games[0].week;
   if (existingPreviews[week]) return null;
   try {
-    const prompt = buildWeekPreviewPrompt(games, playoffOdds) + avoidRepeatsNote(lastWeekTexts(existingPreviews, 'preview'));
-    const raw = await callClaude(prompt, WEEK_PREVIEW_SYSTEM_PROMPT, 2500);
-    const parts = raw.split(/\n\s*\n/);
-    const headline = (parts.shift() || '').trim();
-    const preview = parts.join('\n\n').trim();
-    if (!headline || !preview) {
-      throw new Error('Wochen-Vorschau-Antwort hatte nicht das erwartete Schlagzeile+Text-Format');
-    }
+    const prompt = buildWeekPreviewPrompt(games, playoffOdds);
+    const raw = await callClaude(prompt, WEEK_PREVIEW_SYSTEM_PROMPT, 2500, {
+      recent: lastWeekTexts(existingPreviews, 'preview'), headline: true,
+      checks: { records: Object.fromEntries(games.flatMap((g) => [[g.homeName, [fmtRecord(g.homeRecord) || '0-0']], [g.awayName, [fmtRecord(g.awayRecord) || '0-0']]])) }
+    });
+    const { headline, body: preview } = splitHeadline(raw);
     console.log('Wochen-Vorschau generiert für Woche', week);
     return { week, headline, preview, generatedAt: new Date().toISOString() };
   } catch (err) {

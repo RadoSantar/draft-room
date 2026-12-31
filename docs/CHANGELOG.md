@@ -1973,3 +1973,7 @@ Paket A zum Saisonende: Recaps nachholen, Meister-Feier, Draft-Reihenfolge
 ## 2026-12-31 – `4cdecbd` Merge pull request #30 from RadoSantar/claude/project-thread-px4nol
 
 Neues App-Icon: Wappen
+
+## 2026-12-31 – `ee16fa4` Merge pull request #31 from RadoSantar/claude/project-thread-0264wj
+
+Paket B: bessere Texte

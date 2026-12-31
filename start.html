@@ -26,12 +26,12 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231o">
+<link rel="stylesheet" href="theme.css?v=20261231p">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231o"></script>
-<script src="calendar.js?v=20261231o"></script>
-<script src="share.js?v=20261231o"></script>
+<script src="shared.js?v=20261231p"></script>
+<script src="calendar.js?v=20261231p"></script>
+<script src="share.js?v=20261231p"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -130,8 +130,6 @@ try {
   .start-news-arrow{flex-shrink:0;color:var(--amber);font-size:16px;line-height:1.4;transition:transform .15s ease;}
   .start-news-item[open] .start-news-arrow{transform:rotate(90deg);}
   .start-news-body{padding:0 16px 14px;font-size:15px;line-height:1.6;}
-  .start-news-body p{margin-bottom:10px;}
-  .start-news-sub{font-size:15px;margin:14px 0 4px;color:var(--turf);}
   .start-news-link{
     display:inline-block;
     font-family:'IBM Plex Mono', monospace;
@@ -421,14 +419,7 @@ try {
   function esc(str){
     return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-  function paragraphs(str){
-    return String(str || '').split(/\n\s*\n/).map(function(p){ return p.trim(); }).filter(Boolean)
-      .map(function(p){
-        var m = p.match(/^#{2,4}\s*(.+?)(?:\n([\s\S]*))?$/);
-        if(m) return '<h3 class="start-news-sub">' + esc(m[1]) + '</h3>' + (m[2] ? '<p>' + esc(m[2]).replace(/\n/g, '<br>') + '</p>' : '');
-        return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
-      }).join('');
-  }
+  var paragraphs = window.DraftRoomShared.articleHtml;
   function maxKey(obj){
     var keys = Object.keys(obj || {}).map(Number).filter(function(n){ return !isNaN(n); });
     return keys.length ? Math.max.apply(null, keys) : null;
@@ -442,14 +433,14 @@ try {
         (href ? '<a class="start-news-link" href="' + href + '">' + linkLabel + ' →</a><div>' + window.DraftRoomShared.shareButtonHtml(headline, href, tag) + '</div>' : '') +
       '</div></div></details>';
   }
-  function scoreLine(week, homeId, awayId){
+  function finalGame(week, homeId, awayId){
     var wk = (news.scores || []).filter(function(w){ return w.week === week; })[0];
     if(!wk) return null;
     var g = (wk.games || []).filter(function(g){
       return (g.homeId === homeId && g.awayId === awayId) || (g.homeId === awayId && g.awayId === homeId);
     })[0];
     if(!g || g.winner === 'UNDECIDED') return null;
-    return g.homeName + ' ' + g.homeScore.toFixed(1) + ' – ' + g.awayScore.toFixed(1) + ' ' + g.awayName;
+    return g;
   }
   /* Immer drei Einträge, je der neueste: eigenes Spiel, Transfers, Spieltag. */
   function renderNews(){
@@ -484,8 +475,10 @@ try {
       .sort(function(a, b){ return gameRecaps[b].week - gameRecaps[a].week; })[0];
     if(!key) return '<div class="start-news-empty">Für ' + esc(team) + ' gibt es noch keinen Spiel-Recap.</div>';
     var r = gameRecaps[key], ids = key.split('-');
-    var line = scoreLine(r.week, Number(ids[1]), Number(ids[2]));
-    return itemHtml('🏈 Dein Spiel · Woche ' + r.week, line || (team + ' vs ' + (r.homeName === team ? r.awayName : r.homeName)), paragraphs(r.recap), 'schedule.html#game-recap-' + key, 'Im Spielplan ansehen');
+    var g = finalGame(r.week, Number(ids[1]), Number(ids[2]));
+    var line = g ? g.homeName + ' ' + g.homeScore.toFixed(1) + ' – ' + g.awayScore.toFixed(1) + ' ' + g.awayName : team + ' vs ' + (r.homeName === team ? r.awayName : r.homeName);
+    var body = window.DraftRoomShared.recapHtml(r, g && g.homeScore, g && g.awayScore, r.headline ? { score: line } : {});
+    return itemHtml('🏈 Dein Spiel · Woche ' + r.week, r.headline || line, body, 'schedule.html#game-recap-' + key, 'Im Spielplan ansehen');
   }
   function transferItem(){
     var weeks = (news.trades && news.trades.weeks) || {};
