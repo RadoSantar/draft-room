@@ -2,7 +2,7 @@
    (Spieltag, Spiele, Transfers, Vorschau, Team der Woche, Saison). news.js zeigt sie an, share.js holt sich hier das Bild
    für geteilte Schlagzeilen auf anderen Seiten. Braucht shared.js und news-bilder.js, für das Team der Woche lineups.js. */
 (function(){
-  var SEASON = 2026, AFTER = 18; /* AFTER = Saison-Rückblicke, sie stehen vor allen Wochen */
+  var SEASON = window.PlaybookConfig.view, AFTER = 18; /* AFTER = Saison-Rückblicke, sie stehen vor allen Wochen */
   var shared = window.DraftRoomShared, bilder = window.PlaybookBilder, lineups = window.PlaybookLineups, articles = [], byId = {}, loading = null;
   /* Woran man die Teams im Text erkennt (Spitznamen wie in scripts/text-tools.mjs). */
   var NAMES = {
@@ -14,7 +14,7 @@
   function clean(s){ return String(s || '').replace(/\*\*/g, '').trim(); }
   function getJson(name){
     if(window.NEWS_DATA) return Promise.resolve(window.NEWS_DATA[name] || null);
-    return fetch('data/' + name + '.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    return fetch(window.PlaybookConfig.file(name), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
   function teamsIn(text){
     return Object.keys(NAMES).map(function(n){ return [n, text.search(NAMES[n])]; }).filter(function(x){ return x[1] >= 0; })

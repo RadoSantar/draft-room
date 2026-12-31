@@ -24,11 +24,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20261231zj">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231zi"></script>
-<script src="calendar.js?v=20261231zi"></script>
+<script src="season-config.js?v=20261231zj"></script>
+<script src="shared.js?v=20261231zj"></script>
+<script src="calendar.js?v=20261231zj"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -119,7 +120,7 @@
   function day(ymd){ return new Date(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6)); }
   function show(d){ return d.toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' }); }
 
-  fetch('data/scoreboard.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(sb){
+  fetch(window.PlaybookConfig.file('scoreboard'), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(sb){
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var ev = shared.SEASON_EVENTS;
     var next = C.events(shared.WEEK_DATES, ev, (sb && sb.data) || []).filter(function(e){ return (e.days ? day(e.days[1]) : e.at) >= today; });

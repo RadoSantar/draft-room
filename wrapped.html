@@ -24,14 +24,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20261231zj">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231zi"></script>
-<script src="season.js?v=20261231zi"></script>
-<script src="lineups.js?v=20261231zi"></script>
-<script src="share.js?v=20261231zi"></script>
-<script src="wrapped.js?v=20261231zi"></script>
+<script src="season-config.js?v=20261231zj"></script>
+<script src="shared.js?v=20261231zj"></script>
+<script src="season.js?v=20261231zj"></script>
+<script src="lineups.js?v=20261231zj"></script>
+<script src="share.js?v=20261231zj"></script>
+<script src="wrapped.js?v=20261231zj"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -141,7 +142,7 @@
 
 <script>
 (function(){
-  var shared = window.DraftRoomShared, W = window.PlaybookWrapped, YEAR = 2026;
+  var shared = window.DraftRoomShared, W = window.PlaybookWrapped, YEAR = window.PlaybookConfig.view;
   shared.initHeaderNav();
   shared.initSettings();
 
@@ -153,12 +154,12 @@
   sel.innerHTML = names.map(function(n){ return '<option' + (n === team ? ' selected' : '') + '>' + n + '</option>'; }).join('');
   sel.addEventListener('change', function(){
     team = sel.value;
-    history.replaceState(null, '', 'wrapped.html?team=' + encodeURIComponent(team));
+    history.replaceState(null, '', window.PlaybookConfig.link('wrapped.html?team=' + encodeURIComponent(team)));
     render();
   });
   function esc(str){ return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function getJson(name){
-    return fetch('data/' + name + '.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    return fetch(window.PlaybookConfig.file(name), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
 
   function label(c){

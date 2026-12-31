@@ -48,6 +48,11 @@ export function findMissing(d, now, season) {
     out.push(`Der tägliche Transaktions-Sync steht still (letzter Stand: ${day(d.transactions?.lastUpdated)}).`);
   }
 
+  // Ohne Saisonwechsel überspringt der Sync im Herbst alle Wochentexte, weil es Woche 1 schon gibt
+  if (d['season-archive']?.seasons?.[season] && now >= new Date(Date.UTC(Number(season) + 1, 7, 25))) {
+    out.push(`Der Saisonwechsel auf ${Number(season) + 1} steht noch aus. Sag Claude nach dem Draft Bescheid, spätestens am Montag vor Woche 1.`);
+  }
+
   const gameRecaps = d['game-recaps']?.data || {};
   scoreboard.filter((w) => w.week <= done).forEach(({ week, games }) => {
     games.forEach((g) => {

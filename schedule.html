@@ -24,13 +24,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20261231zj">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231zi"></script>
-<script src="share.js?v=20261231zi"></script>
-<script src="season.js?v=20261231zi"></script>
-<script src="lineups.js?v=20261231zi"></script>
+<script src="season-config.js?v=20261231zj"></script>
+<script src="shared.js?v=20261231zj"></script>
+<script src="share.js?v=20261231zj"></script>
+<script src="season.js?v=20261231zj"></script>
+<script src="lineups.js?v=20261231zj"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -447,7 +448,7 @@
 
 <main>
 
-  <div class="kicker">Saison 2026 · ab 09.09. · 15 Wochen + Playoffs (Woche 16–17)</div>
+  <div class="kicker" id="schedKicker">15 Wochen + Playoffs (Woche 16–17)</div>
   <h1>Spielplan</h1>
 
   <div id="seasonRecapSection" hidden>
@@ -504,7 +505,7 @@
     <select class="sched-select" id="teamFilter" aria-label="Team filtern">
       <option value="">Alle Teams – kompletter Spielplan</option>
     </select>
-    <label class="sched-toggle"><input type="checkbox" id="doubleOnlyToggle"> Nur Doppel-Duelle (10 Paarungen)</label>
+    <label class="sched-toggle"><input type="checkbox" id="doubleOnlyToggle"> Nur Doppel-Duelle</label>
     <label class="sched-toggle"><input type="checkbox" id="confOnlyToggle"> Nur Conference-Duelle</label>
     <span class="sched-legend"><span class="conf-badge nfc">NFC</span><span class="conf-badge afc">AFC</span></span>
   </div>
@@ -543,7 +544,7 @@
 </script>
 
 <script>
-  var SCHEDULE = [{"w":1,"ty":"max","g":[["Tackleberry Finn","NFC","Apukalypse Now","NFC","intern",false],["Hopp Schwiiz","NFC","Buhaaner","NFC","intern",false],["Run CMC","AFC","Queen of Chaos","AFC","intern",false],["Sherlock Mahomes","AFC","TM06","AFC","intern",false],["Saints of Anarchy","NFC","Zurich City Ravens","AFC","inter",true]]},{"w":2,"ty":"mixed","g":[["Saints of Anarchy","NFC","Apukalypse Now","NFC","intern",false],["Sherlock Mahomes","AFC","Queen of Chaos","AFC","intern",false],["Tackleberry Finn","NFC","TM06","AFC","inter",false],["Hopp Schwiiz","NFC","Zurich City Ravens","AFC","inter",false],["Buhaaner","NFC","Run CMC","AFC","inter",false]]},{"w":3,"ty":"mixed","g":[["Buhaaner","NFC","Apukalypse Now","NFC","intern",false],["Run CMC","AFC","Sherlock Mahomes","AFC","intern",false],["Saints of Anarchy","NFC","Queen of Chaos","AFC","inter",false],["Tackleberry Finn","NFC","Zurich City Ravens","AFC","inter",false],["Hopp Schwiiz","NFC","TM06","AFC","inter",true]]},{"w":4,"ty":"mixed","g":[["Saints of Anarchy","NFC","Hopp Schwiiz","NFC","intern",false],["Zurich City Ravens","AFC","TM06","AFC","intern",false],["Tackleberry Finn","NFC","Sherlock Mahomes","AFC","inter",true],["Buhaaner","NFC","Queen of Chaos","AFC","inter",false],["Apukalypse Now","NFC","Run CMC","AFC","inter",false]]},{"w":5,"ty":"mixed","g":[["Tackleberry Finn","NFC","Buhaaner","NFC","intern",false],["Zurich City Ravens","AFC","Run CMC","AFC","intern",false],["Saints of Anarchy","NFC","TM06","AFC","inter",false],["Hopp Schwiiz","NFC","Sherlock Mahomes","AFC","inter",false],["Apukalypse Now","NFC","Queen of Chaos","AFC","inter",true]]},{"w":6,"ty":"mixed","g":[["Tackleberry Finn","NFC","Hopp Schwiiz","NFC","intern",false],["Run CMC","AFC","Queen of Chaos","AFC","intern",false],["Saints of Anarchy","NFC","Zurich City Ravens","AFC","inter",true],["Buhaaner","NFC","Sherlock Mahomes","AFC","inter",true],["Apukalypse Now","NFC","TM06","AFC","inter",true]]},{"w":7,"ty":"mixed","g":[["Tackleberry Finn","NFC","Apukalypse Now","NFC","intern",false],["Sherlock Mahomes","AFC","TM06","AFC","intern",false],["Saints of Anarchy","NFC","Run CMC","AFC","inter",true],["Hopp Schwiiz","NFC","Queen of Chaos","AFC","inter",true],["Buhaaner","NFC","Zurich City Ravens","AFC","inter",true]]},{"w":8,"ty":"max","g":[["Saints of Anarchy","NFC","Buhaaner","NFC","intern",false],["Apukalypse Now","NFC","Hopp Schwiiz","NFC","intern",false],["Zurich City Ravens","AFC","TM06","AFC","intern",false],["Queen of Chaos","AFC","Sherlock Mahomes","AFC","intern",false],["Tackleberry Finn","NFC","Run CMC","AFC","inter",true]]},{"w":9,"ty":"mixed","g":[["Saints of Anarchy","NFC","Tackleberry Finn","NFC","intern",false],["Zurich City Ravens","AFC","Queen of Chaos","AFC","intern",false],["Hopp Schwiiz","NFC","Run CMC","AFC","inter",false],["Buhaaner","NFC","TM06","AFC","inter",false],["Apukalypse Now","NFC","Sherlock Mahomes","AFC","inter",false]]},{"w":10,"ty":"mixed","g":[["Hopp Schwiiz","NFC","Buhaaner","NFC","intern",false],["Run CMC","AFC","TM06","AFC","intern",false],["Saints of Anarchy","NFC","Sherlock Mahomes","AFC","inter",false],["Tackleberry Finn","NFC","Queen of Chaos","AFC","inter",false],["Apukalypse Now","NFC","Zurich City Ravens","AFC","inter",false]]},{"w":11,"ty":"mixed","g":[["Hopp Schwiiz","NFC","Apukalypse Now","NFC","intern",false],["TM06","AFC","Queen of Chaos","AFC","intern",false],["Saints of Anarchy","NFC","Run CMC","AFC","inter",true],["Tackleberry Finn","NFC","Sherlock Mahomes","AFC","inter",true],["Buhaaner","NFC","Zurich City Ravens","AFC","inter",true]]},{"w":12,"ty":"mixed","g":[["Saints of Anarchy","NFC","Buhaaner","NFC","intern",false],["Zurich City Ravens","AFC","Sherlock Mahomes","AFC","intern",false],["Tackleberry Finn","NFC","Run CMC","AFC","inter",true],["Hopp Schwiiz","NFC","Queen of Chaos","AFC","inter",true],["Apukalypse Now","NFC","TM06","AFC","inter",true]]},{"w":13,"ty":"max","g":[["Saints of Anarchy","NFC","Tackleberry Finn","NFC","intern",false],["Buhaaner","NFC","Apukalypse Now","NFC","intern",false],["Zurich City Ravens","AFC","Queen of Chaos","AFC","intern",false],["Run CMC","AFC","Sherlock Mahomes","AFC","intern",false],["Hopp Schwiiz","NFC","TM06","AFC","inter",true]]},{"w":14,"ty":"max","g":[["Saints of Anarchy","NFC","Apukalypse Now","NFC","intern",false],["Tackleberry Finn","NFC","Hopp Schwiiz","NFC","intern",false],["Zurich City Ravens","AFC","Run CMC","AFC","intern",false],["TM06","AFC","Queen of Chaos","AFC","intern",false],["Buhaaner","NFC","Sherlock Mahomes","AFC","inter",true]]},{"w":15,"ty":"max","g":[["Saints of Anarchy","NFC","Hopp Schwiiz","NFC","intern",false],["Buhaaner","NFC","Tackleberry Finn","NFC","intern",false],["Zurich City Ravens","AFC","Sherlock Mahomes","AFC","intern",false],["TM06","AFC","Run CMC","AFC","intern",false],["Apukalypse Now","NFC","Queen of Chaos","AFC","inter",true]]}];
+  var SCHEDULE = []; /* aus scoreboard.json, siehe buildSchedule() */
 
   (function(){
     var weeksEl = document.getElementById('schedWeeks');
@@ -551,13 +552,7 @@
     var doubleOnlyEl = document.getElementById('doubleOnlyToggle');
     var confOnlyEl = document.getElementById('confOnlyToggle');
 
-    var teams = {};
-    SCHEDULE.forEach(function(wk){
-      wk.g.forEach(function(g){
-        teams[g[0]] = g[1];
-        teams[g[2]] = g[3];
-      });
-    });
+    var teams = window.PlaybookConfig.season.conferences;
     var teamNames = Object.keys(teams).sort(function(a, b){
       if(teams[a] !== teams[b]) return teams[a] === 'NFC' ? -1 : 1;
       return a.localeCompare(b);
@@ -606,6 +601,24 @@
         }) });
       });
       SCHEDULE.sort(function(a, b){ return a.w - b.w; });
+    }
+
+    document.getElementById('schedKicker').textContent = 'Saison ' + window.PlaybookConfig.view + ' · ab ' + weekDateRange(1).split('–')[0] + ' · 15 Wochen + Playoffs (Woche 16–17)';
+
+    /* Liga-Phase aus dem ESPN-Spielplan. Doppel-Duell: Teams aus verschiedenen Conferences, die zweimal aufeinandertreffen.
+       Duelle innerhalb der Conference zuerst. */
+    function buildSchedule(weeks){
+      var regular = weeks.filter(function(wk){ return wk.week <= 15; }), meetings = {};
+      function key(g){ return [g.homeName, g.awayName].sort().join('|'); }
+      regular.forEach(function(wk){ wk.games.forEach(function(g){ meetings[key(g)] = (meetings[key(g)] || 0) + 1; }); });
+      SCHEDULE = regular.map(function(wk){
+        var games = wk.games.map(function(g){
+          var c1 = teams[g.homeName] || '', c2 = teams[g.awayName] || '', intern = c1 === c2;
+          return [g.homeName, c1, g.awayName, c2, intern ? 'intern' : 'inter', !intern && meetings[key(g)] > 1];
+        });
+        function count(kind){ return games.filter(function(g){ return g[4] === kind; }).length; }
+        return { w: wk.week, ty: count('intern') >= 4 ? 'max' : 'mixed', g: games.filter(function(g){ return g[4] === 'intern'; }).concat(games.filter(function(g){ return g[4] !== 'intern'; })) };
+      });
     }
 
     var SCORES_BY_WEEK = {};
@@ -793,17 +806,19 @@
     }
 
     function loadScores(){
-      fetch('data/scoreboard.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
+      return fetch(window.PlaybookConfig.file('scoreboard'), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         (wrap.data || []).forEach(function(wk){ SCORES_BY_WEEK[wk.week] = wk.games; });
         /* Playoff-Rechner nur anbieten, solange in der Liga-Phase noch Spiele offen sind (ab Woche 1 gewertet) */
         var regularGames = (wrap.data || []).filter(function(wk){ return wk.week <= 15; }).reduce(function(all, wk){ return all.concat(wk.games); }, []);
         var openGames = regularGames.filter(function(g){ return g.winner === 'UNDECIDED'; }).length;
         document.getElementById('playoffCalcLink').hidden = !openGames || openGames === regularGames.length;
         SCOREBOARD = wrap.data || [];
-        addPlayoffWeeks(wrap.data || []);
+        buildSchedule(SCOREBOARD);
+        addPlayoffWeeks(SCOREBOARD);
         renderAllPlay(wrap.data || []);
         render();
-      }).catch(function(){});
+        if(!SCHEDULE.length) weeksEl.innerHTML = window.DraftRoomShared.seasonPendingHtml('Der Spielplan der Saison ' + window.PlaybookConfig.view + ' folgt.');
+      }).catch(function(){ if(!SCHEDULE.length) weeksEl.innerHTML = '<p class="copy">Der Spielplan lädt gerade nicht. Versuche es später nochmals.</p>'; });
     }
 
     function renderAllPlay(scoreboard){
@@ -850,7 +865,7 @@
     }
 
     function loadRecaps(){
-      fetch('data/game-recaps.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
+      return fetch(window.PlaybookConfig.file('game-recaps'), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         var byId = wrap.data || {};
         Object.keys(byId).forEach(function(key){
           var r = byId[key];
@@ -862,14 +877,14 @@
     }
 
     function loadWeekRecaps(){
-      fetch('data/week-recaps.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
+      return fetch(window.PlaybookConfig.file('week-recaps'), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         WEEK_RECAPS_BY_WEEK = wrap.data || {};
         render();
       }).catch(function(){});
     }
 
     function loadSeasonRecap(){
-      fetch('data/season-recap.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(sr){
+      return fetch(window.PlaybookConfig.file('season-recap'), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(sr){
         if(!sr || !sr.headline) return;
         function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
         var body = window.DraftRoomShared.articleHtml;
@@ -904,7 +919,7 @@
     }
 
     function loadWeekPreviews(){
-      fetch('data/week-previews.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
+      return fetch(window.PlaybookConfig.file('week-previews'), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         WEEK_PREVIEWS_BY_WEEK = wrap.data || {};
         render();
       }).catch(function(){});
@@ -942,8 +957,8 @@
       var afcEl = document.getElementById('standingsTableAFC');
       var noteEl = document.getElementById('standingsNote');
       Promise.all([
-        fetch('data/standings.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
-        fetch('data/playoff-picture.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+        fetch(window.PlaybookConfig.file('standings'), { cache: 'no-store' }).then(function(r){ return r.json(); }),
+        fetch(window.PlaybookConfig.file('playoff-picture'), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
       ]).then(function(res){
         var wrap = res[0];
         var rows = wrap.data || [];
@@ -1043,7 +1058,7 @@
     function bracketLabelKey(wk, t1, t2){ return wk + '|' + [t1, t2].sort().join('|'); }
 
     function renderBracket(){
-      fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
+      fetch(window.PlaybookConfig.file('playoff-bracket'), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         var cb = wrap.champBracket, ob = wrap.consBracket;
         /* Ab Ende der Liga-Phase ist das Bracket das Wichtigste: Reiter "Playoffs" automatisch
            öffnen (ausser jemand kommt per Deep-Link auf etwas anderes). */
@@ -1179,11 +1194,7 @@
       applyFilter();
     });
     render();
-    loadScores();
-    loadRecaps();
-    loadWeekRecaps();
-    loadWeekPreviews();
-    loadSeasonRecap();
+    Promise.all([loadScores(), loadRecaps(), loadWeekRecaps(), loadWeekPreviews(), loadSeasonRecap()]).then(window.DraftRoomShared.findInArchive);
     renderStandings();
     renderBracket();
   })();

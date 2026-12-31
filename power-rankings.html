@@ -24,12 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20261231zj">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231zi"></script>
-<script src="share.js?v=20261231zi"></script>
-<script src="season.js?v=20261231zi"></script>
+<script src="season-config.js?v=20261231zj"></script>
+<script src="shared.js?v=20261231zj"></script>
+<script src="share.js?v=20261231zj"></script>
+<script src="season.js?v=20261231zj"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -636,8 +637,8 @@
   var POS_LABEL = {QB:"QB",RB:"RB",WR:"WR",TE:"TE",K:"K",DST:"DEF"};
   var TX_BADGE_LABEL = {TRADE:"Trade",DECLINED:"Abgelehnt",WAIVER:"Waiver",WAIVER_FAILED:"Waiver (gescheitert)",FREEAGENT:"Free Agent"};
 
-  var TEAM_CONF = {"Tackleberry Finn":"NFC","Apukalypse Now":"NFC","Hopp Schwiiz":"NFC","Buhaaner":"NFC","Run CMC":"AFC","Queen of Chaos":"AFC","Sherlock Mahomes":"AFC","TM06":"AFC","Saints of Anarchy":"NFC","Zurich City Ravens":"AFC"};
-  var TEAM_OPPONENTS = {"Tackleberry Finn":["Apukalypse Now","TM06","Zurich City Ravens","Sherlock Mahomes","Buhaaner","Hopp Schwiiz","Apukalypse Now","Run CMC","Saints of Anarchy","Queen of Chaos","Sherlock Mahomes","Run CMC","Saints of Anarchy","Hopp Schwiiz","Buhaaner"],"Apukalypse Now":["Tackleberry Finn","Saints of Anarchy","Buhaaner","Run CMC","Queen of Chaos","TM06","Tackleberry Finn","Hopp Schwiiz","Sherlock Mahomes","Zurich City Ravens","Hopp Schwiiz","TM06","Buhaaner","Saints of Anarchy","Queen of Chaos"],"Hopp Schwiiz":["Buhaaner","Zurich City Ravens","TM06","Saints of Anarchy","Sherlock Mahomes","Tackleberry Finn","Queen of Chaos","Apukalypse Now","Run CMC","Buhaaner","Apukalypse Now","Queen of Chaos","TM06","Tackleberry Finn","Saints of Anarchy"],"Buhaaner":["Hopp Schwiiz","Run CMC","Apukalypse Now","Queen of Chaos","Tackleberry Finn","Sherlock Mahomes","Zurich City Ravens","Saints of Anarchy","TM06","Hopp Schwiiz","Zurich City Ravens","Saints of Anarchy","Apukalypse Now","Sherlock Mahomes","Tackleberry Finn"],"Run CMC":["Queen of Chaos","Buhaaner","Sherlock Mahomes","Apukalypse Now","Zurich City Ravens","Queen of Chaos","Saints of Anarchy","Tackleberry Finn","Hopp Schwiiz","TM06","Saints of Anarchy","Tackleberry Finn","Sherlock Mahomes","Zurich City Ravens","TM06"],"Queen of Chaos":["Run CMC","Sherlock Mahomes","Saints of Anarchy","Buhaaner","Apukalypse Now","Run CMC","Hopp Schwiiz","Sherlock Mahomes","Zurich City Ravens","Tackleberry Finn","TM06","Hopp Schwiiz","Zurich City Ravens","TM06","Apukalypse Now"],"Sherlock Mahomes":["TM06","Queen of Chaos","Run CMC","Tackleberry Finn","Hopp Schwiiz","Buhaaner","TM06","Queen of Chaos","Apukalypse Now","Saints of Anarchy","Tackleberry Finn","Zurich City Ravens","Run CMC","Buhaaner","Zurich City Ravens"],"TM06":["Sherlock Mahomes","Tackleberry Finn","Hopp Schwiiz","Zurich City Ravens","Saints of Anarchy","Apukalypse Now","Sherlock Mahomes","Zurich City Ravens","Buhaaner","Run CMC","Queen of Chaos","Apukalypse Now","Hopp Schwiiz","Queen of Chaos","Run CMC"],"Saints of Anarchy":["Zurich City Ravens","Apukalypse Now","Queen of Chaos","Hopp Schwiiz","TM06","Zurich City Ravens","Run CMC","Buhaaner","Tackleberry Finn","Sherlock Mahomes","Run CMC","Buhaaner","Tackleberry Finn","Apukalypse Now","Hopp Schwiiz"],"Zurich City Ravens":["Saints of Anarchy","Hopp Schwiiz","Tackleberry Finn","TM06","Run CMC","Saints of Anarchy","Buhaaner","TM06","Queen of Chaos","Apukalypse Now","Buhaaner","Sherlock Mahomes","Queen of Chaos","Run CMC","Sherlock Mahomes"]};
+  var TEAM_CONF = window.PlaybookConfig.season.conferences;
+  var TEAM_OPPONENTS = {}; /* Gegner der Liga-Phase, aus scoreboard.json */
 
   var rankListEl = document.getElementById('rankList');
   var teamCardsEl = document.getElementById('teamCards');
@@ -749,8 +750,8 @@
   function renderDraftReview(teams){
     var S = window.PlaybookSeason, el = document.getElementById('draftReview'), myTeam = window.DraftRoomShared.getMyTeam();
     Promise.all([
-      fetch('data/season-stats.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
-      fetch('data/draft-points.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+      fetch(window.PlaybookConfig.file('season-stats'), { cache: 'no-store' }).then(function(r){ return r.json(); }),
+      fetch(window.PlaybookConfig.file('draft-points'), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
     ]).then(function(res){
       var stats = res[0], fullPoints = res[1];
       if(!stats.players || !Object.keys(stats.players).length){ el.innerHTML = '<p class="fx-note">Startet nach dem ersten Spieltag.</p>'; return; }
@@ -866,12 +867,19 @@
   }
 
   Promise.all([
-    fetch('data/power-rankings.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
-    fetch('data/team-content.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
-    fetch('data/transactions.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
-    fetch('data/power-rankings-history.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { snapshots: [] }; }),
-    fetch('data/transaction-analyses.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+    fetch(window.PlaybookConfig.file('power-rankings'), { cache: 'no-store' }).then(function(r){ return r.json(); }),
+    fetch(window.PlaybookConfig.file('team-content'), { cache: 'no-store' }).then(function(r){ return r.json(); }),
+    fetch(window.PlaybookConfig.file('transactions'), { cache: 'no-store' }).then(function(r){ return r.json(); }),
+    fetch(window.PlaybookConfig.file('power-rankings-history'), { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { snapshots: [] }; }),
+    fetch(window.PlaybookConfig.file('transaction-analyses'), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+    fetch(window.PlaybookConfig.file('scoreboard'), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
   ]).then(function(results){
+    ((results[5] && results[5].data) || []).forEach(function(wk){
+      if(wk.week <= 15) wk.games.forEach(function(g){
+        (TEAM_OPPONENTS[g.homeName] = TEAM_OPPONENTS[g.homeName] || []).push(g.awayName);
+        (TEAM_OPPONENTS[g.awayName] = TEAM_OPPONENTS[g.awayName] || []).push(g.homeName);
+      });
+    });
     var powerWrap = results[0], contentList = results[1], txWrap = results[2], historyWrap = results[3];
     var analyses = results[4] || { moves: {}, weeks: {}, balance: [], crown: null };
     var power = powerWrap.data;
@@ -1091,6 +1099,7 @@
     renderSosHistory(historyWrap, TEAMS);
     window.DraftRoomShared.initAnimatableDetails();
     window.DraftRoomShared.openHashTarget();
+    window.DraftRoomShared.findInArchive();
   }).catch(function(err){
     statusKickerEl.textContent = 'Fehler beim Laden der Daten';
     rankStatusEl.textContent = 'Daten konnten nicht geladen werden. Bitte später erneut versuchen.';

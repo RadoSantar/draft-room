@@ -10,13 +10,8 @@ import { SEASON, fetchLeague, readJsonSafe, writeJson, nowIso } from './espn-cli
 import { runTransactionAnalyses } from './transaction-analyses.mjs';
 import { runSeasonRecap } from './season-recap.mjs';
 
-// Conference-Zuordnung – deckungsgleich mit TEAM_CONF in power-rankings.html/schedule.html.
-// ESPNs API liefert für diese Liga keine nutzbare Conference/Division-Info, daher von Hand gepflegt.
-const TEAM_CONF = {
-  'Tackleberry Finn': 'NFC', 'Apukalypse Now': 'NFC', 'Hopp Schwiiz': 'NFC', 'Buhaaner': 'NFC',
-  'Run CMC': 'AFC', 'Queen of Chaos': 'AFC', 'Sherlock Mahomes': 'AFC', 'TM06': 'AFC',
-  'Saints of Anarchy': 'NFC', 'Zurich City Ravens': 'AFC'
-};
+// ESPNs API liefert für diese Liga keine nutzbare Conference/Division-Info, daher von Hand in season-config.js gepflegt.
+const TEAM_CONF = globalThis.PlaybookConfig.seasons[SEASON].conferences;
 
 const DEFAULTS_URL = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${SEASON}/segments/0/leaguedefaults/3?view=kona_player_info`;
 

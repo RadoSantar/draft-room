@@ -24,13 +24,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20261231zj">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231zi"></script>
-<script src="season.js?v=20261231zi"></script>
-<script src="lineups.js?v=20261231zi"></script>
-<script src="share.js?v=20261231zi"></script>
+<script src="season-config.js?v=20261231zj"></script>
+<script src="shared.js?v=20261231zj"></script>
+<script src="season.js?v=20261231zj"></script>
+<script src="lineups.js?v=20261231zj"></script>
+<script src="share.js?v=20261231zj"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -331,7 +332,7 @@
   // berechnet (Tabellenstand, beste Team-/Spieler-Woche) und deutlich als "live" markiert, damit
   // klar ist, dass diese Werte sich noch ändern können - im Gegensatz zu den abgeschlossenen,
   // fixen Vorjahres-Einträgen aus league-history.json.
-  var CURRENT_SEASON_YEAR = 2026;
+  var CURRENT_SEASON_YEAR = window.PlaybookConfig.view;
 
   var mainStatusEl = document.getElementById('mainStatus');
   var contentEl = document.getElementById('hofContent');
@@ -356,7 +357,7 @@
   }
 
   // Grosse Hero-Kachel ganz oben: der amtierende Meister, d.h. der Champion der zuletzt
-  // ABGESCHLOSSENEN Saison (höchstes Jahr in league-history.json.seasons - die laufende Saison 2026
+  // ABGESCHLOSSENEN Saison (höchstes Jahr in league-history.json.seasons - die laufende Saison
   // steht dort noch nicht drin, hat also auch noch keinen Meister). Zeigt nichts, solange keine
   // einzige Saison abgeschlossen ist (z.B. bei einem frischen Fork ohne Historie).
   function renderChampionHero(leagueHistory){
@@ -491,7 +492,9 @@
     }
 
     var playoffHtml = isLive ? '' : playoffDetailsHtml(season.playoffs);
-    var noteHtml = (!isLive && season.note) ? '<div class="hof-note">' + season.note + '</div>' : '';
+    var archiveHtml = !isLive && year !== window.PlaybookConfig.view && window.PlaybookConfig.years.indexOf(year) >= 0
+      ? '<a class="season-pending-link" href="' + window.PlaybookConfig.withSeason('schedule.html', year) + '">Alle Spiele und Texte ' + year + '</a>' : '';
+    var noteHtml = archiveHtml + ((!isLive && season.note) ? '<div class="hof-note">' + season.note + '</div>' : '');
 
     return '<div class="hof-season-card"><div class="hof-season-head">' + yearLabel + '</div>' + podium + standingsHtml + (awards && awards.length ? '<details class="hof-playoff-details js-animatable"><summary>Awards</summary><div class="details-content">' + awards.map(function(a){ return '<div class="hof-playoff-line">' + a.icon + ' ' + a.title + ': <strong>' + S.joinNames(a.teams) + '</strong>, ' + a.text + '</div>'; }).join('') + '</div></details>' : recordsHtml) + playoffHtml + noteHtml + '</div>';
   }
@@ -708,22 +711,24 @@
   }
   ['saison', 'ewig'].forEach(function(id){
     document.getElementById('tab-' + id).addEventListener('click', function(){
+      /* Die ewigen Listen gelten für alle Jahre und stehen nur bei der laufenden Saison */
+      if(id === 'ewig' && window.PlaybookConfig.archived){ location.href = 'hall-of-fame.html#ewig'; return; }
       showTab(id);
-      history.replaceState(null, '', '#' + id);
+      history.replaceState(null, '', location.search + '#' + id);
     });
   });
 
   var leagueHistoryRef = null;
 
   Promise.all([
-    fetch('data/league-history.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { seasons: {}, hallOfFame: {} }; }),
-    fetch('data/scoreboard.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { data: [] }; }),
-    fetch('data/standings.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { data: [] }; }),
-    fetch('data/season-stats.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { records: { topWeeklyPerformances: [] } }; }),
-    fetch('data/power-rankings.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { data: [] }; }),
-    fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
-    fetch('data/transaction-analyses.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return {}; }),
-    fetch('data/season-archive.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
+    fetch(window.PlaybookConfig.file('league-history'), { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { seasons: {}, hallOfFame: {} }; }),
+    fetch(window.PlaybookConfig.file('scoreboard'), { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { data: [] }; }),
+    fetch(window.PlaybookConfig.file('standings'), { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { data: [] }; }),
+    fetch(window.PlaybookConfig.file('season-stats'), { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { records: { topWeeklyPerformances: [] } }; }),
+    fetch(window.PlaybookConfig.file('power-rankings'), { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { data: [] }; }),
+    fetch(window.PlaybookConfig.file('playoff-bracket'), { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
+    fetch(window.PlaybookConfig.file('transaction-analyses'), { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return {}; }),
+    fetch(window.PlaybookConfig.file('season-archive'), { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
     window.PlaybookLineups.load()
   ]).then(function(results){
     var archive = results[7], leagueHistory = S.withArchive(results[0], archive);

@@ -24,13 +24,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20261231zj">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231zi"></script>
-<script src="season.js?v=20261231zi"></script>
-<script src="lineups.js?v=20261231zi"></script>
-<script src="team-tips.js?v=20261231zi"></script>
+<script src="season-config.js?v=20261231zj"></script>
+<script src="shared.js?v=20261231zj"></script>
+<script src="season.js?v=20261231zj"></script>
+<script src="lineups.js?v=20261231zj"></script>
+<script src="team-tips.js?v=20261231zj"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -178,7 +179,7 @@
   shared.initHeaderNav();
   shared.initSettings();
 
-  var CURRENT_YEAR = 2026, FIRST_TRANSFERS = 6, FIRST_GAMES = 5;
+  var CURRENT_YEAR = window.PlaybookConfig.view, FIRST_TRANSFERS = 6, FIRST_GAMES = 5;
   var POS = { DST: 'DEF' }, POS_ORDER = ['QB', 'RB', 'WR', 'TE', 'K', 'DST'];
   var TYPE = { TRADE: 'Trade', WAIVER: 'Waiver', FREEAGENT: 'Free Agent' };
   var body = document.getElementById('tmBody'), myTeam = shared.getMyTeam();
@@ -190,7 +191,7 @@
   function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function rec(t){ return t.wins + '-' + t.losses + (t.ties ? '-' + t.ties : ''); }
   function getJson(name){
-    return fetch('data/' + name + '.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    return fetch(window.PlaybookConfig.file(name), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
   /* Einklappbares Kapitel; sub ist die Kurzfassung auf dem Knopf. Offen sind zu Beginn nur «Diese Woche» und «Gegen dein Team». */
   function chapter(id, title, sub, content, open){
@@ -277,7 +278,7 @@
   Promise.all([Promise.all(files.map(getJson)), Promise.all(ownFiles.map(getJson)), own ? shared.loadMatchup(team).catch(function(){ return null; }) : null]).then(function(all){
     var r = all[0], personal = all[1], matchup = all[2];
     var standings = (r[0] && r[0].data) || [], bracket = r[1];
-    if(!standings.length){ body.innerHTML = '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
+    if(!standings.length){ body.innerHTML = r[0] ? shared.seasonPendingHtml('Die Daten der Saison ' + CURRENT_YEAR + ' folgen.') : '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
     var over = S.isOver(bracket), place = S.placements(bracket);
     var review = over || query.has('saisonende');
     function placeText(t, i){ return over ? 'Endrang ' + place[t.id] : 'Platz ' + (i + 1) + ' nach der Bilanz'; }

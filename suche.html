@@ -24,10 +24,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20261231zj">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231zi"></script>
+<script src="season-config.js?v=20261231zj"></script>
+<script src="shared.js?v=20261231zj"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -146,7 +147,7 @@
     return (from ? '…' : '') + mark(str.slice(from, to), q) + (to < str.length ? '…' : '');
   }
   function getJson(name){
-    return fetch('data/' + name + '.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    return fetch(window.PlaybookConfig.file(name), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
 
   Promise.all(['standings', 'roster', 'power-rankings', 'season-stats', 'transactions', 'game-recaps', 'week-recaps', 'week-previews', 'transaction-analyses', 'season-recap'].map(getJson)).then(function(res){
@@ -207,7 +208,7 @@
   function search(){
     if(!index) return;
     var q = fold(input.value).text.replace(/\s+/g, ' ').trim();
-    history.replaceState(null, '', location.pathname + (input.value.trim() ? '?q=' + encodeURIComponent(input.value.trim()) : ''));
+    history.replaceState(null, '', window.PlaybookConfig.link(location.pathname + (input.value.trim() ? '?q=' + encodeURIComponent(input.value.trim()) : '')));
     if(q.length < 2){ resultsEl.innerHTML = ''; statusEl.textContent = 'Mindestens zwei Buchstaben eingeben.'; return; }
     var total = 0;
     resultsEl.innerHTML = index.map(function(g){

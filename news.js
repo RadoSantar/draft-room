@@ -130,6 +130,9 @@
       '<div class="n-body details-content">' + body + (a.elf ? lineups.weekTeamHtml(a.elf) : '') + (a.path && a.path.length ? pathHtml(a) : '') + (a.elf ? window.PlaybookShare.buttonHtml('week-team', a.title, 'news.html#' + a.id, 'Teilen') : shared.shareButtonHtml(a.title, 'news.html#' + a.id, (a.team || RUBRIK[a.type]) + ' · ' + period(a.week))) + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml((a.type === 'saison' ? 'Mehr zur ' : 'Mehr aus ') + period(a.week), same) + '</article>';
   }
   function route(e){
+    /* Artikel einer anderen Saison: Seite mit deren Texten neu laden, season-config.js liest das Jahr aus der Adresse */
+    var year = Number((/^#(\d{4})-/.exec(location.hash) || [])[1]);
+    if(year && year !== SEASON && window.PlaybookConfig.years.indexOf(year) >= 0){ location.reload(); return; }
     var a = byId[decodeURIComponent(location.hash.slice(1))];
     if(a){ showArticle(a); window.scrollTo(0, 0); if(e) root.querySelector('h1').focus({ preventScroll: true }); }
     else { showFront(); window.scrollTo(0, frontScroll); }
@@ -153,8 +156,12 @@
   });
   window.addEventListener('hashchange', route);
 
+  /* Das Jahr gehört auch ohne Artikel in die Adresse, sonst führt «Alle News» nach dem Neuladen zur falschen Saison */
+  var address = location.pathname + (window.PlaybookConfig.archived ? '?saison=' + SEASON : '');
+  if(address !== location.pathname + location.search) history.replaceState(null, '', address + location.hash);
+
   source.load().then(function(){
-    if(!articles.length){ root.innerHTML = '<p class="n-empty">Die News konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
+    if(!articles.length){ root.innerHTML = shared.seasonPendingHtml('Zur Saison ' + SEASON + ' gibt es noch keine News.'); return; }
     route();
   });
   window.PlaybookNews = { articles: articles, bodyHtml: bodyHtml };
