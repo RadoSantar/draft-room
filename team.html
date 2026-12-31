@@ -262,7 +262,7 @@
       return { pos: x, diff: league > 0 ? avg(mine[x]) / league - 1 : 0 };
     });
     var strong = top(pos, function(p){ return p.diff; });
-    if(strong.diff > 0) out += tile('Stärkste Position', POS[strong.pos] || strong.pos, Math.round(strong.diff * 100) + ' % über dem Liga-Schnitt');
+    if(strong.diff > 0) out += tile('Stärkste Starter', POS[strong.pos] || strong.pos, Math.round(strong.diff * 100) + ' % über dem Liga-Schnitt');
     return out;
   }
 

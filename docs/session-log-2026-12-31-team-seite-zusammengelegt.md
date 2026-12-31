@@ -11,7 +11,7 @@ Auftrag von Andi: Es gab zwei Team-Seiten. Das Aussehen der Team-Seite gefällt 
 - **Aufbau** (Andi): zuoberst vier Kacheln (Bilanz, Punkte, Schnitt, Beste Woche) und die Playoff-Kachel (ab Woche 8, bis zum Finale). Darunter
   einklappbare Kapitel: Diese Woche, Resultate, Statistiken, Kader, Tipps, Transfers, Titel. Zu Beginn ist nur «Diese Woche» offen, bei anderen Teams «Gegen dein Team», gemerkt wird
   nichts (Andi wollte «Abschnitte merken» am 29.12. nicht). Direktlinks wie `team.html?mein#kader` öffnen das Kapitel.
-- **Statistiken**: neu sind Punkte-Rang, Gegner-Schnitt, höchster Sieg, höchste Niederlage, Glück oder Pech, beste Einzelwoche und stärkste Position.
+- **Statistiken**: neu sind Punkte-Rang, Gegner-Schnitt, höchster Sieg, höchste Niederlage, Glück oder Pech, beste Einzelwoche und stärkste Starter (nur Starter, anders als «Stärken und Schwächen» mit dem ganzen Kader).
   Die Spieler-Kacheln laden erst beim Öffnen, weil `transaction-analyses.json` gross ist.
 - **Nach dem Finale**: «Diese Woche» und die Tipps verschwinden, es bleiben die früheren Tipps. Dazu kommen Wrapped und Saisonreise
   (bester Spieler und bester Pickup stehen jetzt immer in den Statistiken). Vorher testen: `team.html?mein&saisonende`.
