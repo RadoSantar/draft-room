@@ -87,7 +87,7 @@
   }
 
   /* In Listen steht das Resultat des Siegers zuerst, passend zum Titel. */
-  function score(a){ return a.hs == null ? '' : Math.max(a.hs, a.as).toFixed(1) + ' : ' + Math.min(a.hs, a.as).toFixed(1); }
+  function score(a){ return a.hs == null ? '' : Math.max(a.hs, a.as).toFixed(1) + ':' + Math.min(a.hs, a.as).toFixed(1); }
   function row(a){
     return '<article class="n-art n-row"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><h3>' + esc(a.title) + '</h3><span class="n-score">' + (score(a) || RUBRIK[a.type] + ' · Woche ' + a.week) + '</span></div></a></article>';
   }
