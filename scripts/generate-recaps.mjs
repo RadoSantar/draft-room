@@ -812,7 +812,7 @@ const BADGE_POOL = {
     'Der Alleinunterhalter', 'Der Königsmacher', 'Einzelkämpfer der Extraklasse', 'Die Ein-Personen-Gala'
   ],
   winStreak: [
-    'Die Dampfwalze rollt', 'Unaufhaltsam', 'Auf Erfolgskurs', 'Der Lauf geht weiter',
+    'Unaufhaltsam', 'Auf Erfolgskurs', 'Der Lauf geht weiter',
     'Der Siegeszug', 'Nicht zu stoppen', 'Die Erfolgsserie wächst'
   ],
   lossStreak: [

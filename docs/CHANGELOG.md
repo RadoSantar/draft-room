@@ -1981,3 +1981,7 @@ Paket B: bessere Texte
 ## 2026-12-31 – `b829237` Merge pull request #33 from RadoSantar/claude/project-thread-941cxu
 
 Eigene Team-Logos für alle zehn Teams
+
+## 2026-12-31 – `d21fd4b` Merge pull request #32 from RadoSantar/claude/project-thread-0264wj
+
+Buhaaner heisst neu «die Freibeuterin»
