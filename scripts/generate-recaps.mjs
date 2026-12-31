@@ -2,7 +2,8 @@
 // im Stil des Saison-Ausblicks schreiben. Läuft nur, wenn ANTHROPIC_API_KEY gesetzt
 // ist – ohne Key wird dieser Schritt übersprungen, der restliche Sync läuft normal weiter.
 import { teamRulesNote, cleanText, splitHeadline, findIssues, dropSentences, bannedPhrases, banNote, assignForms, formNote, lengthOf, LENGTH_RULES,
-  numberOfGame, loadGags, saveGags, offerGags, gagsNote, splitNotes, rememberGags } from './text-tools.mjs';
+  numberOfGame, loadGags, saveGags, offerGags, gagsNote, splitNotes, rememberGags, plainRefs } from './text-tools.mjs';
+import { loadArticles, refsForGame, refsForWeek, refsNote, refFacts, refIssues, applyRefs } from './article-refs.mjs';
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 const MODEL = 'claude-sonnet-5';
@@ -190,24 +191,29 @@ async function requestComplete(userPrompt, systemPrompt, maxTokens) {
  * @param {Object} [o.checks] - Zusatzangaben für findIssues().
  * @param {string|null} [o.angle] - Erzählidee, null = keine (z.B. bei fester Textform).
  * @param {boolean} [o.headline] - beginnt der Text mit einer Schlagzeile?
+ * @param {Object|null} [o.refs] - ältere Artikel zum Verlinken (refsFor...() in article-refs.mjs).
  * @param {Function} [o.onNotes] - bekommt die MERKEN-Zeilen für die Running Gags.
  */
 const MAX_CORRECTIONS = 2;
 export async function callClaude(basePrompt, baseSystemPrompt = SYSTEM_PROMPT, maxTokens = 600, o = {}) {
-  const systemPrompt = [baseSystemPrompt, STORY_RULE, teamRulesNote(basePrompt)].join('\n\n');
-  const banned = bannedPhrases(o.recent, basePrompt);
+  const systemPrompt = [baseSystemPrompt, STORY_RULE, teamRulesNote(`${basePrompt}\n${refFacts(o.refs)}`)].join('\n\n');
+  const recent = (o.recent || []).map(plainRefs);
+  const banned = bannedPhrases(recent, basePrompt);
   const angle = o.angle === null ? '' : '\n\n' + (o.angle || nextStoryAngle());
-  const userPrompt = basePrompt + avoidRepeatsNote((o.recent || []).slice(0, 6)) + banNote(banned) + angle;
-  const facts = o.facts || basePrompt;
+  const userPrompt = basePrompt + refsNote(o.refs) + avoidRepeatsNote(recent.slice(0, 6)) + banNote(banned) + angle;
+  const facts = [o.facts || basePrompt, refFacts(o.refs)].filter(Boolean).join('\n');
   const checks = { ...o.checks, banned };
   const read = (raw) => {
     const { body, notes } = splitNotes(raw);
-    return { text: cleanText(body), notes };
+    const text = cleanText(body);
+    // In der Schlagzeile hat ein Verweis nichts verloren, sie steht auch in Listen und Suche.
+    return { text: o.headline ? text.replace(/^.*/, plainRefs) : text, notes: notes.map(plainRefs) };
   };
 
   // Ohne sauber getrennte Schlagzeile ist auch ein sonst fehlerfreier Text unbrauchbar.
   const check = (text) => {
     const list = findIssues(text, facts, checks);
+    list.push(...refIssues(text, o.refs));
     if (o.headline) {
       try { splitHeadline(text); } catch { list.push({ level: 'hard', sentence: '', msg: 'Das Format stimmt nicht: zuerst nur die Schlagzeile, dann eine Leerzeile, dann der Text.' }); }
     }
@@ -222,7 +228,7 @@ export async function callClaude(basePrompt, baseSystemPrompt = SYSTEM_PROMPT, m
     if (round > 1 && !issues.some((i) => i.level === 'hard')) break;
     console.log(`Textprüfung, Runde ${round}: ${issues.map((i) => i.msg).join(' | ')}`);
     const list = issues.map((i) => `- ${i.sentence ? `«${i.sentence}»: ` : ''}${i.msg}`).join('\n');
-    const fix = `${basePrompt}\n\nDEIN ENTWURF:\n${draft.text}\n\nEINE PRÜFUNG HAT DIESE FEHLER GEFUNDEN:\n${list}\n\nSchreib den ganzen Text noch einmal im selben Format. Ändere nur die beanstandeten Stellen und lass alles andere Wort für Wort stehen. Fehlt für eine Aussage der Beleg, streich sie. Keine Erklärung, keine MERKEN-Zeile.`;
+    const fix = `${basePrompt}${refsNote(o.refs)}\n\nDEIN ENTWURF:\n${draft.text}\n\nEINE PRÜFUNG HAT DIESE FEHLER GEFUNDEN:\n${list}\n\nSchreib den ganzen Text noch einmal im selben Format. Ändere nur die beanstandeten Stellen und lass alles andere Wort für Wort stehen. Fehlt für eine Aussage der Beleg, streich sie. Keine Erklärung, keine MERKEN-Zeile.`;
     let next;
     try {
       next = read(await requestComplete(fix, systemPrompt, maxTokens));
@@ -241,7 +247,7 @@ export async function callClaude(basePrompt, baseSystemPrompt = SYSTEM_PROMPT, m
     draft.text = cut;
   }
   if (notes.length && o.onNotes) o.onNotes(notes);
-  return draft.text;
+  return applyRefs(draft.text, o.refs);
 }
 
 const WEEK_SYSTEM_PROMPT = `Du schreibst den WOCHENÜBERBLICK für die "Swiss League", eine private Fantasy-Football-Liga – im Stil einer reisserischen Sport-Boulevard-Zeitung (wie die Titelseite einer Boulevard-Sportredaktion): grosse Schlagzeilen-Sprache, zugespitzt, aber unterhaltsam statt gemein. Du bekommst alle Spiele der Woche mit ihren wichtigsten Fakten – daraus bastelst du EINEN zusammenhängenden Überblick über den gesamten Spieltag, keine Aneinanderreihung von Einzelrecaps.
@@ -1321,6 +1327,7 @@ export async function generateRecapsForGames(games, existingByKey, playoffOdds =
   const keyOf = (g) => g.week + '-' + [g.homeId, g.awayId].sort().join('-');
   const sameWeek = Object.values(existingByKey).filter((r) => games.length && r.week === games[0].week && r.form).map((r) => r.form);
   const forms = assignForms(games.filter((g) => !existingByKey[keyOf(g)]), keyOf, sameWeek);
+  const articles = await loadArticles();
   const gagStore = await loadGags();
   let gagsChanged = false;
   for (const game of games) {
@@ -1348,7 +1355,7 @@ export async function generateRecapsForGames(games, existingByKey, playoffOdds =
       // Seit 31.12.2026 4000: auch 900 war zu knapp, daran scheiterten die Recaps 10-6-8 und 11-10-7. Das
       // Limit ist nur eine Obergrenze, die Länge steuert LENGTH_RULES.
       const raw = await callClaude(prompt, undefined, 4000, {
-        recent, facts: evidence, headline: true, angle: null, onNotes: (n) => { notes = n; },
+        recent, facts: evidence, refs: refsForGame(articles, game.homeName, game.awayName, game.week), headline: true, angle: null, onNotes: (n) => { notes = n; },
         checks: {
           ...(game.winner === 'TIE' ? {} : { winner: homeWon ? game.homeName : game.awayName, loser: homeWon ? game.awayName : game.homeName }),
           words: rule.words, maxSentences: rule.maxSentences, noOutlook: true
@@ -1448,7 +1455,7 @@ export async function generateWeekRecap(games, existingWeeks, openBeforeMonday, 
     const { high, low } = weekExtremes(games);
     const records = {};
     games.forEach((g) => { [[g.homeName, g.homeRecord], [g.awayName, g.awayRecord]].forEach(([n, r]) => { if (r) records[n] = [fmtRecord(r), ...['HOME', 'AWAY', 'TIE'].map((w) => fmtRecord(recordBeforeGame(r, (w === 'HOME') === (n === g.homeName) && w !== 'TIE', w !== 'TIE' && (w === 'HOME') !== (n === g.homeName), w === 'TIE', g.playoffTier)))]; }); });
-    const raw = await callClaude(prompt, WEEK_SYSTEM_PROMPT, 4000, { recent: lastWeekTexts(existingWeeks, 'recap'), headline: true, checks: { high: high.names, low: low.names, records } });
+    const raw = await callClaude(prompt, WEEK_SYSTEM_PROMPT, 4000, { recent: lastWeekTexts(existingWeeks, 'recap'), refs: refsForWeek(await loadArticles(), games, week), headline: true, checks: { high: high.names, low: low.names, records } });
     const { headline, body: recap } = splitHeadline(raw);
     console.log('Wochen-Recap generiert für Woche', week);
     return { week, headline, recap, generatedAt: new Date().toISOString() };
@@ -1606,7 +1613,7 @@ export async function generateWeekPreview(games, existingPreviews, playoffOdds =
   try {
     const prompt = buildWeekPreviewPrompt(games, playoffOdds);
     const raw = await callClaude(prompt, WEEK_PREVIEW_SYSTEM_PROMPT, 2500, {
-      recent: lastWeekTexts(existingPreviews, 'preview'), headline: true,
+      recent: lastWeekTexts(existingPreviews, 'preview'), refs: refsForWeek(await loadArticles(), games, week), headline: true,
       checks: { records: Object.fromEntries(games.flatMap((g) => [[g.homeName, [fmtRecord(g.homeRecord) || '0-0']], [g.awayName, [fmtRecord(g.awayRecord) || '0-0']]])) }
     });
     const { headline, body: preview } = splitHeadline(raw);

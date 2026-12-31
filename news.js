@@ -27,7 +27,7 @@
     return Object.keys(NAMES).map(function(n){ return [n, text.search(NAMES[n])]; }).filter(function(x){ return x[1] >= 0; })
       .sort(function(a, b){ return a[1] - b[1]; }).map(function(x){ return x[0]; });
   }
-  function sentences(text){ return text.replace(/([.!?…]["“»]?)\s+(?=[A-ZÄÖÜ"„«])/g, '$1\u0001').split('\u0001'); }
+  function sentences(text){ return text.replace(/([.!?…]["“»\]]*)\s+(?=(?:\[\[[^\]|]*\|)?[A-ZÄÖÜ"„«])/g, '$1\u0001').split('\u0001'); }
 
   /* Bildwahl: Die Fakten bestimmen, welche Motive passen (knapp, klar, Bank, Finale), dann kommt jenes dran, das
      am längsten nicht zu sehen war. Von alt nach neu gerechnet, darum behalten alte Artikel ihr Bild. */
@@ -80,6 +80,7 @@
         der beiden Gegner) in jener Woche stattfand. So sind auch die bestehenden Texte schon verknüpft. */
   function bodyHtml(a){
     a.links = [];
+    var explicit = (a.text.match(/\[\[[^\]|]+(?=\|)/g) || []).map(function(x){ return x.slice(2); }); /* nicht zweimal auf denselben Artikel verlinken */
     function link(target, label){
       if(target !== a && a.links.indexOf(target) < 0) a.links.push(target);
       return '<a href="#' + target.id + '">' + label + '</a>';
@@ -93,12 +94,12 @@
         return chunk.replace(/Woche (\d+)/g, function(all, n){
           var hits = [];
           if(+n < a.week) teams.forEach(function(x, i){ teams.slice(i + 1).forEach(function(y){ var g = meeting(+n, x, y); if(g) hits.push(g); }); });
-          return hits.length === 1 ? link(hits[0], all) : all;
+          return hits.length === 1 && explicit.indexOf(hits[0].id) < 0 ? link(hits[0], all) : all;
         });
       }).join('');
     }
     /* Aufbau (Einstieg, Absätze, Zahl des Spiels) wie im Spielplan aus shared.js, Verweise kommen danach hinein. */
-    var html = a.type === 'spiel' ? shared.recapHtml(a, a.hs, a.as) : shared.articleHtml(a.text);
+    var html = a.type === 'spiel' ? shared.recapHtml(a, a.hs, a.as, { keepRefs: true }) : shared.articleHtml(a.text, { keepRefs: true });
     return html.replace(/(<p[^>]*>)([\s\S]*?)<\/p>/g, function(all, open, inner){ return open + sentences(inner).map(linked).join(' ') + '</p>'; });
   }
 
@@ -108,7 +109,7 @@
     return '<article class="n-art n-row"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><h3>' + esc(a.title) + '</h3><span class="n-score">' + (score(a) || RUBRIK[a.type] + ' · Woche ' + a.week) + '</span></div></a></article>';
   }
   function card(a, lead){
-    return '<article class="n-art ' + (lead ? 'n-lead' : 'n-card') + '"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><span class="n-kick">' + RUBRIK[a.type] + '</span><h3>' + esc(a.title) + '</h3><p>' + esc(a.text.replace(/^#{2,4}\s*/gm, '').replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, '$1').slice(0, 320)) + '</p></div></a></article>';
+    return '<article class="n-art ' + (lead ? 'n-lead' : 'n-card') + '"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><span class="n-kick">' + RUBRIK[a.type] + '</span><h3>' + esc(a.title) + '</h3><p>' + esc(shared.plainRefs(a.text).replace(/^#{2,4}\s*/gm, '').slice(0, 320)) + '</p></div></a></article>';
   }
   function dates(week){
     var r = shared.WEEK_DATES && shared.WEEK_DATES[week];

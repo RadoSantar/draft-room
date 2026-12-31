@@ -32,6 +32,7 @@
 import { SEASON, fetchLeagueFiltered, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
 import { callClaude } from './generate-recaps.mjs';
 import { MANAGER_GENDER, managerLabel, splitHeadline as split, verdictOf, decisiveWeeks } from './text-tools.mjs';
+import { loadArticles, refsForColumn } from './article-refs.mjs';
 
 const CHECKPOINTS = [1, 3, 5, 10, 15];
 const EXCLUDED_POS = new Set(['K', 'DST']);
@@ -545,7 +546,7 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
       }
       lines.push('', 'Managerinnen/Manager: ' + [...teams].map(managerLabel).join('; ') + '.');
       const raw = await generate(lines.join('\n'), WEEK_SYSTEM_PROMPT, 3000, {
-        headline: true, recent: Object.values(store.weeks).sort((a, b) => b.week - a.week).slice(0, 12).map((x) => `${x.headline}\n\n${x.recap}`)
+        headline: true, refs: refsForColumn(await loadArticles(), [...teams], w), recent: Object.values(store.weeks).sort((a, b) => b.week - a.week).slice(0, 12).map((x) => `${x.headline}\n\n${x.recap}`)
       });
       if (!raw) continue;
       try {
