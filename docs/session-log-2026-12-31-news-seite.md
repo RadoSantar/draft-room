@@ -26,3 +26,9 @@ Von Andi gutgeheissen am 31.12. Eigene Route im Menü, Kachel und Link «Alle Ne
 - Anzeige: `articleHtml()` in shared.js macht überall Links auf die News-Seite, `plainRefs()` liefert nur den Text (Suche, Teaser).
 - Geprüft mit nachgestellten Antworten und den echten Daten, Anzeige bei 390 Pixeln. Nicht geprüft: echter Sync mit Claude.
   Nach dem 5.1.2027 gegenlesen, ob der Linktext zum Ziel passt und die Zahlen von damals stimmen.
+
+## Nachtrag: Rubrik «Saison»
+
+- Nach dem Finale zeigt die News-Seite `data/season-recap.json`: den grossen Rückblick (`news.html#2026-saison`) und einen Artikel pro
+  Team (`news.html#2026-saison-team-7`, Team-ID). Sie stehen über allen Wochen, die Rubrik erscheint erst, wenn es sie gibt.
+- Intern haben sie Woche 18 (`AFTER` in news.js). Geprüft mit nachgestellten Texten bei 360 Pixeln, echte gibt es erst am 5.1.2027.

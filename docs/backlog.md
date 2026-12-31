@@ -24,7 +24,7 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
   Dienstag 05:00 UTC ein erfolgreicher Sync lief, und startet keinen zweiten, wenn gerade einer läuft.
 
 ## Offen
-- **News-Seite (31.12.2026)**: Saison-Rückblick und Team-Rückblicke fehlen dort noch als Artikel; `SEASON` in news.js
+- **News-Seite (31.12.2026)**: `SEASON` in news.js
   mit dem Saison-Archiv (Vorschlag 52) umstellen. Nach dem 5.1.2027 die ersten Verweise gegenlesen (siehe session-log-2026-12-31-news-seite.md).
 - **Paket A zum Saisonende (31.12.2026)**: Nr. 1, 2, 5, 23, 32 aus der Vorschlagsliste
   (siehe session-log-2026-12-31-paket-a.md). Nach dem Sync vom 5.1.2027 Meister-Feier und

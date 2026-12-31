@@ -506,7 +506,7 @@
   /* Verweise auf ältere Artikel: [[2026-w09-spiel-7-8|Linktext]] wird zum Link auf die News-Seite, plainRefs
      lässt nur den Linktext stehen (Suche, Teaser). Geprüft hat sie scripts/article-refs.mjs schon. */
   function plainRefs(text){ return String(text || '').replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1'); }
-  function refLinks(html){ return plainRefs(html.replace(/\[\[(\d{4}-w\d\d-[a-z0-9-]+)\|([^\]]+)\]\]/g, '<a class="article-ref" href="news.html#$1">$2</a>')); }
+  function refLinks(html){ return plainRefs(html.replace(/\[\[(\d{4}-[a-z0-9-]+)\|([^\]]+)\]\]/g, '<a class="article-ref" href="news.html#$1">$2</a>')); }
   /* o.keepRefs = Verweise unverändert lassen (news.js setzt sie selbst ein und sammelt die Ziele). */
   function articleHtml(text, o){
     o = o || {};
