@@ -329,15 +329,15 @@
     blocks: { key: 'draftroom-home-blocks', items: [
       { id: 'season', label: 'Deine Saison (nach dem Finale)', first: true },
       { id: 'countdown', label: 'Countdown' },
-      { id: 'matchup', label: 'Duell der Woche' },
-      { id: 'table', label: 'Playoffs und Tabelle' },
+      { id: 'matchup', label: 'Duell der Woche (während der Saison)' },
+      { id: 'table', label: 'Playoffs, Tabelle und Endstand' },
       { id: 'rival', label: 'Lieblingsrivale' },
       { id: 'news', label: 'Schlagzeilen' },
       { id: 'areas', label: 'Kacheln «Direkt zu»' }
     ] },
     news: { key: 'draftroom-home-news', items: [
       { id: 'game', label: 'Mein Spiel' },
-      { id: 'transfers', label: 'Trades und Transfers' },
+      { id: 'transfers', label: 'Transfers, im Winter der Meister' },
       { id: 'matchday', label: 'Vorschau und Rückblick' }
     ] },
     tiles: { key: 'draftroom-home-tiles', items: [
