@@ -2061,3 +2061,7 @@ Menü ohne blaues Quadrat und ohne Scrollleiste
 ## 2026-12-31 – `a21176c` Merge pull request #52 from RadoSantar/claude/project-thread-hk839o
 
 Draft-Rückschau: Was wäre möglich gewesen?
+
+## 2026-12-31 – `8b0b126` Merge pull request #53 from RadoSantar/claude/project-thread-ixarto
+
+Startseite: Zwischensaison nach dem Finale
