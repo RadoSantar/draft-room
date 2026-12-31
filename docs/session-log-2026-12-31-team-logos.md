@@ -12,3 +12,5 @@
 - Resultate in den Duellen stehen in einer Punktetafel mit zwei festen Feldern (Idee von Andi), der Sieger leuchtet. Gilt auch am Computer.
 
 - Nachtrag: Punktetafel auch im Turnierbaum (ein Feld pro Team, Sieger leuchtet). Geprüft bei 360, 390 und 900px, heute und mit erfundenem Resultat für Woche 17.
+
+- Nachtrag: Logo für das frühere Team Lord of the Rings (Meisterring mit Edelstein und Football, eigenes Motiv ohne Filmbezug). `PAST_TEAMS` in shared.js: Teams mit Logo, aber ohne Team-Seite; `.team-link.is-past` hält Logo und Name in der Flucht der Knöpfe. Geprüft in der Ewigen Tabelle bei 320, 375, 390 und 900px.

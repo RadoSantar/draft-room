@@ -742,8 +742,9 @@ details.fold-btn > .details-content{padding-top:10px;}
 .team-link > span{min-width:0;}
 .team-logo{display:inline-block;flex:none;width:22px;height:auto;vertical-align:middle;}
 .team-logo.is-big{width:64px;}
-.team-link:hover{border-color:var(--amber);}
-.team-link:active{transform:translateY(1px);}
+.team-link.is-past{background:none;border-color:transparent;}
+.team-link:not(.is-past):hover{border-color:var(--amber);}
+.team-link:not(.is-past):active{transform:translateY(1px);}
 .team-link:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
 
 /* ---- Aufstellungen: fünf feste Spalten, die Position steht immer genau in der Mitte ---- */

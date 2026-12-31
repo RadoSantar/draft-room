@@ -522,16 +522,18 @@
   });
 
   var LOGO_VERSION = '20261231q'; // hochzählen, wenn sich ein Logo ändert
-  /* Teamname als Link auf die Team-Seite; Teams früherer Saisons bleiben reiner Text. */
+  var PAST_TEAMS = ['Lord of the Rings']; // nicht mehr dabei, haben aber ein Logo
+  /* Teamname als Link auf die Team-Seite; Teams früherer Saisons sehen gleich ausgerichtet aus, sind aber kein Knopf. */
   function teamUrl(name){ return 'team.html?team=' + encodeURIComponent(name); }
   function teamLinkHtml(name){
-    return TEAM_NAMES.indexOf(name) >= 0 ? '<a class="team-link" href="' + teamUrl(name) + '">' + teamLogoHtml(name) + '<span>' + escHtml(name) + '</span></a>' : escHtml(name);
+    return TEAM_NAMES.indexOf(name) >= 0 ? '<a class="team-link" href="' + teamUrl(name) + '">' + teamLogoHtml(name) + '<span>' + escHtml(name) + '</span></a>'
+      : '<span class="team-link is-past">' + teamLogoHtml(name) + '<span>' + escHtml(name) + '</span></span>';
   }
   /* Eigenes Team-Logo (icons/teams/). big = grosse Fassung mit breitem Goldrand, sonst die für Listen.
-     alt bleibt leer, weil der Name immer daneben steht. Teams früherer Saisons haben kein Logo. */
+     alt bleibt leer, weil der Name immer daneben steht. Unbekannte Teams haben kein Logo. */
   function teamLogoUrl(name, big){ return 'icons/teams/' + name.toLowerCase().replace(/ /g, '-') + (big ? '' : '-klein') + '.svg?v=' + LOGO_VERSION; }
   function teamLogoHtml(name, big){
-    if(TEAM_NAMES.indexOf(name) < 0) return '';
+    if(TEAM_NAMES.indexOf(name) < 0 && PAST_TEAMS.indexOf(name) < 0) return '';
     return '<img class="team-logo' + (big ? ' is-big' : '') + '" src="' + teamLogoUrl(name, big) + '" alt="" width="' + (big ? 64 : 22) + '" height="' + (big ? 73 : 25) + '">';
   }
 
