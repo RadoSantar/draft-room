@@ -1,0 +1,15 @@
+# 31.12.2026: News-Seite, Entwurf (Vorschlag 57)
+
+Nur Entwurf auf dem Branch, weder im Menü noch in `sw.js`, nicht live.
+
+- `news.html` + `news.js` bauen aus den bestehenden Texten 128 Artikel: Spieltag, Spielbericht, Transfers, Vorschau.
+  Filter nach Rubrik, Team und Woche.
+- **Feste Adresse** pro Artikel: `news.html#2026-w16-spieltag`, `-transfers`, `-vorschau`, `-spiel-8-9` (Team-IDs wie in
+  `game-recaps.json`). Das Jahr ist Teil der Adresse. `SEASON` in news.js ist fest, bis das Saison-Archiv (Vorschlag 52) steht.
+- **Verweise**: `[[2026-w09-spiel-7-8|Linktext]]` im Text wird zum Link; unbekannte Adressen bleiben normaler Text.
+  Zusätzlich wird «Woche 9» automatisch verlinkt, wenn genau ein Duell der genannten Teams in dieser Woche stattfand.
+  Die Claude-Vorlagen kennen die Schreibweise noch nicht (passt zu Vorschlag 17).
+- **Bilder** (`news-bilder.js`): acht selbst gezeichnete SVG-Motive, Farben je Team, Motiv nach Rubrik und Schlagzeile. Keine Fotos
+  oder Logos. Teamfarben sind vorläufig, Wappen (24) gehören in `emblem()`.
+- Titel der Spielberichte kommen aus dem Resultat, bis es eigene Schlagzeilen gibt (14, Feld `headline`).
+- Vor dem Livegang: OK von Andi, Eintrag in `MORE_LINKS` und `currentPageId()` (shared.js), `FILES` in sw.js, Teilen-Knopf.
