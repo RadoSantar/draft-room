@@ -1,20 +1,20 @@
 /* Fantasy Playbook – gezeichnete Bilder für die News-Seite. Alles selbst gezeichnet (SVG), keine Fotos,
    keine Logos. PlaybookBilder.svg(motiv, { a, b, week }) liefert ein Bild im Format 16:9.
-   a und b sind Teamnamen; sie bestimmen die Farben. Kommen die Team-Wappen (Vorschlag 24), gehören sie
-   auf Helme und Trikots, siehe emblem(). */
+   a und b sind Teamnamen; sie bestimmen die Farben. Die Team-Logos auf Helmen, Trikots
+   und Fahnen kommen aus news-motive.js. */
 (function(global){
-  /* Vorläufige Teamfarben: [Hauptfarbe, dunkel, Akzent]. Mit den Wappen abgleichen. */
+  /* Teamfarben: [Hauptfarbe, dunkel, Akzent], Farben der Schilder in icons/teams/. */
   var TEAMS = {
-    'Saints of Anarchy': ['#d9b665', '#7d6128', '#1b1b1f'],
-    'Zurich City Ravens': ['#3f6fc4', '#1f3b78', '#f4f6fb'],
-    'Run CMC': ['#d2452f', '#7f2116', '#f3c96b'],
-    'Tackleberry Finn': ['#e8bd4a', '#96701c', '#b3202c'],
-    'Sherlock Mahomes': ['#9a6b45', '#57371f', '#f1dfc0'],
-    'Hopp Schwiiz': ['#e23b3b', '#8f1c20', '#ffffff'],
-    'TM06': ['#1fa39a', '#0d5a57', '#ffffff'],
-    'Buhaaner': ['#f07f2d', '#99440f', '#fff1d8'],
-    'Apukalypse Now': ['#76913b', '#40521c', '#f4e3a1'],
-    'Queen of Chaos': ['#a44bb8', '#5b2169', '#ffd9f3']
+    'Saints of Anarchy': ['#3d4148', '#17191c', '#ffc93c'],
+    'Zurich City Ravens': ['#2f86d6', '#15589a', '#f4f6f8'],
+    'Run CMC': ['#de2b3a', '#8e1220', '#ffc93c'],
+    'Tackleberry Finn': ['#7db648', '#3f7a2b', '#f2d06b'],
+    'Sherlock Mahomes': ['#a9713f', '#5e3a1c', '#cde9f2'],
+    'Hopp Schwiiz': ['#f7f1e1', '#c9b88f', '#d8232a'],
+    'TM06': ['#119494', '#075153', '#fbf8ef'],
+    'Buhaaner': ['#f2b71f', '#b87607', '#2b2f36'],
+    'Apukalypse Now': ['#e8602c', '#8e2417', '#ffd25a'],
+    'Queen of Chaos': ['#7d3aa6', '#431760', '#f6c443']
   };
   var NEUTRAL = ['#f3efe4', '#a39c86', '#1e4638'];
   var SKIES = [['#0d1f3c', '#2f5a8a'], ['#2a1a4a', '#b4576b'], ['#4aa3d8', '#cfeaf5'], ['#3a1c34', '#e08a4c'], ['#101a2e', '#4a4f8f'], ['#7d93a6', '#d5dde2']];
@@ -54,20 +54,23 @@
       '<path d="M-100 0C-62 62 62 62 100 0C60 30 -60 30 -100 0Z" fill="#6f3417"/><path d="M-70 -30Q-58 0 -70 30M70 -30Q58 0 70 30" fill="none" stroke="#fff6e6" stroke-width="9"/>' +
       '<path d="M-34 -14H34M-24 -24V-4M-8 -24V-4M8 -24V-4M24 -24V-4" stroke="#fff6e6" stroke-width="6" stroke-linecap="round"/></g>';
   }
-  /* Platz für das Wappen des Teams, bis dahin ein Streifen in der Akzentfarbe. */
-  function emblem(c){ return '<path d="M26 88C36 44 74 24 116 26C152 28 178 48 186 78" fill="none" stroke="' + c[2] + '" stroke-width="13" stroke-linecap="round"/>'; }
-  function helmet(x, y, scale, name, flip){
+  /* Motiv des Team-Logos, Mitte bei x/y. flip: im gespiegelten Bild zurückdrehen, damit «06» lesbar bleibt. */
+  function emblem(name, x, y, scale, flip){
+    var m = (global.PlaybookMotive || {})[name];
+    return m ? '<g transform="translate(' + x + ' ' + y + ') scale(' + (flip && name === 'TM06' ? -scale : scale) + ' ' + scale + ') translate(-100 -106)">' + m + '</g>' : '';
+  }
+  function helmet(x, y, scale, name, flip, mirrored){
     var c = col(name), id = 'h' + (++uid);
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + (flip ? -scale : scale) + ' ' + scale + ') translate(-110 -90)"><defs><clipPath id="' + id + '"><path d="M18 118C6 52 58 8 114 10C166 12 198 48 198 92V104L146 108C136 110 134 120 138 132L144 150C122 168 72 170 48 154C30 144 20 134 18 118Z"/></clipPath></defs>' +
-      '<g clip-path="url(#' + id + ')"><rect width="220" height="180" fill="' + c[0] + '"/><path d="M0 120C60 140 150 128 210 84V180H0Z" fill="' + c[1] + '" opacity=".75"/>' + emblem(c) + '<path d="M44 58C58 34 82 24 104 22" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/></g>' +
-      '<circle cx="98" cy="112" r="12" fill="#14181f"/><circle cx="98" cy="112" r="5" fill="' + c[2] + '"/>' +
+      '<g clip-path="url(#' + id + ')"><rect width="220" height="180" fill="' + c[0] + '"/><path d="M0 120C60 140 150 128 210 84V180H0Z" fill="' + c[1] + '" opacity=".75"/>' + emblem(name, 108, 72, .54, flip || mirrored) + '<path d="M30 74C38 50 54 34 74 26" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/></g>' +
+      '<circle cx="104" cy="137" r="9" fill="#14181f"/><circle cx="104" cy="137" r="4" fill="' + c[2] + '"/>' +
       '<g fill="none" stroke="#e9ecef" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M142 114L216 108C228 122 226 152 212 172L148 160"/><path d="M144 138L223 138"/><path d="M190 111L188 167"/></g></g>';
   }
   function shirt(x, y, scale, name, num){
     var c = col(name);
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + scale + ') translate(-100 -100)"><path d="M62 14L22 34L-4 86L36 104L46 88V196H154V88L164 104L204 86L178 34L138 14C126 34 74 34 62 14Z" fill="' + c[0] + '"/>' +
       '<path d="M100 30C116 30 130 26 138 14L178 34L204 86L164 104L154 88V196H112Z" fill="' + c[1] + '" opacity=".45"/><path d="M62 14C74 40 126 40 138 14" fill="none" stroke="' + c[2] + '" stroke-width="9"/>' +
-      '<path d="M4 72L42 90M196 72L158 90" stroke="' + c[2] + '" stroke-width="9"/><text x="100" y="150" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="82" fill="' + c[2] + '">' + num + '</text></g>';
+      '<path d="M4 72L42 90M196 72L158 90" stroke="' + c[2] + '" stroke-width="9"/>' + (num === '?' && TEAMS[name] ? emblem(name, 100, 122, .54) : '<text x="100" y="150" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="82" fill="' + c[2] + '">' + num + '</text>') + '</g>';
   }
 
   /* Spielfigur aus Gelenkpunkten: Kopf, Schultern, Hüfte, dann je Arm Ellbogen/Hand und je Bein Knie/Fuss.
@@ -94,7 +97,7 @@
       '<path d="M' + (s[0] - 40) + ' ' + (s[1] - 6) + 'L' + (s[0] - 14) + ' ' + (s[1] + 14) + 'L' + (h[0] - 8) + ' ' + (h[1] + 10) + 'Q' + (h[0] - 22) + ' ' + (h[1] + 8) + ' ' + (h[0] - 29) + ' ' + h[1] + 'Z" fill="' + c[1] + '" opacity=".6"/>' +
       limb([[h[0] - 26, h[1] + 3], [h[0] + 26, h[1] + 3]], 9, '#14181f') +
       (pose === 'hocke' ? '' : '<text transform="translate(' + (s[0] - dx * .42 + 3) + ' ' + (s[1] + 62) + ')' + (flip ? ' scale(-1 1)' : '') + '" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="46" fill="' + c[2] + '">' + num + '</text>') +
-      (pose === 'lauf' ? '' : theBall) + arm(p.arms[1]) + (pose === 'lauf' ? theBall : '') + helmet(p.head[0] + 3, p.head[1], .43, name) + '</g>';
+      (pose === 'lauf' ? '' : theBall) + arm(p.arms[1]) + (pose === 'lauf' ? theBall : '') + helmet(p.head[0] + 3, p.head[1], .46, name, false, flip) + '</g>';
   }
   function shade(x, y, rx){ return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + Math.max(8, rx / 9) + '" opacity=".28"/>'; }
   /* Farbfläche mit Strahlen in der Teamfarbe: Plakat statt Stadion */
@@ -140,7 +143,7 @@
     },
     /* Resultattafel mit beiden Teams */
     resultat: function(o, id){
-      function side(x, name, pts, won){ var c = col(name); return '<rect x="' + x + '" y="84" width="238" height="186" rx="8" fill="' + c[0] + '"/><path d="M' + x + ' 196h238v66a8 8 0 0 1-8 8h-222a8 8 0 0 1-8-8z" fill="' + c[1] + '" opacity=".6"/>' + txt(x + 119, 212, 92, '#fff', pts, ' stroke="#14181f" stroke-opacity=".35" stroke-width="3" paint-order="stroke"') + (won ? '<path d="M' + (x + 79) + ' 240h80l-10 18h-60z" fill="#ffe08a"/>' : ''); }
+      function side(x, name, pts, won){ var c = col(name); return '<rect x="' + x + '" y="84" width="238" height="186" rx="8" fill="' + c[0] + '"/><path d="M' + x + ' 196h238v66a8 8 0 0 1-8 8h-222a8 8 0 0 1-8-8z" fill="' + c[1] + '" opacity=".6"/>' + txt(x + 119, 184, 88, '#fff', pts, ' stroke="#14181f" stroke-opacity=".35" stroke-width="3" paint-order="stroke"') + emblem(name, x + 119, 234, .36) + (won ? '<rect x="' + (x - 4) + '" y="80" width="246" height="194" rx="11" fill="none" stroke="#ffe08a" stroke-width="8"/>' : ''); }
       return stadium(id, o.look) + '<path d="M210 290V420M590 290V420" stroke="#0a1220" stroke-width="22"/><rect x="118" y="58" width="564" height="238" rx="16" fill="#0a1220"/>' + side(146, o.a, o.as, o.a === o.win) + side(416, o.b, o.bs, o.b === o.win);
     },
     /* Fankurve mit Fahnen und Schaumstoffhand */
@@ -152,7 +155,7 @@
           '<path d="M' + (x - 38) + ' ' + (y + 130) + 'V' + (y + 58) + 'Q' + x + ' ' + (y + 14) + ' ' + (x + 38) + ' ' + (y + 58) + 'V' + (y + 130) + 'Z" fill="' + (row % 2 ? k[0] : k[1]) + '"/><circle cx="' + x + '" cy="' + y + '" r="24" fill="' + f + '"/><path d="M' + (x - 25) + ' ' + (y - 4) + 'a25 25 0 0 1 50 0z" fill="' + k[0] + '"/><path d="M' + (x - 9) + ' ' + (y + 9) + 'q9 11 18 0z" fill="#fff"/>';
       }
       return '<defs>' + grad(id + 's', sky(o.look)[0], sky(o.look)[1]) + '</defs><rect width="800" height="450" fill="url(#' + id + 's)"/>' +
-        '<g stroke="#3a2c20" stroke-width="9" stroke-linecap="round"><path d="M150 330L112 34M640 330L668 26"/></g><path d="M112 34C170 4 210 74 282 40L296 132C226 166 186 96 126 128Z" fill="' + c[0] + '"/><path d="M119 80C176 50 216 120 289 86" fill="none" stroke="' + c[2] + '" stroke-width="16"/><path d="M668 26C610 -4 570 66 502 32L492 122C560 156 600 86 660 118Z" fill="' + c[0] + '"/><path d="M664 72C606 42 566 112 497 78" fill="none" stroke="' + c[2] + '" stroke-width="16"/>' + out +
+        '<g stroke="#3a2c20" stroke-width="9" stroke-linecap="round"><path d="M150 330L112 34M640 330L668 26"/></g><path d="M112 34C170 4 210 74 282 40L296 132C226 166 186 96 126 128Z" fill="' + c[0] + '"/>' + emblem(o.win, 202, 86, .4) + '<path d="M668 26C610 -4 570 66 502 32L492 122C560 156 600 86 660 118Z" fill="' + c[0] + '"/>' + emblem(o.win, 582, 78, .4) + out +
         '<path d="M372 300V196C372 186 380 184 384 192V120C384 98 414 98 414 120V190H452C470 190 470 204 466 216L450 300Z" fill="' + c[2] + '" stroke="' + c[1] + '" stroke-width="6" stroke-linejoin="round"/>' + txt(416, 272, 44, c[1], '1');
     },
     /* Messkette: es geht um Zentimeter */
@@ -182,7 +185,7 @@
     },
     /* Waage: wer hat beim Trade gewonnen? Bewusst im Gleichgewicht, das Bild soll nichts Falsches behaupten. */
     waage: function(o, id){
-      return burst(id, o.a, 400, 60) + shade(400, 424, 130) + '<path d="M388 90H412V404H388Z" fill="#d9a83c"/><path d="M310 424Q400 372 490 424Z" fill="#b27e1e"/><g stroke="#f3cf72" stroke-width="16" stroke-linecap="round"><path d="M190 116L610 116"/></g><circle cx="400" cy="116" r="22" fill="#f3cf72"/>' +
+      return burst(id, '', 400, 60) + shade(400, 424, 130) + '<path d="M388 90H412V404H388Z" fill="#d9a83c"/><path d="M310 424Q400 372 490 424Z" fill="#b27e1e"/><g stroke="#f3cf72" stroke-width="16" stroke-linecap="round"><path d="M190 116L610 116"/></g><circle cx="400" cy="116" r="22" fill="#f3cf72"/>' +
         '<g stroke="#f7e6b5" stroke-width="5"><path d="M190 116L110 290M190 116L270 290M610 116L530 290M610 116L690 290"/></g>' + shirt(190, 220, .74, o.a, '?') + shirt(610, 220, .74, o.b, '?') + '<path d="M92 286H288Q270 334 190 334T92 286ZM512 286H708Q690 334 610 334T512 286Z" fill="#f3cf72"/>';
     },
     /* Umzugskartons: Spieler ziehen weiter */
@@ -215,7 +218,7 @@
     },
     /* Kalenderblatt: Vorschau */
     kalender: function(o, id){
-      return '<rect width="800" height="450" fill="' + col(o.b)[0] + '"/><path d="M0 0H470L330 450H0Z" fill="' + col(o.a)[0] + '"/><g transform="rotate(-4 400 230)"><rect x="262" y="62" width="300" height="342" rx="14" fill="#000" opacity=".25"/><rect x="250" y="48" width="300" height="342" rx="14" fill="#fffdf5"/><path d="M250 128V62a14 14 0 0 1 14 -14H536a14 14 0 0 1 14 14V128Z" fill="#b8402f"/>' + txt(400, 110, 44, '#fff', 'WOCHE') + txt(400, 334, 196, '#1d1b16', o.week) + '<path d="M310 26V74M490 26V74" stroke="#2a2f37" stroke-width="15" stroke-linecap="round"/><path d="M550 330V376a14 14 0 0 1 -14 14H480Z" fill="#dcd5c0"/></g>' + helmet(136, 300, .94, o.a) + helmet(664, 300, .94, o.b, true);
+      return '<rect width="800" height="450" fill="' + col(o.b)[1] + '"/><path d="M0 0H470L330 450H0Z" fill="' + col(o.a)[1] + '"/><g transform="rotate(-4 400 230)"><rect x="262" y="62" width="300" height="342" rx="14" fill="#000" opacity=".25"/><rect x="250" y="48" width="300" height="342" rx="14" fill="#fffdf5"/><path d="M250 128V62a14 14 0 0 1 14 -14H536a14 14 0 0 1 14 14V128Z" fill="#b8402f"/>' + txt(400, 110, 44, '#fff', 'WOCHE') + txt(400, 334, 196, '#1d1b16', o.week) + '<path d="M310 26V74M490 26V74" stroke="#2a2f37" stroke-width="15" stroke-linecap="round"/><path d="M550 330V376a14 14 0 0 1 -14 14H480Z" fill="#dcd5c0"/></g>' + helmet(136, 300, .94, o.a) + helmet(664, 300, .94, o.b, true);
     },
     /* Münzwurf: Vorschau */
     muenze: function(o, id){
