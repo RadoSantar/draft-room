@@ -43,3 +43,9 @@ von 2026 bleiben, gibt es das Saison-Archiv (nächster Abschnitt).
 
 Award «Dauergast im Team der Woche» und Rekord `week-team`: Nominationen je Team aus `data/weekly-lineups.json`, Bankspieler zählen mit
 (gleiche Zählung wie im Wrapped, dort ist der Award deshalb ausgelassen). `awards()` und `records()` brauchen dafür `d.lineups`.
+
+## Nachtrag: Wochen-Awards
+
+Neun Awards, die jede Woche neu vergeben werden (`weekAwards()` in season.js, Archivfeld `weekAwards`, nur Wochen mit entschiedenen Spielen).
+Bei Gleichstand zählt die Woche für alle. Zähler auf jeder Team-Seite im Kapitel «Awards», Bestenliste in der Hall of Fame unter «Diese Saison».
+Für 2024 und 2025 gibt es keine Wochenzahlen.

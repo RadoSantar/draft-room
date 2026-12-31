@@ -26,7 +26,7 @@ if (!S.isOver(bracket)) {
   S.closeSeason(own, year, standings, S.seasonSummary(year, scoreboard, standings, seasonStats), bracket);
   const entry = {
     teams: Object.fromEntries(standings.map((t) => [t.id, t.name])),
-    season: own.seasons[year], hallOfFame: own.hallOfFame, awards: S.awards(d), records: S.records(d),
+    season: own.seasons[year], hallOfFame: own.hallOfFame, awards: S.awards(d), weekAwards: S.weekAwards(d), records: S.records(d),
   };
   const archive = existsSync(FILE) ? json('season-archive') : { seasons: {} };
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
