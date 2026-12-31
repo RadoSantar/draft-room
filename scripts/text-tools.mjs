@@ -49,7 +49,8 @@ export function teamRulesNote(text) {
     const nick = TEAM_NICKNAMES[n];
     const f = MANAGER_GENDER[n] === 'f';
     return `- ${n}: ${f ? 'Managerin (sie, ihr, Favoritin, Tabellenführerin)' : 'Manager (er, sein, Favorit)'}, der Teamname steht in der ${PLURAL_NAMES.has(n) ? 'Mehrzahl' : 'Einzahl'}`
-      + (nick ? `, erlaubter Spitzname: "${nick.text}" (${nick.plural ? 'Mehrzahl' : 'Einzahl'}${/^(der|das) /.test(nick.text) ? ', wird normal gebeugt, Pronomen direkt danach richten sich nach dem Spitznamen' : ''})` : ', kein Spitzname erlaubt, auch keiner aus älteren Texten') + '.';
+      + (nick ? `, erlaubter Spitzname: "${nick.text}" (${nick.plural ? 'Mehrzahl' : 'Einzahl'}${/^(der|das) /.test(nick.text) ? ', wird normal gebeugt, Pronomen direkt danach richten sich nach dem Spitznamen' : ''})` : ', kein Spitzname erlaubt, auch keiner aus älteren Texten') + '.'
+      + (n === 'Saints of Anarchy' ? ' Bilder für dieses Team kommen aus der Fantasy-Welt (Paladine, Ritterorden, Burg, Drache), nie aus echten Religionen (keine Kirche, kein Gebet, kein Fegefeuer, kein Halleluja, keine Heiligen).' : '');
   });
   return `SPRACHE:
 - Schweizer Rechtschreibung: immer "ss", nie das scharfe S.
