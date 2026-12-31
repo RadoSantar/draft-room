@@ -329,15 +329,15 @@
     blocks: { key: 'draftroom-home-blocks', items: [
       { id: 'season', label: 'Deine Saison (nach dem Finale)', first: true },
       { id: 'countdown', label: 'Countdown' },
-      { id: 'matchup', label: 'Duell der Woche' },
-      { id: 'table', label: 'Playoffs und Tabelle' },
+      { id: 'matchup', label: 'Duell der Woche (während der Saison)' },
+      { id: 'table', label: 'Playoffs, Tabelle und Endstand' },
       { id: 'rival', label: 'Lieblingsrivale' },
       { id: 'news', label: 'Schlagzeilen' },
       { id: 'areas', label: 'Kacheln «Direkt zu»' }
     ] },
     news: { key: 'draftroom-home-news', items: [
       { id: 'game', label: 'Mein Spiel' },
-      { id: 'transfers', label: 'Trades und Transfers' },
+      { id: 'transfers', label: 'Transfers, im Winter der Meister' },
       { id: 'matchday', label: 'Vorschau und Rückblick' }
     ] },
     tiles: { key: 'draftroom-home-tiles', items: [
@@ -832,9 +832,11 @@
     16: '24.12.–28.12.2026', 17: '31.12.2026–04.01.2027'
   };
   /* Termine für den Countdown auf der Startseite, mit Zeitzone. Jede Saison ersetzen.
-     finalKickoff: erstes NFL-Spiel der Woche 17. draft: null, solange der Termin nicht feststeht. */
+     finalKickoff: erstes NFL-Spiel der Woche 17. offseasonFrom: ab dann zeigt die Startseite die Zwischensaison, eine Woche nach dem Sync mit
+     dem Finalresultat (nie vor dem Resultat). draft: null, solange der Termin nicht feststeht. */
   var SEASON_EVENTS = {
     finalKickoff: '2026-12-31T20:15:00-05:00',
+    offseasonFrom: '2027-01-12T00:00:00+01:00',
     draftYear: 2027,
     draft: null
   };
