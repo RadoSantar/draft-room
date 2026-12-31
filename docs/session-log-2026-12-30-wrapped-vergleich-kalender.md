@@ -49,3 +49,14 @@ Kalender-Abo. Neue Anleitungen immer damit bauen. Wortlaut nach Apple- und Googl
 - Zahlen in den Texten per Skript gegen Aufstellungen, Resultate und Transfers geprüft. Woche 17 mit beiden Ausgängen simuliert.
 - Neue Saison: `YEAR` in `wrapped.html` und `season` in der Datei anpassen und die Texte neu schreiben. Ohne passende Datei bleiben die berechneten Karten.
 - Übergänge (Andi: abwechslungsreicher): `MOVES` in `wrapped.js` legt je Karte Übergang und Texteinblendung fest, passend zum Thema (Niederlage zerreisst die vorige Karte, Football zieht die beste Woche herein, Kapitel werden getippt). Zurück schiebt immer gleich.
+
+## Nachtrag: Wrapped erweitert (31.12.2026)
+- Andi: spannende Zahlen, Vergleiche, kleine Honorierungen, witzige Anekdoten, gebrochene Rekorde, mehr Freude zum Abschluss und am Ende ein Hinweis auf die Saisonreise in den News.
+- Neue Karten: Team der Woche, Raketen (Auftritte ab 30 Punkten), knappster Sieg, Lieblingsgegner, treuester Begleiter, Höhenmeter (1 Punkt = 1 m, Gipfel in `PEAKS`), Kurioses, Rekorde des Teams, Rekorde der Liga, Liga-Geschichte, Medaillenspiegel, Schlusswort, Saisonreise. Die Karte «Transfer zum Vergessen» ist weg. Nach Kapitel 3 kommt nur noch Erfreuliches.
+- Rekorde: `records()` vergleicht die Saison mit den Bestmarken früherer Jahre in `data/league-history.json` (`hallOfFame`), Wochen der Reihe nach. Spieler zählen nur als Starter, Team-Saison nur die Liga-Phase.
+- Medaillenspiegel: `honours()` rechnet Ranglisten über alle Teams, gezeigt werden höchstens fünf Plätze 1 bis 3.
+- Saisonreise: Karte und Knopf erscheinen erst, wenn `data/season-recap.json` für das Team einen Text hat. Der Artikel selbst (`news.html#2026-saison-team-<ID>`) ist seit PR 35 live vorbereitet.
+- Texte: neue Spitznamen (Freibeuterin statt Dampfwalze), Saints als Paladinorden ohne Kirche. Gipfelhöhen nachgeschlagen (swissactivities.com, deine-berge.de).
+- Noch offen: nach dem Sync vom 5.1.2027 die Schlusskarten mit echten Resultaten gegenlesen.
+- Gekürzt (Andi: 34 bis 37 Karten sind zu viele, 15 bis 20 gewünscht): 19 Karten je Team. Siege, Niederlagen und Gegner stehen auf «Deine Duelle», Draft und Transfers auf «Deine Griffe», Awards im Medaillenspiegel, Dank und Saisonreise auf der letzten Karte. Weg sind schlechteste Woche, Prunkstück, Baustelle, Glück/Pech und Liga-Geschichte samt Texten (in Commit febe730 noch vorhanden).
+- Die Liga hat keinen Pokal, sondern einen Champions Ring (Andi, 31.12.2026). Nur die Texte sagen Champions Ring, Symbole bleiben auf Andis Wunsch beim Pokal (`TITLE_ICON` in `wrapped.js`).
