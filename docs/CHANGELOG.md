@@ -1965,3 +1965,7 @@ Wrapped als Story mit eigener Geschichte je Team
 ## 2026-12-31 – `2c95511` Merge pull request #28 from RadoSantar/claude/project-thread-8m9n95
 
 Menü aufgeräumt: Hall of Fame gross, Rest unter Liga und Tools
+
+## 2026-12-31 – `22b0572` Merge pull request #29 from RadoSantar/claude/project-thread-d8e9uo
+
+Paket A zum Saisonende: Recaps nachholen, Meister-Feier, Draft-Reihenfolge
