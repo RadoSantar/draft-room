@@ -2049,3 +2049,7 @@ Mein Team ohne Teamauswahl
 ## 2026-12-31 – `f899986` Merge pull request #49 from RadoSantar/claude/project-thread-85xkz9
 
 Bild beim Teilen auch auf Startseite, Spielplan und Transfermarkt
+
+## 2026-12-31 – `8321209` Merge pull request #51 from RadoSantar/claude/project-thread-ct5zjb
+
+Grosser Liga-Rückblick und Reise des Meisters
