@@ -298,7 +298,7 @@ try {
   <div data-block="countdown"><div class="cd-card" id="countdown" role="timer" hidden></div></div>
 
   <div class="start-section" data-block="matchup" id="matchupSection">
-    <h2 class="section-head">Diese Woche</h2>
+    <h2 class="section-head" id="matchupHead">Diese Woche</h2>
     <div class="start-cockpit" id="cockpitMatchup"><div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann siehst du hier dein Duell der Woche.</div></div>
   </div>
 
@@ -340,17 +340,22 @@ try {
   }).join('');
   if(!tiles.length) document.getElementById('areasSection').hidden = true;
   /* Duell und Tabelle direkt untereinander teilen sich die Überschrift «Diese Woche» */
+  var seasonOver = false;
   function updateAllHidden(){
     var off = document.documentElement.hasAttribute('data-offseason');
     document.getElementById('allHidden').hidden = blocks.some(function(b){
-      return b.on && (b.id === 'season' ? off : b.id === 'matchup' ? !off : b.id !== 'rival' || shared.getRival());
+      return b.on && (b.id === 'season' ? seasonOver : b.id === 'matchup' ? !off : b.id !== 'rival' || shared.getRival());
     });
   }
-  /* Zwischensaison: vom entschiedenen Finale, bis das Bracket der neuen Saison leer ist. Kein Duell der Woche,
+  /* Zwischensaison: ab SEASON_EVENTS.offseasonFrom, sofern das Finale entschieden ist, bis das Bracket der neuen
+     Saison leer ist. In der Woche davor stehen letztes Duell und Turnierbaum noch da. Kein Duell der Woche,
      dafür Deine Saison, Endstand mit Draft-Reihenfolge und die Rückblicke. */
   window.setOffseason = function(over){
-    document.documentElement.toggleAttribute('data-offseason', over);
-    try { if(over) localStorage.setItem('draftroom-offseason', '1'); else localStorage.removeItem('draftroom-offseason'); } catch(e){}
+    var off = over && new Date() >= new Date(shared.SEASON_EVENTS.offseasonFrom);
+    seasonOver = over;
+    document.documentElement.toggleAttribute('data-offseason', off);
+    document.getElementById('matchupHead').textContent = over ? 'Letztes Duell' : 'Diese Woche';
+    try { if(off) localStorage.setItem('draftroom-offseason', '1'); else localStorage.removeItem('draftroom-offseason'); } catch(e){}
     updateAllHidden();
   };
   var shown = blocks.filter(function(b){ return b.on && b.id !== 'season' && (b.id !== 'rival' || shared.getRival()); }).map(function(b){ return b.id; });
@@ -380,6 +385,7 @@ try {
 
   /* ---------- Schlagzeilen ---------- */
   var news = { week: null, trades: null, games: null, scores: null, season: null, previews: null };
+  function isOffseason(){ return document.documentElement.hasAttribute('data-offseason'); }
   function getJson(url){
     return fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
@@ -432,7 +438,7 @@ try {
     var preview = !over && previewWeek != null && previewWeek > (week || 0) ? previews[previewWeek] : null;
     /* Nach dem Finale gibt es keine Vorschau mehr, dann übernehmen die Saison-Rückblicke */
     var season = !preview && news.season && news.season.headline ? news.season : null;
-    var items = { game: ownGameItem(season), transfers: championItem(season) || transferItem(), matchday: matchdayItem(preview, previewWeek, season, weekRecaps[week], week) };
+    var items = { game: ownGameItem(season), transfers: (isOffseason() && championItem(season)) || transferItem(), matchday: matchdayItem(preview, previewWeek, season, weekRecaps[week], week) };
     var parts = window.DraftRoomShared.getHomeList('news').filter(function(n){ return n.on; }).map(function(n){ return items[n.id]; }).filter(Boolean);
     if(!parts.length){ section.hidden = true; return; }
     el.innerHTML = parts.join('');
@@ -519,7 +525,7 @@ try {
         return '<div class="ck-game"><div class="ck-game-label">Woche ' + d.week + (d.label ? ' · ' + esc(d.label) : '') + state + '</div>' +
           '<div class="ck-game-line">' + side(d.my, d.them, d) + '<span class="ck-vs">vs</span>' + side(d.them, d.my, d) + '</div></div>';
       }).join('');
-      var inner = '<div class="ck-kicker">⚔️ Direkte Duelle · ' + (document.documentElement.hasAttribute('data-offseason') ? 'Saison ' + (window.DraftRoomShared.SEASON_EVENTS.draftYear - 1) : 'diese Saison') + '</div>' +
+      var inner = '<div class="ck-kicker">⚔️ Direkte Duelle · ' + (isOffseason() ? 'Saison ' + (window.DraftRoomShared.SEASON_EVENTS.draftYear - 1) : 'diese Saison') + '</div>' +
         '<div class="rv-head"><span class="rv-name">' + esc(team) + '</span><span class="rv-tally">' + wins + ' : ' + losses + '</span><span class="rv-name">' + esc(rival) + '</span></div>' +
         (rows || '<div class="ck-game">Diese Saison steht kein Duell im Spielplan.</div>');
       el.innerHTML = duels.length
@@ -556,7 +562,7 @@ try {
     if(!tableData) return;
     var bracket = tableData.bracket, picture = tableData.picture;
     var cb = bracket && bracket.champBracket;
-    var order = finalOrder(bracket);
+    var order = isOffseason() ? finalOrder(bracket) : null;
     document.getElementById('tableHead').textContent = order ? 'Endstand' : 'Playoffs';
     if(order){
       el.innerHTML = '<a class="ck-card ck-final" href="draft-reihenfolge.html"><div class="ck-kicker ck-head"><span>Saison ' + (draftYear - 1) + '</span><span>Pick ' + draftYear + '</span></div>' +
@@ -648,7 +654,7 @@ try {
     renderCountdown();
     setInterval(renderCountdown, 30000);
   });
-  bracketReady.then(function(b){ if(!Season.isOver(b)) renderMatchup(); });
+  bracketReady.then(function(){ if(!isOffseason()) renderMatchup(); });
 
   /* ---------- "Willkommen Champ!" für den amtierenden Meister ----------
      Amtierend = Sieger des Finales dieser Saison, sobald entschieden, sonst der Meister der

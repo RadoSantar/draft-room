@@ -1,6 +1,9 @@
 # Zwischensaison auf der Startseite (31.12.2026, Nummer 41)
 
-Gilt vom entschiedenen Finale (`PlaybookSeason.isOver(bracket)`), bis das Bracket der neuen Saison leer ist. Nichts von Hand umzuschalten.
+Gilt ab `SEASON_EVENTS.offseasonFrom` (12.1.2027, Wunsch von Andi: eine Woche nach dem Finale), sofern das Finale entschieden ist
+(`PlaybookSeason.isOver(bracket)`), bis das Bracket der neuen Saison leer ist. Nichts von Hand umzuschalten,
+nur das Datum jede Saison ersetzen. In der Woche davor stehen Meister-Karte, Deine Saison, «Letztes Duell», Turnierbaum mit Resultaten und
+die normalen Schlagzeilen (Spiel, Transfers, Saison-Rückblick) da.
 
 - «Diese Woche» mit dem alten Duell verschwindet. `setOffseason()` in `start.html` setzt `data-offseason` am `<html>` und merkt es
   sich in `localStorage` (`draftroom-offseason`), damit der Block beim nächsten Besuch nicht kurz aufblitzt.
