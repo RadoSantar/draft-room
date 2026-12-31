@@ -85,6 +85,12 @@
   .tm-tile b{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:20px;color:var(--turf);}
   .tm-tile span{font-size:12.5px;color:var(--ink-soft);}
   .tm-tile .tm-label{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--label);}
+  .tm-chapter{margin-top:10px;}
+  .tm-chapter,.tt-row{scroll-margin-top:76px;}
+  .tm-chapter > summary h2{margin:0;font-size:18px;line-height:1.3;}
+  .tm-chapter > .details-content > .fx-sub:first-child{margin-top:4px;}
+  .tm-fold{display:flex;flex-direction:column;min-width:0;line-height:1.35;}
+  .tm-compare + .tm-chapter{margin-top:18px;}
   .tm-tile.is-wide{grid-column:1/-1;}
   @media (max-width:640px){.tm-tile:last-child:nth-child(odd){grid-column:1/-1;}}
   /* Nur beim eigenen Team (team-tips.js) */
@@ -94,7 +100,15 @@
   .tt-modes button[aria-pressed="true"]{color:var(--chalk);background:var(--turf);border-color:var(--turf);}
   .tt-modes button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .tt-kader .tt-group th{padding:12px 12px 6px;border-top:1px solid var(--card-border);color:var(--turf);}
-  .tt-fold{display:flex;flex-direction:column;min-width:0;line-height:1.35;}
+  .tt-row{margin-bottom:6px;}
+  .tt-row > summary{display:grid;grid-template-columns:minmax(0,1fr) 14px;gap:0 8px;align-items:center;min-height:52px;padding:6px 14px;cursor:pointer;list-style:none;line-height:1.3;background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .tt-row > summary::-webkit-details-marker{display:none;}
+  .tt-row > summary:hover,.tt-row[open] > summary{border-color:var(--amber);}
+  .tt-row > summary:focus-visible{outline:2px solid var(--amber);outline-offset:-4px;}
+  .tt-row > summary::after{content:'▾';color:var(--label);}
+  .tt-row[open] > summary::after{content:'▴';}
+  .tt-row > summary strong{display:block;color:var(--turf);}
+  .tt-row > .details-content{padding:10px 0 12px;}
   .tt-inj{display:inline-block;padding:0 5px;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;line-height:1.4;border-radius:4px;color:#22241F;background:var(--endzone-soft);}
   .tt-inj.is-out{color:#fff;background:var(--endzone);}
   .tt-trade-head{font-weight:700;color:var(--turf);}
@@ -172,7 +186,11 @@
   function getJson(name){
     return fetch('data/' + name + '.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
-  function head(text, id){ return '<h2 class="section-head"' + (id ? ' id="' + id + '"' : '') + '>' + text + '</h2>'; }
+  /* Einklappbares Kapitel; sub ist die Kurzfassung auf dem Knopf. Offen sind zu Beginn nur «Diese Woche» und «Gegen dein Team». */
+  function chapter(id, title, sub, content, open){
+    return '<details class="fold-btn tm-chapter js-animatable" id="' + id + '"' + (open ? ' open' : '') + '><summary><div class="sched-week-head"><span class="tm-fold"><h2 class="sched-week-num">' + title + '</h2>' +
+      (sub ? '<span class="sched-week-date">' + sub + '</span>' : '') + '</span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary><div class="details-content">' + content + '</div></details>';
+  }
   function tile(label, value, sub, wide){ return '<div class="tm-tile' + (wide ? ' is-wide' : '') + '"><span class="tm-label">' + label + '</span><b>' + value + '</b><span>' + sub + '</span></div>'; }
 
   /* Playoff-Stand als breite Kachel, solange die Saison läuft. Vor Woche 8 sagt er noch nichts aus. */
@@ -187,44 +205,64 @@
     return tile('Playoffs', 'Verpasst', 'Rechnerisch nicht mehr möglich.', true);
   }
 
-  /* Alle Zahlen der Saison in einem Block, kurze Unterzeilen, damit die Kacheln niedrig bleiben.
-     Knapp = Abstand unter 5 Punkten, klar = über 30, wie in archiveSeasonStats() in sync-espn.mjs */
-  function numberTiles(t, games){
-    var out = '';
+  function group(title, tiles){ return tiles ? '<h3 class="fx-sub">' + title + '</h3><div class="tm-tiles">' + tiles + '</div>' : ''; }
+  function run(n, one, many){ return n + ' ' + (n === 1 ? one : many); }
+  function top(list, fn){ return list.slice().sort(function(a, b){ return fn(b) - fn(a); })[0]; }
+
+  /* Knapp = Abstand unter 5 Punkten, klar = über 30, wie in archiveSeasonStats() in sync-espn.mjs */
+  function statsHtml(me, t, games, standings, scoreboard){
     function wl(w, l){ return (w || 0) + ' S / ' + (l || 0) + ' N'; }
-    function run(n, one, many){ return n + ' ' + (n === 1 ? one : many); }
-    if(games.length){
-      var byScore = games.slice().sort(function(a, b){ return b.my - a.my; });
-      out += [['Beste Woche', byScore[0]], ['Schwächste Woche', byScore[byScore.length - 1]]].map(function(x){ return tile(x[0], x[1].my.toFixed(1), 'W' + x[1].week + ', ' + esc(x[1].opp)); }).join('') +
-        tile('Schnitt', (games.reduce(function(s, g){ return s + g.my; }, 0) / games.length).toFixed(1), 'Punkte pro Woche');
+    function week(g){ return 'W' + g.week + ', ' + esc(g.opp); }
+    function margin(g){ return g.my - g.them; }
+    var points = '', duels = '', played = me.wins + me.losses + (me.ties || 0), won = top(games, margin), lost = top(games, function(g){ return -margin(g); }), worst = top(games, function(g){ return -g.my; });
+    var luck = S.allPlay(scoreboard).filter(function(x){ return x.team === me.name; })[0];
+    if(played) points += tile('Punkte-Rang', 'Platz ' + (standings.filter(function(x){ return x.pointsFor > me.pointsFor; }).length + 1), 'nach Punkten statt Siegen') +
+      tile('Gegner-Schnitt', (me.pointsAgainst / played).toFixed(1), 'Punkte gegen das Team');
+    if(worst) points += tile('Schwächste Woche', worst.my.toFixed(1), week(worst));
+    if(t && t.games) points += tile('Auf der Bank', (t.benchGapTotal || 0).toFixed(1), 'verpasste Punkte') +
+      tile('Wochenbester', (t.weeksAsHighScorer || 0) + 'x', 'meiste Punkte der Liga') + tile('Schlusslicht', (t.weeksAsLowScorer || 0) + 'x', 'wenigste Punkte der Liga');
+    if(t && t.games){
+      var winRun = t.longestWinStreak || 0, lossRun = t.longestLossStreak || 0;
+      duels += tile('Aktuelle Serie', t.curStreakType === 'WIN' ? run(t.curStreakLen, 'Sieg', 'Siege') : t.curStreakType === 'LOSS' ? run(t.curStreakLen, 'Niederlage', 'Niederlagen') : '–', 'in Folge') +
+        tile('Längste Serie', winRun >= lossRun ? run(winRun, 'Sieg', 'Siege') : run(lossRun, 'Niederlage', 'Niederlagen'), 'in Folge') +
+        tile('Knappe Spiele', wl(t.closeWins, t.closeLosses), 'unter 5 Punkten') + tile('Klare Spiele', wl(t.blowoutWins, t.blowoutLosses), 'über 30 Punkte');
     }
-    if(!t || !t.games) return out;
-    var winRun = t.longestWinStreak || 0, lossRun = t.longestLossStreak || 0;
-    return out + tile('Auf der Bank', (t.benchGapTotal || 0).toFixed(1), 'verpasste Punkte') +
-      tile('Aktuelle Serie', t.curStreakType === 'WIN' ? run(t.curStreakLen, 'Sieg', 'Siege') : t.curStreakType === 'LOSS' ? run(t.curStreakLen, 'Niederlage', 'Niederlagen') : '–', 'in Folge') +
-      tile('Längste Serie', winRun >= lossRun ? run(winRun, 'Sieg', 'Siege') : run(lossRun, 'Niederlage', 'Niederlagen'), 'in Folge') +
-      tile('Knappe Spiele', wl(t.closeWins, t.closeLosses), 'unter 5 Punkten') +
-      tile('Klare Spiele', wl(t.blowoutWins, t.blowoutLosses), 'über 30 Punkte') +
-      tile('Wochenbester', (t.weeksAsHighScorer || 0) + 'x', t.weeksAsLowScorer ? 'und ' + t.weeksAsLowScorer + 'x Schlusslicht' : 'nie Schlusslicht') +
-      tile('Überraschung', (t.upsetWins || 0) + 'x', 'Sieg als Aussenseiter');
+    if(won && margin(won) > 0) duels += tile('Höchster Sieg', '+' + margin(won).toFixed(1), week(won));
+    if(lost && margin(lost) < 0) duels += tile('Höchste Niederlage', '−' + (-margin(lost)).toFixed(1), week(lost));
+    if(t && t.games) duels += tile('Überraschung', (t.upsetWins || 0) + 'x', 'Sieg als Aussenseiter');
+    /* Verglichen mit den Siegen, die dieselben Punkte im Schnitt gegen alle anderen Teams gebracht hätten */
+    if(luck) duels += tile(luck.luck < 0 ? 'Pech' : 'Glück', Math.abs(luck.luck).toFixed(1), 'Siege ' + (luck.luck < 0 ? 'weniger' : 'mehr') + ' als verdient');
+    return group('Punkte', points) + group('Duelle', duels) + '<div id="tmPlayers">' + (games.length ? group('Spieler', tile('Bester Spieler', '…', 'wird geladen') + tile('Beste Einzelwoche', '…', 'wird geladen')) : '') + '</div>';
   }
 
-  /* Nach dem Finale: bester Spieler (nur Punkte als Starter für dieses Team) und bester Pickup */
-  function reviewTiles(id, power, roster, lineups, analyses){
-    var names = {}, points = {}, weeks = (lineups && lineups.weeks) || {}, out = '';
+  /* Erst beim Öffnen des Kapitels geladen, weil die Transfer-Auswertung gross ist. Punkte zählen nur als Starter für dieses Team. */
+  function playerTiles(id, power, roster, lineups, analyses, stats){
+    var names = {}, points = {}, bestWeek = null, weeks = (lineups && lineups.weeks) || {}, out = '';
     ((power && power.data) || []).forEach(function(t){ (t.board || []).forEach(function(p){ names[p.id] = p.name; }); });
     roster.forEach(function(t){ t.starters.concat(t.bench).forEach(function(p){ names[p.playerId] = p.name; }); });
     Object.keys(weeks).forEach(function(w){
       Object.keys(weeks[w]).forEach(function(pid){
         var l = weeks[w][pid];
-        if(l[0] === id && l[1]) points[pid] = (points[pid] || 0) + (l[2] || 0);
+        if(l[0] !== id || !l[1]) return;
+        points[pid] = (points[pid] || 0) + (l[2] || 0);
+        if(names[pid] && (!bestWeek || l[2] > bestWeek.pts)) bestWeek = { pid: pid, pts: l[2], week: w };
       });
     });
-    var mvp = Object.keys(points).sort(function(a, b){ return points[b] - points[a]; })[0];
+    var mvp = top(Object.keys(points), function(pid){ return points[pid]; });
     if(mvp && names[mvp]) out += tile('Bester Spieler', esc(names[mvp]), points[mvp].toFixed(1) + ' Punkte als Starter');
+    if(bestWeek) out += tile('Beste Einzelwoche', esc(names[bestWeek.pid]), bestWeek.pts.toFixed(1) + ' Punkte in W' + bestWeek.week);
     var w = ((analyses && analyses.waiverBalance) || []).filter(function(t){ return t.teamId === id; })[0];
     var pickup = w && w.best && w.best.net > 0 && /(?:sichert sich| holt) (.+)$/.exec(w.best.title);
     if(pickup) out += tile('Bester Pickup', esc(pickup[1]), S.signed(w.best.net) + ' Punkte');
+    /* Stärkste Position: Punkte pro Woche im Verhältnis zum Liga-Schnitt */
+    var teams = (stats && stats.teams) || {}, all = Object.keys(teams).map(function(k){ return teams[k].positions || {}; }), mine = (teams[id] || {}).positions || {};
+    function avg(p){ return p && p.games ? p.total / p.games : 0; }
+    var pos = POS_ORDER.map(function(x){
+      var league = all.reduce(function(s, p){ return s + avg(p[x]); }, 0) / (all.length || 1);
+      return { pos: x, diff: league > 0 ? avg(mine[x]) / league - 1 : 0 };
+    });
+    var strong = top(pos, function(p){ return p.diff; });
+    if(strong.diff > 0) out += tile('Stärkste Position', POS[strong.pos] || strong.pos, Math.round(strong.diff * 100) + ' % über dem Liga-Schnitt');
     return out;
   }
 
@@ -266,10 +304,9 @@
     var html = '<label class="tm-pick"><span>Team</span><select id="tmSelect">' + shared.TEAM_NAMES.slice().sort(function(a, b){ return a.localeCompare(b, 'de'); }).map(function(n){
       return '<option' + (n === team ? ' selected' : '') + '>' + esc(n) + '</option>';
     }).join('') + '</select></label>';
-    html += '<div class="tm-tiles" id="tmNumbers">' + tile('Bilanz', rec(me), placeText(me, idx)) + tile('Punkte', me.pointsFor.toFixed(1), 'in der Liga-Phase');
-    html += numberTiles(((r[4] && r[4].teams) || {})[me.id], games);
-    /* Zwei Plätze freihalten, damit beim Nachladen nichts verspringt */
-    if(review) html += tile('Bester Spieler', '…', 'wird geladen').replace('class="tm-tile', 'class="tm-tile tm-later') + tile('Bester Pickup', '…', 'wird geladen').replace('class="tm-tile', 'class="tm-tile tm-later');
+    html += '<div class="tm-tiles">' + tile('Bilanz', rec(me), placeText(me, idx)) + tile('Punkte', me.pointsFor.toFixed(1), 'in der Liga-Phase');
+    var best = top(games, function(g){ return g.my; });
+    if(best) html += tile('Schnitt', (games.reduce(function(sum, g){ return sum + g.my; }, 0) / games.length).toFixed(1), 'Punkte pro Woche') + tile('Beste Woche', best.my.toFixed(1), 'W' + best.week + ', ' + esc(best.opp));
     if(!review) html += playoffTile(r[8], me.id);
     html += '</div>';
 
@@ -279,35 +316,40 @@
     /* --- Nur beim eigenen Team: Duell der Woche und persönliche Tipps --- */
     var rosters = (r[3] && r[3].data) || [], roster = rosters.filter(function(t){ return t.name === team; })[0], tips = own && roster ? window.PlaybookTips : null;
     if(tips) tips.init({ id: me.id, over: review, roster: rosters, stats: r[4] || {}, power: personal[0], rostered: personal[1], waiver: personal[2], history: personal[3] });
-    if(own && !review && (matchup || tips)) html += head('Diese Woche') + (matchup ? shared.matchupHtml(matchup) : '') + (tips ? tips.digestHtml() : '');
+    if(own && !review && (matchup || tips)) html += chapter('woche', 'Diese Woche', matchup ? 'Woche ' + matchup.week + ' gegen ' + esc(matchup.opp) : '', (matchup ? shared.matchupHtml(matchup) : '') + (tips ? tips.digestHtml() : ''), true);
 
     /* --- Bilanz gegen das eigene Team --- */
     if(myTeam && team !== myTeam){
       var duels = games.filter(function(g){ return g.opp === myTeam; });
       var wins = duels.filter(function(g){ return g.them > g.my; }).length, losses = duels.filter(function(g){ return g.my > g.them; }).length;
-      html += head('Gegen dein Team') + (duels.length
+      html += chapter('gegen-dich', 'Gegen dein Team', duels.length ? run(duels.length, 'Duell', 'Duelle') + ' diese Saison' : '', duels.length
         ? '<div class="tm-h2h"><span>' + esc(myTeam) + '</span><b>' + wins + ' : ' + losses + '</b><span>' + esc(team) + '</span></div>'
-        : '<p class="copy">Diese Saison gab es noch kein Duell.</p>');
+        : '<p class="copy">Diese Saison gab es noch kein Duell.</p>', true);
     }
 
     /* --- Resultate, aufklappbar mit Aufstellungen --- */
-    html += head('Resultate') + (games.length ? '<p class="copy">Antippen zeigt die Aufstellungen beider Teams.</p>' + games.map(function(g, i){
+    html += chapter('resultate', 'Resultate', games.length ? 'zuletzt ' + games.slice(0, 5).map(function(g){ return g.my > g.them ? 'S' : g.my < g.them ? 'N' : 'U'; }).join(' ') : '', games.length ? '<p class="copy">Antippen zeigt die Aufstellungen beider Teams.</p>' + games.map(function(g, i){
       var res = g.my > g.them ? ['S', 'fx-pos'] : (g.my < g.them ? ['N', 'fx-neg'] : ['U', '']);
       return '<details class="tm-game js-animatable" data-week="' + g.week + '" data-opp="' + esc(g.opp) + '"' + (i >= FIRST_GAMES ? ' hidden' : '') + '><summary><span class="tm-wk">W' + g.week + '</span><strong class="' + res[1] + '">' + res[0] + '</strong><span>' + esc(g.opp) + '</span><span class="tm-score">' + g.my.toFixed(1) + ' – ' + g.them.toFixed(1) + '</span></summary>' +
         '<div class="details-content"><div class="tm-lineup"></div><div class="tm-links"><a class="tm-more" href="' + shared.teamUrl(g.opp) + '">Zu ' + esc(g.opp) + '</a><a class="tm-more" href="schedule.html?team=' + encodeURIComponent(team) + '#week-' + g.week + '">Im Spielplan</a></div></div></details>';
     }).join('') + (games.length > FIRST_GAMES ? '<button type="button" class="tm-more" id="tmMoreGames">Alle ' + games.length + ' Resultate anzeigen</button>' : '') : '<p class="copy">Noch kein Spiel gewertet.</p>');
 
+    /* --- Statistiken --- */
+    var numbers = statsHtml(me, ((r[4] && r[4].teams) || {})[me.id], games, standings, r[2] && r[2].data);
+    if(numbers) html += chapter('statistiken', 'Statistiken', 'Punkte, Duelle, beste Spieler', numbers);
+
     /* --- Kader --- */
     var stats = (r[4] && r[4].players) || {};
     if(tips){
       var tipsHtml = tips.tipsHtml();
-      html += head('Kader') + tips.kaderHtml() + (tipsHtml ? head(review ? 'Rückblick auf die Tipps' : 'Tipps für deinen Kader', 'tipps') + tipsHtml : '');
+      html += chapter('kader', 'Kader', 'beste Aufstellung und Bank', tips.kaderHtml()) +
+        (tipsHtml ? chapter('tipps', 'Tipps', review ? 'Rückblick auf die Saison' : 'Free Agents, Trades, Schwächen', tipsHtml) : '');
     } else if(roster){
       var players = roster.starters.concat(roster.bench).map(function(p){ var s = stats[p.playerId]; return { name: p.name, pos: p.pos, nfl: p.proTeam, pts: s ? s.totalPoints : 0 }; })
         .sort(function(a, b){ return POS_ORDER.indexOf(a.pos) - POS_ORDER.indexOf(b.pos) || b.pts - a.pts; });
-      html += head('Kader') + '<table class="fx-table"><thead><tr><th>Pos.</th><th>Spieler</th><th class="num">Punkte</th></tr></thead><tbody>' + players.map(function(p){
+      html += chapter('kader', 'Kader', players.length + ' Spieler', '<table class="fx-table"><thead><tr><th>Pos.</th><th>Spieler</th><th class="num">Punkte</th></tr></thead><tbody>' + players.map(function(p){
         return '<tr><td>' + (POS[p.pos] || p.pos) + '</td><td>' + esc(p.name) + ' <small>' + esc(p.nfl || 'ohne NFL-Team') + '</small></td><td class="num">' + p.pts.toFixed(1) + '</td></tr>';
-      }).join('') + '</tbody></table><p class="fx-note">Alle Punkte der Saison, auch aus Wochen bei einem anderen Team unserer Liga.</p>';
+      }).join('') + '</tbody></table><p class="fx-note">Alle Punkte der Saison, auch aus Wochen bei einem anderen Team unserer Liga.</p>');
     }
 
     /* --- Transfers --- */
@@ -317,7 +359,7 @@
     function moveHtml(t){
       return '<a class="tm-item" href="power-rankings.html?view=transfers#tx-item-' + encodeURIComponent(t.id) + '"><span class="tm-meta">' + TYPE[t.type] + ' · Woche ' + t.week + ' · ' + esc(t.date) + '</span><br>' + esc(t.detail) + '</a>';
     }
-    html += head('Transfers (' + moves.length + ')') + (moves.length ? '<div id="tmMoves">' + moves.slice(0, FIRST_TRANSFERS).map(moveHtml).join('') + '</div>' +
+    html += chapter('transfers', 'Transfers', moves.length + ' diese Saison', moves.length ? '<div id="tmMoves">' + moves.slice(0, FIRST_TRANSFERS).map(moveHtml).join('') + '</div>' +
       (moves.length > FIRST_TRANSFERS ? '<button type="button" class="tm-more" id="tmMore">Alle ' + moves.length + ' Transfers anzeigen</button>' : '') : '<p class="copy">Diese Saison noch kein Transfer.</p>');
 
     /* --- Titel und frühere Saisons --- */
@@ -328,27 +370,30 @@
       if(s) rows.push({ year: y, rank: s.rank, rec: rec(s) });
     });
     var titles = rows.filter(function(x){ return x.rank === 1; }).map(function(x){ return x.year; });
-    html += head('Titel und frühere Saisons') + '<p class="copy">' + (titles.length ? '🏆 Meister ' + titles.join(', ') : 'Noch kein Meistertitel.') + '</p>' + (rows.length
+    html += chapter('titel', 'Titel und Saisons', titles.length ? 'Meister ' + titles.join(', ') : 'noch kein Meistertitel', '<p class="copy">' + (titles.length ? '🏆 Meister ' + titles.join(', ') : 'Noch kein Meistertitel.') + '</p>' + (rows.length
       ? '<table class="fx-table"><thead><tr><th>Saison</th><th>Endrang</th><th class="num">Bilanz</th></tr></thead><tbody>' + rows.map(function(x){ return '<tr><td>' + x.year + '</td><td>' + x.rank + '</td><td class="num">' + x.rec + '</td></tr>'; }).join('') + '</tbody></table>'
-      : '<p class="copy">' + CURRENT_YEAR + ' ist die erste Saison unter diesem Namen.</p>');
-    html += '<a class="tm-more" href="power-rankings.html#team-' + me.id + '">Draft Recap und Draft Board</a>';
+      : '<p class="copy">' + CURRENT_YEAR + ' ist die erste Saison unter diesem Namen.</p>') + '<a class="tm-more" href="power-rankings.html#team-' + me.id + '">Draft Recap und Draft Board</a>');
 
     body.innerHTML = html;
     if(tips) tips.mount();
     shared.initAnimatableDetails(body);
+    shared.openHashTarget();
     var moreGames = document.getElementById('tmMoreGames');
     if(moreGames) moreGames.addEventListener('click', function(){ body.querySelectorAll('.tm-game[hidden]').forEach(function(d){ d.hidden = false; }); moreGames.remove(); });
-    if(review) Promise.all([personal[0] || getJson('power-rankings'), getJson('weekly-lineups'), getJson('transaction-analyses')]).then(function(x){
-      body.querySelectorAll('.tm-later').forEach(function(n){ n.remove(); });
-      document.getElementById('tmNumbers').insertAdjacentHTML('beforeend', reviewTiles(me.id, x[0], rosters, x[1], x[2]));
-    });
     document.getElementById('tmSelect').addEventListener('change', function(e){ location.href = shared.teamUrl(e.target.value); });
     var more = document.getElementById('tmMore');
     if(more) more.addEventListener('click', function(){ document.getElementById('tmMoves').innerHTML = moves.map(moveHtml).join(''); more.remove(); });
     /* Vorab laden, damit die Zeilen gleich auf die volle Höhe aufklappen */
     if(games.length) window.PlaybookLineups.load();
+    var playersLoaded = false;
     body.addEventListener('toggle', function(e){
       var d = e.target;
+      if(d.open && d.id === 'statistiken' && !playersLoaded && games.length){
+        playersLoaded = true;
+        Promise.all([personal[0] || getJson('power-rankings'), getJson('weekly-lineups'), getJson('transaction-analyses')]).then(function(x){
+          document.getElementById('tmPlayers').innerHTML = group('Spieler', playerTiles(me.id, x[0], rosters, x[1], x[2], r[4]));
+        });
+      }
       if(d.open && d.classList.contains('tm-game')) window.PlaybookLineups.fill(d.querySelector('.tm-lineup'), d.dataset.week, { id: me.id, name: team }, { id: ids[d.dataset.opp], name: d.dataset.opp });
     }, true);
   });

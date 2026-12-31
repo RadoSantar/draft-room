@@ -75,10 +75,9 @@
       (Object.keys(seen).length ? ' ' + Object.keys(seen).map(function(k){ return INJURY[k][0] + ' heisst ' + INJURY[k][1]; }).join(', ') + '.' : '') + '</p>';
   }
 
-  /* --- Tipps: Aufklapp-Knöpfe, die Kurzfassung steht schon auf dem Knopf --- */
+  /* --- Tipps: aufklappbare Zeilen, die Kurzfassung steht schon auf dem Knopf --- */
   function fold(id, title){
-    return '<details class="fold-btn js-animatable" id="' + id + '"><summary><div class="sched-week-head"><span class="tt-fold"><span class="sched-week-num">' + title + '</span><span class="sched-week-date" id="' + id + '-sub"></span></span>' +
-      '<span class="sched-week-arrow" aria-hidden="true"></span></div></summary><div class="details-content" id="' + id + '-body"></div></details>';
+    return '<details class="tt-row js-animatable" id="' + id + '"><summary><span><strong>' + title + '</strong><span class="tm-meta" id="' + id + '-sub"></span></span></summary><div class="details-content" id="' + id + '-body"></div></details>';
   }
   function fill(id, sub, html){ byId(id + '-sub').textContent = sub; if(html != null) byId(id + '-body').innerHTML = html; }
   function tipsHtml(){
@@ -260,7 +259,7 @@
       });
     });
     var digest = byId('ttDigest');
-    if(digest) digest.addEventListener('click', function(){ byId('tipp-free-agents').open = true; });
+    if(digest) digest.addEventListener('click', function(){ byId('tipps').open = byId('tipp-free-agents').open = true; });
   }
 
   global.PlaybookTips = { init: init, kaderHtml: kaderHtml, digestHtml: digestHtml, tipsHtml: tipsHtml, mount: mount };
