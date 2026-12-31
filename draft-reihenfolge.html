@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Draft-Reihenfolge – Fantasy Playbook</title>
+<meta name="description" content="Wer beim nächsten Draft der Swiss League wann pickt.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 34'%3E%3Cellipse cx='12' cy='17' rx='8.5' ry='16' fill='%237A4A2B' stroke='%234E2E19' stroke-width='1'/%3E%3Cline x1='12' y1='7' x2='12' y2='27' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='12' x2='15' y2='12' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='17' x2='15' y2='17' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='22' x2='15' y2='22' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4638">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20261231o">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js"></script>
+<script src="shared.js?v=20261231o"></script>
+<script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.65;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--turf);
+    text-wrap:balance;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+
+  header.topbar{
+    background:var(--turf);
+    color:var(--chalk);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:3px solid var(--amber);
+  }
+  .title-group{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
+
+  main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
+  h1{font-size:clamp(38px,7vw,56px);margin-bottom:6px;}
+  p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
+  h2.section-head{font-size:20px;margin:28px 0 10px;}
+
+  h1{overflow-wrap:break-word;line-height:1.15;}
+  .kicker{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--hash);}
+  .do-list{display:flex;flex-direction:column;gap:8px;margin-top:16px;list-style:none;}
+  .do-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 14px;background:var(--card);border:1px solid var(--card-border);border-left:4px solid transparent;border-radius:12px;}
+  .do-row.is-mine{border-left-color:var(--amber);}
+  .do-pick{font-family:'Anton', sans-serif;font-size:26px;line-height:1.2;color:var(--turf);text-align:center;white-space:nowrap;}
+  .do-team{min-width:0;font-weight:700;color:var(--turf);line-height:1.3;overflow-wrap:break-word;}
+  .do-team small{display:block;font-weight:400;font-size:13px;color:var(--ink-soft);}
+  .do-more{font-family:'IBM Plex Mono', monospace;font-size:12px;line-height:1.5;color:var(--ink-soft);text-align:right;}
+  /* Paarung noch offen: beide Teams teilen sich zwei Picks */
+  .do-row.is-open{grid-template-columns:64px minmax(0,1fr);}
+  .do-row.is-open .do-pick{font-size:20px;}
+  .do-note{margin-top:18px;padding:12px 16px;font-size:14px;color:var(--ink-soft);background:var(--card);border:1px dashed var(--card-border);border-radius:12px;}
+  @media (max-width:640px){
+    header.topbar{padding:12px 16px;}
+    main{padding:24px 16px 80px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="title-group" href="start.html">
+    <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
+    <span class="title">Fantasy Playbook</span>
+  </a>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
+</header>
+
+<main>
+  <div class="kicker">Swiss League</div>
+  <h1 id="doHead">Draft-Reihenfolge</h1>
+  <p class="copy" id="doIntro">Wird geladen…</p>
+  <ol class="do-list" id="doList"></ol>
+</main>
+
+<script>
+/* Reihenfolge = umgekehrte Endplatzierung: der Letzte zuerst, der Champion zuletzt. Solange ein
+   Platzierungsspiel offen ist, teilen sich beide Teams die zwei Picks. Snake-Draft wie 2026. */
+(function(){
+  var shared = window.DraftRoomShared, TEAMS = 10;
+  shared.initHeaderNav();
+  shared.initSettings();
+  var year = shared.SEASON_EVENTS.draftYear, mine = shared.getMyTeam();
+  var intro = document.getElementById('doIntro');
+  document.getElementById('doHead').textContent = 'Draft ' + year;
+  function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function row(team, place){
+    var pick = TEAMS + 1 - place;
+    var sub = place === 1 ? 'Meister' : (place === TEAMS ? 'Letzter Platz' : 'Platz ' + place);
+    return '<li class="do-row' + (team.name === mine ? ' is-mine' : '') + '"><span class="do-pick">' + pick + '</span>' +
+      '<span class="do-team">' + esc(team.name) + '<small>' + sub + '</small></span>' +
+      '<span class="do-more">Runde 2: ' + (2 * TEAMS + 1 - pick) + '<br>Runde 3: ' + (2 * TEAMS + pick) + '</span></li>';
+  }
+  function openRow(game, place){
+    var names = [game.teamA, game.teamB].map(function(t){ return t.name; });
+    var first = TEAMS - place;
+    return '<li class="do-row is-open' + (names.indexOf(mine) >= 0 ? ' is-mine' : '') + '"><span class="do-pick">' + first + ' / ' + (first + 1) + '</span>' +
+      '<span class="do-team">' + names.map(esc).join('<br>') + '<small>' + (place === 1 ? 'Finale' : 'Spiel um Platz ' + place) + '</small></span></li>';
+  }
+  fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(b){
+    if(!b){ intro.textContent = 'Die Daten laden gerade nicht. Versuche es später nochmals.'; return; }
+    var cb = b.champBracket || {}, cons = b.consBracket || {};
+    var games = [[cons.place910, 9], [cons.place78, 7], [cons.place56, 5], [cb.thirdPlace, 3], [cb.final, 1]];
+    if(games.some(function(x){ return !x[0] || !x[0].teamA || !x[0].teamB; })){
+      intro.textContent = 'Der Letzte pickt zuerst, der Champion zuletzt. Die Reihenfolge erscheint hier, sobald die Spiele der letzten Woche feststehen.';
+      return;
+    }
+    var done = games.every(function(x){ return x[0].winner; });
+    intro.textContent = done ? 'Der Letzte pickt zuerst, der Champion zuletzt.' : 'Der Letzte pickt zuerst, der Champion zuletzt. In der letzten Woche geht es noch um diese Picks, wer verliert, ist früher dran:';
+    document.getElementById('doList').innerHTML = games.map(function(x){
+      var g = x[0], place = x[1];
+      if(!g.winner) return openRow(g, place);
+      var aWon = g.winner === 'A';
+      return row(aWon ? g.teamB : g.teamA, place + 1) + row(aWon ? g.teamA : g.teamB, place);
+    }).join('');
+    document.getElementById('doList').insertAdjacentHTML('afterend', '<p class="do-note">Nach jeder Runde dreht die Reihenfolge. Wer in Runde 1 zuletzt pickt, ist in Runde 2 zuerst dran.</p>');
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -24,6 +24,9 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
   Dienstag 05:00 UTC ein erfolgreicher Sync lief, und startet keinen zweiten, wenn gerade einer läuft.
 
 ## Offen
+- **Paket A zum Saisonende (31.12.2026)**: Nr. 1, 2, 5, 23, 32 aus der Vorschlagsliste
+  (siehe session-log-2026-12-31-paket-a.md). Nach dem Sync vom 5.1.2027 Meister-Feier und
+  Draft-Reihenfolge mit den echten Resultaten prüfen.
 - **Wrapped, Vergleich, perfekte Aufstellung, Team der Woche, Kalender, App-Hinweis (30.12.2026)**:
   mit Andis Freigabe am 30.12. live (siehe session-log-2026-12-30-wrapped-vergleich-kalender.md).
   Für 2027 `data/wrapped-story.json` neu schreiben sowie das Jahr in `wrapped.html` (YEAR) und den Titelzähler in `vergleich.html` nachführen.
