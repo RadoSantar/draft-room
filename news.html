@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>News – Fantasy Playbook</title>
 <meta name="description" content="Alle Spielberichte, Transfer-Kolumnen und Vorschauen der Swiss League an einem Ort.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="News · Fantasy Playbook">
+<meta property="og:description" content="Spielberichte, Kolumnen und Vorschauen der Swiss League.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/news.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E4638">
@@ -15,11 +24,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231t">
+<link rel="stylesheet" href="theme.css?v=20261231u">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231t"></script>
-<script src="share.js?v=20261231t"></script>
+<script src="shared.js?v=20261231u"></script>
+<script src="share.js?v=20261231u"></script>
+<script src="lineups.js?v=20261231u"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <!-- news-css -->
 <style>
@@ -39,6 +49,7 @@
   .n-filter select{min-width:0;width:100%;height:44px;padding:0 10px;font:600 16px 'Source Serif 4', serif;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-radius:10px;}
   .n-tabs{display:flex;gap:4px;flex:1 0 100%;border-bottom:2px solid var(--turf);}
   .n-tabs button{flex:1 1 auto;min-height:44px;padding:0 6px;font:600 15px 'Source Serif 4', serif;color:var(--ink-soft);background:none;border:0;border-radius:10px 10px 0 0;cursor:pointer;}
+  @media (max-width:420px){ .n-tabs{gap:2px;} .n-tabs button{padding:0 3px;font-size:14px;} }
   .n-tabs button[aria-pressed="true"]{background:var(--turf);color:var(--chalk);}
   :is(.n-tabs button,.n-filter select,.n-more,.n-back,.n-art a):focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
 
@@ -79,6 +90,18 @@
   .n-body .article p{margin-bottom:16px;}
   .n-body .article .article-lead{font-size:19.5px;}
   .n-body a{color:var(--turf);font-weight:700;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:3px;text-underline-offset:3px;}
+  .n-body .article h3{font:700 24px/1.2 'Source Serif 4', serif;text-transform:none;letter-spacing:0;margin:28px 0 10px;}
+  .n-path-title{margin:26px 0 10px;}
+  .n-path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:6px;}
+  .n-path li>*{display:block;min-height:64px;padding:7px 8px;border-radius:8px;background:var(--card);border:2px solid var(--card-border);color:var(--ink);text-decoration:none;font-weight:400;line-height:1.3;}
+  .n-path .won>*{background:var(--turf);border-color:var(--turf);color:var(--chalk);}
+  .n-path small,.n-path span{display:block;font-size:13px;}
+  .n-path b{font-size:15px;}
+  .n-path span{font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+  .n-body .wt{margin:20px 0;}
+  .n-body .wt .lu-pts{font-size:14px;}
+  .n-body .wt .lu-slot{font-size:12px;}
+  .n-body .wt .lu-name small{font-size:12px;}
   .n-rel{margin-top:26px;padding-top:14px;border-top:3px solid var(--turf);}
   .n-rel h2.week{font-size:20px;margin:0 0 10px;}
   @media (min-width:720px){
@@ -114,8 +137,8 @@
 
 <main id="news"><p class="n-empty">News werden geladen…</p></main>
 
-<script src="news-motive.js?v=20261231t"></script>
-<script src="news-bilder.js?v=20261231t"></script>
-<script src="news.js?v=20261231t"></script>
+<script src="news-motive.js?v=20261231u"></script>
+<script src="news-bilder.js?v=20261231u"></script>
+<script src="news.js?v=20261231u"></script>
 </body>
 </html>
