@@ -263,6 +263,16 @@
         '<g fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M236 84C330 26 470 26 556 74" stroke="' + a[0] + '"/><path d="M518 98L562 78L546 32" stroke="' + a[0] + '"/><path d="M564 366C470 424 330 424 244 376" stroke="' + b[0] + '"/><path d="M282 352L238 372L254 418" stroke="' + b[0] + '"/></g>' +
         '<ellipse cx="210" cy="352" rx="92" ry="11" opacity=".22"/><ellipse cx="590" cy="352" rx="92" ry="11" opacity=".22"/>' + shirt(210, 224, 1.2, o.a, '?') + shirt(590, 224, 1.2, o.b, '?');
     },
+    /* Elf Trikots auf dem Feld: Team der Woche. o.list = Team je Spieler */
+    elf: function(o, id){
+      var lines = '';
+      for(var i = 0; i < 9; i++) lines += '<path d="M0 ' + (i * 56 + 2) + 'H800"/>';
+      return '<defs>' + grad(id + 'g', '#3f8f56', '#174a2f') + '</defs><rect width="800" height="450" fill="url(#' + id + 'g)"/><g stroke="#f3efe4" stroke-width="3" opacity=".28">' + lines + '</g>' +
+        (o.list || []).slice(0, 11).map(function(t, n){
+          var r = n < 4 ? 0 : n < 7 ? 1 : 2, x = r === 1 ? 210 + (n - 4) * 190 : 115 + (r ? n - 7 : n) * 190, y = 86 + r * 140;
+          return '<ellipse cx="' + x + '" cy="' + (y + 60) + '" rx="46" ry="7" opacity=".3"/>' + shirt(x, y, .58, t, '?');
+        }).join('');
+    },
     /* Taktiktafel mit Laufweg: Vorschau */
     taktik: function(o, id){
       function cross(x, y){ return 'M' + (x - 17) + ' ' + (y - 17) + 'l34 34M' + (x + 17) + ' ' + (y - 17) + 'l-34 34'; }

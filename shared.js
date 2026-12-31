@@ -535,7 +535,7 @@
      o.number { value, label } = «Zahl des Spiels», o.title = Schlagzeile über dem Text (im geteilten Bild
      ist sie schon der Titel), o.score = Resultat, o.scoreHidden = Resultat nur für das geteilte Bild. */
   function splitSentences(text){
-    var out = [], start = 0, re = /[.!?…]+["“”»)]*\s+(?=["„«(]?[A-ZÄÖÜ0-9])/g, m;
+    var out = [], start = 0, re = /[.!?…]+["“”»)\]]*\s+(?=(?:\[\[[^\]|]*\|)?["„«(]?[A-ZÄÖÜ0-9])/g, m;
     while((m = re.exec(text))){
       if(m[0].charAt(0) === '.' && /(?:(?:^|[^\d.:-])(?<!(?:Platz|Woche|Runde|Seed|Nummer|zu|auf|mit|bei) )\b\d{1,2}|\b[A-Z]|\bSt|\bJr|\bSr|\bvs|\bNr|\bca|\bz\.B)$/.test(text.slice(start, m.index))) continue;
       out.push(text.slice(start, m.index + m[0].length).trim());
@@ -544,6 +544,11 @@
     if(start < text.length) out.push(text.slice(start).trim());
     return out;
   }
+  /* Verweise auf ältere Artikel: [[2026-w09-spiel-7-8|Linktext]] wird zum Link auf die News-Seite, plainRefs
+     lässt nur den Linktext stehen (Suche, Teaser). Geprüft hat sie scripts/article-refs.mjs schon. */
+  function plainRefs(text){ return String(text || '').replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1'); }
+  function refLinks(html){ return plainRefs(html.replace(/\[\[(\d{4}-[a-z0-9-]+)\|([^\]]+)\]\]/g, '<a class="article-ref" href="news.html#$1">$2</a>')); }
+  /* o.keepRefs = Verweise unverändert lassen (news.js setzt sie selbst ein und sammelt die Ziele). */
   function articleHtml(text, o){
     o = o || {};
     var blocks = String(text || '').split(/\n\s*\n/).map(function(b){ return b.trim(); }).filter(Boolean);
@@ -565,7 +570,7 @@
       return '<p>' + body + '</p>';
     }).join('');
     return '<div class="article">' + (o.title ? '<h4 class="article-title">' + escHtml(o.title) + '</h4>' : '') +
-      (o.score ? '<p class="article-score"' + (o.scoreHidden ? ' hidden' : '') + '>' + escHtml(o.score) + '</p>' : '') + html + '</div>';
+      (o.score ? '<p class="article-score"' + (o.scoreHidden ? ' hidden' : '') + '>' + escHtml(o.score) + '</p>' : '') + (o.keepRefs ? html : refLinks(html)) + '</div>';
   }
   /* Spiel-Recap. Zahl und Form stehen bei neuen Texten dabei, ältere zeigen den Vorsprung. */
   function recapHtml(r, homeScore, awayScore, o){
@@ -1185,6 +1190,7 @@
     teamLogoHtml: teamLogoHtml,
     teamLogoUrl: teamLogoUrl,
     articleHtml: articleHtml,
+    plainRefs: plainRefs,
     recapHtml: recapHtml,
     weekRevealDate: weekRevealDate,
     loadMatchup: loadMatchup,
