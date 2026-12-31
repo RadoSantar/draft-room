@@ -36,15 +36,15 @@
   var SOFT_BREAK = '\u00AD';
   /* Teamnamen und englische Football-Begriffe trennen die deutschen Regeln falsch, sie bleiben ganz */
   var WHOLE = /^(match-?ups?|high-?scorer?s?|low-?scorer?s?|game-?changers?|break-?outs?|blow-?outs?|line-?ups?|waivers?|play-?offs?|touchdowns?|quarterbacks?|receivers?|tight|runningbacks?|rookies?|drafts?|sleepers?|steals?|boom|bust|league|wire|trades?|claims?|manager(in)?|teams?|score|roster|starters?|bench|streaming)$/i;
+  function script(file){
+    return new Promise(function(ok, fail){
+      var el = document.createElement('script');
+      el.src = new URL(file, BASE).href; el.onload = ok; el.onerror = fail;
+      document.head.appendChild(el);
+    });
+  }
   function loadHyphenation(){
-    function script(file){
-      return new Promise(function(ok, fail){
-        var el = document.createElement('script');
-        el.src = new URL('vendor/' + file, BASE).href; el.onload = ok; el.onerror = fail;
-        document.head.appendChild(el);
-      });
-    }
-    hyphenLoading = hyphenLoading || Promise.all([script('hyphen.js'), script('hyphen-de.js')]).then(function(){
+    hyphenLoading = hyphenLoading || Promise.all([script('vendor/hyphen.js'), script('vendor/hyphen-de.js')]).then(function(){
       hyphenate = global.createHyphenator(global.hyphenationPatternsDe1996, { minWordLength: 6 });
     }).catch(function(){ hyphenLoading = null; });
     return hyphenLoading;
@@ -134,11 +134,30 @@
     ctx.restore();
   }
 
-  /* Gezeichnetes Bild des Artikels (News-Seite) für das geteilte Zeitungsbild; ohne Bild oder bei einem Fehler null */
+  /* Gezeichnetes Bild des Artikels für das geteilte Zeitungsbild; ohne Bild oder bei einem Fehler null. Auf der News-Seite
+     steht es schon über dem Text. Startseite, Spielplan und Transfermarkt laden beim ersten Teilen die Artikel und
+     zeichnen dasselbe Bild wie die News-Seite. Dauert das zu lange, geht es ohne Bild weiter. */
   var PIC_W = W - 2 * PAD, PIC_H = Math.round(PIC_W * 9 / 16), PIC_GAP = 34;
+  var PIC_URL = /#(game-recap|week-recap|week-preview|week-team|season-recap|tx-col)-/, PIC_WAIT = 8000, artLoading = null;
+  function loadArticles(){
+    var v = new URL(BASE).search; /* gleiche Version wie share.js */
+    artLoading = artLoading || script('news-motive.js' + v).then(function(){ return script('news-bilder.js' + v); }).then(function(){ return script('news-artikel.js' + v); })
+      .then(function(){ return global.PlaybookArtikel.load(); }).catch(function(e){ artLoading = null; throw e; });
+    return artLoading;
+  }
   function articlePicture(btn){
-    var art = btn.closest('.n-article'), svg = art && art.querySelector('.n-pic svg');
-    if(!svg) return Promise.resolve(null);
+    var art = btn.closest('.n-article'), svg = art && art.querySelector('.n-pic svg'), url = btn.dataset.shareUrl;
+    if(svg) return svgImage(svg);
+    if(!PIC_URL.test(url)) return Promise.resolve(null);
+    var drawn = loadArticles().then(function(){
+      var a = global.PlaybookArtikel.byUrl(url), box = document.createElement('div');
+      if(!a) return null;
+      box.innerHTML = global.PlaybookBilder.svg(a.pic[0], a.pic[1], '');
+      return svgImage(box.querySelector('svg'));
+    }).catch(function(){ return null; });
+    return Promise.race([drawn, new Promise(function(ok){ setTimeout(ok, PIC_WAIT, null); })]);
+  }
+  function svgImage(svg){
     var copy = svg.cloneNode(true);
     copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); copy.setAttribute('width', PIC_W); copy.setAttribute('height', PIC_H);
     return new Promise(function(ok){
