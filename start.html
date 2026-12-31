@@ -160,6 +160,13 @@ try {
   .ck-side{min-width:0;overflow-wrap:break-word;}
   .ck-side:has(.team-logo){position:relative;padding-left:24px;}
   .ck-side .team-logo{position:absolute;left:0;top:0;width:18px;}
+  @media (max-width:480px){
+    .ck-game-line{gap:0 4px;}
+    .ck-side:has(.team-logo){padding-left:21px;font-size:13px;white-space:nowrap;}
+    .ck-side .team-logo{width:17px;}
+  }
+  @media (max-width:374px){.ck-side:has(.team-logo){font-size:12.5px;}}
+  @media (max-width:345px){.ck-side:has(.team-logo){white-space:normal;}}
   .ck-side.is-tbd{color:var(--ink-soft);}
   .ck-vs{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--hash);text-align:center;}
   .ck-score{display:block;font-family:'IBM Plex Mono', monospace;font-size:12.5px;font-weight:400;}

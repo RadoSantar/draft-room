@@ -112,20 +112,18 @@
   .standings-badge{display:table;margin-top:3px;padding:1px 6px;border-radius:999px;font-family:'IBM Plex Mono', monospace;font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}
   .standings-badge.clinched{background:var(--amber);color:var(--turf);}
   .standings-badge.eliminated{border:1px solid rgba(255,255,255,0.35);color:var(--chalk);opacity:.65;}
-  @media (max-width:430px){
-    .standings-row{grid-template-columns:16px minmax(0,1fr) 40px 88px 20px;column-gap:6px;padding:9px 10px;}
-  }
-  @media (max-width:430px){
-    .standings-row.head .standings-streak{font-size:0;}
+  /* Handy: Spalten so eng, dass auch die längsten Teamnamen auf einer Zeile bleiben */
+  @media (max-width:480px){
+    .standings-row{grid-template-columns:15px minmax(0,1fr) 34px 82px 18px;column-gap:5px;padding:9px 8px;}
+    .standings-rank{font-size:11.5px;}
     .standings-row .team-link{gap:4px;padding:3px 5px;}
     .standings-row .team-logo{width:17px;}
-  }
-  @media (max-width:360px){
-    .standings-row{grid-template-columns:12px minmax(0,1fr) 34px 84px 20px;column-gap:5px;padding:9px 8px;}
-    .standings-row .team-link{gap:3px;padding:3px 4px;font-size:12.5px;}
-    .standings-row .team-logo{width:15px;}
     .standings-row.head .standings-streak{font-size:0;}
-    .sched-game .conf-badge{display:none;}
+  }
+  @media (max-width:389px){.standings-row .team-link{font-size:13px;}}
+  @media (max-width:374px){
+    .standings-row .team-link{gap:3px;padding:3px 4px;font-size:12px;}
+    .standings-row .team-logo{width:15px;}
   }
   .standings-streak.win{color:var(--amber);}
 
@@ -375,6 +373,32 @@
     .sched-game{padding:9px 10px;gap:6px;font-size:12px;}
     .sched-team .name{font-size:13px;}
     .sched-select{width:100%;min-width:0;}
+  }
+  /* Handy: beide Teams nebeneinander in einer Zeile, Resultat oder «vs» in der Mitte darunter */
+  @media (max-width:480px){
+    .sched-game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 8px;padding:9px 8px;}
+    .sched-team{display:contents;}
+    .sched-team .name{grid-row:1;min-width:0;white-space:nowrap;}
+    .sched-team.side-a .name{justify-self:end;}
+    .sched-team.side-b .name{justify-self:start;}
+    .sched-team .team-link{gap:4px;padding:3px 6px;}
+    .sched-team .team-logo{width:19px;}
+    .sched-team .conf-badge{grid-row:2;align-self:center;}
+    .sched-team.side-a .conf-badge{grid-column:1;justify-self:start;}
+    .sched-team.side-b .conf-badge{grid-column:2;justify-self:end;}
+    .sched-game > :not(.sched-team){grid-row:2;grid-column:1 / -1;justify-self:center;}
+    #standingsBracketWrap:not(.is-solo) .bk-team:not(.is-tbd){height:48px;grid-template-columns:12px minmax(0,1fr);gap:0 4px;align-content:center;padding:0 6px;}
+    #standingsBracketWrap:not(.is-solo) .bk-name{white-space:nowrap;}
+    #standingsBracketWrap:not(.is-solo) .bk-score{grid-column:2;padding-left:22px;line-height:1.2;}
+    #standingsBracketWrap:not(.is-solo) .bk-score:empty{display:none;}
+  }
+  @media (max-width:374px){
+    .sched-team .name{font-size:12.5px;}
+    #standingsBracketWrap:not(.is-solo) .bk-name{font-size:11.5px;}
+  }
+  /* Ganz alte, schmale Handys (320px): lieber zweizeilig als unlesbar klein */
+  @media (max-width:345px){
+    .sched-team .name, #standingsBracketWrap:not(.is-solo) .bk-name{white-space:normal;}
   }
 </style>
 </head>
