@@ -231,6 +231,7 @@
     list-style:none;
     transition:filter .15s ease;
   }
+  .game-recap .is-short{display:none;}
   .game-recap > summary:hover, .game-recap > summary:focus-visible{filter:brightness(1.1);}
   .game-recap > summary:active{filter:brightness(0.92);}
   .game-recap > summary::-webkit-details-marker{display:none;}
@@ -384,17 +385,27 @@
   }
   /* Handy: beide Teams nebeneinander in einer Zeile, Resultat oder «vs» in der Mitte darunter */
   @media (max-width:480px){
-    .sched-game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 8px;padding:9px 8px;}
+    .sched-game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:9px 8px;}
     .sched-team{display:contents;}
     .sched-team .name{grid-row:1;min-width:0;white-space:nowrap;}
-    .sched-team.side-a .name{justify-self:end;}
-    .sched-team.side-b .name{justify-self:start;}
+    .sched-team.side-a .name{grid-column:1;justify-self:end;}
+    .sched-team.side-b .name{grid-column:2;justify-self:start;}
     .sched-team .team-link{gap:4px;padding:3px 6px;}
     .sched-team .team-logo{width:19px;}
-    .sched-team .conf-badge{grid-row:2;align-self:center;}
-    .sched-team.side-a .conf-badge{grid-column:1;justify-self:start;}
-    .sched-team.side-b .conf-badge{grid-column:2;justify-self:end;}
-    .sched-game > :not(.sched-team){grid-row:2;grid-column:1 / -1;justify-self:center;}
+    .sched-team .conf-badge, .sched-legend{display:none;}
+    .sched-score{grid-row:2;grid-column:1 / -1;justify-self:center;line-height:32px;font-size:13px;}
+    /* «vs» sitzt als kleine Marke auf der Naht zwischen beiden Teams */
+    .sched-vs{grid-row:1;grid-column:1 / -1;justify-self:center;align-self:center;z-index:1;width:20px;height:20px;line-height:18px;text-align:center;font-size:9px;border:1px solid rgba(255,255,255,0.25);border-radius:50%;background:var(--turf-2);color:var(--chalk);pointer-events:none;}
+    /* Recap und Aufstellungen links und rechts neben dem Resultat: die Leiste rückt in dessen Zeile hoch */
+    .sched-game.is-final{padding-bottom:10px;}
+    .sched-game.is-final + .game-actions{margin-top:-42px;padding:0 8px 10px;justify-content:space-between;pointer-events:none;}
+    .sched-game.is-final + .game-actions .game-recap{padding:0;pointer-events:auto;}
+    .sched-game.is-final + .game-actions .game-lineup{margin-left:auto;}
+    .game-recap > summary{min-height:32px;min-width:78px;justify-content:center;padding:0 10px;border:1px solid rgba(233,167,59,0.55);border-radius:8px;background:transparent;color:var(--amber);font-size:10.5px;letter-spacing:0;text-transform:none;gap:5px;}
+    .game-recap[open] > summary{background:var(--amber);color:var(--turf);}
+    .game-recap > summary::before{display:none;}
+    .game-recap .is-long{display:none;}
+    .game-recap .is-short{display:inline;}
     #standingsBracketWrap:not(.is-solo) .bk-team:not(.is-tbd){height:48px;grid-template-columns:12px minmax(0,1fr);gap:0 4px;align-content:center;padding:0 6px;}
     #standingsBracketWrap:not(.is-solo) .bk-name{white-space:nowrap;}
     #standingsBracketWrap:not(.is-solo) .bk-score{grid-column:2;padding-left:22px;line-height:1.2;}
@@ -630,8 +641,8 @@
         buttons += '<details class="game-recap' + cls + '" id="' + id + '"' + attrs + '><summary aria-controls="panel-' + id + '">' + label + '</summary></details>';
         panels += '<' + tag + ' class="game-panel details-content" id="panel-' + id + '" hidden>' + content + '</' + tag + '>';
       }
-      if(recap) addPanel('game-recap-' + recap.key, '', 'Recap lesen', '', 'div', window.DraftRoomShared.recapHtml(recap, s1, s2, { title: recap.headline, score: scoreText, scoreHidden: true }) + shareBtn(recap.headline || scoreText, 'game-recap-' + recap.key, 'Spielbericht · Woche ' + wk));
-      if(isFinal) addPanel('lineup-' + wk + '-' + score.homeId + '-' + score.awayId, ' game-lineup', 'Aufstellungen', ' data-week="' + wk + '" data-t1="' + t1 + '" data-t2="' + t2 + '" data-id1="' + (score.homeName === t1 ? score.homeId : score.awayId) + '" data-id2="' + (score.homeName === t2 ? score.homeId : score.awayId) + '"', 'div', '');
+      if(recap) addPanel('game-recap-' + recap.key, '', 'Recap<span class="is-long"> lesen</span>', '', 'div', window.DraftRoomShared.recapHtml(recap, s1, s2, { title: recap.headline, score: scoreText, scoreHidden: true }) + shareBtn(recap.headline || scoreText, 'game-recap-' + recap.key, 'Spielbericht · Woche ' + wk));
+      if(isFinal) addPanel('lineup-' + wk + '-' + score.homeId + '-' + score.awayId, ' game-lineup', '<span class="is-long">Aufstellungen</span><span class="is-short">Kader</span>', ' data-week="' + wk + '" data-t1="' + t1 + '" data-t2="' + t2 + '" data-id1="' + (score.homeName === t1 ? score.homeId : score.awayId) + '" data-id2="' + (score.homeName === t2 ? score.homeId : score.awayId) + '"', 'div', '');
       var link = window.DraftRoomShared.teamLinkHtml;
       return '<div class="sched-game-wrap"' + (isFinal ? ' data-hash-anchor' : '') + '>' +
         (g[6] ? '<div class="sched-game-label mono">' + (BRACKET_LABELS[bracketLabelKey(wk, t1, t2)] || g[6]) + '</div>' : '') +
