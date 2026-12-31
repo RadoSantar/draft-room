@@ -9,3 +9,4 @@
 - Das Schweizerkreuz steht absichtlich auf dem Apfel und nicht direkt auf dem Schild (Kreuz im Schild wäre das Schweizerwappen).
 - Vorlagen zum Neuzeichnen: Projektdateien, Ordner `team-logos`.
 - Tabelle: statt der Schildchen «Playoffs»/«raus» steht unter der Rangzahl ein Haken oder ein Kreuz (Wunsch von Andi), mit Legende über der Tabelle.
+- Resultate in den Duellen stehen in einer Punktetafel mit zwei festen Feldern (Idee von Andi), der Sieger leuchtet. Gilt auch am Computer.
