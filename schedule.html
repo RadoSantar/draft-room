@@ -24,16 +24,61 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zk">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="season-config.js?v=20261231zk"></script>
-<script src="shared.js?v=20261231zk"></script>
-<script src="share.js?v=20261231zk"></script>
-<script src="season.js?v=20261231zk"></script>
-<script src="lineups.js?v=20261231zk"></script>
+<script src="season-config.js?v=20270101g"></script>
+<script src="shared.js?v=20270101g"></script>
+<script src="share.js?v=20270101g"></script>
+<script src="season.js?v=20270101g"></script>
+<script src="lineups.js?v=20270101g"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="saisonverlauf.js?v=20270101g"></script>
 <style>
+  /* Saisonverlauf als Kurve (saisonverlauf.js) */
+  .sv-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;}
+  .sv-tabs button{min-height:44px;font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;}
+  .sv-tabs button[aria-pressed="true"]{color:var(--chalk);background:var(--turf);border-color:var(--turf);}
+  .sv-tabs button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .sv-conf{height:26px;}
+  .sv-plot text.sv-label{font-size:13px;font-weight:600;letter-spacing:.06em;fill:var(--chalk);}
+  .sv-row small{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
+  .sv-card{background:var(--turf);color:var(--chalk);border-radius:12px;padding:14px 12px 10px;}
+  .sv-read{padding:0 2px 10px;margin-bottom:8px;border-bottom:1px solid color-mix(in srgb, var(--chalk) 25%, transparent);}
+  .sv-week{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--label-dark);margin-bottom:2px;}
+  .sv-row{display:grid;grid-template-columns:18px minmax(0,1fr) 66px 46px;gap:0 8px;align-items:center;height:26px;font-size:14px;line-height:1.2;white-space:nowrap;}
+  .sv-row.sv-hint{display:block;line-height:26px;font-size:13px;color:var(--label-dark);}
+  .sv-row strong{text-align:right;}
+  .sv-row em{font-family:'IBM Plex Mono', monospace;font-size:12.5px;font-style:normal;text-align:right;}
+  .sv-key{height:4px;border-radius:2px;background:var(--chalk);}
+  .sv-key.is-mine{background:var(--amber);}
+  .sv-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 4px;}
+  .sv-plot{min-width:0;overflow:hidden;cursor:crosshair;touch-action:pan-y;border-radius:8px;}
+  .sv-plot:focus{outline:none;}
+  .sv-plot:focus-visible{outline:2px solid var(--amber);}
+  .sv-plot svg{display:block;user-select:none;-webkit-user-select:none;}
+  .sv-plot text{font-family:'IBM Plex Mono', monospace;font-size:12px;fill:var(--label-dark);}
+  .sv-line{fill:none;stroke:var(--chalk);stroke-opacity:.28;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;}
+  .sv-line.is-mine,.sv-line.is-picked{stroke-opacity:1;stroke-width:3.5;}
+  .sv-line.is-mine{stroke:var(--amber);}
+  .sv-line.sv-edge{stroke:var(--turf);stroke-opacity:1;stroke-width:8;}
+  .sv-plot circle{stroke:var(--turf);stroke-width:1.5;fill:var(--chalk);}
+  .sv-plot circle.is-mine{fill:var(--amber);}
+  .sv-cross{stroke:var(--chalk);stroke-opacity:.5;stroke-width:1;stroke-dasharray:3 3;}
+  .sv-teams button{display:grid;grid-template-columns:18px 20px auto;gap:0 5px;align-items:center;width:100%;height:36px;padding:0 6px 0 2px;border:1px solid transparent;border-radius:8px;background:none;color:var(--chalk);font-family:'Source Serif 4', serif;font-size:13px;line-height:1.1;text-align:left;white-space:nowrap;cursor:pointer;}
+  .sv-teams i{font-family:'IBM Plex Mono', monospace;font-size:12px;font-style:normal;text-align:right;color:var(--label-dark);}
+  .sv-teams .team-logo{width:20px;height:23px;margin:0;}
+  .sv-teams button.is-mine{font-weight:700;color:var(--amber);}
+  .sv-teams button.is-picked{font-weight:700;border-color:var(--chalk);}
+  .sv-teams button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px;}
+  /* Auf dem Handy nur die Logos, damit die Kurve genug Platz hat. Der Name steht nach dem Antippen oben. */
+  @media (max-width:560px){
+    .sv-teams button{grid-template-columns:18px 22px;padding:0 7px 0 4px;}
+    .sv-teams .team-logo{width:22px;height:25px;}
+    .sv-teams button span{display:none;}
+    .sv-teams button.is-mine{border-color:var(--amber);}
+  }
+  .sv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
   *{box-sizing:border-box;margin:0;padding:0;}
   html{scroll-behavior:smooth;}
   body{
@@ -488,7 +533,14 @@
   <p class="note-text" id="standingsNote"></p>
   <a class="calc-link" id="playoffCalcLink" href="playoff-rechner.html" hidden><span>Playoff-Rechner<small>Resultate antippen und sehen, wer weiterkommt</small></span><span class="sched-week-arrow" aria-hidden="true"></span></a>
   <div id="standingsShare" hidden></div>
-  <details class="fold-btn js-animatable" id="was-waere-wenn" style="margin-top:14px" hidden>
+  <details class="fold-btn js-animatable" id="saisonverlauf" style="margin-top:14px" hidden>
+    <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Saisonverlauf</span><span class="sched-week-date">Tabellenplatz als Kurve</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+    <div class="details-content">
+      <p class="fx-note">Der Platz in der Tabelle nach jeder Woche, ohne Playoffs. Tippe in die Kurve oder wische darüber, um eine andere Woche zu sehen.</p>
+      <div id="seasonCurve"></div>
+    </div>
+  </details>
+  <details class="fold-btn js-animatable" id="was-waere-wenn" hidden>
     <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Was wäre wenn?</span><span class="sched-week-date">Jede Woche gegen alle</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
     <div class="details-content">
       <p class="fx-note">So sähe die Liga-Phase aus, wenn jedes Team jede Woche gegen alle neun anderen gespielt hätte. «Glück» zeigt, wie viele Siege ein Team mehr oder weniger geholt hat, als seine Punkte wert waren.</p>
@@ -505,7 +557,7 @@
     <select class="sched-select" id="teamFilter" aria-label="Team filtern">
       <option value="">Alle Teams – kompletter Spielplan</option>
     </select>
-    <label class="sched-toggle"><input type="checkbox" id="doubleOnlyToggle"> Nur Doppel-Duelle</label>
+    <label class="sched-toggle"><input type="checkbox" id="doubleOnlyToggle"> <span id="doubleLabel">Nur Doppel-Duelle</span></label>
     <label class="sched-toggle"><input type="checkbox" id="confOnlyToggle"> Nur Conference-Duelle</label>
     <span class="sched-legend"><span class="conf-badge nfc">NFC</span><span class="conf-badge afc">AFC</span></span>
   </div>
@@ -544,7 +596,7 @@
 </script>
 
 <script>
-  var SCHEDULE = []; /* aus scoreboard.json, siehe buildSchedule() */
+  var SCHEDULE = window.DraftRoomShared.SCHEDULE.slice(); /* Kopie, die Playoff-Wochen kommen unten dazu. Ohne festen Spielplan siehe buildSchedule() */
 
   (function(){
     var weeksEl = document.getElementById('schedWeeks');
@@ -608,6 +660,7 @@
     /* Liga-Phase aus dem ESPN-Spielplan. Doppel-Duell: Teams aus verschiedenen Conferences, die zweimal aufeinandertreffen.
        Duelle innerhalb der Conference zuerst. */
     function buildSchedule(weeks){
+      if(window.DraftRoomShared.SCHEDULE.length) return;
       var regular = weeks.filter(function(wk){ return wk.week <= 15; }), meetings = {};
       function key(g){ return [g.homeName, g.awayName].sort().join('|'); }
       regular.forEach(function(wk){ wk.games.forEach(function(g){ meetings[key(g)] = (meetings[key(g)] || 0) + 1; }); });
@@ -783,6 +836,10 @@
     }
 
     function render(){
+      var doubles = {};
+      SCHEDULE.forEach(function(wk){ wk.g.forEach(function(g){ if(g[5]) doubles[[g[0], g[2]].sort().join('|')] = 1; }); });
+      var pairs = Object.keys(doubles).length;
+      document.getElementById('doubleLabel').textContent = 'Nur Doppel-Duelle' + (pairs ? ' (' + pairs + ' Paarungen)' : '');
       var currentWeek = computeCurrentWeek();
       var current = [], future = [], past = [];
       SCHEDULE.forEach(function(wk){
@@ -831,6 +888,7 @@
           return '<tr' + (r.team === myTeam ? ' class="is-mine"' : '') + '><td>' + window.DraftRoomShared.teamLinkHtml(r.team) + '</td><td class="num">' + rec(r.wins, r.losses, r.ties) + '</td><td class="num">' + rec(r.realWins, r.realLosses, r.realTies) + '</td>' +
             '<td class="num ' + (r.luck > 0 ? 'fx-pos' : (r.luck < 0 ? 'fx-neg' : '')) + '">' + S.signed(r.luck) + '</td></tr>';
         }).join('') + '</tbody></table>';
+      document.getElementById('saisonverlauf').hidden = !window.PlaybookSeasonCurve.mount(document.getElementById('seasonCurve'), scoreboard, { myTeam: myTeam, conferences: teams, logo: window.DraftRoomShared.teamLogoHtml });
       document.getElementById('was-waere-wenn').hidden = false;
       document.getElementById('perfekte-aufstellung').hidden = false;
       renderPerfect();

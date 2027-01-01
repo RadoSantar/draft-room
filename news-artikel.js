@@ -96,6 +96,9 @@
         var pts = [];
         w.games.forEach(function(g){ pts.push([g.homeName, g.homeScore || 0], [g.awayName, g.awayScore || 0]); });
         best[w.week] = pts.sort(function(x, y){ return y[1] - x[1]; }).slice(0, 2).map(function(x){ return x[0]; });
+        /* Zum Finale gehören die Finalisten aufs Bild, auch wenn andere Teams mehr Punkte holten */
+        var final = w.week === 17 && w.games.filter(function(g){ return g.playoffTier === 'WINNERS_BRACKET'; })[0];
+        if(final) best[w.week] = [final.homeName, final.awayName];
         w.games.forEach(function(g){
         results[w.week + '-' + [String(g.homeId), String(g.awayId)].sort().join('-')] = g; /* gleiche Schlüssel wie in game-recaps.json */
         top[w.week] = Math.max(top[w.week] || 0, g.homeScore || 0, g.awayScore || 0);
@@ -103,7 +106,7 @@
       Object.keys(recaps).forEach(function(k){ add({ type: 'spieltag', slug: 'spieltag', week: +k, title: recaps[k].headline, text: recaps[k].recap, top: top[k] }); });
       Object.keys(cols).forEach(function(k){ add({ type: 'transfers', slug: 'transfers', week: +k, title: cols[k].headline, text: cols[k].recap }); });
       Object.keys(games).forEach(function(k){
-        var r = results[k], g = { home: games[k].homeName, away: games[k].awayName, hs: null, as: null };
+        var r = results[k], sides = shared.planGame(games[k].week, games[k]), g = { home: sides.homeName, away: sides.awayName, hs: null, as: null };
         if(r){ var same = r.homeName === g.home; g.hs = same ? r.homeScore : r.awayScore; g.as = same ? r.awayScore : r.homeScore; }
         g.type = 'spiel'; g.slug = 'spiel-' + k.split('-').slice(1).join('-'); g.week = games[k].week; g.text = g.recap = clean(games[k].recap); g.form = games[k].form; g.number = games[k].number;
         g.title = games[k].headline || g.home + ' gegen ' + g.away;

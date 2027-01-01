@@ -37,14 +37,14 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zk">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="season-config.js?v=20261231zk"></script>
-<script src="shared.js?v=20261231zk"></script>
-<script src="calendar.js?v=20261231zk"></script>
-<script src="season.js?v=20261231zk"></script>
-<script src="share.js?v=20261231zk"></script>
+<script src="season-config.js?v=20270101g"></script>
+<script src="shared.js?v=20270101g"></script>
+<script src="calendar.js?v=20270101g"></script>
+<script src="season.js?v=20270101g"></script>
+<script src="share.js?v=20270101g"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -421,7 +421,7 @@ try {
       return (g.homeId === homeId && g.awayId === awayId) || (g.homeId === awayId && g.awayId === homeId);
     })[0];
     if(!g || g.winner === 'UNDECIDED') return null;
-    return g;
+    return window.DraftRoomShared.planGame(week, g);
   }
   /* Je der neueste Eintrag: eigenes Spiel, Transfers, Spieltag. In der Zwischensaison steht statt der alten
      Transfer-Kolumne die Reise des Meisters. Auswahl und Reihenfolge aus dem Profil. */
@@ -461,9 +461,9 @@ try {
     var key = Object.keys(gameRecaps).filter(function(k){ return gameRecaps[k].homeName === team || gameRecaps[k].awayName === team; })
       .sort(function(a, b){ return gameRecaps[b].week - gameRecaps[a].week; })[0];
     if(!key) return '<div class="start-news-empty">Für ' + esc(team) + ' gibt es noch keinen Spiel-Recap.</div>';
-    var r = gameRecaps[key], ids = key.split('-');
+    var r = window.DraftRoomShared.planGame(gameRecaps[key].week, gameRecaps[key]), ids = key.split('-');
     var g = finalGame(r.week, Number(ids[1]), Number(ids[2]));
-    var line = g ? g.homeName + ' ' + g.homeScore.toFixed(1) + ' – ' + g.awayScore.toFixed(1) + ' ' + g.awayName : team + ' vs ' + (r.homeName === team ? r.awayName : r.homeName);
+    var line = g ? g.homeName + ' ' + g.homeScore.toFixed(1) + ' – ' + g.awayScore.toFixed(1) + ' ' + g.awayName : r.homeName + ' vs ' + r.awayName;
     var body = window.DraftRoomShared.recapHtml(r, g && g.homeScore, g && g.awayScore, r.headline ? { score: line } : {});
     return itemHtml('🏈 Dein Spiel · Woche ' + r.week, r.headline || line, body, 'schedule.html#game-recap-' + key, 'Im Spielplan ansehen');
   }

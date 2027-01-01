@@ -24,13 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zk">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="season-config.js?v=20261231zk"></script>
-<script src="shared.js?v=20261231zk"></script>
-<script src="share.js?v=20261231zk"></script>
-<script src="lineups.js?v=20261231zk"></script>
+<script src="season-config.js?v=20270101g"></script>
+<script src="shared.js?v=20270101g"></script>
+<script src="share.js?v=20270101g"></script>
+<script src="lineups.js?v=20270101g"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <!-- news-css -->
 <style>
@@ -52,10 +52,13 @@
   .n-tabs button{flex:1 1 auto;min-height:44px;padding:0 6px;font:600 15px 'Source Serif 4', serif;color:var(--ink-soft);background:none;border:0;border-radius:10px 10px 0 0;cursor:pointer;}
   @media (max-width:420px){ .n-tabs{gap:2px;} .n-tabs button{padding:0 3px;font-size:14px;} }
   .n-tabs button[aria-pressed="true"]{background:var(--turf);color:var(--chalk);}
-  :is(.n-tabs button,.n-filter select,.n-more,.n-back,.n-art a):focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+  :is(.n-tabs button,.n-filter select,.n-more,.n-back,.n-front-btn,.n-art a):focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
 
   h2.week{display:flex;align-items:baseline;gap:12px;font-size:22px;margin:34px 0 12px;}
   h2.week small{font:400 14px 'Source Serif 4', serif;letter-spacing:0;text-transform:none;color:var(--ink-soft);}
+  .n-front-btn{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font:600 16px 'Source Serif 4', serif;letter-spacing:0;text-transform:none;text-decoration:none;color:var(--turf);background:var(--card);border:2px solid var(--turf);border-radius:12px;}
+  .n-paper{margin-bottom:16px;}
+  .n-paper img{display:block;width:100%;height:auto;border:1px solid var(--card-border);box-shadow:0 6px 24px rgba(0,0,0,.18);}
   .n-week:first-child h2.week{margin-top:0;}
   .n-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
   .n-art a{display:block;height:100%;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-radius:14px;overflow:hidden;}
@@ -138,9 +141,10 @@
 
 <main><div id="news"><p class="n-empty">News werden geladen…</p></div></main>
 
-<script src="news-motive.js?v=20261231zk"></script>
-<script src="news-bilder.js?v=20261231zk"></script>
-<script src="news-artikel.js?v=20261231zk"></script>
-<script src="news.js?v=20261231zk"></script>
+<script src="news-motive.js?v=20270101g"></script>
+<script src="news-bilder.js?v=20270101g"></script>
+<script src="news-artikel.js?v=20270101g"></script>
+<script src="titelseite.js?v=20270101g"></script>
+<script src="news.js?v=20270101g"></script>
 </body>
 </html>

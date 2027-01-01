@@ -2069,3 +2069,31 @@ Startseite: Zwischensaison nach dem Finale
 ## 2026-12-31 – `1402bc6` Merge pull request #54 from RadoSantar/claude/project-thread-gz36rf
 
 Speicher wach halten und Fehlendes melden
+
+## 2027-01-01 – `815f6b7` Merge pull request #58 from RadoSantar/claude/project-thread-od3ldu
+
+Trades 2026: Trade vom 8.12. nachgetragen, Vorgeschichte für die Texte 2027
+
+## 2027-01-01 – `dc98964` Merge pull request #57 from RadoSantar/claude/project-thread-00oztq
+
+Saisonverlauf als Kurve im Spielplan
+
+## 2027-01-01 – `0c2a199` Merge pull request #59 from RadoSantar/claude/project-thread-od3ldu
+
+Trade-Krone und Waiver-Wertung nach Schnitt pro Transfer
+
+## 2027-01-01 – `b73b773` Merge pull request #60 from RadoSantar/claude/project-thread-kuvnfq
+
+Transfermarkt übersichtlicher
+
+## 2027-01-01 – `4074081` Merge pull request #61 from RadoSantar/claude/project-thread-9stn1k
+
+Mein Team: Tipp-Kachel oben entfernt
+
+## 2027-01-01 – `f76563b` Merge pull request #62 from RadoSantar/claude/project-thread-63hm2u
+
+Titelseite der Woche als Bild
+
+## 2027-01-01 – `f561434` Merge pull request #63 from RadoSantar/claude/project-thread-kc0si4
+
+Resultate überall wie im Spielplan anordnen

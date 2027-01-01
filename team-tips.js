@@ -87,7 +87,6 @@
       fold('tipp-waiver', 'Waiver Wire') + fold('tipp-bilanz', 'Frühere Tipps') +
       '<p class="fx-note">Stand ' + new Date(D.power.lastUpdated).toLocaleDateString('de-CH') + ', berechnet nach unserem <a href="index.html#rechner">Liga-Scoring</a>. Free Agents kommen bei jedem Aufruf frisch von ESPN.</p>';
   }
-  function digestHtml(){ return D.power ? '<a class="tm-item tt-digest" id="ttDigest" href="#tipp-free-agents"></a>' : ''; }
 
   /* Rangliste nach prozentualer Abweichung: In absoluten Punkten wäre fast immer QB die schwächste Position,
      weil Quarterbacks bei uns viel mehr Punkte machen als zum Beispiel Kicker. */
@@ -132,17 +131,11 @@
     var starter = mine.starters.map(function(s){ return s.p; }).filter(function(p){ return p.pos === pos; }).sort(best).pop();
     return starter ? 'Auf der Bank hast du hier niemanden. Er würde direkt <strong>' + esc(starter.name) + '</strong>' + injury(starter) + ' ersetzen (' + valueText(starter) + ').' : '';
   }
-  function renderFreeAgents(mine, sorted, targets){
-    var token = ++faToken, weak = sorted[0], digest = byId('ttDigest');
-    function tell(text){
-      digest.innerHTML = '<span class="tm-meta">Tipp für deinen Kader</span><br>' + (weak.pct < 0 ? 'Schwächste Position: <strong>' + POS_LABEL[weak.pos] + '</strong> (' + pct(weak.pct) + ' zum Liga-Schnitt).' : 'Keine Position liegt unter dem Liga-Schnitt.') + ' ' + text;
-    }
-    tell('Bester freier Spieler wird geladen…');
+  function renderFreeAgents(mine, targets){
+    var token = ++faToken;
     fill('tipp-free-agents', 'wird geladen…', '<p class="copy">Wird geladen…</p>');
     Promise.all(targets.map(fetchFreeAgents)).then(function(lists){
       if(token !== faToken) return;
-      var top = lists[0][0];
-      tell(top ? 'Bester freier Spieler dort: <strong>' + esc(top.name) + '</strong>.' : 'Dort ist gerade niemand Passendes frei.');
       fill('tipp-free-agents', 'für ' + targets.map(function(p){ return POS_LABEL[p]; }).join(', '), targets.map(function(pos, i){
         if(!lists[i].length) return '';
         return '<h3 class="fx-sub">' + POS_LABEL[pos] + '</h3><table class="fx-table"><thead><tr><th>Frei</th><th class="num">' + (mode === 'proj' ? 'Proj.' : 'Schnitt') + '</th></tr></thead><tbody>' + lists[i].map(function(p){
@@ -152,9 +145,8 @@
       }).join('') || '<p class="copy">Keine passenden Free Agents gefunden.</p>');
     }).catch(function(){
       if(token !== faToken) return;
-      tell('Freie Spieler liessen sich gerade nicht laden.');
       fill('tipp-free-agents', 'nicht geladen', '<p class="copy">Die Free Agents konnten nicht geladen werden.</p><button type="button" class="tm-more" id="ttRetry">Erneut versuchen</button>');
-      byId('ttRetry').addEventListener('click', function(){ renderFreeAgents(mine, sorted, targets); });
+      byId('ttRetry').addEventListener('click', function(){ renderFreeAgents(mine, targets); });
     });
   }
 
@@ -233,7 +225,7 @@
     var targets = sorted.filter(function(d){ return d.pct < 0; }).slice(0, 3).map(function(d){ return d.pos; });
     if(!targets.length) targets = [sorted[0].pos];
     renderAnalyse(rows, sorted);
-    renderFreeAgents(mine, sorted, targets);
+    renderFreeAgents(mine, targets);
     renderTrades(mine, targets);
   }
 
@@ -258,9 +250,7 @@
         render();
       });
     });
-    var digest = byId('ttDigest');
-    if(digest) digest.addEventListener('click', function(){ byId('tipps').open = byId('tipp-free-agents').open = true; });
   }
 
-  global.PlaybookTips = { init: init, kaderHtml: kaderHtml, digestHtml: digestHtml, tipsHtml: tipsHtml, mount: mount };
+  global.PlaybookTips = { init: init, kaderHtml: kaderHtml, tipsHtml: tipsHtml, mount: mount };
 })(window);

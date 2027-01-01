@@ -24,13 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zk">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="season-config.js?v=20261231zk"></script>
-<script src="shared.js?v=20261231zk"></script>
-<script src="share.js?v=20261231zk"></script>
-<script src="season.js?v=20261231zk"></script>
+<script src="season-config.js?v=20270101g"></script>
+<script src="shared.js?v=20270101g"></script>
+<script src="share.js?v=20270101g"></script>
+<script src="season.js?v=20270101g"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -104,35 +104,32 @@
   .tx-filter label{min-width:0;font-size:14px;line-height:1.4;color:var(--ink-soft);}
   .tx-filter select{display:block;width:100%;height:46px;margin-top:3px;padding:0 8px;font:600 16px 'Source Serif 4', serif;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
   .tx-filter select:focus-visible,.tx-reset:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
-  .tx-count{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:44px;font-size:14px;line-height:1.4;color:var(--ink-soft);}
+  .tx-count{margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:44px;font-size:14px;line-height:1.4;color:var(--ink-soft);}
   .tx-reset{min-height:44px;padding:0 4px;font:600 14px 'Source Serif 4', serif;color:var(--turf);text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:3px;background:none;border:none;cursor:pointer;}
-  .tx-item[hidden],.tx-week[hidden],.tx-col[hidden],.tx-reset[hidden]{display:none;}
+  .tx-item[hidden],.tx-pick[hidden],.tx-panel[hidden],.tx-col[hidden],.tx-reset[hidden]{display:none;}
 
-  /* Transactions feed, grouped by week */
-  .tx-week{margin:10px 0;}
-  .tx-week > summary{
-    cursor:pointer;
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    font-weight:600;
-    text-transform:uppercase;
-    letter-spacing:.04em;
-    color:var(--turf);
-    background:var(--card);
-    border:1px solid var(--card-border);
-    border-radius:20px;
-    padding:8px 16px;
-    list-style:none;
+  /* Knöpfe im Raster (Wertungen, Wochen). Der Inhalt öffnet sich über die ganze Breite unter der Zeile des
+     angetippten Knopfs: «dense» füllt die Zeile darüber mit den folgenden Knöpfen auf, nichts verspringt. */
+  .tx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:8px;}
+  .tx-weeks{grid-template-columns:repeat(3,minmax(0,1fr));}
+  @media (min-width:700px){ .tx-weeks{grid-template-columns:repeat(6,minmax(0,1fr));} }
+  .tx-pick{
+    min-width:0;min-height:48px;padding:7px 6px;cursor:pointer;text-align:center;
+    font-family:'Source Serif 4', serif;font-size:13px;line-height:1.35;color:var(--ink-soft);
+    background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;
     transition:border-color .15s ease;
   }
-  .tx-week > summary:hover{border-color:var(--amber);}
-  .tx-week > summary::-webkit-details-marker{display:none;}
-  .tx-week > summary::before{content:'+ ';color:var(--amber);font-weight:700;}
-  .tx-week[open] > summary::before{content:'\2212 ';}
-  .tx-week[open] > summary{border-color:var(--amber);}
+  .tx-pick strong{display:block;font-size:16px;font-weight:600;color:var(--turf);white-space:nowrap;}
+  @media (max-width:359px){ .tx-crown .tx-pick strong{font-size:14px;} }
+  .tx-pick:hover{border-color:var(--amber);}
+  .tx-pick:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .tx-pick[aria-expanded="true"]{background:var(--turf);border-color:var(--amber);color:var(--chalk);}
+  .tx-pick[aria-expanded="true"] strong{color:var(--chalk);}
+  .tx-panel{grid-column:1 / -1;min-width:0;}
+  /* Kurze gefilterte Liste: alle Wochen offen untereinander, mit Titel statt Knopf */
+  .tx-week-title{display:none;font-size:18px;margin:8px 0 0;}
+  .tx-weeks.is-list .tx-pick{display:none;}
+  .tx-weeks.is-list .tx-week-title{display:block;}
 
   .team-cards-wrap{margin:20px 0;}
   .team-cards-wrap > summary{
@@ -232,7 +229,6 @@
   .tx-crown{margin:12px 0 14px;}
   .tx-crown-card{background:var(--turf);color:var(--chalk);border-radius:10px;border-left:4px solid var(--amber);padding:14px 16px;margin-bottom:10px;}
   .tx-crown-card .tx-col-headline{display:block;margin-bottom:8px;}
-  .tx-balance{margin:0;}
   .tx-balance > summary{
     cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;
     text-transform:uppercase;letter-spacing:.04em;color:var(--turf);background:var(--card);border:1px solid var(--card-border);
@@ -240,12 +236,17 @@
   }
   .tx-balance > summary:hover, .tx-balance[open] > summary{border-color:var(--amber);}
   .tx-balance > summary::-webkit-details-marker{display:none;}
-  .tx-balance-table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:13.5px;background:var(--card);border:1px solid var(--card-border);border-radius:10px;overflow:hidden;}
+  .tx-balance-table{width:100%;border-collapse:collapse;margin:2px 0 4px;font-size:13.5px;background:var(--card);border:1px solid var(--card-border);border-radius:10px;overflow:hidden;}
   .tx-balance-table th{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);text-align:left;padding:8px 10px;border-bottom:1px solid var(--card-border);}
   .tx-balance-table td{padding:7px 10px;border-bottom:1px solid var(--card-border);vertical-align:top;}
   .tx-balance-table tr:last-child td{border-bottom:none;}
   .tx-balance-table .num{text-align:right;font-family:'IBM Plex Mono', monospace;white-space:nowrap;}
-  .tx-howto{margin-bottom:8px;}
+  @media (max-width:480px){
+    .tx-balance-table{font-size:13px;}
+    .tx-balance-table th,.tx-balance-table td{padding-left:5px;padding-right:5px;letter-spacing:-.02em;}
+    .tx-balance-table .num{font-size:12px;}
+  }
+  .tx-howto{margin:28px 0 0;}
   .tx-howto-body{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:13.5px;line-height:1.5;}
   .tx-howto-body p{margin:0 0 8px;}
   .tx-howto-body p:last-child{margin-bottom:0;}
@@ -525,13 +526,8 @@
 
   <div id="txSection">
   <h1>Transfermarkt</h1>
-  <p class="copy">Alle Trades, Waiver-Claims und Pickups mit Analyse, nach Spielwoche gruppiert, zum Öffnen antippen. Der komplette Verlauf steht auch direkt bei ESPN: <a href="https://fantasy.espn.com/football/recentactivity?leagueId=686672943" target="_blank" rel="noopener">Recent Activity auf ESPN →</a></p>
-  <details class="tx-balance tx-howto js-animatable"><summary>ℹ️ So wird gerechnet</summary><div class="details-content"><div class="tx-howto-body">
-    <p>Jeder Transfer wird gleich bewertet: <strong>Punkte, die die geholten Spieler seit dem Wechsel für dein Team gemacht haben</strong>, minus <strong>Punkte, die die abgegebenen Spieler im selben Zeitraum gemacht haben</strong> – egal wo.</p>
-    <p><em>Beispiel:</em> Du holst A und wirfst dafür B ab. In den 3 Wochen danach macht A bei dir 30 Punkte, B bei einem anderen Team 45. Ergebnis nach 3 Spieltagen: 30 − 45 = <strong>−15</strong>.</p>
-    <p>Bank-Punkte zählen mit (gemessen wird der Wert der Spieler, nicht die Aufstellung), und ein abgeworfener Spieler zählt auch, wenn ihn niemand holt – das ist, was du hättest haben können. Bei einem Trade wird jede Seite so gerechnet. Kicker und D/ST werden bei Claims und Pickups nicht ausgewertet.</p>
-  </div></div></details>
-  <div id="txCrown" class="tx-crown"></div>
+  <p class="copy">Alle Trades, Waiver-Claims und Pickups mit Analyse, nach Spielwoche gruppiert, zum Öffnen antippen.</p>
+  <div id="txCrown" class="tx-grid tx-crown"></div>
   <div class="tx-filter" id="txFilter" hidden>
     <label>Team<select id="txTeam"><option value="">Alle Teams</option></select></label>
     <label>Art<select id="txKind">
@@ -545,7 +541,12 @@
     </select></label>
   </div>
   <div class="tx-count" id="txCountRow" hidden><span id="txCount" aria-live="polite"></span><button type="button" class="tx-reset" id="txReset" hidden>Filter löschen</button></div>
-  <div id="txWeeks"></div>
+  <div id="txWeeks" class="tx-grid tx-weeks"></div>
+  <details class="tx-balance tx-howto js-animatable"><summary>ℹ️ So wird gerechnet</summary><div class="details-content"><div class="tx-howto-body">
+    <p>Jeder Transfer wird gleich bewertet: <strong>Punkte, die die geholten Spieler seit dem Wechsel für dein Team gemacht haben</strong>, minus <strong>Punkte, die die abgegebenen Spieler im selben Zeitraum gemacht haben</strong> – egal wo.</p>
+    <p><em>Beispiel:</em> Du holst A und wirfst dafür B ab. In den 3 Wochen danach macht A bei dir 30 Punkte, B bei einem anderen Team 45. Ergebnis nach 3 Spieltagen: 30 − 45 = <strong>−15</strong>.</p>
+    <p>Bank-Punkte zählen mit (gemessen wird der Wert der Spieler, nicht die Aufstellung), und ein abgeworfener Spieler zählt auch, wenn ihn niemand holt – das ist, was du hättest haben können. Bei einem Trade wird jede Seite so gerechnet. Kicker und D/ST werden bei Claims und Pickups nicht ausgewertet.</p>
+  </div></div></details>
   </div>
 
   <div id="rankSection">
@@ -961,10 +962,11 @@
       return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
     var article = window.DraftRoomShared.articleHtml;
-    function netHtml(net){
+    function signedHtml(net, unit){
       var cls = net > 0 ? 'pos' : (net < 0 ? 'neg' : '');
-      return '<span class="tx-an-net ' + cls + '">' + (net > 0 ? '+' : (net < 0 ? '−' : '±')) + Math.abs(net).toFixed(1) + ' Pkt</span>';
+      return '<span class="tx-an-net ' + cls + '">' + (net > 0 ? '+' : (net < 0 ? '−' : '±')) + Math.abs(net).toFixed(1) + (unit || '') + '</span>';
     }
+    function netHtml(net){ return signedHtml(net, ' Pkt'); }
     var CHECK_ORDER = ['1', '3', '5', '10', '15', 'season'];
     function checkLabel(key){
       if (key === 'season') return 'Saisonende';
@@ -999,26 +1001,43 @@
       return '<div class="tx-crown-card"><span class="tx-col-tag">👑 ' + esc(c.title) + ' der Saison: ' + esc(c.name) + '</span>' +
         '<span class="tx-col-headline">' + esc(c.headline) + '</span>' + article(c.recap) + '</div>';
     }
-    function balanceTableHtml(bal, label, note){
+    /* Gewertet wird der Schnitt pro Transfer, gleich sortiert wie computeBalance() in scripts/transaction-analyses.mjs */
+    function balanceTableHtml(bal, note){
       if (!bal || !bal.length) return '';
-      var rows = bal.map(function(b, i){
-        return '<tr><td>' + (i + 1) + '</td><td>' + esc(b.name) + '</td><td class="num">' + netHtml(b.net) + '</td><td class="num">' + b.moves + '</td></tr>';
+      var rows = bal.slice().sort(function(a, b){ return b.net / b.moves - a.net / a.moves || b.net - a.net; }).map(function(b, i){
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(b.name) + '</td><td class="num">' + signedHtml(b.net / b.moves) + '</td><td class="num">' + signedHtml(b.net) + '</td><td class="num">' + b.moves + '</td></tr>';
       }).join('');
-      return '<details class="tx-balance js-animatable"><summary>' + label + '</summary><div class="details-content">' +
-        '<table class="tx-balance-table"><thead><tr><th>#</th><th>Team</th><th class="num">Bilanz</th><th class="num">Anzahl</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-        '<p class="tx-balance-note">' + note + '</p>' +
-      '</div></details>';
+      return '<table class="tx-balance-table"><thead><tr><th>#</th><th>Team</th><th class="num">Schnitt</th><th class="num">Total</th><th class="num">Anz.</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<p class="tx-balance-note">' + note + '</p>';
     }
+    /* Knopf und Inhalt fürs Raster (.tx-grid), sub ist eine zweite Zeile im Knopf (nur das Siegerteam nach der Krönung) */
+    function pickHtml(id, label, sub, content){
+      return '<button type="button" class="tx-pick" aria-expanded="false" aria-controls="' + id + '"><strong>' + label + '</strong>' + (sub || '') + '</button>' +
+        '<div class="tx-panel fade-in" id="' + id + '" hidden>' + content + '</div>';
+    }
+    /* Pro Raster ist höchstens ein Inhalt offen. Schliesst sich dabei einer weiter oben, bleibt der Knopf am Ort. */
+    function togglePick(btn, open){
+      var top = btn.getBoundingClientRect().top;
+      btn.parentElement.querySelectorAll('.tx-pick').forEach(function(b){
+        var on = b === btn && open;
+        b.setAttribute('aria-expanded', on);
+        b.nextElementSibling.hidden = !on;
+      });
+      window.scrollBy({ top: btn.getBoundingClientRect().top - top, behavior: 'instant' });
+    }
+    document.getElementById('txSection').addEventListener('click', function(e){
+      var btn = e.target.closest('.tx-pick');
+      if (btn) togglePick(btn, btn.getAttribute('aria-expanded') !== 'true');
+    });
     function crownHtml(){
-      var through = analyses.balanceThroughWeek ? 'Woche ' + analyses.balanceThroughWeek : 'heute';
-      var rule = 'Netto-Punkte: Punkte der Neuzugänge fürs eigene Team minus Punkte der Abgänge, jeweils vom Transfer bis ' + through + '.';
       var trade = analyses.tradeBalance || [];
       var waiver = analyses.waiverBalance || [];
-      return crownCardHtml(analyses.crown) +
-        balanceTableHtml(trade, '👑 ' + (analyses.crown ? 'Endstand Trade-Krone' : 'Rennen um die Trade-Krone'), 'Nur Trades. ' + rule + (trade.length < TEAMS.length ? ' Teams ohne Trade fehlen in der Wertung.' : '')) +
-        '<div style="height:8px"></div>' +
-        crownCardHtml(analyses.waiverCrown) +
-        balanceTableHtml(waiver, '🧲 ' + (analyses.waiverCrown ? 'Endstand Waiver-Wertung' : 'Waiver-Wire-Wertung'), 'Waiver-Claims und Free-Agent-Pickups (ohne K und D/ST). ' + rule);
+      function ranking(id, label, crown, bal, note){
+        if (!crown && !bal.length) return '';
+        return pickHtml(id, label, crown ? esc(crown.name) : '', crownCardHtml(crown) + balanceTableHtml(bal, note));
+      }
+      return ranking('tx-trade-krone', '👑 Trade-Krone', analyses.crown, trade, 'Nur Trades, gewertet nach dem Schnitt pro Trade.' + (trade.length < TEAMS.length ? ' Teams ohne Trade fehlen in der Wertung.' : '')) +
+        ranking('tx-waiver-wertung', '🧲 Waiver-Wertung', analyses.waiverCrown, waiver, 'Waiver-Claims und Free-Agent-Pickups (ohne K und D/ST), gewertet nach dem Schnitt pro Transfer.');
     }
     document.getElementById('txCrown').innerHTML = crownHtml();
 
@@ -1037,17 +1056,22 @@
       }
       function apply(byUser){
         var filtered = !!teamEl.value || (kindEl.value !== 'done' && kindEl.value !== 'all'), total = 0;
-        var weeks = Array.prototype.slice.call(txWeeksEl.querySelectorAll('.tx-week'));
-        weeks.forEach(function(week){
-          var n = 0;
+        txWeeksEl.querySelectorAll('.tx-pick').forEach(function(btn){
+          var week = btn.nextElementSibling, n = 0;
           week.querySelectorAll('.tx-item').forEach(function(item){ item.hidden = !matches(item); if (!item.hidden) n++; });
           var column = week.querySelector('.tx-col');
           if (column) column.hidden = filtered;
-          week.hidden = !n && (filtered || !column);
-          week.querySelector('.tx-week-count').textContent = '(' + n + ')';
+          btn.hidden = !n && (filtered || !column);
           total += n;
         });
-        if (byUser) weeks.forEach(function(week){ week.open = filtered && total <= OPEN_UP_TO; });
+        if (byUser) {
+          var asList = filtered && total <= OPEN_UP_TO;
+          txWeeksEl.classList.toggle('is-list', asList);
+          txWeeksEl.querySelectorAll('.tx-pick').forEach(function(btn){
+            btn.setAttribute('aria-expanded', 'false');
+            btn.nextElementSibling.hidden = !asList || btn.hidden;
+          });
+        }
         var hiddenCount = tx.length - total;
         countEl.textContent = !total ? 'Dazu gibt es keine Einträge.' :
           total + (total === 1 ? ' Eintrag' : ' Einträge') + (!filtered && hiddenCount ? '. ' + hiddenCount + ' gescheiterte Claims und abgelehnte Trades sind ausgeblendet.' : '');
@@ -1058,7 +1082,9 @@
       function showLinked(){
         var item = document.getElementById(decodeURIComponent(location.hash.slice(1)));
         if (!item || !item.closest('#txWeeks')) return;
-        if (item.closest('[hidden]')) { teamEl.value = ''; kindEl.value = 'all'; apply(); }
+        if (item.hidden || item.closest('.tx-item[hidden],.tx-col[hidden]')) { teamEl.value = ''; kindEl.value = 'all'; apply(true); }
+        var panel = item.closest('.tx-panel');
+        if (panel.hidden) togglePick(panel.previousElementSibling, true);
       }
       teamEl.addEventListener('change', function(){ apply(true); });
       kindEl.addEventListener('change', function(){ apply(true); });
@@ -1068,6 +1094,7 @@
       teamEl.value = ''; kindEl.value = 'done';
       apply();
       if (location.hash) showLinked();
+      window.addEventListener('hashchange', showLinked);
     }
 
     /* Beteiligte Teams. Bei abgelehnten Trades nennt ESPN sie nur manchmal, dann stehen sie im Text. */
@@ -1089,7 +1116,7 @@
           '</div>' +
         '</div>';
       }).join('');
-      return '<details class="tx-week js-animatable" id="tx-week-' + wk + '"><summary>Woche ' + wk + ' <span class="tx-week-count">(' + byWeek[wk].length + ')</span></summary><div class="tx-feed details-content">' + weekColumnHtml(wk) + items + '</div></details>';
+      return pickHtml('tx-week-' + wk, 'Woche ' + wk, '', '<h2 class="tx-week-title">Woche ' + wk + '</h2><div class="tx-feed">' + weekColumnHtml(wk) + items + '</div>');
     }).join('');
 
     initTxFilter();

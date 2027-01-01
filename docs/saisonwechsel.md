@@ -14,6 +14,7 @@ führen zum Rückblick in der Hall of Fame. Danach schaltet alles von selbst um.
 ## Vorher
 1. In `season-config.js` den Block für die neue Saison anlegen: 17 Wochen laut NFL-Spielplan, `finalKickoff`, `offseasonFrom`,
    `drafted` (Termin des Drafts dieser Saison), `draft: null`, Conferences mit den genauen Teamnamen. Das geht jederzeit und ändert auf der Seite noch nichts.
+   `schedule` ist freiwillig: nur nötig, wenn eine andere Reihenfolge als bei ESPN links und rechts stehen soll.
    Den Termin des nächsten Drafts zusätzlich in `draft` der laufenden Saison eintragen, sobald er feststeht, dann läuft der Countdown.
 2. Die Liga muss bei ESPN für das neue Jahr aktiviert sein, mit derselben Liga-ID (`LEAGUE_ID` in `scripts/espn-client.mjs`).
 

@@ -9,6 +9,7 @@ import { generateRecapsForGames, weekExtremes, generateWeekRecap, generateWeekPr
 import { SEASON, fetchLeague, readJsonSafe, writeJson, nowIso, waitsForDraft } from './espn-client.mjs';
 import { runTransactionAnalyses } from './transaction-analyses.mjs';
 import { runSeasonRecap } from './season-recap.mjs';
+import { findLastSeasonTradeFact } from './last-season-trades.mjs';
 
 // ESPNs API liefert für diese Liga keine nutzbare Conference/Division-Info, daher von Hand in season-config.js gepflegt.
 const TEAM_CONF = globalThis.PlaybookConfig.seasons[SEASON].conferences;
@@ -1644,6 +1645,8 @@ function buildPreviewMoments(game, ctx) {
     const rematch = findRematchFact(game, ctx.scoreboard);
     if (rematch) result.rematch = rematch;
   }
+  const lastSeasonTrade = findLastSeasonTradeFact(game);
+  if (lastSeasonTrade) result.lastSeasonTrade = lastSeasonTrade;
   if (ctx?.leagueHistory) {
     const defendingChampion = findDefendingChampionFact(game, ctx.standingsById || {}, ctx.leagueHistory);
     if (defendingChampion) result.defendingChampion = defendingChampion;
@@ -2010,6 +2013,8 @@ function findKeyMoments(game, homePerf, awayPerf, ctx) {
     const rematch = findRematchFact(game, ctx.scoreboard);
     if (rematch) result.rematch = rematch;
   }
+  const lastSeasonTrade = findLastSeasonTradeFact(game);
+  if (lastSeasonTrade) result.lastSeasonTrade = lastSeasonTrade;
 
   const kickerDecisive = findKickerDecisiveFact(game, homePerf, awayPerf);
   if (kickerDecisive) result.kickerDecisive = kickerDecisive;
@@ -2377,6 +2382,15 @@ const TRADE_OVERRIDES = {
     legs: [
       { teamId: 7, gainedIds: [4832800, 4047646], lostIds: [4685472] },
       { teamId: 6, gainedIds: [4685472], lostIds: [4832800, 4047646] }
+    ]
+  },
+  // Aus den Aufstellungen der Wochen 13 und 14 abgeleitet, vom Nutzer am 1.1.2027 bestätigt.
+  '92fb0511-e3c0-4707-8201-412ac4fff97d': {
+    title: 'Trade: Queen of Chaos ↔ Hopp Schwiiz',
+    detail: 'Queen of Chaos erhält Darren Waller. Hopp Schwiiz erhält Juwan Johnson.',
+    legs: [
+      { teamId: 10, gainedIds: [2576925], lostIds: [3929645] },
+      { teamId: 6, gainedIds: [3929645], lostIds: [2576925] }
     ]
   }
 };

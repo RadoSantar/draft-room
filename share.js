@@ -121,8 +121,8 @@
     while(half < lines.length && columnHeight(lines.slice(0, half)) < columnHeight(lines.slice(half))) half++;
     return [lines.slice(0, half), lines.slice(half)];
   }
-  function drawLine(ctx, l, x, y){
-    var width = COL - l.x, natural = ctx.measureText(l.words.join(' ')).width, gaps = l.words.length - 1;
+  function drawLine(ctx, l, x, y, colWidth){
+    var width = (colWidth || COL) - l.x, natural = ctx.measureText(l.words.join(' ')).width, gaps = l.words.length - 1;
     var free = width - natural, scale = 1;
     if(l.last) free = Math.min(free, 0);
     if(free > 0){ scale = 1 + Math.min(FLEX, free / natural); free = width - natural * scale; }
@@ -366,5 +366,7 @@
       .then(function(){ btn.disabled = false; });
   });
 
-  global.PlaybookShare = { register: function(name, fn){ sources[name] = fn; }, buttonHtml: buttonHtml, ready: ready, fitText: fitText, wrap: wrap };
+  global.PlaybookShare = { register: function(name, fn){ sources[name] = fn; }, buttonHtml: buttonHtml, ready: ready, fitText: fitText, wrap: wrap,
+    /* für die Titelseite der Woche (titelseite.js) */
+    justify: justify, drawLine: drawLine, svgImage: svgImage, toBlob: toBlob, site: site, turfColor: turfColor };
 })(window);

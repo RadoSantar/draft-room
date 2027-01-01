@@ -858,6 +858,22 @@
 
   /* Termine der angezeigten Saison, gepflegt in season-config.js */
   var WEEK_DATES = CONFIG.season.weeks, SEASON_EVENTS = CONFIG.season.events;
+  /* Fester Spielplan der angezeigten Saison, falls es einen gibt (nur 2026), siehe schedule in season-config.js */
+  var SCHEDULE = CONFIG.season.schedule || [];
+  /* Spiel aus scoreboard.json oder game-recaps.json so gedreht, dass home links und away rechts steht wie im Spielplan.
+     Playoff-Spiele stehen nicht im festen Spielplan und behalten die Reihenfolge von ESPN. */
+  function planGame(week, g){
+    var turned = SCHEDULE.some(function(wk){
+      return wk.w === Number(week) && wk.g.some(function(p){ return p[0] === g.awayName && p[2] === g.homeName; });
+    });
+    if(!turned) return g;
+    var out = {};
+    Object.keys(g).forEach(function(k){
+      out[k.replace(/^(home|away)(?=[A-Z])/, function(s){ return s === 'home' ? 'away' : 'home'; })] = g[k];
+    });
+    if(g.winner === 'HOME' || g.winner === 'AWAY') out.winner = g.winner === 'HOME' ? 'AWAY' : 'HOME';
+    return out;
+  }
   /* Ab diesem Tag (Mittwoch) gilt die Woche als aktuell, und ihre Vorschau wird sichtbar. */
   function weekRevealDate(w){
     var range = WEEK_DATES[w];
@@ -1229,6 +1245,8 @@
     isTransfersView: isTransfersView,
     getMyTeam: getMyTeam,
     WEEK_DATES: WEEK_DATES,
+    SCHEDULE: SCHEDULE,
+    planGame: planGame,
     SEASON_EVENTS: SEASON_EVENTS,
     shareButtonHtml: shareButtonHtml,
     isInstalled: isInstalled,
