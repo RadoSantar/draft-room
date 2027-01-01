@@ -2081,3 +2081,7 @@ Saisonverlauf als Kurve im Spielplan
 ## 2027-01-01 – `0c2a199` Merge pull request #59 from RadoSantar/claude/project-thread-od3ldu
 
 Trade-Krone und Waiver-Wertung nach Schnitt pro Transfer
+
+## 2027-01-01 – `b73b773` Merge pull request #60 from RadoSantar/claude/project-thread-kuvnfq
+
+Transfermarkt übersichtlicher
