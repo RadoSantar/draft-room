@@ -38,14 +38,14 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=saison2027">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="season-config.js?v=saison2027"></script>
+<script src="season-config.js?v=20270101g"></script>
 <script src="shared.js?v=saison2027"></script>
-<script src="calendar.js?v=saison2027"></script>
+<script src="calendar.js?v=20270101g"></script>
 <script src="season.js?v=20270101h"></script>
-<script src="share.js?v=saison2027"></script>
+<script src="share.js?v=20270101g"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
   html{scroll-behavior:smooth;}
@@ -401,6 +401,7 @@ try {
     if(b) window.setOffseason(Season.isOver(b));
     return b;
   });
+  var winterReady = window.DraftRoomShared.loadWinterSeries();
   function maxKey(obj){
     var keys = Object.keys(obj || {}).map(Number).filter(function(n){ return !isNaN(n); });
     return keys.length ? Math.max.apply(null, keys) : null;
@@ -424,7 +425,7 @@ try {
     return window.DraftRoomShared.planGame(week, g);
   }
   /* Je der neueste Eintrag: eigenes Spiel, Transfers, Spieltag. In der Zwischensaison steht statt der alten
-     Transfer-Kolumne die Reise des Meisters. Auswahl und Reihenfolge aus dem Profil. */
+     Transfer-Kolumne die Reise des Meisters, dazu kommt der neuste Text der Winterserie. Auswahl und Reihenfolge aus dem Profil. */
   function renderNews(over){
     var section = document.getElementById('headlinesSection');
     var el = document.getElementById('headlines');
@@ -441,7 +442,7 @@ try {
     var preview = !over && previewWeek != null && previewWeek > (week || 0) ? previews[previewWeek] : null;
     /* Nach dem Finale gibt es keine Vorschau mehr, dann übernehmen die Saison-Rückblicke */
     var season = !preview && news.season && news.season.headline ? news.season : null;
-    var items = { game: ownGameItem(season), transfers: (isOffseason() && championItem(season)) || transferItem(), matchday: matchdayItem(preview, previewWeek, season, weekRecaps[week], week) };
+    var items = { winter: winterItem(), game: ownGameItem(season), transfers: (isOffseason() && championItem(season)) || transferItem(), matchday: matchdayItem(preview, previewWeek, season, weekRecaps[week], week) };
     var parts = window.DraftRoomShared.getHomeList('news').filter(function(n){ return n.on; }).map(function(n){ return items[n.id]; }).filter(Boolean);
     /* Neue Saison ohne einen einzigen Text: statt einer Lücke ein Knopf zu den Texten der letzten */
     if(week == null && !preview && !season && window.PlaybookConfig.years.length > 1) parts = [window.DraftRoomShared.seasonPendingHtml(lastSeason ? 'Die ersten Schlagzeilen kommen nach Woche 1.' : 'Die ersten Schlagzeilen der Saison ' + config.current + ' kommen nach Woche 1.')];
@@ -472,6 +473,10 @@ try {
     if(!tale || !tale.headline) return '';
     return itemHtml('👑 Die Reise des Meisters · ' + esc(tale.name), tale.headline, paragraphs(String(tale.recap || '').split(/\n\s*###/)[0].split(/\n\n/).slice(0, 2).join('\n\n')), 'news.html#' + season.season + '-saison-meister', 'Die ganze Reise lesen');
   }
+  function winterItem(){
+    var t = isOffseason() && news.winter && news.winter[0];
+    return t ? itemHtml('❄️ Winterserie · ' + t.label, t.title, paragraphs(t.text.split(/\n\s*###/)[0]), t.url, 'Ganz lesen') : '';
+  }
   function transferItem(){
     var weeks = (news.trades && news.trades.weeks) || {};
     var week = maxKey(weeks), col = weeks[week];
@@ -495,7 +500,7 @@ try {
   ]).then(function(res){
     news.week = res[0]; news.trades = res[1]; news.games = res[2];
     news.scores = res[3] && res[3].data; news.season = res[4]; news.previews = res[5];
-    renderNews(Season.isOver(res[6]));
+    winterReady.then(function(list){ news.winter = list; renderNews(Season.isOver(res[6])); });
   });
 
   /* ---------- Cockpit: Duell der Woche + Playoff-Rennen bzw. Bracket ---------- */

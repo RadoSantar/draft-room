@@ -39,7 +39,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
 <script src="season-config.js?v=20270101g"></script>
-<script src="shared.js?v=20270101g"></script>
+<script src="shared.js?v=20270101w"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
   html{scroll-behavior:smooth;}
@@ -1228,10 +1228,10 @@
     <h2 class="guide-group">Während der Saison</h2>
     <section class="guide-chapter" id="basics" data-yard="9" data-label="Basics">
       <details class="fold-btn guide-fold">
-      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Basics <span class="badge start">Starte hier</span></h2><span class="guide-desc">Liga-Format, Roster-Grösse und die wichtigsten Eckdaten auf einen Blick.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Basics <span class="badge start">Starte hier</span></h2><span class="guide-desc">Liga-Format, Kadergrösse und die wichtigsten Eckdaten auf einen Blick.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
       <div class="guide-body">
       <div class="kicker">Liga-Steckbrief</div>
-      <p class="copy">Wir spielen auf der ESPN Fantasy App, im Kern nach Standard-Regeln – aber mit individuell angepasstem Scoring und einer grösseren Rostergrösse als in klassischen Ligen. Der Draft läuft als <a class="gloss-link" href="#term-snake-draft">Snake Draft</a>, Waiver-Zugriff wird über eine feste <a class="gloss-link" href="#term-waiver-priority-order">Reihenfolge</a> geregelt (kein <a class="gloss-link" href="#term-faab">FAAB</a>-Budget). Bewusstes Design-Ziel unseres Scorings: der Quarterback ist die klar stärkste Position.</p>
+      <p class="copy">Wir spielen auf der ESPN Fantasy App, im Kern nach Standard-Regeln – aber mit individuell angepasstem Scoring und einem grösseren Kader als in klassischen Ligen. Der Draft läuft als <a class="gloss-link" href="#term-snake-draft">Snake Draft</a>, Waiver-Zugriff wird über eine feste <a class="gloss-link" href="#term-waiver-priority-order">Reihenfolge</a> geregelt (kein <a class="gloss-link" href="#term-faab">FAAB</a>-Budget). Bewusstes Design-Ziel unseres Scorings: der Quarterback ist die klar stärkste Position.</p>
 
       <h3 class="sub-head">Wie funktioniert eine Saison?</h3>
       <p class="copy">Dein Team besteht aus echten NFL-Spielern – im echten Spiel musst du selbst nichts tun. Punkte kommen automatisch aus deren realer Leistung am Wochenende, nach dem Scoring-System weiter unten.</p>
@@ -1309,8 +1309,8 @@
       </div>
       <p class="note-text">Beide Brackets brauchen dank gerader Team-Zahl (4 bzw. 6) keine Freilose und sind schon nach 2 Wochen (Woche 16+17) komplett durchgespielt: In den Playoffs spielen die Sieger der Halbfinals um den Titel und die Verlierer um Platz 3. In der Consolation Bracket geht es in Woche 17 so weiter: Sieger 5/6 gegen Sieger 7/8 um Platz 5, Verlierer 5/6 gegen Sieger 9/10 um Platz 7, Verlierer 7/8 gegen Verlierer 9/10 um Platz 9. So hat am Ende jedes Team seine exakte Endplatzierung von 1 bis 10.</p>
 
-      <h3 class="sub-head">Roster (23 Plätze gesamt)</h3>
-      <div class="roster-breakdown mono">11 Starter · 9 Bench · 3 IR</div>
+      <h3 class="sub-head">Kader (23 Plätze gesamt)</h3>
+      <div class="roster-breakdown mono">11 Starter · 9 Bank · 3 IR</div>
       <div class="scoreboard">
         <div class="row head"><span>Slot</span><span>Anzahl</span></div>
         <div class="row"><span>QB</span><span class="val mono">1</span></div>
@@ -1320,10 +1320,10 @@
         <div class="row"><span>TE</span><span class="val mono">2</span></div>
         <div class="row"><span>K</span><span class="val mono">1</span></div>
         <div class="row"><span>DEF</span><span class="val mono">1</span></div>
-        <div class="row"><span>Bench</span><span class="val mono">9</span></div>
+        <div class="row"><span>Bank</span><span class="val mono">9</span></div>
         <div class="row"><span>IR</span><span class="val mono">3</span></div>
       </div>
-      <p class="note-text">Gedraftet werden nur <strong>20 Plätze</strong> (11 Starter + 9 Bench). Die 3 IR-Slots zählen zwar zum Gesamtkader, werden aber nicht gedraftet – sie kommen erst im Saisonverlauf dazu, sobald ein Spieler tatsächlich verletzt auf die IR-Liste wandert.</p>
+      <p class="note-text">Gedraftet werden nur <strong>20 Plätze</strong> (11 Starter + 9 Bank). Die 3 IR-Slots zählen zwar zum Gesamtkader, werden aber nicht gedraftet – sie kommen erst im Saisonverlauf dazu, sobald ein Spieler tatsächlich verletzt auf die IR-Liste wandert.</p>
       <p class="roster-note">2× TE-Slot + 2× Flex bedeutet: Ein Team braucht insgesamt <strong>6 RB/WR-taugliche Starter</strong> (2 RB + 2 WR + 2 Flex) und <strong>2 starttaugliche TE</strong> – deutlich mehr Tiefe an Skill-Positionen als in Standard-Ligen mit nur 1 <a class="gloss-link" href="#term-flex">Flex</a> und 1 TE.</p>
 
       <h3 class="sub-head">Positionen erklärt</h3>
@@ -1337,8 +1337,8 @@
       </div>
 
       <h3 class="sub-head">IR im Detail</h3>
-      <p class="copy">Landet ein Spieler auf der Injured-Reserve-Liste der NFL, fällt er für mindestens 4 Wochen aus. Genau dann kannst du ihn auf deinen IR-Slot legen – er blockiert dort keinen normalen Roster-Platz, und du kannst dafür einen Ersatzspieler vom <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> holen. Ist der Spieler wieder einsatzbereit, musst du dich entscheiden: den Ersatzspieler behalten oder zurück auf den ursprünglichen Spieler wechseln.</p>
-      <p class="copy">IR-Slot-tauglich sind Spieler mit NFL-Status <a class="gloss-link" href="#term-ir">IR</a>, <a class="gloss-link" href="#term-pup">PUP</a> oder <a class="gloss-link" href="#term-nfi">NFI</a> – <a class="gloss-link" href="#term-suspended">Suspendierte</a> Spieler dagegen nicht, die blockieren einen normalen Roster-Platz.</p>
+      <p class="copy">Landet ein Spieler auf der Injured-Reserve-Liste der NFL, fällt er für mindestens 4 Wochen aus. Genau dann kannst du ihn auf deinen IR-Slot legen – er blockiert dort keinen normalen Kaderplatz, und du kannst dafür einen Ersatzspieler vom <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> holen. Ist der Spieler wieder einsatzbereit, musst du dich entscheiden: den Ersatzspieler behalten oder zurück auf den ursprünglichen Spieler wechseln.</p>
+      <p class="copy">IR-Slot-tauglich sind Spieler mit NFL-Status <a class="gloss-link" href="#term-ir">IR</a>, <a class="gloss-link" href="#term-pup">PUP</a> oder <a class="gloss-link" href="#term-nfi">NFI</a> – <a class="gloss-link" href="#term-suspended">Suspendierte</a> Spieler dagegen nicht, die blockieren einen normalen Kaderplatz.</p>
       </div>
       </details>
     </section>
@@ -1609,7 +1609,7 @@
       <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Trades</h2><span class="guide-desc">Wie ein Trade abläuft, plus Fairness-Kalkulator.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
       <div class="guide-body">
       <div class="kicker">Spielertausch zwischen Managern</div>
-      <p class="copy">Ein Trade ist ein Spielertausch zwischen zwei Managern – ihr einigt euch direkt miteinander, ohne dass <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> oder <a class="gloss-link" href="#term-free-agent">Free Agents</a> beteiligt sind. Anders als beim Draft handelt ihr hier live gegeneinander: Was für dich ein guter Deal ist, hängt stark von deinem eigenen <a class="gloss-link" href="#term-roster">Roster</a> und Bedarf ab, nicht nur vom reinen Marktwert der Spieler.</p>
+      <p class="copy">Ein Trade ist ein Spielertausch zwischen zwei Managern – ihr einigt euch direkt miteinander, ohne dass <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> oder <a class="gloss-link" href="#term-free-agent">Free Agents</a> beteiligt sind. Anders als beim Draft handelt ihr hier live gegeneinander: Was für dich ein guter Deal ist, hängt stark von deinem eigenen <a class="gloss-link" href="#term-roster">Kader</a> und Bedarf ab, nicht nur vom reinen Marktwert der Spieler.</p>
 
       <h3 class="sub-head">Wie ein Trade abläuft</h3>
       <ul class="info-list">
@@ -1668,7 +1668,7 @@
 
       <div class="note-box">
         <span class="flag">Wichtig</span>
-        <span>Der Rechner kennt nur die reine Saison-Projektion nach unserem Scoring – nicht deinen <a class="gloss-link" href="#term-roster">Roster</a> oder deinen Bedarf. Ein Trade kann laut Rechner rechnerisch "unfair" gegen dich sein und trotzdem genau richtig für dich – etwa wenn du an einer Position dringend Tiefe brauchst, den Spieler unbedingt willst oder er perfekt zu deinem Restplan passt. Nutze das Ergebnis als groben Ausgangspunkt für die Diskussion, nicht als letztes Wort.</span>
+        <span>Der Rechner kennt nur die reine Saison-Projektion nach unserem Scoring – nicht deinen <a class="gloss-link" href="#term-roster">Kader</a> oder deinen Bedarf. Ein Trade kann laut Rechner rechnerisch "unfair" gegen dich sein und trotzdem genau richtig für dich – etwa wenn du an einer Position dringend Tiefe brauchst, den Spieler unbedingt willst oder er perfekt zu deinem Restplan passt. Nutze das Ergebnis als groben Ausgangspunkt für die Diskussion, nicht als letztes Wort.</span>
       </div>
       </div>
       </details>
@@ -1707,7 +1707,7 @@
         </details>
         <details class="faq-item">
           <summary>Zwei meiner Spieler brauchen denselben Slot – was jetzt?</summary>
-          <p><span>Du entscheidest jede Woche selbst, wer von deinem <a class="gloss-link" href="#term-roster">Roster</a> tatsächlich startet (<a class="gloss-link" href="#term-start-sit">Start/Sit</a>). Der Rest bleibt auf der <a class="gloss-link" href="#term-bench">Bench</a> und sammelt in dieser Woche keine Punkte für dich – verletzungsbedingt automatisch getauschte Spieler ausgenommen (siehe Sicherheitsnetz im Kapitel Lineup).</span></p>
+          <p><span>Du entscheidest jede Woche selbst, wer von deinem <a class="gloss-link" href="#term-roster">Kader</a> tatsächlich startet (<a class="gloss-link" href="#term-start-sit">Start/Sit</a>). Der Rest bleibt auf der <a class="gloss-link" href="#term-bench">Bank</a> und sammelt in dieser Woche keine Punkte für dich – verletzungsbedingt automatisch getauschte Spieler ausgenommen (siehe Sicherheitsnetz im Kapitel Lineup).</span></p>
         </details>
       </div>
       </div>
@@ -1727,33 +1727,33 @@
         <details class="term-card" id="term-adp"><summary><span class="term">ADP</span><span class="caret">+</span></summary><p class="def">Average Draft Position – durchschnittliche Position, an der ein Spieler in Drafts gewählt wird.</p></details>
         <details class="term-card" id="term-ppr"><summary><span class="term">PPR</span><span class="caret">+</span></summary><p class="def">Points per Reception – jeder Catch bringt zusätzliche Punkte. Bei uns Full PPR (1 Punkt/Catch); andere Ligen nutzen oft Half-PPR (0,5 Punkte) oder Standard-Scoring (0 Punkte, nur Yards/TDs zählen).</p></details>
 
-        <div class="glossary-category">Roster &amp; Lineup</div>
-        <details class="term-card" id="term-roster"><summary><span class="term">Roster</span><span class="caret">+</span></summary><p class="def">Der komplette Kader eines Teams (Starter + Bench + IR).</p></details>
+        <div class="glossary-category">Kader &amp; Lineup</div>
+        <details class="term-card" id="term-roster"><summary><span class="term">Kader (Roster)</span><span class="caret">+</span></summary><p class="def">Alle Spieler eines Teams (Starter + Bank + IR).</p></details>
         <details class="term-card" id="term-starter-lineup"><summary><span class="term">Starter/Lineup</span><span class="caret">+</span></summary><p class="def">Die Spieler, die in der jeweiligen Woche aktiv Punkte sammeln.</p></details>
-        <details class="term-card" id="term-bench"><summary><span class="term">Bench</span><span class="caret">+</span></summary><p class="def">Reservespieler, die nicht in der Startaufstellung stehen.</p></details>
+        <details class="term-card" id="term-bench"><summary><span class="term">Bank (Bench)</span><span class="caret">+</span></summary><p class="def">Reservespieler, die nicht in der Startaufstellung stehen.</p></details>
         <details class="term-card" id="term-flex"><summary><span class="term">Flex</span><span class="caret">+</span></summary><p class="def">Slot, der mit mehreren Positionen besetzt werden kann (bei uns: RB oder WR).</p></details>
         <details class="term-card" id="term-start-sit"><summary><span class="term">Start/Sit</span><span class="caret">+</span></summary><p class="def">Die wöchentliche Entscheidung, wer ins Lineup kommt.</p></details>
         <details class="term-card" id="term-lineup-lock"><summary><span class="term">Lineup-Lock</span><span class="caret">+</span></summary><p class="def">Der Zeitpunkt, ab dem ein Spieler nicht mehr aus deinem Lineup getauscht werden kann – meist der Kickoff seines NFL-Spiels.</p></details>
 
         <div class="glossary-category">Verletzungsstatus &amp; Spezial-Listen</div>
-        <details class="term-card" id="term-ir"><summary><span class="term">IR (Injured Reserve)</span><span class="caret">+</span></summary><p class="def">Spezial-Slot für verletzte Spieler, blockiert keinen normalen Roster-Platz. Ein NFL-Spieler auf IR muss mindestens 4 Spiele pausieren, bevor er zurückkehren darf – danach hat sein Team ein 21-Tage-Fenster, um ihn wieder in den 53-Mann-Kader zu aktivieren. Nur Spieler mit IR-, PUP- oder NFI-Status sind für den Fantasy-IR-Slot zulässig, Suspendierte nicht.</p></details>
-        <details class="term-card" id="term-pup"><summary><span class="term">PUP</span><span class="caret">+</span></summary><p class="def">Physically Unable to Perform – Liste zu Saisonbeginn für Spieler, die die Vorbereitung verletzungsbedingt verpasst haben. Wer beim finalen Rosterschnitt auf der Reserve/PUP-Liste landet, verpasst mindestens die ersten 4 Saisonspiele, bevor überhaupt ein Comeback möglich wird.</p></details>
+        <details class="term-card" id="term-ir"><summary><span class="term">IR (Injured Reserve)</span><span class="caret">+</span></summary><p class="def">Spezial-Slot für verletzte Spieler, blockiert keinen normalen Kaderplatz. Ein NFL-Spieler auf IR muss mindestens 4 Spiele pausieren, bevor er zurückkehren darf – danach hat sein Team ein 21-Tage-Fenster, um ihn wieder in den 53-Mann-Kader zu aktivieren. Nur Spieler mit IR-, PUP- oder NFI-Status sind für den Fantasy-IR-Slot zulässig, Suspendierte nicht.</p></details>
+        <details class="term-card" id="term-pup"><summary><span class="term">PUP</span><span class="caret">+</span></summary><p class="def">Physically Unable to Perform – Liste zu Saisonbeginn für Spieler, die die Vorbereitung verletzungsbedingt verpasst haben. Wer beim finalen Kaderschnitt auf der Reserve/PUP-Liste landet, verpasst mindestens die ersten 4 Saisonspiele, bevor überhaupt ein Comeback möglich wird.</p></details>
         <details class="term-card" id="term-nfi"><summary><span class="term">NFI</span><span class="caret">+</span></summary><p class="def">Non-Football Injury/Illness – wie PUP, aber für Verletzungen oder Erkrankungen ohne Football-Bezug. Gleiche Mindestpause wie bei PUP: mindestens die ersten 4 Saisonspiele, bevor ein Comeback möglich wird.</p></details>
-        <details class="term-card" id="term-suspended"><summary><span class="term">Suspended</span><span class="caret">+</span></summary><p class="def">Sperre der NFL wegen Regel- oder Verhaltensverstössen (z.B. Doping) – die Dauer legt die Liga fest, nicht das Team, variiert also von Fall zu Fall. Wichtig für Fantasy: Suspendierte Spieler sind NICHT für den IR-Slot zulässig, sie blockieren einen normalen Roster-Platz.</p></details>
+        <details class="term-card" id="term-suspended"><summary><span class="term">Suspended</span><span class="caret">+</span></summary><p class="def">Sperre der NFL wegen Regel- oder Verhaltensverstössen (z.B. Doping) – die Dauer legt die Liga fest, nicht das Team, variiert also von Fall zu Fall. Wichtig für Fantasy: Suspendierte Spieler sind NICHT für den IR-Slot zulässig, sie blockieren einen normalen Kaderplatz.</p></details>
         <details class="term-card" id="term-questionable"><summary><span class="term">Questionable (Q)</span><span class="caret">+</span></summary><p class="def">Verletzungsstatus: Einsatz ungewiss, 50/50.</p></details>
         <details class="term-card" id="term-doubtful"><summary><span class="term">Doubtful (D)</span><span class="caret">+</span></summary><p class="def">Verletzungsstatus: Einsatz unwahrscheinlich.</p></details>
         <details class="term-card" id="term-out"><summary><span class="term">Out (O)</span><span class="caret">+</span></summary><p class="def">Verletzungsstatus: spielt diese Woche sicher nicht.</p></details>
         <details class="term-card" id="term-injury-report"><summary><span class="term">Injury Report</span><span class="caret">+</span></summary><p class="def">Offizielle NFL-Liste mit dem Verletzungsstatus aller Spieler vor dem Spieltag (Questionable/Doubtful/Out) – Basis für deine Start/Sit-Entscheidungen.</p></details>
         <details class="term-card" id="term-bye-week"><summary><span class="term">Bye Week</span><span class="caret">+</span></summary><p class="def">Woche, in der ein NFL-Team spielfrei hat.</p></details>
         <details class="term-card" id="term-bye-week-stacking"><summary><span class="term">Bye-Week-Stacking</span><span class="caret">+</span></summary><p class="def">Wenn zu viele Starter derselben Position in derselben Woche gleichzeitig Bye haben – schwächt dein Lineup in genau dieser Woche empfindlich.</p></details>
-        <details class="term-card" id="term-bye-week-fill"><summary><span class="term">Bye-Week-Fill</span><span class="caret">+</span></summary><p class="def">Ein Ersatzspieler auf der Bench, der einspringt, wenn ein Stammspieler Bye Week hat.</p></details>
+        <details class="term-card" id="term-bye-week-fill"><summary><span class="term">Bye-Week-Fill</span><span class="caret">+</span></summary><p class="def">Ein Ersatzspieler auf der Bank, der einspringt, wenn ein Stammspieler Bye Week hat.</p></details>
 
         <div class="glossary-category">Waiver &amp; Trades</div>
         <details class="term-card" id="term-waiver-wire"><summary><span class="term">Waiver Wire</span><span class="caret">+</span></summary><p class="def">Pool aller Spieler, die aktuell in keinem Team stehen.</p></details>
         <details class="term-card" id="term-free-agent"><summary><span class="term">Free Agent</span><span class="caret">+</span></summary><p class="def">Spieler auf dem Waiver Wire, der sofort ohne Anspruch geholt werden kann.</p></details>
         <details class="term-card" id="term-waiver-priority-order"><summary><span class="term">Waiver Priority/Order</span><span class="caret">+</span></summary><p class="def">Reihenfolge, in der Manager Zugriff auf Waiver-Spieler haben.</p></details>
         <details class="term-card" id="term-faab"><summary><span class="term">FAAB</span><span class="caret">+</span></summary><p class="def">Free Agent Acquisition Budget – ein Budget-System, mit dem Manager in manchen Ligen für Waiver-Spieler bieten. Bei uns nicht im Einsatz: Wir regeln Waiver-Zugriff stattdessen über eine feste Waiver Priority/Order.</p></details>
-        <details class="term-card" id="term-waiver-stash"><summary><span class="term">Waiver-Stash</span><span class="caret">+</span></summary><p class="def">Ein aussichtsreicher Spieler, den du auf Verdacht vom Waiver Wire holst und erstmal nur auf der Bench "bunkerst", falls er später wichtig wird.</p></details>
+        <details class="term-card" id="term-waiver-stash"><summary><span class="term">Waiver-Stash</span><span class="caret">+</span></summary><p class="def">Ein aussichtsreicher Spieler, den du auf Verdacht vom Waiver Wire holst und erstmal nur auf der Bank "bunkerst", falls er später wichtig wird.</p></details>
         <details class="term-card" id="term-trade"><summary><span class="term">Trade</span><span class="caret">+</span></summary><p class="def">Spielertausch zwischen zwei Managern.</p></details>
 
         <div class="glossary-category">Strategie &amp; Analyse</div>
@@ -1786,7 +1786,7 @@
         <li>Die Reihenfolge wird vor dem Draft festgelegt (zufällig oder per Vorjahres-Standing).</li>
         <li><strong>Snake-Prinzip:</strong> Runde 1 läuft z.B. 1→10, Runde 2 dreht sich um: 10→1, Runde 3 wieder 1→10, usw.</li>
         <li>Pro Pick gibt es ein Zeitlimit (bei ESPN einstellbar) – schnappt dir jemand einen Spieler, den du wolltest, musst du spontan umdisponieren.</li>
-        <li>Insgesamt <strong>20 Picks pro Team</strong> – 11 Starter, 9 Bench. Die 3 IR-Slots werden nicht gedraftet, sondern erst im Saisonverlauf mit verletzten Spielern belegt.</li>
+        <li>Insgesamt <strong>20 Picks pro Team</strong> – 11 Starter, 9 Bank. Die 3 IR-Slots werden nicht gedraftet, sondern erst im Saisonverlauf mit verletzten Spielern belegt.</li>
         <li>Unser Format braucht dabei überdurchschnittlich viel Tiefe: 6 RB/WR-taugliche Starter + 2 starttaugliche TE, also deutlich mehr als in Standard-Ligen.</li>
         <li>Kennst du dich noch nicht aus, welche Spieler gerade gut sind? Frag ruhig KI-Tools oder Google nach aktuellen Rankings.</li>
         <li>Keine Zeit am Draft-Tag? Leg dir vorher eine Rangliste (Draft-Queue) an – das System pickt dann automatisch für dich. Praktischer ist es aber, wenn du live dabei bist und spontan entscheiden kannst.</li>
@@ -1804,10 +1804,10 @@
         <div class="row"><span>DEF</span><span class="val mono">1</span></div>
       </div>
       <ul class="info-list">
-        <li><strong>Backup-QB nötig?</strong> Meist nicht. QB ist bei uns eine "Onesie-Position" (nur 1 Starter-Slot), und bei 10 Teams reicht die Tiefe im Free-Agent-Pool fast immer, um bei Bedarf kurzfristig nachzuziehen. Ein zweiter QB lohnt sich höchstens, wenn dir zusätzliche Sicherheit wichtiger ist als ein Bench-Platz woanders.</li>
-        <li><strong>Braucht's einen Bench-Kicker?</strong> Nein. Bei 10 Teams und 32 NFL-Kickern ist der Waiver-Wire-Pool immer voll – Kicker je nach Matchup zu <a class="gloss-link" href="#term-streaming">streamen</a> funktioniert genauso gut wie einen zweiten auf der Bank zu halten, kostet dich aber keinen wertvollen Bench-Platz. Bei DEF gilt dasselbe, auch wenn ein zweites Team fürs Streaming bei guten Matchups dort öfter Sinn macht als beim Kicker.</li>
-        <li><strong>Was soll auf die Bench?</strong> Vor allem RB/WR-Tiefe (höchstes Verletzungs- und Rotationsrisiko), dazu <a class="gloss-link" href="#term-handcuff">Handcuffs</a> für deine wichtigsten Starter und 1–2 <a class="gloss-link" href="#term-waiver-stash">Waiver-Stashes</a> mit Perspektive. K und DEF gehören eher nicht auf die Bench – die Plätze sind bei diesem Format zu wertvoll dafür.</li>
-        <li><strong>Bye Weeks im Blick behalten:</strong> Am einfachsten direkt beim Draften – die ESPN-App zeigt bei jedem Spieler seine Bye Week an, bevor du ihn nimmst. Vermeide es, mehrere Starter derselben Position mit derselben Bye Week zu stapeln (<a class="gloss-link" href="#term-bye-week-stacking">Bye-Week-Stacking</a>), sonst fehlt dir in genau dieser einen Woche unnötig viel Tiefe. Während der Saison lohnt sich vor jedem Lineup-Lock ein kurzer Blick auf die Bye-Week-Spalte deines Rosters in der App (siehe Kapitel <a class="gloss-link" href="#lineup">Lineup</a>).</li>
+        <li><strong>Backup-QB nötig?</strong> Meist nicht. QB ist bei uns eine "Onesie-Position" (nur 1 Starter-Slot), und bei 10 Teams reicht die Tiefe im Free-Agent-Pool fast immer, um bei Bedarf kurzfristig nachzuziehen. Ein zweiter QB lohnt sich höchstens, wenn dir zusätzliche Sicherheit wichtiger ist als ein Bankplatz woanders.</li>
+        <li><strong>Braucht's einen Bank-Kicker?</strong> Nein. Bei 10 Teams und 32 NFL-Kickern ist der Waiver-Wire-Pool immer voll – Kicker je nach Matchup zu <a class="gloss-link" href="#term-streaming">streamen</a> funktioniert genauso gut wie einen zweiten auf der Bank zu halten, kostet dich aber keinen wertvollen Bankplatz. Bei DEF gilt dasselbe, auch wenn ein zweites Team fürs Streaming bei guten Matchups dort öfter Sinn macht als beim Kicker.</li>
+        <li><strong>Was soll auf die Bank?</strong> Vor allem RB/WR-Tiefe (höchstes Verletzungs- und Rotationsrisiko), dazu <a class="gloss-link" href="#term-handcuff">Handcuffs</a> für deine wichtigsten Starter und 1–2 <a class="gloss-link" href="#term-waiver-stash">Waiver-Stashes</a> mit Perspektive. K und DEF gehören eher nicht auf die Bank – die Plätze sind bei diesem Format zu wertvoll dafür.</li>
+        <li><strong>Bye Weeks im Blick behalten:</strong> Am einfachsten direkt beim Draften – die ESPN-App zeigt bei jedem Spieler seine Bye Week an, bevor du ihn nimmst. Vermeide es, mehrere Starter derselben Position mit derselben Bye Week zu stapeln (<a class="gloss-link" href="#term-bye-week-stacking">Bye-Week-Stacking</a>), sonst fehlt dir in genau dieser einen Woche unnötig viel Tiefe. Während der Saison lohnt sich vor jedem Lineup-Lock ein kurzer Blick auf die Bye-Week-Spalte deines Kaders in der App (siehe Kapitel <a class="gloss-link" href="#lineup">Lineup</a>).</li>
       </ul>
 
       <h3 class="sub-head">Mock Draft üben</h3>
@@ -1817,7 +1817,7 @@
         <li>Freie Plätze werden automatisch von Bots aufgefüllt, falls nicht genug Mitspieler dabei sind – du kannst also auch komplett solo üben.</li>
         <li>Läuft wie ein echter <a class="gloss-link" href="#term-snake-draft">Snake Draft</a>: du bekommst der Reihe nach deine Picks, das Zeitlimit tickt genauso.</li>
         <li>Ergebnisse zählen nirgends – du kannst ihn beliebig oft abbrechen und neu starten.</li>
-        <li>Achtung: Der öffentliche Mock-Draft-Modus nutzt meist Standard-Scoring und Standard-Rostergrössen, nicht zwingend unsere angepassten Liga-Einstellungen – trotzdem super, um ein Gefühl für Tempo und Spieler-Reihenfolge zu bekommen.</li>
+        <li>Achtung: Der öffentliche Mock-Draft-Modus nutzt meist Standard-Scoring und Standard-Kadergrössen, nicht zwingend unsere angepassten Liga-Einstellungen – trotzdem super, um ein Gefühl für Tempo und Spieler-Reihenfolge zu bekommen.</li>
       </ul>
       </div>
       </details>
@@ -1854,15 +1854,15 @@
           <span class="tip-title">Handcuffs gezielt einsetzen, nicht flächendeckend<span class="badge adv">Fortgeschritten</span></span>
           <span class="caret">+</span>
         </summary>
-        <p>Nur bei Startern mit schlechter Verletzungshistorie oder dünner Depth Chart <a class="gloss-link" href="#term-handcuff">handcuffen</a>. Bei gesunden Stammspielern verschwendet man wertvolle Bench-Plätze.</p>
+        <p>Nur bei Startern mit schlechter Verletzungshistorie oder dünner Depth Chart <a class="gloss-link" href="#term-handcuff">handcuffen</a>. Bei gesunden Stammspielern verschwendet man wertvolle Bankplätze.</p>
       </details>
       <details class="tip-card">
         <summary>
           <span class="num">04</span>
-          <span class="tip-title">Bench-Tiefe nutzen</span>
+          <span class="tip-title">Banktiefe nutzen</span>
           <span class="caret">+</span>
         </summary>
-        <p>Mit 9 <a class="gloss-link" href="#term-bench">Bench</a>-Plätzen musst du nicht jeden Slot fest verplanen. Lass dir Luft für zwei Dinge: <a class="gloss-link" href="#term-waiver-stash">Waiver-Stashes</a> (aussichtsreiche Spieler, die du auf Verdacht vom <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> holst und erstmal nur auf der Bank "bunkerst", falls sie später wichtig werden) und <a class="gloss-link" href="#term-bye-week-fill">Bye-Week-Fill</a>-Optionen (Ersatzspieler, die einspringen, wenn ein Stammspieler spielfrei hat).</p>
+        <p>Mit 9 <a class="gloss-link" href="#term-bench">Bank</a>-Plätzen musst du nicht jeden Slot fest verplanen. Lass dir Luft für zwei Dinge: <a class="gloss-link" href="#term-waiver-stash">Waiver-Stashes</a> (aussichtsreiche Spieler, die du auf Verdacht vom <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> holst und erstmal nur auf der Bank "bunkerst", falls sie später wichtig werden) und <a class="gloss-link" href="#term-bye-week-fill">Bye-Week-Fill</a>-Optionen (Ersatzspieler, die einspringen, wenn ein Stammspieler spielfrei hat).</p>
       </details>
       <details class="tip-card">
         <summary>

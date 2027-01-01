@@ -1,15 +1,17 @@
 /* Test Playbook – News-Seite. Zeigt die Artikel aus news-artikel.js unter fester Adresse:
    news.html#2026-w16-spieltag, #2026-w16-spiel-8-9, #2026-w16-transfers,
-   #2026-w16-vorschau, #2026-w16-team-der-woche, #2026-w16-titelseite. Nach dem Finale kommen #2026-saison, #2026-saison-meister und #2026-saison-team-7 dazu. Die Saison steckt in der Adresse, damit alte Links nach dem Jahreswechsel stimmen. */
+   #2026-w16-vorschau, #2026-w16-team-der-woche, #2026-w16-titelseite, #2026-winter-26-spiele (Winterserie). Nach dem Finale kommen #2026-saison, #2026-saison-meister und #2026-saison-team-7 dazu. Die Saison steckt in der Adresse, damit alte Links nach dem Jahreswechsel stimmen. */
 (function(){
   var source = window.PlaybookArtikel, SEASON = source.SEASON, AFTER = source.AFTER, NAMES = source.NAMES, teamsIn = source.teamsIn, articles = source.articles, byId = source.byId, FIRST_WEEKS = 3;
   var shared = window.DraftRoomShared, root = document.getElementById('news'), bilder = window.PlaybookBilder, lineups = window.PlaybookLineups, paper = window.PlaybookTitelseite;
   if(shared.initHeaderNav) shared.initHeaderNav();
   if(shared.initSettings) shared.initSettings();
 
-  var RUBRIK = { spieltag: 'Spieltag', transfers: 'Transfers', spiel: 'Spielbericht', vorschau: 'Vorschau', saison: 'Saison-Rückblick', elf: 'Team der Woche' };
-  var TABS = [['', 'Alle'], ['spieltag', 'Spieltag'], ['spiel', 'Spiele'], ['transfers', 'Transfers'], ['vorschau', 'Vorschau'], ['saison', 'Saison']];
-  function period(w){ return w === AFTER ? 'Saison ' + SEASON : 'Woche ' + w; }
+  var RUBRIK = { spieltag: 'Spieltag', transfers: 'Transfers', spiel: 'Spielbericht', vorschau: 'Vorschau', saison: 'Saison-Rückblick', elf: 'Team der Woche', winter: 'Winterserie' };
+  var TABS = [['', 'Alle'], ['spieltag', 'Spieltag'], ['spiel', 'Spiele'], ['transfers', 'Transfers'], ['vorschau', 'Vorschau'], ['saison', 'Saison'], ['winter', 'Winter']];
+  /* Zeitangabe unter dem Titel: Die Winterserie hat einen Monat statt einer Woche. */
+  function when(a){ return a.type === 'winter' ? a.label : period(a.week); }
+  function period(w){ return w === source.WINTER ? 'Winterserie' : w === AFTER ? 'Saison ' + SEASON : 'Woche ' + w; }
   var state = { rubrik: '', team: '', week: '', weeks: FIRST_WEEKS }, frontScroll = 0;
 
   function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -60,7 +62,7 @@
     return '<article class="n-art n-row"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><h3>' + esc(a.title) + '</h3><span class="n-score">' + detail(a) + (score(a) || a.team ? '' : ' · ' + period(a.week)) + '</span></div></a></article>';
   }
   function card(a, lead){
-    return '<article class="n-art ' + (lead ? 'n-lead' : 'n-card') + '"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><span class="n-kick">' + RUBRIK[a.type] + '</span><h3>' + esc(a.title) + '</h3><p>' + esc(shared.plainRefs(a.text).replace(/^#{2,4}\s*/gm, '').slice(0, 320)) + '</p></div></a></article>';
+    return '<article class="n-art ' + (lead ? 'n-lead' : 'n-card') + '"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><span class="n-kick">' + (a.type === 'winter' ? a.label : RUBRIK[a.type]) + '</span><h3>' + esc(a.title) + '</h3><p>' + esc(shared.plainRefs(a.text).replace(/^#{2,4}\s*/gm, '').slice(0, 320)) + '</p></div></a></article>';
   }
   /* Alle Spiele eines Teams mit Link zum Spielbericht. Teams mit von Hand geschriebener Saisonreise (motif)
      bekommen den Hinweis auf die erfundene Fankurve. */
@@ -91,7 +93,7 @@
     var html = shownWeeks.slice(0, state.weeks).map(function(w){
       var list = hits.filter(function(a){ return a.week === w; }), played = list.some(function(a){ return a.type === 'spieltag'; });
       /* Ist der Spieltag vorbei, rückt seine Vorschau als kleine Zeile ans Ende. */
-      function small(a){ return a.type === 'spiel' || !!a.team || (a.type === 'vorschau' && played); }
+      function small(a){ return a.type === 'spiel' || a.older || !!a.team || (a.type === 'vorschau' && played); }
       var games = list.filter(small);
       var big = list.filter(function(a){ return !small(a); }), rest = big.slice(1);
       return '<section class="n-week"><h2 class="week">' + period(w) + dates(w) + (paper.has(w) ? '<a class="n-front-btn" href="#' + paperId(w) + '" aria-label="Titelseite Woche ' + w + '">Titelseite</a>' : '') + '</h2><div class="n-grid n-cards-' + rest.length + '">' + (big[0] ? card(big[0], true) : '') + rest.map(function(a){ return card(a); }).join('') +
@@ -100,7 +102,7 @@
     root.innerHTML = '<div class="n-front"><div class="n-head"><h1>News</h1><div class="n-filter">' +
       selectHtml('nTeam', 'Team', 'Alle Teams', Object.keys(NAMES).sort().map(function(n){ return [n, n]; }), state.team) +
       selectHtml('nWeek', 'Woche', 'Alle Wochen', weeks.map(function(w){ return [w, period(w)]; }), state.week) + '</div>' +
-      '<div class="n-tabs" role="group" aria-label="Rubrik">' + TABS.filter(function(t){ return t[0] !== 'saison' || weeks[0] === AFTER; }).map(function(t){ return '<button type="button" data-rubrik="' + t[0] + '" aria-pressed="' + (t[0] === state.rubrik) + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="n-tabs" role="group" aria-label="Rubrik">' + TABS.filter(function(t){ return (t[0] !== 'saison' && t[0] !== 'winter') || articles.some(function(a){ return a.type === t[0]; }); }).map(function(t){ return '<button type="button" data-rubrik="' + t[0] + '" aria-pressed="' + (t[0] === state.rubrik) + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
       '<div id="nList">' + html + '</div>' + (shownWeeks.length > state.weeks ? '<button type="button" class="n-more">Ältere Wochen anzeigen</button>' : '') + '</div>';
   }
 
@@ -125,9 +127,9 @@
     var later = a.type === 'spiel' ? articles.filter(function(x){ return x.type === 'spiel' && x.week > a.week && x.teams.indexOf(a.home) >= 0 && x.teams.indexOf(a.away) >= 0; }).reverse() : [];
     var same = articles.filter(function(x){ return x.week === a.week && x !== a && older.indexOf(x) < 0; }).slice(0, a.type === 'saison' ? 11 : 4);
     root.innerHTML = '<article class="n-article"><a class="n-back" href="#">Alle News</a>' + picture(a, true) + '<p class="n-cap">Illustration: Test Playbook</p>' +
-      '<span class="n-kick">' + (a.team ? detail(a) : RUBRIK[a.type]) + ' · ' + period(a.week) + '</span><h1 tabindex="-1">' + esc(a.title) + '</h1>' +
+      '<span class="n-kick">' + (a.team ? detail(a) : RUBRIK[a.type]) + ' · ' + when(a) + '</span><h1 tabindex="-1">' + esc(a.title) + '</h1>' +
       (a.home && a.hs != null ? '<div class="n-result"><span>' + esc(a.home) + '</span><b' + (a.hs > a.as ? ' class="win"' : '') + '>' + a.hs.toFixed(1) + '</b><i>:</i><b' + (a.as > a.hs ? ' class="win"' : '') + '>' + a.as.toFixed(1) + '</b><span>' + esc(a.away) + '</span></div>' : '') +
-      '<div class="n-body details-content">' + body + (a.elf ? lineups.weekTeamHtml(a.elf) : '') + (a.path && a.path.length ? pathHtml(a) : '') + (a.elf ? window.PlaybookShare.buttonHtml('week-team', a.title, 'news.html#' + a.id, 'Teilen') : shared.shareButtonHtml(a.title, 'news.html#' + a.id, (a.team || RUBRIK[a.type]) + ' · ' + period(a.week))) + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml((a.type === 'saison' ? 'Mehr zur ' : 'Mehr aus ') + period(a.week), same) + '</article>';
+      '<div class="n-body details-content">' + body + (a.elf ? lineups.weekTeamHtml(a.elf) : '') + (a.path && a.path.length ? pathHtml(a) : '') + (a.elf ? window.PlaybookShare.buttonHtml('week-team', a.title, 'news.html#' + a.id, 'Teilen') : shared.shareButtonHtml(a.title, 'news.html#' + a.id, (a.team || RUBRIK[a.type]) + ' · ' + when(a))) + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml((a.type === 'saison' || a.type === 'winter' ? 'Mehr zur ' : 'Mehr aus ') + period(a.week), same) + '</article>';
   }
   /* Titelseite der Woche als Bild, gezeichnet in titelseite.js */
   function paperId(week){ return SEASON + '-w' + String(week).padStart(2, '0') + '-titelseite'; }

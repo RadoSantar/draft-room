@@ -336,6 +336,7 @@
       { id: 'areas', label: 'Kacheln «Direkt zu»' }
     ] },
     news: { key: 'draftroom-home-news', items: [
+      { id: 'winter', label: 'Winterserie (nach der Saison)', first: true },
       { id: 'game', label: 'Mein Spiel' },
       { id: 'transfers', label: 'Transfers, im Winter der Meister' },
       { id: 'matchday', label: 'Vorschau und Rückblick' }
@@ -555,6 +556,18 @@
   function plainRefs(text){ return String(text || '').replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1').replace(/^\*\*(.+?)\*\*/gm, '$1'); }
   function refLinks(html){ return plainRefs(html.replace(/\[\[(\d{4}-[a-z0-9-]+)\|([^\]]+)\]\]/g, '<a class="article-ref" href="news.html#$1">$2</a>')); }
   /* o.keepRefs = Verweise unverändert lassen (news.js setzt sie selbst ein und sammelt die Ziele). */
+  /* Winterserie: Texte für die Zwischensaison aus data/winter-series.json, neuster zuerst. Jeder wird an seinem Datum
+     (from) von selbst sichtbar. label ist der Monat, url die feste Adresse auf der News-Seite. */
+  function loadWinterSeries(){
+    return fetch(window.PlaybookConfig ? window.PlaybookConfig.file('winter-series') : 'data/winter-series.json', { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(d){
+        return ((d && d.texts) || []).filter(function(t){ return new Date() >= new Date(t.from); }).sort(function(a, b){ return new Date(b.from) - new Date(a.from); }).map(function(t){
+          t.label = new Date(t.from).toLocaleDateString('de-CH', { month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' });
+          t.url = 'news.html#' + t.season + '-winter-' + t.id;
+          return t;
+        });
+      });
+  }
   function articleHtml(text, o){
     o = o || {};
     var blocks = String(text || '').split(/\n\s*\n/).map(function(b){ return b.trim(); }).filter(Boolean);
@@ -1232,6 +1245,7 @@
     teamLogoHtml: teamLogoHtml,
     teamLogoUrl: teamLogoUrl, seasonCardsHtml: seasonCardsHtml,
     articleHtml: articleHtml,
+    loadWinterSeries: loadWinterSeries,
     plainRefs: plainRefs,
     recapHtml: recapHtml,
     weekRevealDate: weekRevealDate,

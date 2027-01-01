@@ -28,6 +28,7 @@
     if(a.motif && bilder.scenes.indexOf(a.motif) >= 0) return [a.motif];
     if(a.type === 'saison') return !a.team || a.place === 1 ? ['pokal'] : ['fans', 'lauf', 'kabine', 'jubel', 'zeitung', 'sofa', 'wurf', 'linie'];
     if(a.type === 'elf') return ['elf'];
+    if(a.type === 'winter') return ['bank', 'zeitung', 'sofa', 'tafel'];
     if(a.type === 'transfers') return ['karton', 'waage', 'wagen', 'vertrag', 'tausch'];
     if(a.type !== 'spiel' && a.week === 17) return ['pokal'];
     if(/\bbank\b|-bank/i.test(t)) return ['bank'];
@@ -54,13 +55,14 @@
   }
 
   function add(a){
-    a.id = SEASON + (a.week === AFTER ? '-' : '-w' + String(a.week).padStart(2, '0') + '-') + a.slug;
-    a.text = a.type === 'saison' ? String(a.text || '').trim() : clean(a.text); a.title = clean(a.title);
+    a.id = SEASON + (a.week >= AFTER ? '-' : '-w' + String(a.week).padStart(2, '0') + '-') + a.slug;
+    a.text = a.type === 'saison' || a.type === 'winter' ? String(a.text || '').trim() : clean(a.text); a.title = clean(a.title);
     a.teams = a.elf ? a.elf.rows.map(function(r){ return r.team; }).filter(function(t, i, l){ return l.indexOf(t) === i; }) : a.team ? [a.team] : a.home ? [a.home, a.away] : teamsIn(a.title + ' ' + a.text);
     var inTitle = teamsIn(a.title);
     a.picTeams = a.pair || (a.home ? a.teams : inTitle.concat(a.teams.filter(function(t){ return inTitle.indexOf(t) < 0; })));
     articles.push(a); byId[a.id] = a;
   }
+  var WINTER = AFTER + 1; /* Winterserie, steht über den Saison-Rückblicken */
   function teamPath(name, weeks){
     var path = [];
     weeks.forEach(function(w){ w.games.forEach(function(g){
@@ -132,7 +134,13 @@
       }
       var order = ['spieltag', 'elf', 'transfers', 'spiel', 'vorschau'];
       articles.sort(function(a, b){ return b.week - a.week || order.indexOf(a.type) - order.indexOf(b.type); });
-      choosePictures(best);
+      return shared.loadWinterSeries().then(function(list){
+        list.forEach(function(t, i){
+          if(+t.season === SEASON) add({ type: 'winter', slug: 'winter-' + t.id, week: WINTER, title: t.title, text: t.text, label: t.label, motif: t.motif, pair: t.pair, older: i > 0 });
+        });
+        articles.sort(function(a, b){ return b.week - a.week; });
+        choosePictures(best);
+      });
     });
     return loading;
   }
@@ -144,5 +152,5 @@
     if(m[4]) return byId[SEASON + '-saison' + (m[4] === 'main' ? '' : m[4] === 'champion' ? '-meister' : '-' + m[4])];
     return byId[SEASON + '-w' + m[2].padStart(2, '0') + '-' + { 'game-recap': 'spiel-' + m[3], 'week-recap': 'spieltag', 'week-preview': 'vorschau', 'week-team': 'team-der-woche', 'tx-col': 'transfers' }[m[1]]];
   }
-  window.PlaybookArtikel = { SEASON: SEASON, AFTER: AFTER, NAMES: NAMES, teamsIn: teamsIn, articles: articles, byId: byId, byUrl: byUrl, load: load };
+  window.PlaybookArtikel = { SEASON: SEASON, AFTER: AFTER, WINTER: WINTER, NAMES: NAMES, teamsIn: teamsIn, articles: articles, byId: byId, byUrl: byUrl, load: load };
 })();

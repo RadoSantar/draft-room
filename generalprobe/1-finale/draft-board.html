@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101f"></script>
+<script src="shared.js?v=20270101w"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
   html{scroll-behavior:smooth;}
@@ -295,7 +295,7 @@
     <aside class="db-side-col">
       <div class="roster-panel">
         <div class="roster-panel-head">
-          <span class="roster-panel-title mono">Mein Roster</span>
+          <span class="roster-panel-title mono">Mein Kader</span>
           <span class="roster-panel-count mono" id="rosterCount">0 / 20</span>
         </div>
         <div class="roster-panel-body" id="rosterBody"><div class="roster-panel-empty">Noch keine Spieler markiert.</div></div>
@@ -334,7 +334,7 @@
       </div>
 
       <p class="note-text">ADP = durchschnittliche Draft-Position über alle ESPN-Fantasy-Ligen. Deine eigene Reihenfolge und der Draft-Status werden getrennt gespeichert – "Zurücksetzen" löscht nur die Verfügbar/Vergeben-Markierungen, nicht deine Sortierung.</p>
-      <p class="note-text">"Starter"/"Bench" im Roster nebenan sind eine automatische Einordnung nach ADP innerhalb jeder Position – keine echte Slot-Zuweisung, nur zur Orientierung. Fragen wie "brauche ich einen Backup-QB?" oder "was gehört auf die Bench?" beantwortet <a class="gloss-link" href="index.html#roster-tipps">dieses Kapitel</a>.</p>
+      <p class="note-text">"Starter"/"Bank" im Kader nebenan sind eine automatische Einordnung nach ADP innerhalb jeder Position – keine echte Slot-Zuweisung, nur zur Orientierung. Fragen wie "brauche ich einen Backup-QB?" oder "was gehört auf die Bank?" beantwortet <a class="gloss-link" href="index.html#roster-tipps">dieses Kapitel</a>.</p>
       <p class="note-text">"Proj." ist eine Näherung der Saison-Punkte nach eurem individuellen Scoring, berechnet aus ESPNs Saison-Projektion – keine exakte Reproduktion des Punkterechners. Bei QB/RB/WR/TE fehlen wochenbasierte Boni (z.B. 300+-Yard-Spiele, 50+-Yard-TD-Bonus, 2pt-Conversions), da eine Saison-Projektion keine einzelnen Spiele ausweist. Bei K werden 50–59 und 60+ Yards beide als "50+" mit +5 genähert. Bei DEF fliessen nur Punkte/Yards erlaubt (auf Basis des Saison-Schnitts) und Sacks ein – Interceptions, Fumble-Recoveries und Defensive-TDs fehlen. Zum genauen Punktestand einzelner vergangener Wochen siehe den <a class="gloss-link" href="index.html#rechner">Punkterechner</a>.</p>
     </div>
   </div>
@@ -508,7 +508,7 @@
     rosterBodyEl.innerHTML =
       '<div class="roster-targets mono">' + targetsHtml + '</div>' +
       '<div class="roster-section"><div class="roster-section-label mono">Starter (' + starterFilled + '/11)</div>' + starterHtml + '</div>' +
-      '<div class="roster-section"><div class="roster-section-label mono">Bench (' + bench.length + '/9)</div>' + benchHtml + '</div>';
+      '<div class="roster-section"><div class="roster-section-label mono">Bank (' + bench.length + '/9)</div>' + benchHtml + '</div>';
   }
 
   function pushDraftBoard(){

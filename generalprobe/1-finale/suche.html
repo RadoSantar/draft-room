@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101f"></script>
+<script src="shared.js?v=20270101w"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
   html{scroll-behavior:smooth;}
@@ -193,12 +193,13 @@
       if(sr.championStory) add(99, 8, 'Die Reise des Meisters · ' + sr.championStory.name, sr.championStory.headline, sr.championStory.recap, 'schedule.html#season-recap-champion');
       Object.keys(sr.teams || {}).forEach(function(id){ var t = sr.teams[id]; add(98, 0, 'Saison-Rückblick · ' + t.name, t.headline, t.recap, 'schedule.html#season-recap-team-' + t.id); });
     }
+    return shared.loadWinterSeries().then(function(list){ list.forEach(function(t, i){ add(100, -i, 'Winterserie · ' + t.label, t.title, t.text, t.url); });
     group('texts', 'Recaps und Vorschauen', texts.sort(function(a, b){ return b.week - a.week || b.rank - a.rank; }));
 
     index = groups;
     input.value = new URLSearchParams(location.search).get('q') || input.value;
     search();
-  });
+  }); });
 
   function itemHtml(it, q){
     var inner = '<div class="sr-title">' + mark(it.title, q) + '</div><div class="sr-meta">' + esc(it.meta) + '</div>' + (it.text ? '<div class="sr-meta">' + snippet(it.text, q) + '</div>' : '');

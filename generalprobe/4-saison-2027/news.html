@@ -25,13 +25,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=saison2027">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="season-config.js?v=saison2027"></script>
+<script src="season-config.js?v=20270101g"></script>
 <script src="shared.js?v=saison2027"></script>
-<script src="share.js?v=saison2027"></script>
-<script src="lineups.js?v=saison2027"></script>
+<script src="share.js?v=20270101g"></script>
+<script src="lineups.js?v=20270101g"></script>
 <!-- news-css -->
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -56,6 +56,8 @@
   @media (max-width:359px){ .n-tabs{gap:0;} .n-tabs button{font-size:13px;} }
   .n-tabs button[aria-pressed="true"]{background:var(--turf);color:var(--chalk);}
   :is(.n-tabs button,.n-filter select,.n-more,.n-back,.n-front-btn,.n-art a):focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+  .n-tabs{overflow-x:auto;scrollbar-width:none;} /* mit Saison und Winterserie sind es sieben Reiter */
+  .n-tabs::-webkit-scrollbar{display:none;}
 
   h2.week{display:flex;align-items:baseline;gap:12px;font-size:22px;margin:34px 0 12px;}
   h2.week small{font:400 14px 'Source Serif 4', serif;letter-spacing:0;text-transform:none;color:var(--ink-soft);}
@@ -144,10 +146,10 @@
 
 <main><div id="news"><p class="n-empty">News werden geladen…</p></div></main>
 
-<script src="news-motive.js?v=saison2027"></script>
+<script src="news-motive.js?v=20270101g"></script>
 <script src="news-bilder.js?v=saison2027"></script>
 <script src="news-artikel.js?v=saison2027"></script>
-<script src="titelseite.js?v=saison2027"></script>
+<script src="titelseite.js?v=20270101g"></script>
 <script src="news.js?v=saison2027"></script>
 </body>
 </html>
