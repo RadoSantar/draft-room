@@ -30,7 +30,7 @@
 <script src="shared.js?v=20261231zi"></script>
 <script src="season.js?v=20270101c"></script>
 <script src="lineups.js?v=20261231zi"></script>
-<script src="team-tips.js?v=20261231zi"></script>
+<script src="team-tips.js?v=20270101d"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -94,7 +94,6 @@
   .tm-tile.is-wide{grid-column:1/-1;}
   @media (max-width:640px){.tm-tile:last-child:nth-child(odd){grid-column:1/-1;}}
   /* Nur beim eigenen Team (team-tips.js) */
-  .tt-digest{margin-top:10px;}
   .tt-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;}
   .tt-modes button{min-height:44px;font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;}
   .tt-modes button[aria-pressed="true"]{color:var(--chalk);background:var(--turf);border-color:var(--turf);}
@@ -323,7 +322,7 @@
     /* --- Nur beim eigenen Team: Duell der Woche und persönliche Tipps --- */
     var rosters = (r[3] && r[3].data) || [], roster = rosters.filter(function(t){ return t.name === team; })[0], tips = own && roster ? window.PlaybookTips : null;
     if(tips) tips.init({ id: me.id, over: review, roster: rosters, stats: r[4] || {}, power: personal[0], rostered: personal[1], waiver: personal[2], history: personal[3] });
-    if(own && !review && (matchup || tips)) html += chapter('woche', 'Diese Woche', matchup ? 'Woche ' + matchup.week + ' gegen ' + esc(matchup.opp) : '', (matchup ? shared.matchupHtml(matchup) : '') + (tips ? tips.digestHtml() : ''), true);
+    if(own && !review && matchup) html += chapter('woche', 'Diese Woche', 'Woche ' + matchup.week + ' gegen ' + esc(matchup.opp), shared.matchupHtml(matchup), true);
 
     /* --- Bilanz gegen das eigene Team --- */
     if(myTeam && team !== myTeam){
