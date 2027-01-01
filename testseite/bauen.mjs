@@ -2,7 +2,7 @@
 // eigenes App-Icon). Läuft bei jedem Deploy von selbst (wrangler.jsonc, netlify.toml), nie für die echte Seite.
 // Die Dateien im Repo bleiben dabei wie auf main. So gibt es beim Mergen keine Konflikte, und nichts davon kann live gehen.
 import { cpSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,9 +20,14 @@ for (const name of readdirSync(ROOT)) {
   if (name.startsWith('.') || SKIP.includes(name)) continue;
   cpSync(join(ROOT, name), join(OUT, name), { recursive: true });
 }
-cpSync(join(ROOT, 'testseite/icons'), join(OUT, 'icons'), { recursive: true });
 
-const files = readdirSync(OUT).filter(f => /\.(html|js)$/.test(f) || f === 'manifest.json');
+// Auch ganze Kopien der Seite in Unterordnern (generalprobe/…): überall, wo ein manifest.json liegt, kommen die Test-Icons dazu.
+const all = readdirSync(OUT, { recursive: true }).map(String);
+for (const f of all.filter(f => basename(f) === 'manifest.json')) {
+  cpSync(join(ROOT, 'testseite/icons'), join(OUT, dirname(f), 'icons'), { recursive: true });
+}
+
+const files = all.filter(f => /\.(html|js)$/.test(f) || basename(f) === 'manifest.json');
 for (const f of files) {
   const before = readFileSync(join(OUT, f), 'utf8');
   const after = REPLACE.reduce((text, [from, to]) => text.replaceAll(from, to), before);
