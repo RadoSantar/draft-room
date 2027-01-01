@@ -288,6 +288,8 @@ export function bannedPhrases(recentTexts, facts = '', max = 14) {
   list.forEach(([k]) => { if (!out.some((x) => x.includes(k) || k.includes(x))) out.push(k); });
   return out.slice(0, max);
 }
+// Lieblingsfloskeln, die in genau diesem Text stehen (für die Schlussredaktion, polish.mjs)
+export const watchedPhrases = (text) => WATCH.filter((w) => hasPhrase(text, w));
 export function banNote(banned) {
   return banned?.length ? `\n\nSPERRLISTE (in den letzten Texten zu oft gebraucht, hier verboten, auch abgewandelt): ${banned.map((b) => `"${b}"`).join(', ')}.` : '';
 }
