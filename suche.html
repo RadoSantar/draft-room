@@ -5,20 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Suche – Fantasy Playbook</title>
 <meta name="description" content="Spieler, Teams, Transfers und Recaps der Swiss League durchsuchen.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 34'%3E%3Cellipse cx='12' cy='17' rx='8.5' ry='16' fill='%237A4A2B' stroke='%234E2E19' stroke-width='1'/%3E%3Cline x1='12' y1='7' x2='12' y2='27' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='12' x2='15' y2='12' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='17' x2='15' y2='17' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='22' x2='15' y2='22' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Suche · Fantasy Playbook">
+<meta property="og:description" content="Spieler, Teams, Transfers und Recaps finden.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/start.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E4638">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icons/wappen-apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230k">
+<link rel="stylesheet" href="theme.css?v=20261231zi">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230k"></script>
+<script src="shared.js?v=20270101f"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -145,7 +154,7 @@
     if(!standings.length && !roster.length){ statusEl.textContent = 'Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.'; return; }
     var stats = (res[3] && res[3].players) || {}, groups = [];
     function group(id, label, items){
-      items.forEach(function(it){ it.key = fold(it.title + ' ' + (it.text || '')).text; });
+      items.forEach(function(it){ it.key = fold(it.title + ' ' + (it.names || '') + ' ' + (it.text || '')).text; });
       groups.push({ id: id, label: label, items: items });
     }
 
@@ -170,9 +179,9 @@
     }));
 
     var texts = [];
-    function add(week, rank, tag, title, text, href){ if(text) texts.push({ week: week, rank: rank, title: title, text: text, meta: tag, href: href }); }
+    function add(week, rank, tag, title, text, href, names){ text = shared.plainRefs(text).replace(/^#{2,4}\s*/gm, ''); if(text) texts.push({ week: week, rank: rank, title: title, text: text, meta: tag, href: href, names: names }); }
     var g = (res[5] && res[5].data) || {}, w = (res[6] && res[6].data) || {}, pv = (res[7] && res[7].data) || {}, col = (res[8] && res[8].weeks) || {}, sr = res[9];
-    Object.keys(g).forEach(function(k){ add(g[k].week, 1, 'Spiel-Recap · Woche ' + g[k].week, g[k].homeName + ' – ' + g[k].awayName, g[k].recap, 'schedule.html#game-recap-' + k); });
+    Object.keys(g).forEach(function(k){ g[k] = shared.planGame(g[k].week, g[k]); add(g[k].week, 1, 'Spiel-Recap · Woche ' + g[k].week + (g[k].headline ? ' · ' + g[k].homeName + ' – ' + g[k].awayName : ''), g[k].headline || g[k].homeName + ' – ' + g[k].awayName, g[k].recap, 'schedule.html#game-recap-' + k, g[k].homeName + ' ' + g[k].awayName); });
     Object.keys(w).forEach(function(k){ add(Number(k), 2, 'Spieltag · Woche ' + k, w[k].headline, w[k].recap, 'schedule.html#week-recap-' + k); });
     Object.keys(pv).forEach(function(k){
       var from = shared.weekRevealDate(k);
@@ -181,6 +190,7 @@
     Object.keys(col).forEach(function(k){ add(Number(k), 3, 'Transfer-Kolumne · Woche ' + k, col[k].headline, col[k].recap, 'power-rankings.html?view=transfers#tx-col-' + k); });
     if(sr && sr.headline){
       add(99, 9, 'Saison-Rückblick', sr.headline, sr.recap, 'schedule.html#season-recap-main');
+      if(sr.championStory) add(99, 8, 'Die Reise des Meisters · ' + sr.championStory.name, sr.championStory.headline, sr.championStory.recap, 'schedule.html#season-recap-champion');
       Object.keys(sr.teams || {}).forEach(function(id){ var t = sr.teams[id]; add(98, 0, 'Saison-Rückblick · ' + t.name, t.headline, t.recap, 'schedule.html#season-recap-team-' + t.id); });
     }
     group('texts', 'Recaps und Vorschauen', texts.sort(function(a, b){ return b.week - a.week || b.rank - a.rank; }));

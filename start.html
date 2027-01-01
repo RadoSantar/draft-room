@@ -8,29 +8,42 @@ try {
   var firstVisit = !sessionStorage.getItem('draftroom-entered');
   sessionStorage.setItem('draftroom-entered', '1');
   var startPage = localStorage.getItem('draftroom-start-page');
-  if (firstVisit && !location.hash && ['my-team.html', 'schedule.html', 'power-rankings.html?view=transfers', 'power-rankings.html'].indexOf(startPage) >= 0) location.replace(startPage);
-  /* Im Profil ausgeblendete Blöcke (HOME_BLOCKS in shared.js), schon vor dem Zeichnen bekannt */
+  if (firstVisit && !location.hash && ['my-team.html', 'schedule.html', 'power-rankings.html?view=transfers', 'power-rankings.html'].indexOf(startPage) >= 0) location.replace(startPage === 'my-team.html' ? 'team.html?mein' : startPage);
+  /* Im Profil ausgeblendete Blöcke (HOME_LISTS in shared.js), schon vor dem Zeichnen bekannt */
   document.documentElement.setAttribute('data-hide', localStorage.getItem('draftroom-home-hidden') || '');
+  /* Zwischensaison (siehe setOffseason unten) vom letzten Besuch, damit «Diese Woche» nicht kurz aufblitzt */
+  if (localStorage.getItem('draftroom-offseason')) document.documentElement.setAttribute('data-offseason', '');
 } catch(e) {}
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Start – Fantasy Playbook</title>
 <meta name="description" content="Dein Duell der Woche, Schlagzeilen und schnell zu Mein Team, Spielplan, Power Rankings, Übersicht, Hall of Fame oder Draft Board springen.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 34'%3E%3Cellipse cx='12' cy='17' rx='8.5' ry='16' fill='%237A4A2B' stroke='%234E2E19' stroke-width='1'/%3E%3Cline x1='12' y1='7' x2='12' y2='27' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='12' x2='15' y2='12' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='17' x2='15' y2='17' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='22' x2='15' y2='22' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Fantasy Playbook">
+<meta property="og:description" content="Duell der Woche, Schlagzeilen und Playoffs der Swiss League.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/start.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E4638">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icons/wappen-apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230k">
+<link rel="stylesheet" href="theme.css?v=20261231zi">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230k"></script>
-<script src="share.js?v=20261230k"></script>
+<script src="shared.js?v=20270101f"></script>
+<script src="calendar.js?v=20261231zi"></script>
+<script src="season.js?v=20270101c"></script>
+<script src="share.js?v=20270101f"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -71,10 +84,10 @@ try {
   main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
   .kicker{
     font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
+    font-size:12px;
     letter-spacing:.08em;
     text-transform:uppercase;
-    color:var(--hash);
+    color:var(--label);
     margin-bottom:6px;
   }
   h1{font-size:clamp(38px,7vw,56px);margin-bottom:14px;}
@@ -83,6 +96,22 @@ try {
   .champ-arc{display:block;width:100%;max-width:460px;height:auto;overflow:visible;}
   .champ-arc text{font-family:'Anton', sans-serif;font-size:40px;letter-spacing:.03em;text-transform:uppercase;fill:var(--turf);}
   .champ-trophy{display:block;font-size:56px;line-height:1;margin-top:-34px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18));}
+
+  /* Meister-Feier nach dem Finale. Das Konfetti liegt über der Karte und ist nicht antippbar. */
+  .champ-card{position:relative;overflow:hidden;margin-bottom:14px;padding:22px 18px 18px;text-align:center;color:var(--chalk);background:radial-gradient(circle at 50% 0,var(--hash),var(--turf) 62%);border:2px solid var(--amber);border-radius:16px;}
+  .champ-card[hidden]{display:none;}
+  .champ-confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  .champ-cup{padding:0 10px;font-size:64px;line-height:1.1;background:none;border:none;border-radius:12px;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));}
+  .champ-cup:active{transform:scale(.94);}
+  .champ-cup:focus-visible,.champ-links a:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .champ-kicker{margin-top:4px;font-family:'IBM Plex Mono', monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);}
+  .champ-name{font-size:clamp(32px,10vw,50px);line-height:1.15;color:var(--chalk);overflow-wrap:break-word;}
+  .champ-result{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;max-width:320px;margin:14px auto 0;padding-top:12px;border-top:1px solid color-mix(in srgb, var(--chalk) 25%, transparent);text-align:left;}
+  .champ-result b{font-family:'IBM Plex Mono', monospace;font-weight:600;text-align:right;}
+  .champ-result .is-winner{font-weight:700;color:var(--amber);}
+  .champ-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;}
+  .champ-links a{flex:1 1 130px;padding:11px 10px;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;line-height:1.3;text-decoration:none;color:var(--turf-2);background:var(--amber);border-radius:10px;}
+  .has-champ-card .champ-trophy{display:none;}
 
   p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
 
@@ -102,19 +131,17 @@ try {
   .start-news-tag{
     display:block;
     font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
+    font-size:12px;
     letter-spacing:.06em;
     text-transform:uppercase;
-    color:var(--hash);
+    color:var(--label);
     margin-bottom:4px;
   }
   .start-news-head{display:flex;align-items:flex-start;gap:10px;}
   .start-news-headline{flex:1;font-family:'Anton', sans-serif;font-size:18px;line-height:1.25;letter-spacing:.01em;color:var(--turf);}
-  .start-news-arrow{flex-shrink:0;color:var(--amber);font-size:16px;line-height:1.4;transition:transform .15s ease;}
+  .start-news-arrow{flex-shrink:0;color:var(--label);font-size:16px;line-height:1.4;transition:transform .15s ease;}
   .start-news-item[open] .start-news-arrow{transform:rotate(90deg);}
   .start-news-body{padding:0 16px 14px;font-size:15px;line-height:1.6;}
-  .start-news-body p{margin-bottom:10px;}
-  .start-news-sub{font-size:15px;margin:14px 0 4px;color:var(--turf);}
   .start-news-link{
     display:inline-block;
     font-family:'IBM Plex Mono', monospace;
@@ -123,32 +150,47 @@ try {
     text-decoration:none;
     border-bottom:2px solid var(--amber);
   }
+  #headlinesSection > .start-news-link{margin-top:16px;padding:6px 0;font-size:14px;}
   .start-news-empty{font-size:14px;color:var(--ink-soft);padding:12px 16px;background:var(--card);border:1px dashed var(--card-border);border-radius:12px;}
 
   .start-cockpit{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
   .ck-card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink);display:block;}
-  .ck-kicker{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--hash);margin-bottom:8px;}
+  .ck-kicker{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--label);margin-bottom:8px;}
   .ck-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--card-border);font-size:14.5px;}
   .ck-row:first-of-type{border-top:none;}
-  .ck-seed{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--hash);width:22px;flex:0 0 auto;}
+  .ck-seed{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);width:22px;flex:0 0 auto;}
   .ck-name{flex:1;min-width:0;}
   .ck-row.is-mine .ck-name{font-weight:700;color:var(--turf);}
-  .ck-tag{font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--ink-soft);white-space:nowrap;}
+  .ck-tag{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);white-space:nowrap;}
   .ck-rec{font-family:'IBM Plex Mono', monospace;font-size:13px;color:var(--turf);white-space:nowrap;}
   .ck-chase .ck-name{color:var(--ink-soft);}
+  /* Endstand in der Zwischensaison: Platz, Team, Pick im nächsten Draft */
+  .ck-head{display:flex;justify-content:space-between;gap:10px;}
+  .ck-final .ck-seed,.ck-final .ck-rec{font-size:14px;}
+  .ck-final .ck-rec{width:26px;text-align:right;}
+  .ck-final .is-mine .ck-seed,.ck-final .is-mine .ck-rec{font-weight:600;color:var(--turf);}
   .ck-game{padding:8px 0;border-top:1px solid var(--card-border);}
   .ck-game:first-of-type{border-top:none;}
-  .ck-game-label{font-family:'IBM Plex Mono', monospace;font-size:10.5px;color:var(--hash);text-transform:uppercase;letter-spacing:.05em;}
+  .ck-game-label{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);text-transform:uppercase;letter-spacing:.05em;}
   /* Feste Spalten: beide Namensspalten gleich breit, "vs" dazwischen – steht so in jeder Zeile
      an derselben Stelle, egal wie lang die Teamnamen sind. */
   .ck-game-line{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:0 12px;align-items:baseline;font-size:14.5px;line-height:1.35;margin-top:2px;}
   .ck-side{min-width:0;overflow-wrap:break-word;}
+  .ck-side:has(.team-logo){position:relative;padding-left:24px;}
+  .ck-side .team-logo{position:absolute;left:0;top:0;width:18px;}
+  @media (max-width:480px){
+    .ck-game-line{gap:0 4px;}
+    .ck-side:has(.team-logo){padding-left:21px;font-size:13px;white-space:nowrap;}
+    .ck-side .team-logo{width:17px;}
+  }
+  @media (max-width:374px){.ck-side:has(.team-logo){font-size:12.5px;}}
+  @media (max-width:345px){.ck-side:has(.team-logo){white-space:normal;}}
   .ck-side.is-tbd{color:var(--ink-soft);}
-  .ck-vs{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--hash);text-align:center;}
+  .ck-vs{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);text-align:center;}
   .ck-score{display:block;font-family:'IBM Plex Mono', monospace;font-size:12.5px;font-weight:400;}
   .ck-game-line .win .ck-score{font-weight:600;}
   .ck-game-line .win{font-weight:700;color:var(--turf);}
-  .ck-link{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--turf);border-bottom:2px solid var(--amber);display:inline-block;margin-top:8px;}
+  .ck-link{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--turf);border-bottom:2px solid var(--amber);display:inline-block;margin-top:8px;}
   /* Lieblingsrivale: Bilanz und einzelne Duelle in denselben drei Spalten */
   .rv-head, .rv-card .ck-game-line{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:0 8px;}
   .rv-head{display:grid;align-items:center;padding-bottom:10px;line-height:1.25;}
@@ -162,63 +204,71 @@ try {
   .cd-card[hidden]{display:none;}
   .cd-title{font-weight:700;color:var(--turf);line-height:1.3;}
   .cd-sub{font-size:13px;line-height:1.4;color:var(--ink-soft);}
+  /* Die ganze Kachel ist antippbar: der Knopf mit dem Kalender-Symbol spannt sich über sie */
+  .cd-card.is-open{position:relative;border-bottom-width:3px;transition:transform .12s ease;}
+  .cd-card.is-open:active{transform:translateY(1px);}
+  .cd-open{display:inline-flex;margin-left:7px;padding:0;color:var(--ink-soft);background:none;border:none;vertical-align:-2px;cursor:pointer;}
+  .cd-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .cd-open::after{content:'';position:absolute;inset:0;border-radius:12px;}
+  .cd-open:focus-visible{outline:none;}
+  .cd-open:focus-visible::after{outline:2px solid var(--amber);outline-offset:2px;}
+  @media (max-width:360px){.cd-card{column-gap:6px;padding:12px;}.cd-units{gap:5px;}.cd-open{margin-left:5px;}}
+  .cal-ask{width:min(88vw,360px);padding:20px;}
+  .cal-ask[open]{animation:calAsk .22s ease;}
+  .cal-ask[open]::backdrop{animation:calFade .22s ease;}
+  .cal-ask h2{font-size:22px;line-height:1.25;color:var(--turf);}
+  .cal-ask p{font-size:15px;line-height:1.5;color:var(--ink-soft);}
+  .cal-ask-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;}
+  .cal-ask .cal-btn[href]{color:var(--turf-2);background:var(--amber);}
+  @keyframes calAsk{from{opacity:0;transform:translateY(14px) scale(.97);}}
+  @keyframes calFade{from{opacity:0;}}
+  @media (prefers-reduced-motion:reduce){.cal-ask[open],.cal-ask[open]::backdrop{animation:none;}}
   .cd-units{display:flex;gap:12px;}
-  .cd-unit{min-width:30px;text-align:center;font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--ink-soft);}
+  .cd-unit{min-width:30px;text-align:center;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);}
   .cd-unit b{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:24px;line-height:1.15;color:var(--turf);}
 
   /* Im Profil ausgeblendete Blöcke, siehe data-hide oben */
-  html[data-hide~="countdown"] #countdown,
-  html[data-hide~="matchup"] #cockpitMatchup,
-  html[data-hide~="table"] #cockpitTable,
-  html[data-hide~="matchup"][data-hide~="table"] #cockpitSection,
-  html[data-hide~="news"] #headlinesSection,
-  html[data-hide~="areas"] #areasSection,
-  #allHidden{display:none;}
-  html[data-hide~="countdown"][data-hide~="matchup"][data-hide~="table"][data-hide~="news"][data-hide~="areas"] #allHidden{display:block;margin-top:16px;}
-  .start-grid{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+  html[data-hide~="season"] [data-block="season"],
+  html[data-hide~="countdown"] [data-block="countdown"],
+  html[data-hide~="matchup"] [data-block="matchup"],
+  html[data-hide~="table"] [data-block="table"],
+  html[data-hide~="rival"] [data-block="rival"],
+  html[data-hide~="news"] [data-block="news"],
+  html[data-hide~="areas"] [data-block="areas"],
+  html[data-offseason] [data-block="matchup"],
+  .start-section[hidden],#allHidden[hidden]{display:none;}
+  .start-section ~ [data-block="countdown"]{margin-top:32px;}
+  html:not([data-offseason]) #tableSection.is-joined{margin-top:0;}
+  html:not([data-offseason]) #tableSection.is-joined .section-head{display:none;}
+  .start-custom{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:28px;padding:8px 16px;font-size:16px;font-weight:600;color:var(--turf);text-decoration:none;border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .start-custom:hover{border-color:var(--amber);}
+  .start-custom:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  /* Kacheln «Direkt zu», Auswahl und Reihenfolge aus dem Profil */
+  .start-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;}
   .start-card{
-    display:flex;
-    align-items:center;
-    gap:14px;
-    background:var(--card);
-    border:1px solid var(--card-border);
-    border-radius:12px;
-    padding:16px 18px;
-    min-height:64px;
-    text-decoration:none;
-    color:var(--ink);
-    transition:border-color .15s ease, transform .15s ease;
+    display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 12px;
+    font-family:'Anton', sans-serif;font-size:16px;line-height:1.2;letter-spacing:.01em;text-decoration:none;color:var(--turf);
+    background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;
   }
-  .start-card:hover, .start-card:focus-visible{border-color:var(--amber);}
-  .start-card:active{transform:scale(0.99);}
-  .start-card .start-card-body{flex:1;min-width:0;}
-  .start-card-title{
-    display:block;
-    font-family:'Anton', sans-serif;
-    font-size:17px;
-    letter-spacing:.01em;
-    color:var(--turf);
-    margin-bottom:3px;
-  }
-  .start-card-desc{display:block;font-size:13px;color:var(--ink-soft);line-height:1.4;}
-  .start-card-arrow{
-    flex-shrink:0;
-    width:32px;
-    height:32px;
-    border-radius:50%;
-    background:var(--amber);
-    color:var(--turf);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:16px;
-    font-weight:700;
-  }
+  .start-card svg{flex:0 0 auto;width:24px;height:24px;fill:none;stroke:var(--label);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .start-card:hover{border-color:var(--amber);}
+  .start-card:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .start-card:active{transform:translateY(1px);}
+  .start-card:last-child:nth-child(odd){grid-column:1 / -1;}
+  .start-more{margin-top:12px;font-size:14px;line-height:1.5;color:var(--ink-soft);}
+  @media (max-width:345px){.start-card{gap:8px;padding:10px;font-size:15px;}}
 
   @media (max-width:640px){
     header.topbar{padding:12px 16px;flex-wrap:wrap;}
     main{padding:24px 16px 80px;}
   }
+  .app-hint{display:flex;align-items:stretch;margin:10px 0 18px;background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .app-hint[hidden]{display:none;}
+  .app-hint a{flex:1;min-width:0;padding:10px 14px;color:var(--ink);text-decoration:none;line-height:1.35;}
+  .app-hint strong{display:block;color:var(--turf);}
+  .app-hint span{font-size:13.5px;color:var(--ink-soft);}
+  .app-hint button{flex:0 0 48px;font-size:16px;color:var(--ink-soft);background:none;border:none;cursor:pointer;}
+  .app-hint a:focus-visible,.app-hint button:focus-visible{outline:2px solid var(--amber);outline-offset:-3px;border-radius:12px;}
 </style>
 </head>
 <body>
@@ -234,111 +284,99 @@ try {
 <main>
   <h1 id="welcomeHead">Willkommen</h1>
 
-  <div class="cd-card" id="countdown" role="timer" hidden></div>
+  <section class="champ-card" id="champCard" aria-label="Meister der Saison" hidden></section>
 
-  <div class="start-section" id="cockpitSection">
-    <h2 class="section-head" id="cockpitHead">Diese Woche</h2>
-    <div class="start-cockpit">
-      <div id="cockpitMatchup"><div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann siehst du hier dein Duell der Woche.</div></div>
-      <div id="cockpitTable"></div>
-    </div>
+  <div class="app-hint" id="appHint" hidden><a href="profil.html#app"><strong>Playbook als App</strong><span>So kommt es auf deinen Startbildschirm.</span></a><button type="button" id="appHintClose" aria-label="Hinweis schliessen">✕</button></div>
+
+  <!-- Reihenfolge aus dem Profil: das Skript darunter ordnet die Blöcke um, bevor etwas gezeichnet wird -->
+  <div id="homeBlocks">
+  <div class="start-section" data-block="season" id="seasonSection" hidden>
+    <h2 class="section-head">Deine Saison</h2>
+    <div id="seasonCards"></div>
   </div>
 
-  <div class="start-section" id="rivalSection" hidden>
+  <div data-block="countdown"><div class="cd-card" id="countdown" role="timer" hidden></div></div>
+
+  <div class="start-section" data-block="matchup" id="matchupSection">
+    <h2 class="section-head" id="matchupHead">Diese Woche</h2>
+    <div class="start-cockpit" id="cockpitMatchup"><div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann siehst du hier dein Duell der Woche.</div></div>
+  </div>
+
+  <div class="start-section" data-block="table" id="tableSection">
+    <h2 class="section-head" id="tableHead">Playoffs</h2>
+    <div class="start-cockpit" id="cockpitTable"></div>
+  </div>
+
+  <div class="start-section" data-block="rival" id="rivalSection" hidden>
     <h2 class="section-head">Lieblingsrivale</h2>
     <div class="start-cockpit" id="rivalCard"></div>
   </div>
 
-  <div class="start-section" id="headlinesSection" hidden>
+  <div class="start-section" data-block="news" id="headlinesSection" hidden>
     <h2 class="section-head" id="headlinesHead">Schlagzeilen</h2>
     <div class="start-news" id="headlines"></div>
+    <a class="start-news-link" href="news.html">Alle News →</a>
   </div>
 
-  <div class="start-section" id="areasSection">
-    <h2 class="section-head">Alle Bereiche</h2>
-    <div class="start-grid">
-      <a class="start-card" href="my-team.html">
-        <div class="start-card-body">
-          <span class="start-card-title">Mein Team</span>
-          <span class="start-card-desc">Dein Duell der Woche, Kader mit bester Aufstellung, Free-Agent- und Trade-Ideen.</span>
-        </div>
-        <span class="start-card-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="start-card" href="schedule.html">
-        <div class="start-card-body">
-          <span class="start-card-title">Spielplan</span>
-          <span class="start-card-desc">Tabelle, Playoff-Bracket, alle Wochen mit Recaps und Vorschauen.</span>
-        </div>
-        <span class="start-card-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="start-card" href="power-rankings.html?view=transfers">
-        <div class="start-card-body">
-          <span class="start-card-title">Transfermarkt</span>
-          <span class="start-card-desc">Alle Trades und Pickups mit Analyse, Trade-Krone und Waiver-Wertung.</span>
-        </div>
-        <span class="start-card-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="start-card" href="power-rankings.html">
-        <div class="start-card-body">
-          <span class="start-card-title">Power Rankings</span>
-          <span class="start-card-desc">Ranking aller 10 Teams, Verlauf und Strength of Schedule.</span>
-        </div>
-        <span class="start-card-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="start-card" href="team.html">
-        <div class="start-card-body">
-          <span class="start-card-title">Teams</span>
-          <span class="start-card-desc">Alle 10 Teams mit Resultaten, Kader, Transfers und Titeln.</span>
-        </div>
-        <span class="start-card-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="start-card" href="tippspiel.html">
-        <div class="start-card-body">
-          <span class="start-card-title">Tippspiel</span>
-          <span class="start-card-desc">Sieger der Duelle tippen und Punkte für die Rangliste sammeln.</span>
-        </div>
-        <span class="start-card-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="start-card" href="hall-of-fame.html">
-        <div class="start-card-body">
-          <span class="start-card-title">Hall of Fame</span>
-          <span class="start-card-desc">Meister, Rekorde und Rivalitäten über alle Saisons.</span>
-        </div>
-        <span class="start-card-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="start-card" href="index.html#guide">
-        <div class="start-card-body">
-          <span class="start-card-title">Regeln &amp; Guide</span>
-          <span class="start-card-desc">Regeln, Scoring, Punkterechner und Strategie-Tipps.</span>
-        </div>
-        <span class="start-card-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="start-card" href="suche.html">
-        <div class="start-card-body">
-          <span class="start-card-title">Suche</span>
-          <span class="start-card-desc">Spieler, Teams, Transfers und Recaps schnell finden.</span>
-        </div>
-        <span class="start-card-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="start-card" href="draft-board.html">
-        <div class="start-card-body">
-          <span class="start-card-title">Draft Board</span>
-          <span class="start-card-desc">Eigene Draft-Rangliste – wieder wichtig vor dem nächsten Draft.</span>
-        </div>
-        <span class="start-card-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="start-card" href="profil.html">
-        <div class="start-card-body">
-          <span class="start-card-title">Profil</span>
-          <span class="start-card-desc">Dein Team, dein Design und alle Einstellungen.</span>
-        </div>
-        <span class="start-card-arrow" aria-hidden="true">→</span>
-      </a>
-    </div>
+  <div class="start-section" data-block="areas" id="areasSection">
+    <h2 class="section-head">Direkt zu</h2>
+    <div class="start-grid" id="tiles"></div>
+    <p class="start-more">Alles andere findest du über den Football unten rechts.</p>
+  </div>
   </div>
 
-  <div class="start-news-empty" id="allHidden">Du hast alle Blöcke ausgeblendet. Im <a href="profil.html#startseite">Profil</a> blendest du sie wieder ein.</div>
+  <div class="start-news-empty" id="allHidden" hidden>Hier ist gerade kein Block eingeblendet.</div>
+  <a class="start-custom" href="profil.html#startseite">Startseite anpassen</a>
 </main>
+
+<script>
+/* Blöcke und Kacheln so, wie sie im Profil gewählt sind (HOME_LISTS in shared.js) */
+(function(){
+  var shared = window.DraftRoomShared, box = document.getElementById('homeBlocks');
+  var blocks = shared.getHomeList('blocks'), tiles = shared.getHomeList('tiles').filter(function(t){ return t.on; });
+  blocks.forEach(function(b){ box.appendChild(box.querySelector('[data-block="' + b.id + '"]')); });
+  document.getElementById('tiles').innerHTML = tiles.map(function(t){
+    return '<a class="start-card" href="' + t.href + '">' + shared.iconHtml(t.icon) + t.label.replace('&', '&amp;') + '</a>';
+  }).join('');
+  if(!tiles.length) document.getElementById('areasSection').hidden = true;
+  /* Duell und Tabelle direkt untereinander teilen sich die Überschrift «Diese Woche» */
+  var seasonOver = false;
+  function updateAllHidden(){
+    var off = document.documentElement.hasAttribute('data-offseason');
+    document.getElementById('allHidden').hidden = blocks.some(function(b){
+      return b.on && (b.id === 'season' ? seasonOver : b.id === 'matchup' ? !off : b.id !== 'rival' || shared.getRival());
+    });
+  }
+  /* Zwischensaison: ab SEASON_EVENTS.offseasonFrom, sofern das Finale entschieden ist, bis das Bracket der neuen
+     Saison leer ist. In der Woche davor stehen letztes Duell und Turnierbaum noch da. Kein Duell der Woche,
+     dafür Deine Saison, Endstand mit Draft-Reihenfolge und die Rückblicke. */
+  window.setOffseason = function(over){
+    var off = over && new Date() >= new Date(shared.SEASON_EVENTS.offseasonFrom);
+    seasonOver = over;
+    document.documentElement.toggleAttribute('data-offseason', off);
+    document.getElementById('matchupHead').textContent = over ? 'Letztes Duell' : 'Diese Woche';
+    try { if(off) localStorage.setItem('draftroom-offseason', '1'); else localStorage.removeItem('draftroom-offseason'); } catch(e){}
+    updateAllHidden();
+  };
+  var shown = blocks.filter(function(b){ return b.on && b.id !== 'season' && (b.id !== 'rival' || shared.getRival()); }).map(function(b){ return b.id; });
+  document.getElementById('tableSection').classList.toggle('is-joined', shown.indexOf('table') === shown.indexOf('matchup') + 1 && shown.indexOf('matchup') >= 0);
+  updateAllHidden();
+})();
+</script>
+
+<script>
+/* Hinweis «als App»: nur auf dem Handy, nur im Browser und nur bis man ihn schliesst oder antippt */
+(function(){
+  var KEY = 'draftroom-app-hint', shared = window.DraftRoomShared, el = document.getElementById('appHint');
+  var done = false;
+  try { done = !!localStorage.getItem(KEY); } catch(e){}
+  if(done || shared.isInstalled() || shared.deviceKind() === 'other') return;
+  el.hidden = false;
+  function stop(){ try { localStorage.setItem(KEY, '1'); } catch(e){} el.hidden = true; }
+  document.getElementById('appHintClose').addEventListener('click', stop);
+  el.querySelector('a').addEventListener('click', stop);
+})();
+</script>
 
 <script>
 (function(){
@@ -347,20 +385,19 @@ try {
 
   /* ---------- Schlagzeilen ---------- */
   var news = { week: null, trades: null, games: null, scores: null, season: null, previews: null };
+  function isOffseason(){ return document.documentElement.hasAttribute('data-offseason'); }
   function getJson(url){
     return fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
   function esc(str){
     return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-  function paragraphs(str){
-    return String(str || '').split(/\n\s*\n/).map(function(p){ return p.trim(); }).filter(Boolean)
-      .map(function(p){
-        var m = p.match(/^#{2,4}\s*(.+?)(?:\n([\s\S]*))?$/);
-        if(m) return '<h3 class="start-news-sub">' + esc(m[1]) + '</h3>' + (m[2] ? '<p>' + esc(m[2]).replace(/\n/g, '<br>') + '</p>' : '');
-        return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
-      }).join('');
-  }
+  var paragraphs = window.DraftRoomShared.articleHtml, Season = window.PlaybookSeason;
+  var bracketReady = getJson('data/playoff-bracket.json').then(function(b){
+    /* Lädt die Datei nicht, bleibt der Stand vom letzten Besuch */
+    if(b) window.setOffseason(Season.isOver(b));
+    return b;
+  });
   function maxKey(obj){
     var keys = Object.keys(obj || {}).map(Number).filter(function(n){ return !isNaN(n); });
     return keys.length ? Math.max.apply(null, keys) : null;
@@ -374,17 +411,18 @@ try {
         (href ? '<a class="start-news-link" href="' + href + '">' + linkLabel + ' →</a><div>' + window.DraftRoomShared.shareButtonHtml(headline, href, tag) + '</div>' : '') +
       '</div></div></details>';
   }
-  function scoreLine(week, homeId, awayId){
+  function finalGame(week, homeId, awayId){
     var wk = (news.scores || []).filter(function(w){ return w.week === week; })[0];
     if(!wk) return null;
     var g = (wk.games || []).filter(function(g){
       return (g.homeId === homeId && g.awayId === awayId) || (g.homeId === awayId && g.awayId === homeId);
     })[0];
     if(!g || g.winner === 'UNDECIDED') return null;
-    return g.homeName + ' ' + g.homeScore.toFixed(1) + ' – ' + g.awayScore.toFixed(1) + ' ' + g.awayName;
+    return window.DraftRoomShared.planGame(week, g);
   }
-  /* Immer drei Einträge, je der neueste: eigenes Spiel, Transfers, Spieltag. */
-  function renderNews(){
+  /* Je der neueste Eintrag: eigenes Spiel, Transfers, Spieltag. In der Zwischensaison steht statt der alten
+     Transfer-Kolumne die Reise des Meisters. Auswahl und Reihenfolge aus dem Profil. */
+  function renderNews(over){
     var section = document.getElementById('headlinesSection');
     var el = document.getElementById('headlines');
     var weekRecaps = (news.week && news.week.data) || {};
@@ -397,10 +435,11 @@ try {
     });
     var week = maxKey(weekRecaps), previewWeek = maxKey(visible);
     /* Vorschau, sobald sie eine Woche weiter ist als der letzte Rückblick */
-    var preview = previewWeek != null && previewWeek > (week || 0) ? previews[previewWeek] : null;
+    var preview = !over && previewWeek != null && previewWeek > (week || 0) ? previews[previewWeek] : null;
     /* Nach dem Finale gibt es keine Vorschau mehr, dann übernehmen die Saison-Rückblicke */
     var season = !preview && news.season && news.season.headline ? news.season : null;
-    var parts = [ownGameItem(season), transferItem(), matchdayItem(preview, previewWeek, season, weekRecaps[week], week)].filter(Boolean);
+    var items = { game: ownGameItem(season), transfers: (isOffseason() && championItem(season)) || transferItem(), matchday: matchdayItem(preview, previewWeek, season, weekRecaps[week], week) };
+    var parts = window.DraftRoomShared.getHomeList('news').filter(function(n){ return n.on; }).map(function(n){ return items[n.id]; }).filter(Boolean);
     if(!parts.length){ section.hidden = true; return; }
     el.innerHTML = parts.join('');
     section.hidden = false;
@@ -410,14 +449,23 @@ try {
     if(!team) return '<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann steht hier auch der Recap deines Spiels.</div>';
     var teams = (season && season.teams) || {};
     var teamRecap = Object.keys(teams).map(function(id){ return teams[id]; }).filter(function(t){ return t.name === team; })[0];
-    if(teamRecap) return itemHtml('📖 Deine Saison · ' + esc(team), teamRecap.headline, paragraphs(teamRecap.recap), 'schedule.html#season-recap-team-' + teamRecap.id, 'Alle Team-Rückblicke');
+    /* Steht schon im Block «Deine Saison», hier nur, wenn der ausgeblendet ist */
+    var blockOff = (document.documentElement.getAttribute('data-hide') || '').split(' ').indexOf('season') >= 0;
+    if(teamRecap && blockOff) return itemHtml('📖 Deine Saison · ' + esc(team), teamRecap.headline, paragraphs(teamRecap.recap), 'news.html#' + season.season + '-saison-team-' + teamRecap.id, 'Als Artikel lesen');
     var gameRecaps = (news.games && news.games.data) || {};
     var key = Object.keys(gameRecaps).filter(function(k){ return gameRecaps[k].homeName === team || gameRecaps[k].awayName === team; })
       .sort(function(a, b){ return gameRecaps[b].week - gameRecaps[a].week; })[0];
     if(!key) return '<div class="start-news-empty">Für ' + esc(team) + ' gibt es noch keinen Spiel-Recap.</div>';
-    var r = gameRecaps[key], ids = key.split('-');
-    var line = scoreLine(r.week, Number(ids[1]), Number(ids[2]));
-    return itemHtml('🏈 Dein Spiel · Woche ' + r.week, line || (team + ' vs ' + (r.homeName === team ? r.awayName : r.homeName)), paragraphs(r.recap), 'schedule.html#game-recap-' + key, 'Im Spielplan ansehen');
+    var r = window.DraftRoomShared.planGame(gameRecaps[key].week, gameRecaps[key]), ids = key.split('-');
+    var g = finalGame(r.week, Number(ids[1]), Number(ids[2]));
+    var line = g ? g.homeName + ' ' + g.homeScore.toFixed(1) + ' – ' + g.awayScore.toFixed(1) + ' ' + g.awayName : r.homeName + ' vs ' + r.awayName;
+    var body = window.DraftRoomShared.recapHtml(r, g && g.homeScore, g && g.awayScore, r.headline ? { score: line } : {});
+    return itemHtml('🏈 Dein Spiel · Woche ' + r.week, r.headline || line, body, 'schedule.html#game-recap-' + key, 'Im Spielplan ansehen');
+  }
+  function championItem(season){
+    var tale = season && season.championStory;
+    if(!tale || !tale.headline) return '';
+    return itemHtml('👑 Die Reise des Meisters · ' + esc(tale.name), tale.headline, paragraphs(String(tale.recap || '').split(/\n\s*###/)[0].split(/\n\n/).slice(0, 2).join('\n\n')), 'news.html#' + season.season + '-saison-meister', 'Die ganze Reise lesen');
   }
   function transferItem(){
     var weeks = (news.trades && news.trades.weeks) || {};
@@ -427,7 +475,7 @@ try {
   }
   function matchdayItem(preview, previewWeek, season, recap, week){
     if(preview) return itemHtml('🔮 Vorschau · Woche ' + previewWeek, preview.headline, paragraphs(preview.preview), 'schedule.html#week-preview-' + previewWeek, 'Im Spielplan lesen');
-    if(season) return itemHtml('🏆 Saison-Rückblick ' + (season.season || ''), season.headline, paragraphs(season.recap), 'schedule.html#season-recap-main', 'Zum Saison-Rückblick');
+    if(season) return itemHtml('🏆 Saison-Rückblick ' + (season.season || ''), season.headline, paragraphs(String(season.recap || '').split(/\n\s*###/)[0]), 'news.html#' + season.season + '-saison', 'Den ganzen Rückblick lesen');
     if(recap) return itemHtml('🗞️ Spieltag · Woche ' + week, recap.headline, paragraphs(recap.recap), 'schedule.html#week-recap-' + week, 'Im Spielplan lesen');
     return '';
   }
@@ -437,11 +485,12 @@ try {
     getJson('data/game-recaps.json'),
     getJson('data/scoreboard.json'),
     getJson('data/season-recap.json'),
-    getJson('data/week-previews.json')
+    getJson('data/week-previews.json'),
+    bracketReady
   ]).then(function(res){
     news.week = res[0]; news.trades = res[1]; news.games = res[2];
     news.scores = res[3] && res[3].data; news.season = res[4]; news.previews = res[5];
-    renderNews();
+    renderNews(Season.isOver(res[6]));
   });
 
   /* ---------- Cockpit: Duell der Woche + Playoff-Rennen bzw. Bracket ---------- */
@@ -476,7 +525,7 @@ try {
         return '<div class="ck-game"><div class="ck-game-label">Woche ' + d.week + (d.label ? ' · ' + esc(d.label) : '') + state + '</div>' +
           '<div class="ck-game-line">' + side(d.my, d.them, d) + '<span class="ck-vs">vs</span>' + side(d.them, d.my, d) + '</div></div>';
       }).join('');
-      var inner = '<div class="ck-kicker">⚔️ Direkte Duelle · diese Saison</div>' +
+      var inner = '<div class="ck-kicker">⚔️ Direkte Duelle · ' + (isOffseason() ? 'Saison ' + (window.DraftRoomShared.SEASON_EVENTS.draftYear - 1) : 'diese Saison') + '</div>' +
         '<div class="rv-head"><span class="rv-name">' + esc(team) + '</span><span class="rv-tally">' + wins + ' : ' + losses + '</span><span class="rv-name">' + esc(rival) + '</span></div>' +
         (rows || '<div class="ck-game">Diese Saison steht kein Duell im Spielplan.</div>');
       el.innerHTML = duels.length
@@ -485,15 +534,24 @@ try {
       section.hidden = false;
     });
   }
-  renderRival();
-  var tableData = null;
+  bracketReady.then(renderRival);
+  var tableData = null, draftYear = window.DraftRoomShared.SEASON_EVENTS.draftYear;
+  /* Teams nach Endplatzierung, sobald alle Spiele der letzten Woche entschieden sind, sonst null.
+     Der Draft läuft umgekehrt: der Letzte zuerst, der Champion zuletzt (wie draft-reihenfolge.html). */
+  function finalOrder(bracket){
+    if(!Season.isOver(bracket)) return null;
+    var cb = bracket.champBracket, cons = bracket.consBracket || {};
+    if([cb.thirdPlace, cons.place56, cons.place78, cons.place910].some(function(g){ return !g || !g.winner; })) return null;
+    var place = Season.placements(bracket);
+    return bracket.seeds.slice().sort(function(a, b){ return place[a.id] - place[b.id]; });
+  }
   function bracketLine(g){
     if(!g) return '';
     var hasScore = g.scoreA != null && g.scoreB != null;
     function side(t, placeholder, score, won){
       /* "Verlierer Halbfinale A" passt auf dem Handy nicht in die Spalte, darum kurz "Verlierer A" */
       var name = t ? t.name : (placeholder || 'offen').replace('Halbfinale ', '');
-      return '<span class="ck-side' + (t ? '' : ' is-tbd') + (won ? ' win' : '') + '">' + esc(name) +
+      return '<span class="ck-side' + (t ? '' : ' is-tbd') + (won ? ' win' : '') + '">' + (t ? window.DraftRoomShared.teamLogoHtml(t.name) + ' ' : '') + esc(name) +
         (hasScore ? '<span class="ck-score">' + score.toFixed(1) + '</span>' : '') + '</span>';
     }
     return '<div class="ck-game"><div class="ck-game-label">' + esc(g.label) + '</div><div class="ck-game-line">' +
@@ -504,6 +562,15 @@ try {
     if(!tableData) return;
     var bracket = tableData.bracket, picture = tableData.picture;
     var cb = bracket && bracket.champBracket;
+    var order = isOffseason() ? finalOrder(bracket) : null;
+    document.getElementById('tableHead').textContent = order ? 'Endstand' : 'Playoffs';
+    if(order){
+      el.innerHTML = '<a class="ck-card ck-final" href="draft-reihenfolge.html"><div class="ck-kicker ck-head"><span>Saison ' + (draftYear - 1) + '</span><span>Pick ' + draftYear + '</span></div>' +
+        order.map(function(t, i){
+          return '<div class="ck-row' + (t.name === team ? ' is-mine' : '') + '"><span class="ck-seed">' + (i + 1) + '</span><span class="ck-name">' + window.DraftRoomShared.teamLogoHtml(t.name) + ' ' + esc(t.name) + '</span><span class="ck-rec">' + (order.length - i) + '</span></div>';
+        }).join('') + '<span class="ck-link">Zur Draft-Reihenfolge →</span></a>';
+      return;
+    }
     var regularDone = bracket && bracket.throughWeek >= 15 && cb && cb.semiA && cb.semiA.teamA;
     if(regularDone){
       el.innerHTML = '<a class="ck-card" href="schedule.html#playoffs"><div class="ck-kicker">🏆 Playoffs</div>' +
@@ -520,7 +587,7 @@ try {
       var badge = t.clinched ? ' ✓' : '';
       var tag = chase ? (t.winsBehind ? t.winsBehind + ' Sieg' + (t.winsBehind === 1 ? '' : 'e') + ' zurück' : 'in Lauerstellung') : (tagById[t.id] || '');
       return '<div class="ck-row' + (t.name === team ? ' is-mine' : '') + (chase ? ' ck-chase' : '') + '"><span class="ck-seed">' + (chase ? '–' : '#' + t.seed) + '</span>' +
-        '<span class="ck-name">' + esc(t.name) + badge + '</span><span class="ck-tag">' + esc(tag) + '</span>' +
+        '<span class="ck-name">' + window.DraftRoomShared.teamLogoHtml(t.name) + ' ' + esc(t.name) + badge + '</span><span class="ck-tag">' + esc(tag) + '</span>' +
         '<span class="ck-rec">' + t.wins + '-' + t.losses + (t.ties ? '-' + t.ties : '') + '</span></div>';
     }
     el.innerHTML = '<a class="ck-card" href="schedule.html#standings"><div class="ck-kicker">📊 Playoff-Rennen · nach Woche ' + picture.throughWeek + '</div>' +
@@ -534,7 +601,26 @@ try {
     var pair = final && final.teamA && final.teamB ? final.teamA.name + ' – ' + final.teamB.name : '';
     var kickoff = new Date(ev.finalKickoff), draft = ev.draft ? new Date(ev.draft) : null, now = new Date();
     function when(d){ return d.toLocaleString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr'; }
-    function card(title, sub, target){
+    /* Tippen auf die Kachel fragt, ob der angezeigte Termin (Finale oder Draft) in den Kalender soll */
+    function askCalendar(id){
+      var C = window.PlaybookCalendar;
+      var game = pair ? [{ week: 17, games: [{ homeName: final.teamA.name, awayName: final.teamB.name, playoffTier: 'WINNERS_BRACKET' }] }] : [];
+      var e = C.events(window.DraftRoomShared.WEEK_DATES, ev, game).filter(function(x){ return x.id.endsWith(id); })[0];
+      if(!e) return;
+      function day(ymd){ return new Date(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6)).toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric' }); }
+      var dlg = document.createElement('dialog');
+      dlg.className = 'share-dialog cal-ask';
+      dlg.setAttribute('aria-labelledby', 'calAskTitle');
+      dlg.innerHTML = '<h2 id="calAskTitle">In Kalender eintragen?</h2><p><strong>' + esc(e.title) + '</strong><br>' + (e.days ? day(e.days[0]) + ' bis ' + day(e.days[1]) : when(e.at)) + '</p>' +
+        '<div class="cal-ask-actions"><button type="button" class="cal-btn">Nein</button>' + C.buttonHtml(e, 'Eintragen') + '</div>';
+      dlg.addEventListener('click', function(x){
+        if(x.target === dlg || x.target.closest('.cal-btn')) setTimeout(function(){ dlg.close(); }, 0);
+      });
+      dlg.addEventListener('close', function(){ dlg.remove(); });
+      document.body.appendChild(dlg);
+      dlg.showModal();
+    }
+    function card(title, sub, target, id){
       var units = '';
       if(target){
         var min = Math.max(0, Math.ceil((target - now) / 60000));
@@ -542,28 +628,91 @@ try {
           return '<span class="cd-unit"><b>' + u[0] + '</b>' + u[1] + '</span>';
         }).join('') + '</div>';
       }
-      el.innerHTML = '<div><div class="cd-title">' + title + '</div><div class="cd-sub">' + sub + '</div></div>' + units;
+      var open = id ? '<button type="button" class="cd-open" aria-label="In Kalender eintragen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4M12 13v4M10 15h4"/></svg></button>' : '';
+      var hadFocus = el.contains(document.activeElement);
+      el.innerHTML = '<div><div class="cd-title">' + title + open + '</div><div class="cd-sub">' + sub + '</div></div>' + units;
+      el.classList.toggle('is-open', !!id);
+      if(id){
+        el.querySelector('.cd-open').addEventListener('click', function(){ askCalendar(id); });
+        if(hadFocus) el.querySelector('.cd-open').focus();
+      }
       el.hidden = false;
     }
+    /* Eigener Platz in Runde 1, danach dreht die Reihenfolge jede Runde */
+    var order = finalOrder(tableData && tableData.bracket), place = order ? order.map(function(t){ return t.name; }).indexOf(team) : -1;
+    var pick = place >= 0 ? order.length - place : 0;
     if(!(final && final.winner)){
-      if(now < kickoff) card('Bis zum Finale', (pair ? esc(pair) + '<br>' : '') + when(kickoff), kickoff);
+      if(now < kickoff) card('Bis zum Finale', (pair ? esc(pair) + '<br>' : '') + when(kickoff), kickoff, '-woche-17');
       else card('Das Finale läuft', (pair ? esc(pair) + '. ' : '') + 'Das Ergebnis steht nach dem Sync am Dienstag fest.');
-    } else if(draft && now < draft) card('Bis zum Draft ' + ev.draftYear, when(draft), draft);
-    else if(!draft) card('Draft ' + ev.draftYear, 'Der Termin steht noch nicht fest.');
+    } else if(draft && now < draft) card('Bis zum Draft ' + ev.draftYear, when(draft) + (pick ? '<br>Du hast Pick ' + pick : ''), draft, '-draft');
+    else if(!draft) card(pick ? 'Draft ' + ev.draftYear + ': Du hast Pick ' + pick : 'Draft ' + ev.draftYear, (pick ? 'Danach Pick ' + (2 * order.length + 1 - pick) + ' und ' + (2 * order.length + pick) + '. ' : '') + 'Der Termin folgt.');
     else el.hidden = true;
   }
-  Promise.all([getJson('data/playoff-bracket.json'), getJson('data/playoff-picture.json')]).then(function(res){
+  Promise.all([bracketReady, getJson('data/playoff-picture.json')]).then(function(res){
     tableData = { bracket: res[0], picture: res[1] };
     renderTable();
     renderCountdown();
     setInterval(renderCountdown, 30000);
   });
-  renderMatchup();
+  bracketReady.then(function(){ if(!isOffseason()) renderMatchup(); });
 
   /* ---------- "Willkommen Champ!" für den amtierenden Meister ----------
      Amtierend = Sieger des Finales dieser Saison, sobald entschieden, sonst der Meister der
      letzten abgeschlossenen Saison aus league-history.json. */
   var reigningChamp = null;
+  /* Meister-Feier: ab dem entschiedenen Finale, bis das Bracket der neuen Saison leer ist */
+  function renderChampion(fin, recap){
+    var aWon = fin.winner === 'A', el = document.getElementById('champCard');
+    var champ = (aWon ? fin.teamA : fin.teamB).name, loser = (aWon ? fin.teamB : fin.teamA).name;
+    function row(name, score, won){ return '<span' + (won ? ' class="is-winner"' : '') + '>' + esc(name) + '</span><b' + (won ? ' class="is-winner"' : '') + '>' + score.toFixed(1) + '</b>'; }
+    el.innerHTML = '<button type="button" class="champ-cup" aria-label="Konfetti werfen">🏆</button>' +
+      '<div class="champ-kicker">' + (team === champ ? 'Du bist Meister ' : 'Meister ') + (draftYear - 1) + '</div>' +
+      '<h2 class="champ-name">' + esc(champ) + '</h2>' +
+      '<div class="champ-result">' + row(champ, aWon ? fin.scoreA : fin.scoreB, true) + row(loser, aWon ? fin.scoreB : fin.scoreA, false) + '</div>' +
+      '<div class="champ-links">' + (recap && recap.recap ? '<a href="news.html#' + recap.season + '-saison">Saison-Rückblick</a>' : '') + '<a href="draft-reihenfolge.html">Draft-Reihenfolge</a></div>' +
+      '<canvas class="champ-confetti" aria-hidden="true"></canvas>';
+    el.hidden = false;
+    document.body.classList.add('has-champ-card');
+    el.querySelector('.champ-cup').addEventListener('click', function(){ throwConfetti(el); });
+    var seen = false;
+    try { seen = !!sessionStorage.getItem('draftroom-confetti'); sessionStorage.setItem('draftroom-confetti', '1'); } catch(e){}
+    if(!seen) throwConfetti(el);
+  }
+  /* Wrapped und Saisonreise des eigenen Teams, nur solange auch der Meister gefeiert wird */
+  function renderSeason(recap){
+    document.getElementById('seasonCards').innerHTML = team ? window.DraftRoomShared.seasonCardsHtml(team, recap)
+      : '<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann findest du hier dein Saison-Wrapped und deine Saisonreise.</div>';
+    document.getElementById('seasonSection').hidden = false;
+  }
+  var confettiRun = 0;
+  function throwConfetti(card){
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var canvas = card.querySelector('.champ-confetti'), ctx = canvas.getContext('2d'), run = ++confettiRun;
+    var w = card.clientWidth, h = card.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2), css = getComputedStyle(document.documentElement);
+    canvas.width = w * dpr; canvas.height = h * dpr; ctx.scale(dpr, dpr);
+    var colors = [css.getPropertyValue('--amber').trim(), css.getPropertyValue('--chalk').trim(), '#E4572E', '#4FB3BF', '#FFFFFF'];
+    var bits = [], start = null, DURATION = 4500;
+    for(var i = 0; i < 110; i++) bits.push({ x: Math.random() * w, y: -Math.random() * h * 0.9 - 10, vy: 70 + Math.random() * 90, sway: 8 + Math.random() * 18, phase: Math.random() * 6.3, size: 5 + Math.random() * 5, color: colors[i % colors.length] });
+    function frame(now){
+      if(run !== confettiRun) return;
+      if(start === null) start = now;
+      var t = (now - start) / 1000;
+      ctx.clearRect(0, 0, w, h);
+      if(now - start > DURATION) return;
+      ctx.globalAlpha = Math.min(1, (DURATION - (now - start)) / 900);
+      bits.forEach(function(b){
+        ctx.save();
+        ctx.translate(b.x + Math.sin(t * 2 + b.phase) * b.sway, b.y + b.vy * t);
+        ctx.rotate(t * 3 + b.phase);
+        ctx.scale(1, Math.cos(t * 5 + b.phase));
+        ctx.fillStyle = b.color;
+        ctx.fillRect(-b.size / 2, -b.size / 3, b.size, b.size * 0.66);
+        ctx.restore();
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
   function updateGreeting(){
     var champ = reigningChamp && team === reigningChamp;
     var head = document.getElementById('welcomeHead');
@@ -581,10 +730,12 @@ try {
       head.textContent = 'Willkommen';
     }
   }
-  Promise.all([getJson('data/playoff-bracket.json'), getJson('data/league-history.json')]).then(function(res){
+  Promise.all([bracketReady, getJson('data/league-history.json'), getJson('data/season-recap.json')]).then(function(res){
     var fin = res[0] && res[0].champBracket && res[0].champBracket.final;
     if(fin && fin.winner && fin.teamA && fin.teamB){
       reigningChamp = (fin.winner === 'A' ? fin.teamA : fin.teamB).name;
+      renderChampion(fin, res[2]);
+      renderSeason(res[2]);
     } else {
       var seasons = (res[1] && res[1].seasons) || {};
       var years = Object.keys(seasons).filter(function(y){ return seasons[y] && seasons[y].champion; }).sort();

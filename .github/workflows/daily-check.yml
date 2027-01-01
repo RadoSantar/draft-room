@@ -1,0 +1,51 @@
+name: Tägliche Kontrolle
+
+# Zwei Aufgaben, beide in scripts/daily-check.mjs, ohne Claude- und ohne ESPN-Aufruf:
+#
+# 1. Speicher wach halten: Supabase pausiert Gratis-Projekte nach einer Woche mit wenig Datenbank-Aktivität.
+#    "Einige Anfragen pro Tag" reichen laut Supabase, deshalb zweimal täglich ein paar kleine Abfragen.
+# 2. Fehlendes melden: vergleicht die Daten auf main mit dem, was da sein müsste. Fehlt etwas, öffnet der Lauf ein
+#    GitHub-Issue (GitHub schickt dem Besitzer dafür eine E-Mail) und schliesst es, sobald alles da ist.
+#
+# Absichtlich getrennt vom ESPN-Sync: ein Fehler hier kann den Sync nie aufhalten, und es wird nichts committet.
+on:
+  schedule:
+    - cron: '41 9,19 * * *'
+  # Gleich nach jedem Sync, damit ein fehlender Text nicht erst am nächsten Tag auffällt
+  workflow_run:
+    workflows: ["ESPN Sync"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      testmeldung:
+        description: 'Eine Testmeldung schicken (prüft, ob die E-Mail ankommt)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+# Nie zwei Läufe gleichzeitig, sonst gäbe es dieselbe Meldung doppelt
+concurrency:
+  group: daily-check
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Node einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Speicher anklopfen und Fehlendes melden
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TEST_MESSAGE: ${{ inputs.testmeldung }}
+        run: node scripts/daily-check.mjs

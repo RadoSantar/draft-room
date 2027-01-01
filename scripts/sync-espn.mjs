@@ -5,10 +5,11 @@
 // Schreibt NIE team-content.json (die handgeschriebenen Analysen/Ausblicke) – das bleibt
 // ausschliesslich manuell gepflegt.
 import { POS_MAP, TEAM_ABBR, projectedPoints, findSeasonProjection, buildOptimalLineup } from './scoring.mjs';
-import { generateRecapsForGames, generateWeekRecap, generateWeekPreview, recordBeforeGame, favoriteByRecord, sameRecord } from './generate-recaps.mjs';
+import { generateRecapsForGames, weekExtremes, generateWeekRecap, generateWeekPreview, recordBeforeGame, favoriteByRecord, sameRecord } from './generate-recaps.mjs';
 import { SEASON, fetchLeague, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
 import { runTransactionAnalyses } from './transaction-analyses.mjs';
 import { runSeasonRecap } from './season-recap.mjs';
+import { findLastSeasonTradeFact } from './last-season-trades.mjs';
 
 // Conference-Zuordnung – deckungsgleich mit TEAM_CONF in power-rankings.html/schedule.html.
 // ESPNs API liefert für diese Liga keine nutzbare Conference/Division-Info, daher von Hand gepflegt.
@@ -172,14 +173,15 @@ function findStreakFact(game, standingsById) {
 // STARTER_SLOTS (inkl. Flex) aus dem KOMPLETTEN Kader (Starter+Bank) dieser Woche mehr geholt hätte
 // als die tatsächlich gespielte – nutzt dieselbe buildOptimalLineup()-Logik wie die Power Rankings,
 // nur mit den echten Wochenpunkten statt der Saison-Projektion als "proj".
-function findOptimalLineupGap(perf, teamName) {
+// minGap: für die Texte zählt erst ein Patzer ab 3 Punkten, für die Saisonsumme jeder Punkt.
+function findOptimalLineupGap(perf, teamName, minGap = 3) {
   if (!perf || !perf.starters.length) return null;
   const actualTotal = perf.starters.reduce((sum, p) => sum + p.points, 0);
   const fullRoster = [...perf.starters, ...perf.bench].map((p) => ({ ...p, proj: p.points }));
   const optimal = buildOptimalLineup(fullRoster);
   const optimalTotal = optimal.starters.reduce((sum, p) => sum + (p.proj || 0), 0);
   const gap = Math.round((optimalTotal - actualTotal) * 10) / 10;
-  if (gap < 3) return null;
+  if (gap < minGap) return null;
   return { team: teamName, actualTotal: Math.round(actualTotal * 10) / 10, optimalTotal: Math.round(optimalTotal * 10) / 10, gap };
 }
 
@@ -224,28 +226,6 @@ function findSeasonExtremeFact(game, scoreboard, lastCompletedWeek) {
   const isLow = thisWeek.find((t) => t.team === minEntry.team && t.score === minEntry.score && minEntry.week === game.week);
   if (isLow) return { type: 'low', team: isLow.team, score: isLow.score };
   return null;
-}
-
-// Gegner der kommenden Woche je Team, inkl. dessen aktueller Bilanz und Conference-Rang – damit
-// generate-recaps.mjs daraus einen echten kleinen Teaser bauen kann statt nur den nackten Namen zu
-// nennen.
-function findNextOpponent(teamId, scoreboard, nextWeek, standingsById, confStandings) {
-  const wk = scoreboard.find((w) => w.week === nextWeek);
-  if (!wk) return null;
-  const g = wk.games.find((gg) => gg.homeId === teamId || gg.awayId === teamId);
-  if (!g) return null;
-  const oppId = g.homeId === teamId ? g.awayId : g.homeId;
-  const oppName = g.homeId === teamId ? g.awayName : g.homeName;
-  const rec = standingsById?.[oppId];
-  const conf = confStandings?.[oppId];
-  return {
-    name: oppName,
-    wins: rec?.wins ?? null,
-    losses: rec?.losses ?? null,
-    ties: rec?.ties ?? null,
-    confRank: conf?.rank ?? null,
-    conf: conf?.conf ?? null
-  };
 }
 
 // ---- Tiebreaker bei gleicher Bilanz: 1. Head-to-Head, 2. Points For ----
@@ -892,7 +872,7 @@ function findSurvivedScareFact(game, liveSnapshots) {
 
 // Letzten Zwischenstand VOR Montagabend (grosszügig: vor 18:00 UTC Montag, weit vor jedem
 // realistischen MNF-Kickoff, siehe espn-live-snapshot.yml) aus den Snapshots dieser Woche picken.
-// Erlaubte Tage sind explizit Do/Fr/Sa/So/Mo (vor 18 Uhr) - NICHT einfach "jeder Tag außer Montag-
+// Erlaubte Tage sind explizit Do/Fr/Sa/So/Mo (vor 18 Uhr) - NICHT einfach "jeder Tag ausser Montag-
 // nach-18-Uhr", denn das würde auch einen Snapshot vom FOLGENDEN Dienstag durchlassen (Dienstag
 // ist kein Montag, erfüllt die alte Bedingung also trivial). Bug live beobachtet: für Woche 4 wurde
 // so ein Snapshot vom Dienstagmorgen (nach Ende des MNF) als "vor Montagabend" gewählt, wodurch ein
@@ -1588,8 +1568,8 @@ async function archiveSeasonStats(week, enrichedGames, keyMomentsByTeam) {
       if (minWeekScore != null && score === minWeekScore) t.weeksAsLowScorer = (t.weeksAsLowScorer || 0) + 1;
     });
 
-    const homeGap = findOptimalLineupGap(keyMomentsByTeam[g.homeId], g.homeName);
-    const awayGap = findOptimalLineupGap(keyMomentsByTeam[g.awayId], g.awayName);
+    const homeGap = findOptimalLineupGap(keyMomentsByTeam[g.homeId], g.homeName, 0);
+    const awayGap = findOptimalLineupGap(keyMomentsByTeam[g.awayId], g.awayName, 0);
     if (homeGap) teamStat(g.homeId).benchGapTotal += homeGap.gap;
     if (awayGap) teamStat(g.awayId).benchGapTotal += awayGap.gap;
 
@@ -1670,6 +1650,8 @@ function buildPreviewMoments(game, ctx) {
     const rematch = findRematchFact(game, ctx.scoreboard);
     if (rematch) result.rematch = rematch;
   }
+  const lastSeasonTrade = findLastSeasonTradeFact(game);
+  if (lastSeasonTrade) result.lastSeasonTrade = lastSeasonTrade;
   if (ctx?.leagueHistory) {
     const defendingChampion = findDefendingChampionFact(game, ctx.standingsById || {}, ctx.leagueHistory);
     if (defendingChampion) result.defendingChampion = defendingChampion;
@@ -1720,14 +1702,20 @@ function findMarginTallyFact(game, seasonStats) {
 }
 
 // D3: Team war diese Saison schon mehrfach Wochen-Highscorer bzw. -Lowscorer der gesamten Liga.
-function findScoringLeaderTallyFact(game, seasonStats) {
+// Gezählt werden nur FRÜHERE Wochen; ist diese Woche beim Nachholen schon archiviert, geht sie wieder ab.
+function findScoringLeaderTallyFact(game, seasonStats, weekGames) {
   if (!seasonStats?.teams) return null;
+  const extremes = weekGames?.length ? weekExtremes(weekGames) : null;
+  const archived = (seasonStats.weeksArchived || []).includes(game.week);
   const check = (teamId, teamName) => {
     const t = seasonStats.teams[teamId];
     if (!t) return null;
-    if ((t.weeksAsHighScorer || 0) >= 2) return { team: teamName, type: 'high', count: t.weeksAsHighScorer };
-    if ((t.weeksAsLowScorer || 0) >= 2) return { team: teamName, type: 'low', count: t.weeksAsLowScorer };
-    return null;
+    const fact = (type, total) => {
+      const thisWeek = extremes ? extremes[type] : null;
+      const count = (total || 0) - (archived && thisWeek?.names.includes(teamName) ? 1 : 0);
+      return count >= 2 ? { team: teamName, type, count, thisWeek } : null;
+    };
+    return fact('high', t.weeksAsHighScorer) || fact('low', t.weeksAsLowScorer);
   };
   return check(game.homeId, game.homeName) || check(game.awayId, game.awayName) || null;
 }
@@ -1973,13 +1961,6 @@ function findKeyMoments(game, homePerf, awayPerf, ctx) {
     if (extreme) result.seasonExtreme = extreme;
   }
 
-  if (ctx?.scoreboard) {
-    const homeNextOpp = findNextOpponent(game.homeId, ctx.scoreboard, game.week + 1, ctx.standingsById, ctx.confStandings);
-    const awayNextOpp = findNextOpponent(game.awayId, ctx.scoreboard, game.week + 1, ctx.standingsById, ctx.confStandings);
-    if (homeNextOpp) result.homeNextOpp = homeNextOpp;
-    if (awayNextOpp) result.awayNextOpp = awayNextOpp;
-  }
-
   if (ctx?.weekGames) {
     const unluckyLoser = findUnluckyLoserFact(game, ctx.weekGames);
     if (unluckyLoser) result.unluckyLoser = unluckyLoser;
@@ -1991,6 +1972,8 @@ function findKeyMoments(game, homePerf, awayPerf, ctx) {
     const rematch = findRematchFact(game, ctx.scoreboard);
     if (rematch) result.rematch = rematch;
   }
+  const lastSeasonTrade = findLastSeasonTradeFact(game);
+  if (lastSeasonTrade) result.lastSeasonTrade = lastSeasonTrade;
 
   const kickerDecisive = findKickerDecisiveFact(game, homePerf, awayPerf);
   if (kickerDecisive) result.kickerDecisive = kickerDecisive;
@@ -2097,7 +2080,7 @@ function findKeyMoments(game, homePerf, awayPerf, ctx) {
   if (ctx?.seasonStats) {
     const marginTally = findMarginTallyFact(game, ctx.seasonStats);
     if (marginTally) result.marginTally = marginTally;
-    const scoringLeaderTally = findScoringLeaderTallyFact(game, ctx.seasonStats);
+    const scoringLeaderTally = findScoringLeaderTallyFact(game, ctx.seasonStats, ctx.weekGames);
     if (scoringLeaderTally) result.scoringLeaderTally = scoringLeaderTally;
     const topWeeklyPerformance = findTopWeeklyPerformanceFact(result, game, ctx.seasonStats);
     if (topWeeklyPerformance) result.topWeeklyPerformance = topWeeklyPerformance;
@@ -2189,6 +2172,101 @@ export async function fetchAllTransactions(throughWeek) {
   return all;
 }
 
+// Serie ab 3 Spielen, die genau mit diesem Spiel gerissen ist (für die Todesanzeige, Nummer 12).
+function findEndedStreak(g, streaksBefore) {
+  if (g.winner !== 'HOME' && g.winner !== 'AWAY') return null;
+  const [winId, winName, loseId, loseName] = g.winner === 'HOME' ? [g.homeId, g.homeName, g.awayId, g.awayName] : [g.awayId, g.awayName, g.homeId, g.homeName];
+  const w = streaksBefore[winId], l = streaksBefore[loseId];
+  return [
+    l?.streakType === 'WIN' && { team: loseName, type: 'WIN', length: l.streakLength },
+    w?.streakType === 'LOSS' && { team: winName, type: 'LOSS', length: w.streakLength }
+  ].filter((x) => x && x.length >= 3).sort((a, b) => b.length - a.length)[0] || null;
+}
+
+// Reichert die Spiele einer abgeschlossenen Woche mit Bilanz, Projektion und Storyline-Fakten an.
+function enrichGames(weekGames, week, projById, ctx) {
+  // Echte Saison-Bilanz (Stand NACH dieser Woche) mitgeben - selbes Feld wie bei den Vorschau-Spielen
+  // (homeRecord/awayRecord). Ohne das hatte der Wochenüberblick-Prompt keinerlei Bilanz-Grounding,
+  // wodurch Claude frei erfundene Saison-Charakterisierungen ("eine Saison voller Kantersiege") für
+  // ein Team mit tatsächlich nur 1 Sieg geschrieben hat - live beobachtet.
+  const record = (id) => {
+    const s = ctx.standingsById[id];
+    return s ? { wins: s.wins, losses: s.losses, ties: s.ties } : null;
+  };
+  const streaksBefore = currentStreaks(ctx.scoreboard.filter((w) => w.week < week));
+  return weekGames.map((g) => {
+    const base = {
+      ...g,
+      week,
+      endedStreak: findEndedStreak(g, streaksBefore),
+      champions: pastChampions(ctx.leagueHistory),
+      homeProj: projById[g.homeId] || 0,
+      awayProj: projById[g.awayId] || 0,
+      homeRecord: record(g.homeId),
+      awayRecord: record(g.awayId)
+    };
+    return { ...base, ...findKeyMoments(base, ctx.keyMomentsByTeam[g.homeId], ctx.keyMomentsByTeam[g.awayId], ctx) };
+  });
+}
+
+// Holt fehlende Spiel-Recaps und Wochenüberblicke FRÜHERER Wochen nach. Der normale Lauf schreibt nur
+// die zuletzt abgeschlossene Woche, ein gescheiterter Text blieb deshalb für immer weg (so fehlten bis
+// 31.12.2026 die Recaps 10-6-8 und 11-10-7). Alle Fakten sind auf den Stand der jeweiligen Woche
+// zurückgerechnet. Was es nur als heutigen Saisonstand gibt (season-stats, Playoff-Rennen,
+// Zwischenstände), fehlt hier bewusst, sonst stünde Wissen aus späteren Wochen im Text.
+const BACKFILL_MAX_GAMES = 5; // pro Lauf, damit ein Fehler im Datenbestand nicht 80 Texte auslöst
+export async function backfillRecaps({ scoreboard, standings, lastCompletedWeek, draftRoundByPlayerId, fetchBoxscore = fetchWeeklyKeyMomentsByTeam }) {
+  const recaps = (await readJsonSafe('game-recaps.json', { data: {} })).data || {};
+  const weekRecaps = (await readJsonSafe('week-recaps.json', { data: {} })).data || {};
+  const recapKey = (week, g) => week + '-' + [g.homeId, g.awayId].sort().join('-');
+  const gaps = scoreboard.filter((w) => w.week < lastCompletedWeek && w.games.length).map((w) => ({
+    week: w.week, games: w.games, missing: w.games.filter((g) => !recaps[recapKey(w.week, g)]), noOverview: !weekRecaps[w.week]
+  })).filter((w) => w.missing.length || w.noOverview);
+  if (!gaps.length) return;
+  console.log('Fehlende Texte früherer Wochen:', gaps.map((w) => `Woche ${w.week} (${w.missing.length} Spiele${w.noOverview ? ', Überblick' : ''})`).join(', '));
+
+  const confHistory = (await readJsonSafe('conference-standings-history.json', { snapshots: [] })).snapshots;
+  const powerRankingsHistory = await readJsonSafe('power-rankings-history.json', { snapshots: [] });
+  const transactions = (await readJsonSafe('transactions.json', { data: [] })).data || [];
+  const leagueHistory = await readJsonSafe('league-history.json', { seasons: {} });
+  let left = BACKFILL_MAX_GAMES;
+  for (const { week, games, missing, noOverview } of gaps) {
+    if (left <= 0) break;
+    const todo = missing.slice(0, left);
+    left -= Math.max(1, todo.length);
+    // Spätere Wochen gelten als noch nicht gespielt
+    const past = scoreboard.map((w) => (w.week <= week ? w : { ...w, games: w.games.map((g) => ({ ...g, homeScore: 0, awayScore: 0, winner: 'UNDECIDED' })) }));
+    const table = standings.map((s) => ({ ...s }));
+    applyRegularSeasonRecords(table, past, 15);
+    const confTeams = (w) => confHistory.find((s) => s.key === 'week-' + w)?.teams;
+    const conf = confTeams(week);
+    const keyMomentsByTeam = await fetchBoxscore(week);
+    const projections = powerRankingsHistory.snapshots.find((s) => s.key === 'week-' + week)?.teams || [];
+    const enriched = enrichGames(games, week, Object.fromEntries(projections.map((t) => [t.id, t.starterTotal])), {
+      standingsById: standingsByIdForTexts(table, past),
+      confStandings: conf ? Object.fromEntries(conf.map((t) => [t.id, t])) : null,
+      prevConfRankById: Object.fromEntries((confTeams(week - 1) || []).map((t) => [t.id, t.rank])),
+      scoreboard: past, weekGames: games, transactions: transactions.filter((t) => t.week <= week),
+      draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, leagueHistory
+    });
+    if (todo.length) {
+      const wanted = new Set(todo.map((g) => recapKey(week, g)));
+      const added = await generateRecapsForGames(enriched.filter((g) => wanted.has(recapKey(week, g))), recaps);
+      if (Object.keys(added).length) {
+        Object.assign(recaps, added);
+        await writeJson('game-recaps.json', { lastUpdated: nowIso(), data: recaps });
+      }
+    }
+    if (noOverview) {
+      const overview = await generateWeekRecap(enriched, weekRecaps, null, null);
+      if (overview) {
+        weekRecaps[week] = overview;
+        await writeJson('week-recaps.json', { lastUpdated: nowIso(), data: weekRecaps });
+      }
+    }
+  }
+}
+
 // Eine Woche gilt als abgeschlossen, sobald in ihr mindestens ein Matchup steht und ALLE Matchups
 // einen Sieger haben (kein 'UNDECIDED' mehr) - identisch zur Logik, mit der main() weiter unten
 // lastCompletedWeek aus dem bereits gebauten scoreboard.json-Array ableitet. Als eigene exportierte
@@ -2260,6 +2338,15 @@ const TRADE_OVERRIDES = {
     legs: [
       { teamId: 7, gainedIds: [4832800, 4047646], lostIds: [4685472] },
       { teamId: 6, gainedIds: [4685472], lostIds: [4832800, 4047646] }
+    ]
+  },
+  // Aus den Aufstellungen der Wochen 13 und 14 abgeleitet, vom Nutzer am 1.1.2027 bestätigt.
+  '92fb0511-e3c0-4707-8201-412ac4fff97d': {
+    title: 'Trade: Queen of Chaos ↔ Hopp Schwiiz',
+    detail: 'Queen of Chaos erhält Darren Waller. Hopp Schwiiz erhält Juwan Johnson.',
+    legs: [
+      { teamId: 10, gainedIds: [2576925], lostIds: [3929645] },
+      { teamId: 6, gainedIds: [3929645], lostIds: [2576925] }
     ]
   }
 };
@@ -2753,22 +2840,7 @@ async function main() {
     const seasonStats = await readJsonSafe('season-stats.json', { weeksArchived: [], teams: {}, players: {} });
     const leagueHistory = await readJsonSafe('league-history.json', { seasons: {} });
     const ctx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, weekGames, transactions: existingTransactions, liveSnapshots, seasonPersonality, draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, seasonStats, leagueHistory, playoffOdds };
-    const enrichedGames = weekGames.map((g) => {
-      const base = {
-        ...g,
-        week: lastCompletedWeek,
-        champions: pastChampions(leagueHistory),
-        homeProj: starterTotalById[g.homeId] || 0,
-        awayProj: starterTotalById[g.awayId] || 0,
-        // Echte Saison-Bilanz (Stand NACH dieser Woche) mitgeben - selbes Feld wie bei den Vorschau-
-        // Spielen unten (homeRecord/awayRecord). Ohne das hatte der Wochenüberblick-Prompt keinerlei
-        // Bilanz-Grounding, wodurch Claude frei erfundene Saison-Charakterisierungen ("eine Saison
-        // voller Kantersiege") für ein Team mit tatsächlich nur 1 Sieg geschrieben hat - live beobachtet.
-        homeRecord: standingsById[g.homeId] ? { wins: standingsById[g.homeId].wins, losses: standingsById[g.homeId].losses, ties: standingsById[g.homeId].ties } : null,
-        awayRecord: standingsById[g.awayId] ? { wins: standingsById[g.awayId].wins, losses: standingsById[g.awayId].losses, ties: standingsById[g.awayId].ties } : null
-      };
-      return { ...base, ...findKeyMoments(base, keyMomentsByTeam[g.homeId], keyMomentsByTeam[g.awayId], ctx) };
-    });
+    const enrichedGames = enrichGames(weekGames, lastCompletedWeek, starterTotalById, ctx);
 
     const oldRecaps = await readJsonSafe('game-recaps.json', { data: {} });
     const existing = oldRecaps.data || {};
@@ -2789,6 +2861,13 @@ async function main() {
       await archiveLiveSnapshotWeek(lastCompletedWeek, weekGames, liveSnapshots);
     }
     await archiveSeasonStats(lastCompletedWeek, enrichedGames, keyMomentsByTeam);
+
+    // Lücken aus früheren Wochen nachholen (z.B. nach einem gescheiterten Claude-Call)
+    try {
+      await backfillRecaps({ scoreboard, standings, lastCompletedWeek, draftRoundByPlayerId });
+    } catch (e) {
+      console.error('Nachholen fehlender Recaps fehlgeschlagen (Sync läuft trotzdem weiter):', e);
+    }
 
     // ---- Track-Record vergangener Free-Agent-Tipps ("hätte sich gelohnt?") ----
     // Zwei Schritte pro Lauf: (1) für jedes Team die aktuell schwächste Position + den dazu besten

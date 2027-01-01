@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playoff-Rechner – Fantasy Playbook</title>
+<meta name="description" content="Resultate der restlichen Spiele antippen und sehen, wer in die Playoffs kommt.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Playoff-Rechner · Fantasy Playbook">
+<meta property="og:description" content="Resultate antippen und sehen, wer weiterkommt.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/playoff-rechner.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4638">
+<link rel="apple-touch-icon" href="icons/wappen-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20261231zi">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js"></script>
+<script src="shared.js?v=20270101f"></script>
+<script src="playoff-calc.js?v=20261231zi"></script>
+<script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.65;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--turf);
+    text-wrap:balance;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+
+  header.topbar{
+    background:var(--turf);
+    color:var(--chalk);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:3px solid var(--amber);
+  }
+  .title-group{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
+
+  main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
+  h1{font-size:clamp(38px,7vw,56px);margin-bottom:6px;}
+  p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
+  h2.section-head{font-size:20px;margin:28px 0 10px;}
+
+  .kicker{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--label);}
+  h1{overflow-wrap:break-word;line-height:1.15;}
+  .pr-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:end;margin:16px 0 10px;}
+  .pr-controls label{grid-column:1 / -1;font-size:14px;color:var(--ink-soft);}
+  .pr-controls select{min-width:0;height:46px;padding:0 10px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .pr-reset{height:46px;padding:0 14px;font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;}
+  .pr-reset:disabled{opacity:.45;cursor:default;}
+  .pr-controls select:focus-visible,.pr-reset:focus-visible,.pr-pick:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+  /* Tabellen: feste Spalten und feste Zeilenhöhe, beim Antippen verschiebt sich nichts */
+  .pr-table{table-layout:fixed;}
+  .pr-table .c-rank{width:34px;}
+  .pr-table .c-rec{width:62px;}
+  .pr-table .c-stat{width:104px;}
+  .pr-table td{height:54px;padding-top:4px;padding-bottom:4px;}
+  .pr-table .pr-name,.pr-table small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pr-table .pr-name{display:block;}
+  .pr-table tr.is-in td{background:color-mix(in srgb, var(--amber) 16%, var(--card));}
+  .pr-table tr.is-cut td{border-bottom:2px solid var(--amber);}
+  .pr-stat{font-family:'IBM Plex Mono', monospace;font-size:12.5px;white-space:nowrap;}
+  .pr-stat.in{color:var(--label);font-weight:600;}
+  .pr-stat.out{color:var(--endzone);}
+  .pr-semis{display:grid;gap:6px;}
+  .pr-semi{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:0 6px;align-items:center;min-height:48px;padding:6px 12px;background:var(--card);border:1px solid var(--card-border);border-radius:10px;font-size:14.5px;line-height:1.25;}
+  .pr-semi > :first-child{text-align:right;}
+  .pr-vs{text-align:center;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);}
+
+  /* Kurzfassung, die beim Tippen oben stehen bleibt */
+  .pr-sticky{position:sticky;top:var(--pr-top, 62px);z-index:10;margin:0 -8px 12px;padding:9px 12px 10px;background:var(--turf-2);color:var(--chalk);border-radius:0 0 12px 12px;box-shadow:0 6px 14px rgba(0,0,0,.22);}
+  .pr-sticky-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;font-size:14px;line-height:1.45;}
+  .pr-sticky-grid b{display:block;font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.06em;color:var(--amber);}
+  .pr-sticky-grid span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pr-sticky-grid .is-mine{font-weight:700;color:var(--amber);}
+  .pr-mine{margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb, currentColor 25%, transparent);font-size:13px;line-height:1.4;display:flex;justify-content:space-between;gap:10px;}
+  .pr-mine span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pr-mine span:last-child{flex:0 0 auto;font-family:'IBM Plex Mono', monospace;}
+
+  .pr-game{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:0 4px;align-items:center;margin-bottom:6px;}
+  .pr-pick{display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:0 4px;align-items:center;min-height:50px;width:100%;padding:5px 8px 5px 12px;font-family:'Source Serif 4', serif;font-size:14.5px;line-height:1.2;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+  .pr-pick:hover{border-color:var(--amber);}
+  .pr-pick::after{content:'';font-size:14px;}
+  .pr-pick[aria-pressed="true"]{background:var(--turf);border-color:var(--turf);color:var(--chalk);}
+  .pr-pick[aria-pressed="true"]::after{content:'✓';color:var(--amber);}
+  .pr-pick.is-loser{color:var(--ink-soft);background:transparent;}
+  .pr-pick.is-mine{font-weight:700;}
+  .pr-count{font-family:'IBM Plex Mono', monospace;font-size:12px;}
+  @media (max-width:640px){
+    header.topbar{padding:12px 16px;}
+    main{padding:24px 16px 80px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="title-group" href="start.html">
+    <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
+    <span class="title">Fantasy Playbook</span>
+  </a>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
+</header>
+
+<main>
+  <div class="kicker" id="prKicker">Liga-Phase</div>
+  <h1>Playoff-Rechner</h1>
+  <p class="copy">Tippe an, wer die restlichen Spiele gewinnt. Tabelle und Chancen rechnen sofort mit. Aus jeder Conference kommen die besten zwei Teams weiter.</p>
+  <div id="prBody"><p class="copy">Wird geladen…</p></div>
+</main>
+
+<script>
+(function(){
+  var shared = window.DraftRoomShared, P = window.PlaybookPlayoffs;
+  shared.initHeaderNav();
+  shared.initSettings();
+
+  var PICKS_KEY = 'draftroom-playoff-picks', REPLAY_WEEK = 8;
+  var season = (shared.WEEK_DATES[1] || '').slice(-4), myTeam = shared.getMyTeam();
+  var body = document.getElementById('prBody'), scoreboard, teams, last, over, state, picks = {};
+  document.getElementById('prKicker').textContent = 'Saison ' + season + ' · Liga-Phase';
+
+  function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function getJson(name){
+    return fetch('data/' + name + '.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  }
+  function el(id){ return document.getElementById(id); }
+
+  /* Tipps bleiben auf dem Gerät, bis die Spiele gewertet sind. Eine neue Saison beginnt leer. */
+  function loadPicks(){
+    try { var saved = JSON.parse(localStorage.getItem(PICKS_KEY)); if(saved && saved.season === season && saved.picks) picks = saved.picks; } catch(e){}
+  }
+  function savePicks(){ try { localStorage.setItem(PICKS_KEY, JSON.stringify({ season: season, picks: picks })); } catch(e){} }
+
+  /* Hochrechnung, deshalb auf 5 Prozent gerundet wie in den Wochentexten */
+  function statusHtml(row){
+    if(row.status === 'in') return '<span class="pr-stat in">✓ fix dabei</span>';
+    if(row.status === 'out') return '<span class="pr-stat out">✕ fix raus</span>';
+    return '<span class="pr-stat">' + percent(row.chance) + '</span>';
+  }
+  function percent(x){ return x < 0.05 ? 'unter 5 %' : (x > 0.95 ? 'über 95 %' : 'ca. ' + Math.round(x * 20) * 5 + ' %'); }
+  function rowNote(row){
+    if(row.tie === 'h2h') return 'Direktvergleich zählt';
+    if(row.tie === 'points') return 'Punkte zählen: ' + row.pointsFor.toFixed(1);
+    return row.pointsFor.toFixed(1) + ' Punkte';
+  }
+  function tableHtml(conf, rows){
+    return '<h2 class="section-head">' + esc(conf) + '</h2><table class="fx-table pr-table"><thead><tr><th class="c-rank">#</th><th>Team</th><th class="num c-rec">Bilanz</th><th class="num c-stat">Playoffs</th></tr></thead><tbody>' +
+      rows.map(function(r, i){
+        return '<tr class="' + (i < 2 ? 'is-in' : '') + (i === 1 ? ' is-cut' : '') + (r.name === myTeam ? ' is-mine' : '') + '"><td>' + r.rank + '</td><td><span class="pr-name">' + esc(r.name) + '</span><small>' + rowNote(r) + '</small></td><td class="num">' + r.wins + '-' + r.losses + (r.ties ? '-' + r.ties : '') + '</td><td class="num">' + statusHtml(r) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  function semiHtml(a, b){
+    return '<div class="pr-semi"><span>' + esc(a.name) + ' (' + a.seed + ')</span><span class="pr-vs">vs</span><span>(' + b.seed + ') ' + esc(b.name) + '</span></div>';
+  }
+
+  function update(){
+    var res = P.evaluate(state, picks), confs = Object.keys(res.tables), mine = null;
+    el('prTables').innerHTML = confs.map(function(c){ return tableHtml(c, res.tables[c]); }).join('');
+    el('prSemis').innerHTML = semiHtml(res.seeds[0], res.seeds[3]) + semiHtml(res.seeds[1], res.seeds[2]);
+    el('prStickyGrid').innerHTML = confs.map(function(c){
+      return '<div><b>' + esc(c) + '</b>' + res.tables[c].slice(0, 2).map(function(r){ return '<span' + (r.name === myTeam ? ' class="is-mine"' : '') + '>' + r.rank + '. ' + esc(r.name) + '</span>'; }).join('') + '</div>';
+    }).join('');
+    confs.forEach(function(c){ res.tables[c].forEach(function(r){ if(r.name === myTeam) mine = r; }); });
+    if(mine) el('prMine').innerHTML = '<span>' + esc(mine.name) + '</span><span>' + (mine.status === 'in' ? '✓ fix dabei' : (mine.status === 'out' ? '✕ fix raus' : percent(mine.chance))) + '</span>';
+
+    var count = {}, total = {}, all = 0;
+    state.open.forEach(function(g){ total[g.week] = (total[g.week] || 0) + 1; if(picks[g.key]){ count[g.week] = (count[g.week] || 0) + 1; all++; } });
+    body.querySelectorAll('.pr-count').forEach(function(c){ c.textContent = (count[c.dataset.week] || 0) + ' von ' + total[c.dataset.week] + ' getippt'; });
+    body.querySelectorAll('.pr-pick').forEach(function(b){
+      var pick = picks[b.dataset.key];
+      b.setAttribute('aria-pressed', pick === b.dataset.side ? 'true' : 'false');
+      b.classList.toggle('is-loser', !!pick && pick !== b.dataset.side);
+    });
+    el('prReset').disabled = !all;
+  }
+
+  function pickHtml(g, side, t){
+    return '<button type="button" class="pr-pick' + (t.name === myTeam ? ' is-mine' : '') + '" data-key="' + g.key + '" data-side="' + side + '" aria-pressed="false"><span>' + esc(t.name) + '</span></button>';
+  }
+  function renderGames(){
+    var weeks = [];
+    state.open.forEach(function(g){ if(weeks.indexOf(g.week) < 0) weeks.push(g.week); });
+    el('prGames').innerHTML = weeks.map(function(w, i){
+      return '<details class="fold-btn js-animatable"' + (i === 0 || weeks.length <= 3 ? ' open' : '') + '><summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Woche ' + w + '</span><span class="sched-week-date">' + (shared.WEEK_DATES[w] || '') + '</span></span><span class="sched-week-type pr-count" data-week="' + w + '"></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary><div class="details-content">' +
+        state.open.filter(function(g){ return g.week === w; }).map(function(g){
+          return '<div class="pr-game">' + pickHtml(g, 'H', state.teams[g.h]) + '<span class="pr-vs">vs</span>' + pickHtml(g, 'A', state.teams[g.a]) + '</div>';
+        }).join('') + '</div></details>';
+    }).join('');
+    shared.initAnimatableDetails(el('prGames'));
+  }
+  function start(week){
+    state = P.createState(scoreboard, teams, week, week < last || over);
+    renderGames();
+    update();
+  }
+
+  Promise.all(['scoreboard', 'conference-standings-history'].map(getJson)).then(function(r){
+    scoreboard = (r[0] && r[0].data) || [];
+    var snaps = (r[1] && r[1].snapshots) || [], snap = snaps[snaps.length - 1];
+    teams = ((snap && snap.teams) || []).map(function(t){ return { id: t.id, name: t.name, conf: t.conf }; });
+    last = P.lastWeek(scoreboard);
+    if(!teams.length || !scoreboard.length){ body.innerHTML = '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
+    if(!last){ body.innerHTML = '<p class="copy">Der Rechner startet, sobald Woche 1 gewertet ist.</p>'; return; }
+    if(!P.isComplete(scoreboard, teams)){ body.innerHTML = '<p class="copy">Der Restspielplan ist noch nicht vollständig. Bitte nach dem nächsten Update erneut versuchen.</p>'; return; }
+    over = last >= P.REGULAR_WEEKS;
+    var newest = over ? P.REGULAR_WEEKS - 1 : last, initial = over ? REPLAY_WEEK : last, options = '';
+    for(var w = newest; w >= 1; w--) options += '<option value="' + w + '"' + (w === initial ? ' selected' : '') + '>Nach Woche ' + w + (!over && w === last ? ' (aktuell)' : '') + '</option>';
+
+    body.innerHTML = (over ? '<p class="copy"><strong>Die Liga-Phase ' + esc(season) + ' ist gespielt.</strong> Du kannst hier zurückspringen und sie mit anderen Resultaten nochmals durchspielen.</p>' : '') +
+      '<div class="pr-controls"><label for="prWeek">Ausgangslage</label><select id="prWeek">' + options + '</select><button type="button" class="pr-reset" id="prReset">Zurücksetzen</button></div>' +
+      '<div id="prTables" aria-live="polite"></div>' +
+      '<h2 class="section-head">Halbfinals nach diesem Stand</h2><div class="pr-semis" id="prSemis"></div>' +
+      '<section aria-label="Resultate tippen"><h2 class="section-head">Wer gewinnt?</h2>' +
+      '<div class="pr-sticky"><div class="pr-sticky-grid" id="prStickyGrid"></div>' + (myTeam ? '<div class="pr-mine" id="prMine"></div>' : '') + '</div>' +
+      '<p class="fx-note">Nochmals antippen löscht den Tipp.</p><div id="prGames"></div></section>' +
+      '<h2 class="section-head">So wird gerechnet</h2><p class="fx-note">Bei gleicher Bilanz zählt zuerst der Direktvergleich, dann die Punkte. Bei drei oder mehr Teams gilt der Direktvergleich nur, wenn alle gleich oft gegeneinander gespielt haben. «Fix dabei» und «fix raus» gelten für jeden möglichen Ausgang der noch offenen Spiele.</p>' +
+      '<p class="fx-note">Die Prozentzahlen sind eine Hochrechnung aus dem Punkteschnitt der Teams. Verletzungen, Transfers und Bye-Wochen sind nicht berücksichtigt.</p>';
+    var header = document.querySelector('header.topbar');
+    function setTop(){ document.documentElement.style.setProperty('--pr-top', header.offsetHeight + 'px'); }
+    setTop();
+    window.addEventListener('resize', setTop);
+
+    loadPicks();
+    start(initial);
+    el('prWeek').addEventListener('change', function(e){ start(+e.target.value); });
+    el('prReset').addEventListener('click', function(){
+      state.open.forEach(function(g){ delete picks[g.key]; });
+      savePicks(); update();
+    });
+    el('prGames').addEventListener('click', function(e){
+      var b = e.target.closest('.pr-pick');
+      if(!b) return;
+      if(picks[b.dataset.key] === b.dataset.side) delete picks[b.dataset.key]; else picks[b.dataset.key] = b.dataset.side;
+      savePicks(); update();
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

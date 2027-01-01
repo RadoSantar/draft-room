@@ -5,21 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hall of Fame – Fantasy Playbook</title>
 <meta name="description" content="Meister, Allzeit-Rekorde und die Geschichte der Liga – pro Jahr und über alle Saisons hinweg.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 34'%3E%3Cellipse cx='12' cy='17' rx='8.5' ry='16' fill='%237A4A2B' stroke='%234E2E19' stroke-width='1'/%3E%3Cline x1='12' y1='7' x2='12' y2='27' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='12' x2='15' y2='12' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='17' x2='15' y2='17' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='9' y1='22' x2='15' y2='22' stroke='%23F3EFE4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Hall of Fame · Fantasy Playbook">
+<meta property="og:description" content="Meister, Rekorde und Rivalitäten der Swiss League.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/hall-of-fame.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E4638">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icons/wappen-apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230k">
+<link rel="stylesheet" href="theme.css?v=20261231zi">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261230k"></script>
-<script src="season.js?v=20261230k"></script>
+<script src="shared.js?v=20270101f"></script>
+<script src="season.js?v=20270101c"></script>
+<script src="lineups.js?v=20261231zi"></script>
+<script src="share.js?v=20270101f"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -72,10 +83,10 @@
   main{max-width:860px;margin:0 auto;padding:32px 24px 96px;}
   .kicker{
     font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
+    font-size:12px;
     letter-spacing:.08em;
     text-transform:uppercase;
-    color:var(--hash);
+    color:var(--label);
     margin-bottom:6px;
   }
   /* Steht jetzt am Seitenende statt oben - braucht dort Abstand nach oben statt nach unten */
@@ -97,34 +108,56 @@
     margin:20px 0 8px;
     text-align:center;
   }
-  .hof-champion-kicker{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:8px;}
+  .hof-champion-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:8px;}
   .hof-champion-name{font-size:clamp(28px,6vw,44px);line-height:1.1;color:var(--chalk);}
   .hof-champion-record{font-size:14px;color:rgba(243,239,228,0.75);margin-top:8px;}
 
   /* Allzeit-Rekorde */
   .hof-stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:14px 0;}
   .hof-stat-tile{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:14px 16px;}
-  .hof-stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--hash);margin-bottom:6px;}
+  .hof-stat-label{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--label);margin-bottom:6px;}
   .hof-stat-value{font-size:19px;color:var(--turf);}
   .hof-stat-sub{font-size:12px;color:var(--ink-soft);margin-top:4px;}
-  .hof-live-tag{color:var(--amber);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;}
+  .hof-live-tag{color:var(--amber);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;}
 
   /* Ewige Tabelle */
   .hof-career-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;}
   .hof-career-table th{
     font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
+    font-size:12px;
     text-transform:uppercase;
     letter-spacing:.05em;
-    color:var(--hash);
+    color:var(--label);
     text-align:right;
     padding:5px 8px;
     border-bottom:1px solid var(--card-border);
   }
-  .hof-career-table th:first-child{text-align:left;}
   .hof-career-table td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--card-border);}
-  .hof-career-table td:first-child{text-align:left;font-family:'Source Serif 4', serif;}
-  .hof-badge{font-size:11px;margin-left:4px;}
+  /* Stern in eigener schmaler Spalte, damit jedes Team auf einer Zeile bleibt und die Namen untereinander stehen */
+  .hof-career-table .hof-star{width:1%;padding-left:0;padding-right:4px;text-align:left;font-size:12px;}
+  .hof-career-table .hof-name{text-align:left;padding-left:0;white-space:nowrap;}
+  .hof-career-table td.hof-name{font-family:'Source Serif 4', serif;}
+  .hof-career-table td{white-space:nowrap;}
+  @media (max-width:420px){
+    .hof-career-table th{letter-spacing:0;padding:5px 4px;}
+    .hof-career-table td{padding:6px 4px;}
+    .hof-career-table th:last-child,.hof-career-table td:last-child{padding-right:0;}
+  }
+  @media (max-width:389px){
+    .hof-career-table{font-size:13px;}
+    .hof-career-table th{padding:5px 3px;}
+    .hof-career-table td{padding:6px 3px;}
+    .hof-career-table .hof-star{font-size:11px;padding-right:2px;}
+    .hof-career-table .team-link{gap:4px;padding:3px 5px;}
+  }
+  @media (max-width:359px){
+    .hof-career-table{font-size:12px;}
+    .hof-career-table th{font-size:11px;padding:5px 2px;}
+    .hof-career-table td{padding:6px 2px;}
+    .hof-career-table .hof-star{font-size:10px;padding-right:1px;}
+    .hof-career-table .team-link{gap:2px;padding:3px 2px;}
+    .hof-career-table .team-logo{width:18px;}
+  }
   .hof-callout{background:var(--card);border:1px solid var(--card-border);border-left:4px solid var(--amber);border-radius:6px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--ink-soft);}
   .hof-callout strong{color:var(--ink);}
 
@@ -136,7 +169,7 @@
     padding:12px 16px;
     margin-bottom:8px;
   }
-  .hof-highlight-label{font-family:'IBM Plex Mono', monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--turf);margin-bottom:4px;}
+  .hof-highlight-label{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--turf);margin-bottom:4px;}
   .hof-highlight-body{font-size:14.5px;}
   .hof-highlight-body strong{color:var(--ink);}
 
@@ -150,7 +183,11 @@
   .hof-award{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px;background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:12px 14px;margin-bottom:8px;}
   .hof-award.is-mine{border-color:var(--amber);}
   .hof-award-icon{font-size:24px;line-height:1.3;}
-  .hof-award-title{font-family:'IBM Plex Mono', monospace;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--hash);line-height:1.4;}
+  .hof-weekly td{vertical-align:top;}
+  .hof-weekly td.hof-award-icon{width:42px;padding-right:0;}
+  @media(max-width:360px){.hof-weekly{font-size:13px;}.hof-weekly th{letter-spacing:0;padding:9px 4px;}.hof-weekly td{padding:8px 4px;}}
+  .hof-weekly strong{color:var(--turf);}
+  .hof-award-title{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--label);line-height:1.4;}
   .hof-award-team{font-size:17px;font-weight:700;line-height:1.3;color:var(--turf);}
   .hof-award-text{font-size:14px;line-height:1.45;color:var(--ink-soft);}
 
@@ -182,7 +219,7 @@
   .hof-year-records{margin-top:14px;font-size:13px;}
   .hof-year-records div{margin-bottom:4px;}
   .hof-playoff-details{margin-top:12px;font-size:13px;}
-  .hof-playoff-details summary{cursor:pointer;font-family:'IBM Plex Mono', monospace;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--amber);}
+  .hof-playoff-details summary{cursor:pointer;font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--amber);}
   .hof-playoff-line{margin:6px 0 0 2px;color:rgba(243,239,228,0.85);}
   .hof-note{font-size:12.5px;color:rgba(243,239,228,0.6);margin-top:10px;font-style:italic;}
 
@@ -220,6 +257,11 @@
       <h2 class="section-head">Saison-Awards</h2>
       <p class="copy" id="hofAwardsNote"></p>
       <div id="hofAwards"></div>
+      <div id="hofAwardsShare"></div>
+
+      <h2 class="section-head">Wochen-Awards</h2>
+      <p class="copy">Jede Woche neu vergeben, hier die fleissigsten Sammler. Alle Zähler eines Teams stehen auf seiner Team-Seite.</p>
+      <div id="hofWeekly"></div>
 
       <h2 class="section-head">Highlights</h2>
       <div id="hofHighlights"></div>
@@ -235,6 +277,10 @@
     <div id="hofEver" role="tabpanel" aria-labelledby="tab-ewig" hidden>
       <h2 class="section-head">Allzeit-Rekorde</h2>
       <div id="hofAllTime"></div>
+
+      <h2 class="section-head">Rekorde seit 2026</h2>
+      <p class="copy">Für 2024 und 2025 gibt es dazu keine Zahlen. Ab jetzt zählt jede Saison.</p>
+      <div id="hofRecords"></div>
 
       <h2 class="section-head">Ewige Tabelle</h2>
       <p class="copy">Karriere-Bilanz jedes Teams über alle Saisons hinweg (inkl. laufender Saison). ⭐ markiert ein Gründungsmitglied.</p>
@@ -328,31 +374,6 @@
     '</div>';
   }
 
-  // Berechnet aus scoreboard.json/standings.json/season-stats.json den bisherigen Stand der
-  // laufenden Saison - dieselben drei Kategorien wie league-history.json's hallOfFame pro
-  // Vorjahr, nur live statt fix. Nur entschiedene Spiele zählen (winner !== 'UNDECIDED'), damit
-  // kein laufendes Spiel fälschlich als Rekord auftaucht.
-  function computeCurrentSeasonSummary(scoreboard, standings, seasonStats){
-    var bestTeamSeason = null;
-    (standings || []).forEach(function(s){
-      if(!bestTeamSeason || s.pointsFor > bestTeamSeason.points) bestTeamSeason = { team: s.name, points: s.pointsFor };
-    });
-
-    var bestTeamWeek = null;
-    (scoreboard || []).forEach(function(wk){
-      (wk.games || []).forEach(function(g){
-        if(g.winner === 'UNDECIDED') return;
-        if(!bestTeamWeek || g.homeScore > bestTeamWeek.points) bestTeamWeek = { team: g.homeName, week: wk.week, points: g.homeScore };
-        if(g.awayScore > bestTeamWeek.points) bestTeamWeek = { team: g.awayName, week: wk.week, points: g.awayScore };
-      });
-    });
-
-    var topPlayer = seasonStats && seasonStats.records && seasonStats.records.topWeeklyPerformances && seasonStats.records.topWeeklyPerformances[0];
-    var bestPlayerWeek = topPlayer ? { player: topPlayer.name, pos: topPlayer.pos, team: topPlayer.team, week: topPlayer.week, points: topPlayer.points } : null;
-
-    return { year: CURRENT_SEASON_YEAR, bestTeamSeason: bestTeamSeason, bestTeamWeek: bestTeamWeek, bestPlayerWeek: bestPlayerWeek };
-  }
-
   // Kombiniert die fixen Vorjahres-Rekorde aus league-history.json.hallOfFame mit dem Live-Stand
   // der laufenden Saison und ermittelt pro Kategorie den aktuellen Allzeit-Spitzenwert.
   function computeAllTime(leagueHistory, liveSummary){
@@ -409,6 +430,12 @@
     allTimeEl.innerHTML = '<div class="hof-stat-grid">' + tiles.join('') + '</div>';
   }
 
+  function renderRecords(list, over){
+    document.getElementById('hofRecords').innerHTML = list.length ? '<div class="hof-stat-grid">' + list.map(function(x){
+      return statTileHtml(x.title, x.display, '<strong>' + S.joinNames(x.teams) + '</strong>' + (x.text ? '<br>' + x.text : '') + '<br>' + x.years.join(', ') + (!over && x.live ? ' <span class="hof-live-tag">live</span>' : ''));
+    }).join('') + '</div>' : '<p class="copy">Noch nicht genug Daten.</p>';
+  }
+
   function standingsRowsHtml(list, getRank, getName, getRecord){
     return list.map(function(item, i){
       return '<div class="hof-standings-row"><span class="hof-standings-rank mono">' + getRank(item, i) + '</span>' +
@@ -437,7 +464,7 @@
     return '<details class="hof-playoff-details js-animatable"><summary>Playoff-Ergebnisse</summary><div class="details-content">' + lines.join('') + '</div></details>';
   }
 
-  function seasonCardHtml(year, season, hofRecordsForYear, isLive, liveStandings){
+  function seasonCardHtml(year, season, hofRecordsForYear, isLive, liveStandings, awards){
     var yearLabel = '<span class="hof-season-year display">' + year + '</span>';
     var podium;
     if(isLive){
@@ -466,10 +493,10 @@
     var playoffHtml = isLive ? '' : playoffDetailsHtml(season.playoffs);
     var noteHtml = (!isLive && season.note) ? '<div class="hof-note">' + season.note + '</div>' : '';
 
-    return '<div class="hof-season-card"><div class="hof-season-head">' + yearLabel + '</div>' + podium + standingsHtml + recordsHtml + playoffHtml + noteHtml + '</div>';
+    return '<div class="hof-season-card"><div class="hof-season-head">' + yearLabel + '</div>' + podium + standingsHtml + (awards && awards.length ? '<details class="hof-playoff-details js-animatable"><summary>Awards</summary><div class="details-content">' + awards.map(function(a){ return '<div class="hof-playoff-line">' + a.icon + ' ' + a.title + ': <strong>' + S.joinNames(a.teams) + '</strong>, ' + a.text + '</div>'; }).join('') + '</div></details>' : recordsHtml) + playoffHtml + noteHtml + '</div>';
   }
 
-  function renderSeasons(leagueHistory, standings, liveSummary){
+  function renderSeasons(leagueHistory, standings, liveSummary, awardYears){
     var years = Object.keys((leagueHistory && leagueHistory.seasons) || {}).map(Number).sort(function(a, b){ return b - a; });
     var hofByYear = {};
     ['mostTeamPointsSeason', 'mostTeamPointsWeek', 'mostPlayerPointsWeek'].forEach(function(key){
@@ -484,7 +511,7 @@
       ? seasonCardHtml(CURRENT_SEASON_YEAR, finished, hofByYear[CURRENT_SEASON_YEAR], false, null)
       : seasonCardHtml(CURRENT_SEASON_YEAR, null, null, true, standings || []);
     seasonsEl.innerHTML = years.filter(function(y){ return y !== CURRENT_SEASON_YEAR; }).map(function(y){
-      return seasonCardHtml(y, leagueHistory.seasons[y], hofByYear[y], false, null);
+      return seasonCardHtml(y, leagueHistory.seasons[y], hofByYear[y], false, null, (awardYears.filter(function(a){ return a.year === y; })[0] || {}).awards);
     }).join('');
   }
 
@@ -531,10 +558,11 @@
   function renderCareerTable(career){
     var rows = career.map(function(t){
       var record = t.wins + '-' + t.losses + (t.ties ? ('-' + t.ties) : '');
-      var badge = t.founding ? ' <span class="hof-badge" title="Gründungsmitglied seit ' + (leagueHistoryRef && leagueHistoryRef.leagueFounded) + '">⭐</span>' : '';
-      return '<tr><td>' + window.DraftRoomShared.teamLinkHtml(t.name) + badge + '</td><td>' + (t.titles || '–') + '</td><td>' + (t.playoffs || '–') + '/' + t.seasons + '</td><td>' + record + '</td></tr>';
+      var badge = t.founding ? '<span role="img" aria-label="Gründungsmitglied" title="Gründungsmitglied seit ' + (leagueHistoryRef && leagueHistoryRef.leagueFounded) + '">⭐</span>' : '';
+      var name = window.DraftRoomShared.teamLinkHtml(t.name);
+      return '<tr><td class="hof-star">' + badge + '</td><td class="hof-name">' + name + '</td><td>' + (t.titles || '–') + '</td><td>' + (t.playoffs || '–') + '/' + t.seasons + '</td><td>' + record + '</td></tr>';
     }).join('');
-    careerTableEl.innerHTML = '<table class="hof-career-table"><thead><tr><th>Team</th><th>Titel</th><th>Playoffs</th><th>Bilanz</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    careerTableEl.innerHTML = '<table class="hof-career-table"><thead><tr><td class="hof-star"></td><th class="hof-name">Team</th><th>Titel</th><th>Playoffs</th><th>Bilanz</th></tr></thead><tbody>' + rows + '</tbody></table>';
 
     var bestNoTitle = career.filter(function(t){ return t.playoffs > 0 && !t.titles; })
       .sort(function(a, b){ return b.playoffs - a.playoffs; })[0];
@@ -605,41 +633,24 @@
     highlightsEl.innerHTML = cards.length ? cards.join('') : '<p class="copy">Noch nicht genug Daten für Saison-Highlights.</p>';
   }
 
+  function renderWeekly(list){
+    document.getElementById('hofWeekly').innerHTML = list.length ? '<table class="fx-table hof-weekly"><thead><tr><th colspan="2">Award</th><th>Am meisten</th><th class="num">Anzahl</th></tr></thead><tbody>' + list.map(function(a){
+      var top = S.topAll(Object.keys(a.teams), function(t){ return a.teams[t].length; });
+      return '<tr><td class="hof-award-icon" aria-hidden="true">' + a.icon + '</td><td><strong>' + a.title + '</strong><small>' + a.text + '</small></td><td>' + top.map(function(t){ return t === myTeam ? '<strong>' + t + '</strong>' : t; }).join('<br>') + '</td><td class="num">' + a.teams[top[0]].length + 'x</td></tr>';
+    }).join('') + '</tbody></table>' : '<p class="copy">Noch keine Woche gespielt.</p>';
+  }
   function renderAwards(list, over){
     document.getElementById('hofAwardsNote').textContent = over ? 'Die Auszeichnungen der Saison ' + CURRENT_SEASON_YEAR + '.' : 'Zwischenstand. Vergeben werden die Awards nach dem Finale.';
     awardsEl.innerHTML = list.length ? list.map(function(a){
       return '<div class="hof-award' + (a.teams.indexOf(myTeam) >= 0 ? ' is-mine' : '') + '"><span class="hof-award-icon" aria-hidden="true">' + a.icon + '</span><div>' +
         '<div class="hof-award-title">' + a.title + '</div><div class="hof-award-team">' + S.joinNames(a.teams.map(window.DraftRoomShared.teamLinkHtml)) + '</div><div class="hof-award-text">' + a.text + '</div></div></div>';
     }).join('') : '<p class="copy">Noch nicht genug Daten für Awards.</p>';
-  }
-
-  /* Nach dem Finale zählt die laufende Saison sofort als abgeschlossen (Meister, Endplatzierung, Rekorde),
-     auch wenn sie in league-history.json noch nicht von Hand eingetragen ist. Ein Eintrag dort hat Vorrang. */
-  function closeSeason(leagueHistory, standings, liveSummary, bracket){
-    if(!S.isOver(bracket)) return;
-    var year = CURRENT_SEASON_YEAR, place = S.placements(bracket);
-    var rows = (standings || []).map(function(s){
-      return { rank: place[s.id], name: s.name, wins: s.wins, losses: s.losses, ties: s.ties, pointsFor: s.pointsFor };
-    }).sort(function(a, b){ return a.rank - b.rank; });
-    function match(m){
-      return m && m.winner ? { week: m.week, team1: m.teamA.name, seed1: m.teamA.seed, score1: m.scoreA, team2: m.teamB.name, seed2: m.teamB.seed, score2: m.scoreB, winner: (m.winner === 'A' ? m.teamA : m.teamB).name } : null;
-    }
-    var cb = bracket.champBracket;
-    leagueHistory.seasons = leagueHistory.seasons || {};
-    if(!leagueHistory.seasons[year]) leagueHistory.seasons[year] = {
-      champion: rows[0].name, runnerUp: rows[1].name, thirdPlace: cb.thirdPlace && cb.thirdPlace.winner ? rows[2].name : null, finalStandings: rows,
-      playoffs: { winnersBracket: { semifinal: [match(cb.semiA), match(cb.semiB)].filter(Boolean), championship: match(cb.final), thirdPlaceGame: match(cb.thirdPlace) },
-        consolationBracket: { fifthPlaceGame: match((bracket.consBracket || {}).place56) } }
-    };
-    var hof = leagueHistory.hallOfFame = leagueHistory.hallOfFame || {};
-    function addOnce(key, entry){
-      hof[key] = hof[key] || [];
-      if(entry && !hof[key].some(function(r){ return r.year === year; })) hof[key].push(Object.assign({ year: year }, entry));
-    }
-    addOnce('champions', { team: leagueHistory.seasons[year].champion });
-    addOnce('mostTeamPointsSeason', liveSummary.bestTeamSeason);
-    addOnce('mostTeamPointsWeek', liveSummary.bestTeamWeek);
-    addOnce('mostPlayerPointsWeek', liveSummary.bestPlayerWeek);
+    if(!list.length) return;
+    document.getElementById('hofAwardsShare').innerHTML = window.PlaybookShare.buttonHtml('awards', 'Saison-Awards', 'hall-of-fame.html', 'Awards als Bild teilen');
+    window.PlaybookShare.register('awards', function(){
+      return { title: over ? 'Die Awards der Saison ' + CURRENT_SEASON_YEAR : 'Wer holt die Awards?', kicker: over ? 'Saison ' + CURRENT_SEASON_YEAR : 'Zwischenstand',
+        items: list.map(function(a){ return { icon: a.icon, title: a.title, name: S.joinNames(a.teams), text: a.text }; }) };
+    });
   }
 
   // Rivalitäten: Team-Paare, die im Spielplan der laufenden Saison zweimal (oder öfter)
@@ -711,29 +722,36 @@
     fetch('data/season-stats.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { records: { topWeeklyPerformances: [] } }; }),
     fetch('data/power-rankings.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { data: [] }; }),
     fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
-    fetch('data/transaction-analyses.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return {}; })
+    fetch('data/transaction-analyses.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return {}; }),
+    fetch('data/season-archive.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
+    window.PlaybookLineups.load()
   ]).then(function(results){
-    var leagueHistory = results[0];
+    var archive = results[7], leagueHistory = S.withArchive(results[0], archive);
     var scoreboard = results[1].data || [];
     var standings = results[2].data || [];
     var seasonStats = results[3];
     var power = results[4].data || [];
     leagueHistoryRef = leagueHistory;
 
-    var liveSummary = computeCurrentSeasonSummary(scoreboard, standings, seasonStats);
+    var liveSummary = S.seasonSummary(CURRENT_SEASON_YEAR, scoreboard, standings, seasonStats);
     var bracket = results[5], over = S.isOver(bracket);
-    closeSeason(leagueHistory, standings, liveSummary, bracket);
+    S.closeSeason(leagueHistory, CURRENT_SEASON_YEAR, standings, liveSummary, bracket);
     /* Ist die Saison im Archiv, zählt sie von dort und nicht noch einmal live */
     var archived = !!(leagueHistory.seasons && leagueHistory.seasons[CURRENT_SEASON_YEAR]);
     var allTime = computeAllTime(leagueHistory, archived ? null : liveSummary);
-    renderAwards(S.awards({ power: power, standings: standings, seasonStats: seasonStats, scoreboard: scoreboard, bracket: bracket, analyses: results[6] }), over);
+    var seasonData = { power: power, standings: standings, seasonStats: seasonStats, scoreboard: scoreboard, bracket: bracket, analyses: results[6], lineups: results[8] };
+    var awards = S.awards(seasonData);
+    renderAwards(awards, over);
+    renderWeekly(S.weekAwards(seasonData));
+    renderRecords(S.bestRecords(archive, CURRENT_SEASON_YEAR, S.records(seasonData)), over);
+    var awardYears = S.awardsByYear(leagueHistory, archive, CURRENT_SEASON_YEAR, awards);
 
     renderChampionHero(leagueHistory);
     renderAllTime(allTime);
     renderCareerTable(computeCareerTable(leagueHistory, archived ? [] : standings));
     renderHighlights(computeSeasonHighlights(seasonStats, scoreboard, power));
     renderRivalries(computeRivalries(scoreboard));
-    renderSeasons(leagueHistory, standings, liveSummary);
+    renderSeasons(leagueHistory, standings, liveSummary, awardYears);
     window.DraftRoomShared.initAnimatableDetails();
 
     statusKickerEl.textContent = 'Vorjahre von Hand aus ESPN gepflegt · laufende Saison live berechnet';

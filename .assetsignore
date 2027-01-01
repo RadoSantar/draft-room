@@ -3,6 +3,7 @@
 !/data
 !/icons
 !/vendor
+!/vorschau
 !/*.html
 !/*.js
 !/*.css

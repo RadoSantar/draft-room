@@ -14,39 +14,58 @@
     initOfflineHint();
   }
 
-  /* ---- Offline-Hinweis: sagt unten links, von wann der gezeigte Stand ist (siehe sw.js) ---- */
+  /* ---- Offline-Hinweis: sagt unten links, von wann der gezeigte Stand ist (siehe sw.js) ----
+     navigator.onLine ist auf Android unzuverlässig (meldet im Flugmodus teils "online"). Zum Knopf
+     "Neu laden" wird der Hinweis darum erst, wenn eine echte Anfrage durchkommt. */
   function initOfflineHint(){
-    var oldest = 0, pill = null;
+    var CHECK_MS = 10000;
+    var oldest = 0, pill = null, timer = null;
     function stamp(ms){
       var d = new Date(ms), now = new Date();
-      var time = d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
-      return (d.toDateString() === now.toDateString() ? 'heute' : d.toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' })) + ', ' + time;
+      return d.toDateString() === now.toDateString()
+        ? d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })
+        : d.toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' });
     }
-    function show(){
-      if(!document.body) return document.addEventListener('DOMContentLoaded', show);
+    function render(online){
+      if(!document.body) return document.addEventListener('DOMContentLoaded', function(){ render(online); });
       if(!pill){
         pill = document.createElement('button');
         pill.type = 'button';
         pill.className = 'offline-pill';
+        pill.setAttribute('role', 'status');
         pill.addEventListener('click', function(){ window.location.reload(); });
         document.body.appendChild(pill);
       }
-      pill.hidden = false;
-      pill.disabled = !navigator.onLine;
-      pill.setAttribute('role', 'status');
-      pill.textContent = navigator.onLine ? 'Neu laden für den neuesten Stand' : 'Offline' + (oldest ? ' · Stand ' + stamp(oldest) : '');
+      pill.hidden = online && !oldest; // nichts Veraltetes auf der Seite, also auch nichts neu zu laden
+      pill.disabled = !online;
+      pill.textContent = online ? 'Wieder online · Neu laden' : 'Offline-Modus' + (oldest ? ' · Stand ' + stamp(oldest) : '');
     }
+    function showOffline(){
+      render(false);
+      clearTimeout(timer);
+      timer = setTimeout(check, CHECK_MS);
+    }
+    function check(){
+      clearTimeout(timer);
+      if(document.hidden) return; // weiter bei visibilitychange
+      // HEAD läuft am Service Worker vorbei, kann also nicht aus der Kopie beantwortet werden.
+      var abort = new AbortController();
+      var limit = setTimeout(function(){ abort.abort(); }, 5000);
+      fetch('manifest.json', { method: 'HEAD', cache: 'no-store', signal: abort.signal })
+        .then(function(r){ if(!r.ok) throw new Error(); render(true); })
+        .catch(showOffline)
+        .then(function(){ clearTimeout(limit); });
+    }
+    function recheck(){ if(pill && !pill.hidden && pill.disabled) check(); }
     navigator.serviceWorker.addEventListener('message', function(e){
       if(!e.data || e.data.type !== 'offline-copy') return;
       if(e.data.saved && (!oldest || e.data.saved < oldest)) oldest = e.data.saved;
-      show();
+      showOffline();
     });
-    window.addEventListener('offline', show);
-    window.addEventListener('online', function(){
-      if(oldest) show();
-      else if(pill) pill.hidden = true;
-    });
-    if(!navigator.onLine) show();
+    window.addEventListener('offline', showOffline);
+    window.addEventListener('online', recheck);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) recheck(); });
+    if(!navigator.onLine) showOffline();
   }
 
   var ADP_URL = 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leaguedefaults/3?view=kona_player_info';
@@ -262,14 +281,23 @@
     global.addEventListener('pageshow', function(e){ if(e.persisted && settingsStamp() !== before) global.location.reload(); });
   }
   function settingsStamp(){
-    try { return [getMyTeam(), localStorage.getItem(THEME_KEY) || '', localStorage.getItem(VALUE_MODE_KEY) || '', getRival(), getHiddenBlocks().join(' ')].join('|'); } catch(e){ return ''; }
+    try { return [getMyTeam(), localStorage.getItem(THEME_KEY) || '', localStorage.getItem(VALUE_MODE_KEY) || '', getRival(), ['blocks', 'news', 'tiles'].map(function(n){ return getHomeList(n).map(function(e){ return e.id + e.on; }).join(' '); }).join('|')].join('|'); } catch(e){ return ''; }
   }
   function renderHeaderProfile(){
     var link = document.getElementById('headerProfile');
-    if(link) link.querySelector('.header-profile-name').textContent = getMyTeam() || 'Team wählen';
+    var chosen = !!getMyTeam();
+    if(link){
+      link.querySelector('.header-profile-name').textContent = 'Team wählen';
+      link.classList.toggle('is-needed', !chosen && currentPageId() !== 'profile');
+    }
+    var pin = document.getElementById('playPin-profile');
+    if(pin){
+      pin.querySelector('span').textContent = chosen ? 'Profil' : 'Team wählen';
+      pin.classList.toggle('is-needed', !chosen);
+    }
   }
 
-  /* Bewertungs-Basis auf "Mein Team": 'live' (Punkteschnitt) oder 'proj' (Saison-Projektion). */
+  /* Bewertungs-Basis auf der eigenen Team-Seite: 'live' (Punkteschnitt) oder 'proj' (Saison-Projektion). */
   var VALUE_MODE_KEY = 'draftroom-value-mode';
   function getValueMode(){
     try { return localStorage.getItem(VALUE_MODE_KEY) === 'proj' ? 'proj' : 'live'; } catch(e){ return 'live'; }
@@ -281,7 +309,7 @@
   var START_PAGE_KEY = 'draftroom-start-page';
   var START_PAGES = [
     { href: '', label: 'Start' },
-    { href: 'my-team.html', label: 'Mein Team' },
+    { href: 'my-team.html', label: 'Mein Team' }, // gespeicherter Wert von früher, start.html öffnet team.html?mein
     { href: 'schedule.html', label: 'Spielplan' },
     { href: 'power-rankings.html?view=transfers', label: 'Transfers' },
     { href: 'power-rankings.html', label: 'Power Rankings' }
@@ -291,26 +319,62 @@
     try { if(href) localStorage.setItem(START_PAGE_KEY, href); else localStorage.removeItem(START_PAGE_KEY); } catch(e){}
   }
 
-  /* Blöcke der Startseite, die sich auf profil.html ausblenden lassen. Gespeichert werden nur die
-     ausgeblendeten, neue Blöcke sind also von selbst sichtbar. start.html schreibt die Liste ganz oben
-     als data-hide an <html> und blendet per CSS aus, damit beim Laden nichts aufblitzt. */
+  /* Startseite zum Selberzusammenstellen (profil.html): Blöcke, Schlagzeilen und Kacheln lassen sich ein- und
+     ausschalten und ordnen. Gespeichert wird pro Liste die Reihenfolge aller ids, ausgeschaltete mit «-» davor,
+     zum Beispiel "team -news schedule". off: am Anfang ausgeschaltet. Neue Einträge einfach hier ergänzen, bei
+     Leuten mit eigener Reihenfolge erscheinen sie am Schluss, mit first zuoberst. Ausgeschaltete Blöcke stehen zusätzlich in
+     HIDDEN_BLOCKS_KEY: start.html schreibt sie ganz oben als data-hide an <html>, damit beim Laden nichts aufblitzt. */
   var HIDDEN_BLOCKS_KEY = 'draftroom-home-hidden';
-  var HOME_BLOCKS = [
-    { id: 'countdown', label: 'Countdown' },
-    { id: 'matchup', label: 'Duell der Woche' },
-    { id: 'table', label: 'Playoffs und Tabelle' },
-    { id: 'news', label: 'Schlagzeilen' },
-    { id: 'areas', label: 'Alle Bereiche' }
-  ];
-  function getHiddenBlocks(){
-    var saved = '';
-    try { saved = localStorage.getItem(HIDDEN_BLOCKS_KEY) || ''; } catch(e){}
-    return HOME_BLOCKS.map(function(b){ return b.id; }).filter(function(id){ return saved.split(' ').indexOf(id) >= 0; });
+  var HOME_LISTS = {
+    blocks: { key: 'draftroom-home-blocks', items: [
+      { id: 'season', label: 'Deine Saison (nach dem Finale)', first: true },
+      { id: 'countdown', label: 'Countdown' },
+      { id: 'matchup', label: 'Duell der Woche (während der Saison)' },
+      { id: 'table', label: 'Playoffs, Tabelle und Endstand' },
+      { id: 'rival', label: 'Lieblingsrivale' },
+      { id: 'news', label: 'Schlagzeilen' },
+      { id: 'areas', label: 'Kacheln «Direkt zu»' }
+    ] },
+    news: { key: 'draftroom-home-news', items: [
+      { id: 'game', label: 'Mein Spiel' },
+      { id: 'transfers', label: 'Transfers, im Winter der Meister' },
+      { id: 'matchday', label: 'Vorschau und Rückblick' }
+    ] },
+    tiles: { key: 'draftroom-home-tiles', items: [
+      { id: 'team', label: 'Mein Team', href: 'team.html?mein', icon: 'team' },
+      { id: 'schedule', label: 'Spielplan', href: 'schedule.html', icon: 'cal' },
+      { id: 'guide', label: 'Regeln & Guide', href: 'index.html#guide', icon: 'book' },
+      { id: 'hof', label: 'Hall of Fame', href: 'hall-of-fame.html', icon: 'cup' },
+      { id: 'profile', label: 'Profil', href: 'profil.html', icon: 'sliders' },
+      { id: 'transfers', label: 'Transfermarkt', href: 'power-rankings.html?view=transfers', icon: 'swap' },
+      { id: 'news', label: 'News', href: 'news.html', icon: 'news', off: true },
+      { id: 'rankings', label: 'Power Rankings', href: 'power-rankings.html', icon: 'rank', off: true },
+      { id: 'teams', label: 'Teams', href: 'team.html', icon: 'teams', off: true },
+      { id: 'search', label: 'Suche', href: 'suche.html', icon: 'search', off: true }
+    ] }
+  };
+  /* Alle Einträge einer Liste in der eigenen Reihenfolge, on: eingeschaltet */
+  function getHomeList(name){
+    var list = HOME_LISTS[name], saved = '', hidden = '';
+    try {
+      saved = localStorage.getItem(list.key) || '';
+      if(name === 'blocks') hidden = localStorage.getItem(HIDDEN_BLOCKS_KEY) || '';
+    } catch(e){}
+    var order = saved.split(' ').map(function(x){ return x.replace('-', ''); });
+    function rank(item){ var i = order.indexOf(item.id); return i >= 0 ? i : item.first ? -1 : 100 + list.items.indexOf(item); }
+    return list.items.slice().sort(function(a, b){ return rank(a) - rank(b); }).map(function(item){
+      var on = order.indexOf(item.id) >= 0 ? saved.split(' ').indexOf('-' + item.id) < 0 : !item.off;
+      if(name === 'blocks') on = hidden.split(' ').indexOf(item.id) < 0;
+      return { id: item.id, label: item.label, href: item.href, icon: item.icon, on: on };
+    });
   }
-  function setBlockHidden(id, hidden){
-    var list = getHiddenBlocks().filter(function(x){ return x !== id; });
-    if(hidden) list.push(id);
-    try { if(list.length) localStorage.setItem(HIDDEN_BLOCKS_KEY, list.join(' ')); else localStorage.removeItem(HIDDEN_BLOCKS_KEY); } catch(e){}
+  /* entries: [{ id, on }] in der gewünschten Reihenfolge, null stellt den Standard wieder her */
+  function setHomeList(name, entries){
+    function put(key, value){ if(value) localStorage.setItem(key, value); else localStorage.removeItem(key); }
+    try {
+      put(HOME_LISTS[name].key, entries && entries.map(function(e){ return (e.on ? '' : '-') + e.id; }).join(' '));
+      if(name === 'blocks') put(HIDDEN_BLOCKS_KEY, entries && entries.filter(function(e){ return !e.on; }).map(function(e){ return e.id; }).join(' '));
+    } catch(e){}
   }
 
   /* Lieblingsrivale für die Startseite. Das eigene Team zählt nie als Rivale. */
@@ -333,37 +397,62 @@
     team: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+    news: '<path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2M7.5 8h6M7.5 12h6M7.5 16h4"/>',
+    rank: '<path d="M5 20v-6M12 20V4M19 20V9"/>',
+    cup: '<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 15v5M8.5 20h7"/>',
+    book: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.500 14 5 12 6.500zM12 6.500V20"/>',
+    sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    teams: '<path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20a6.500 6.500 0 0 1 13 0M16 4.500a3.500 3.500 0 0 1 0 6M18 14a6.500 6.500 0 0 1 3.500 6"/>',
     more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
   };
   function icon(name){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; }
   var TABS = [
     { id: 'start', href: 'start.html', label: 'Start', icon: 'home' },
-    { id: 'team', href: 'my-team.html', label: 'Mein Team', icon: 'team' },
+    { id: 'team', href: 'team.html?mein', label: 'Mein Team', icon: 'team' },
     { id: 'schedule', href: 'schedule.html', label: 'Spielplan', icon: 'cal' },
     { id: 'transfers', href: 'power-rankings.html?view=transfers', label: 'Transfers', icon: 'swap' }
   ];
+  /* group: Knopf im Spielzug-Menü, unter dem die Seite steckt (NAV_GROUPS), ohne Angabe 'liga'.
+     pinned: eigener Knopf unter den Gruppen, immer direkt sichtbar. */
+  var NAV_GROUPS = [{ id: 'liga', label: 'Liga' }, { id: 'tools', label: 'Tools' }];
   var MORE_LINKS = [
+    { id: 'news', href: 'news.html', label: 'News', desc: 'Alle Berichte, Kolumnen und Vorschauen' },
     { id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', desc: 'Ranking, Verlauf und Strength of Schedule' },
     { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
+    { id: 'playoffcalc', href: 'playoff-rechner.html', label: 'Playoff-Rechner', desc: 'Resultate antippen und sehen, wer weiterkommt', group: 'tools' },
     { id: 'guide', href: 'index.html#guide', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
     { id: 'tips', href: 'tippspiel.html', label: 'Tippspiel', desc: 'Sieger tippen, Punkte sammeln, Rangliste' },
     { id: 'teams', href: 'team.html', label: 'Teams', desc: 'Alle 10 Teams mit Resultaten, Kader und Transfers' },
-    { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps' },
-    { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig' },
-    { id: 'profile', href: 'profil.html', label: 'Profil', desc: 'Mein Team, Design und Einstellungen' }
+    { id: 'compare', href: 'vergleich.html', label: 'Team-Vergleich', desc: 'Zwei Teams direkt nebeneinander' },
+    { id: 'calendar', href: 'kalender.html', label: 'Kalender', desc: 'Termine eintragen oder abonnieren' },
+    { id: 'wrapped', href: 'wrapped.html', label: 'Saison-Wrapped', desc: 'Die Saison jedes Teams als Story', afterSeason: true },
+    { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps', icon: 'search', pinned: true },
+    { id: 'draftorder', href: 'draft-reihenfolge.html', label: 'Draft-Reihenfolge', desc: 'Wer beim nächsten Draft wann pickt', group: 'tools' },
+    { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig', group: 'tools' },
+    { id: 'profile', href: 'profil.html', label: 'Profil', desc: 'Mein Team, Design und Einstellungen', icon: 'team', pinned: true }
   ];
   function currentPageId(){
     var file = (global.location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if(file === 'start.html') return 'start';
-    if(file === 'my-team.html') return 'team';
+    if(file === 'news.html') return 'news';
     if(file === 'schedule.html') return 'schedule';
     if(file === 'power-rankings.html') return isTransfersView() ? 'transfers' : 'rankings';
     if(file === 'hall-of-fame.html') return 'hof';
     if(file === 'draft-board.html') return 'draft';
+    if(file === 'draft-reihenfolge.html') return 'draftorder';
     if(file === 'profil.html') return 'profile';
     if(file === 'suche.html') return 'search';
-    if(file === 'team.html') return 'teams';
     if(file === 'tippspiel.html') return 'tips';
+    if(file === 'team.html'){
+      /* Eigenes Team = «Mein Team», alle anderen und die Liste = «Teams» */
+      var q = new URLSearchParams(global.location.search), asked = q.get('team');
+      return asked ? (asked === getMyTeam() ? 'team' : 'teams') : q.has('mein') ? 'team' : 'teams';
+    }
+    if(file === 'playoff-rechner.html') return 'playoffcalc';
+    if(file === 'kalender.html') return 'calendar';
+    if(file === 'wrapped.html') return 'wrapped';
+    if(file === 'vergleich.html') return 'compare';
     if(file === 'index.html') return 'guide';
     return '';
   }
@@ -378,21 +467,127 @@
      Zum Wechseln nur diesen Wert ändern. */
   var NAV_STYLE = 'play';
 
-  /* Teamname als Link auf die Team-Seite; Teams früherer Saisons bleiben reiner Text. */
+  /* ---- Seite als App: Anleitung passend zum Gerät (Profil und Hinweis auf der Startseite) ----
+     Chrome auf Android bietet das Installieren über beforeinstallprompt direkt an, das iPhone nur von Hand. */
+  var installEvent = null;
+  global.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    installEvent = e;
+    document.querySelectorAll('[data-install]').forEach(function(b){ b.hidden = false; });
+  });
+  function isInstalled(){ return global.navigator.standalone === true || (global.matchMedia && global.matchMedia('(display-mode: standalone)').matches); }
+  function deviceKind(){
+    var ua = global.navigator.userAgent;
+    if(/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && global.navigator.maxTouchPoints > 1)) return 'ios';
+    return /Android/.test(ua) ? 'android' : 'other';
+  }
+  function stepsHtml(steps){ return '<ol class="app-steps">' + steps.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>'; }
+
+  /* Umschalter Android / iPhone für jede Anleitung auf der Seite. Beide Texte sind HTML und kommen vom
+     Aufrufer: el.innerHTML = DraftRoomShared.osGuideHtml(androidHtml, iphoneHtml). Mehr braucht es nicht,
+     die Klicks fängt der Listener unten ab. Vorgewählt ist das eigene Gerät, am Computer Android. */
+  function osGuideHtml(androidHtml, iosHtml){
+    var own = deviceKind() === 'ios' ? 'ios' : 'android';
+    function tab(os, label){ return '<button type="button" data-os-tab="' + os + '" aria-pressed="' + (os === own) + '">' + label + '</button>'; }
+    function panel(os, html){ return '<div data-os-panel="' + os + '"' + (os === own ? '' : ' hidden') + '>' + html + '</div>'; }
+    return '<div class="os-guide"><div class="os-tabs" role="group" aria-label="Anleitung für">' + tab('android', 'Android') + tab('ios', 'iPhone') + '</div>' +
+      '<div class="os-body">' + panel('android', androidHtml) + panel('ios', iosHtml) + '</div></div>';
+  }
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest && e.target.closest('[data-os-tab]');
+    if(!btn || btn.getAttribute('aria-pressed') === 'true') return;
+    var guide = btn.closest('.os-guide'), body = guide.querySelector('.os-body'), from = body.offsetHeight, next;
+    guide.querySelectorAll('[data-os-tab]').forEach(function(b){ b.setAttribute('aria-pressed', String(b === btn)); });
+    guide.querySelectorAll('[data-os-panel]').forEach(function(p){
+      p.hidden = p.dataset.osPanel !== btn.dataset.osTab;
+      if(!p.hidden) next = p;
+    });
+    if(!body.animate || (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    body.getAnimations().forEach(function(a){ a.cancel(); });
+    body.animate([{ height: from + 'px', overflow: 'hidden' }, { height: body.offsetHeight + 'px', overflow: 'hidden' }], { duration: 240, easing: 'ease' });
+    next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease' });
+  });
+
+  function installGuideHtml(){
+    return osGuideHtml(
+      stepsHtml(['Öffne diese Seite in Chrome und tippe oben rechts auf die drei Punkte.', 'Tippe auf «Installieren und Verknüpfung erstellen» und dann auf «Installieren».', 'Bestätige. Das Football-Symbol liegt danach bei deinen Apps.']) +
+        '<button type="button" class="app-install" data-install' + (installEvent ? '' : ' hidden') + '>Jetzt installieren</button>',
+      stepsHtml(['Öffne diese Seite in Safari und tippe auf «Teilen». Siehst du den Knopf nicht, steckt er im Menü neben der Adresse.', 'Scrolle nach unten und tippe auf «Zu Home-Bildschirm hinzufügen».', 'Lass «Als Web-App öffnen» eingeschaltet und tippe auf «Hinzufügen».'])
+    );
+  }
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest && e.target.closest('[data-install]');
+    if(!btn || !installEvent) return;
+    installEvent.prompt();
+    installEvent = null;
+    btn.hidden = true;
+  });
+
+  var LOGO_VERSION = '20261231q'; // hochzählen, wenn sich ein Logo ändert
+  var PAST_TEAMS = ['Lord of the Rings']; // nicht mehr dabei, haben aber ein Logo
+  /* Teamname als Link auf die Team-Seite; Teams früherer Saisons sehen gleich ausgerichtet aus, sind aber kein Knopf. */
   function teamUrl(name){ return 'team.html?team=' + encodeURIComponent(name); }
   function teamLinkHtml(name){
-    return TEAM_NAMES.indexOf(name) >= 0 ? '<a class="team-link" href="' + teamUrl(name) + '">' + escHtml(name) + '</a>' : escHtml(name);
+    return TEAM_NAMES.indexOf(name) >= 0 ? '<a class="team-link" href="' + teamUrl(name) + '">' + teamLogoHtml(name) + '<span>' + escHtml(name) + '</span></a>'
+      : '<span class="team-link is-past">' + teamLogoHtml(name) + '<span>' + escHtml(name) + '</span></span>';
+  }
+  /* Eigenes Team-Logo (icons/teams/). big = grosse Fassung mit breitem Goldrand, sonst die für Listen.
+     alt bleibt leer, weil der Name immer daneben steht. Unbekannte Teams haben kein Logo. */
+  function teamLogoUrl(name, big){ return 'icons/teams/' + name.toLowerCase().replace(/ /g, '-') + (big ? '' : '-klein') + '.svg?v=' + LOGO_VERSION; }
+  function teamLogoHtml(name, big){
+    if(TEAM_NAMES.indexOf(name) < 0 && PAST_TEAMS.indexOf(name) < 0) return '';
+    return '<img class="team-logo' + (big ? ' is-big' : '') + '" src="' + teamLogoUrl(name, big) + '" alt="" width="' + (big ? 64 : 22) + '" height="' + (big ? 73 : 25) + '">';
   }
 
-  /* Lupe im Header, auf jeder Seite links neben dem Profil */
-  function initHeaderSearch(){
-    var profile = document.getElementById('headerProfile');
-    if(!profile) return;
-    var tools = document.createElement('div');
-    tools.className = 'header-tools';
-    profile.parentNode.insertBefore(tools, profile);
-    tools.innerHTML = '<a class="header-search" href="suche.html" aria-label="Suche"' + (currentPageId() === 'search' ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a>';
-    tools.appendChild(profile);
+  /* ---- Texte von Claude lesbar darstellen: fetter Einstieg, kurze Absätze, grosse Zahl daneben ----
+     o.number { value, label } = «Zahl des Spiels», o.title = Schlagzeile über dem Text (im geteilten Bild
+     ist sie schon der Titel), o.score = Resultat, o.scoreHidden = Resultat nur für das geteilte Bild. */
+  function splitSentences(text){
+    var out = [], start = 0, re = /[.!?…]+["“”»)\]]*\s+(?=(?:\[\[[^\]|]*\|)?["„«(]?[A-ZÄÖÜ0-9])/g, m;
+    while((m = re.exec(text))){
+      if(m[0].charAt(0) === '.' && /(?:(?:^|[^\d.:-])(?<!(?:Platz|Woche|Runde|Seed|Nummer|zu|auf|mit|bei) )\b\d{1,2}|\b[A-Z]|\bSt|\bJr|\bSr|\bvs|\bNr|\bca|\bz\.B)$/.test(text.slice(start, m.index))) continue;
+      out.push(text.slice(start, m.index + m[0].length).trim());
+      start = m.index + m[0].length;
+    }
+    if(start < text.length) out.push(text.slice(start).trim());
+    return out;
+  }
+  /* Verweise auf ältere Artikel: [[2026-w09-spiel-7-8|Linktext]] wird zum Link auf die News-Seite, plainRefs
+     lässt nur den Linktext stehen (Suche, Teaser). Geprüft hat sie scripts/article-refs.mjs schon. */
+  function plainRefs(text){ return String(text || '').replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1').replace(/^\*\*(.+?)\*\*/gm, '$1'); }
+  function refLinks(html){ return plainRefs(html.replace(/\[\[(\d{4}-[a-z0-9-]+)\|([^\]]+)\]\]/g, '<a class="article-ref" href="news.html#$1">$2</a>')); }
+  /* o.keepRefs = Verweise unverändert lassen (news.js setzt sie selbst ein und sammelt die Ziele). */
+  function articleHtml(text, o){
+    o = o || {};
+    var blocks = String(text || '').split(/\n\s*\n/).map(function(b){ return b.trim(); }).filter(Boolean);
+    /* Ältere Texte sind ein einziger Block: erster Satz als Einstieg, danach je zwei Sätze */
+    if(blocks.length === 1 && !/^#/.test(blocks[0])){
+      var s = splitSentences(blocks[0]);
+      if(s.length > 2){
+        blocks = [s[0]];
+        for(var i = 1; i < s.length; i += 2) blocks.push(s.slice(i, i + 2).join(' '));
+      }
+    }
+    var lead = false, html = blocks.map(function(b){
+      var h = b.match(/^#{2,4}\s*(.+?)(?:\n([\s\S]*))?$/);
+      if(h) return '<h3>' + escHtml(h[1]) + '</h3>' + (h[2] ? '<p>' + escHtml(h[2]).replace(/\n/g, '<br>') + '</p>' : '');
+      var first = !lead; lead = true;
+      var body = escHtml(b).replace(/\n/g, '<br>');
+      if(first) return '<p class="article-lead">' + body + '</p>' + (o.number ? '<div class="article-number"><strong>' + escHtml(o.number.value) + '</strong><span>' + escHtml(o.number.label) + '</span></div>' : '');
+      body = body.replace(/^\*\*(.+?)\*\*/, '<strong>$1</strong>'); /* fetter Absatzanfang im Liga-Rückblick */
+      if(o.labels) body = body.replace(/^([A-ZÄÖÜ][^:.!?]{1,30}:)/, '<strong>$1</strong>');
+      return '<p>' + body + '</p>';
+    }).join('');
+    return '<div class="article">' + (o.title ? '<h4 class="article-title">' + escHtml(o.title) + '</h4>' : '') +
+      (o.score ? '<p class="article-score"' + (o.scoreHidden ? ' hidden' : '') + '>' + escHtml(o.score) + '</p>' : '') + (o.keepRefs ? html : refLinks(html)) + '</div>';
+  }
+  /* Spiel-Recap. Zahl und Form stehen bei neuen Texten dabei, ältere zeigen den Vorsprung. */
+  function recapHtml(r, homeScore, awayScore, o){
+    o = o || {};
+    var margin = homeScore == null ? null : Math.abs(homeScore - awayScore);
+    o.number = r.number || (margin == null ? null : { value: margin.toFixed(1), label: margin === 1 ? 'Punkt Vorsprung' : 'Punkte Vorsprung' });
+    o.labels = /^(ticker|urteil|zeugnis|fahndung|kleinanzeige)$/.test(r.form || '');
+    return articleHtml(r.recap, o);
   }
 
   /* ---- Teilen-Knopf. Was beim Antippen passiert, steht in share.js. ----
@@ -402,11 +597,32 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span>Teilen</span></button>';
   }
 
+  /* Zwei grosse Links nach dem Finale: Saison-Wrapped und Saisonreise eines Teams (Startseite, Team-Seite).
+     recap = data/season-recap.json; ohne geschriebene Saisonreise bleibt nur das Wrapped. */
+  function seasonCardsHtml(team, recap){
+    var teams = (recap && recap.teams) || {}, id = Object.keys(teams).filter(function(k){ return teams[k].name === team; })[0], tale = id && teams[id];
+    function card(href, cls, pic, kicker, title, text){
+      return '<a class="season-card ' + cls + '" href="' + href + '"><span class="season-card-pic" aria-hidden="true">' + pic + '</span><span class="season-card-text"><span class="season-card-kicker">' + kicker + '</span><strong>' + escHtml(title) + '</strong><span>' + escHtml(text) + '</span></span></a>';
+    }
+    return '<div class="season-cards">' +
+      card('wrapped.html?team=' + encodeURIComponent(team), 'is-wrapped', '<img src="' + teamLogoUrl(team, true) + '" alt="">', 'Saison-Wrapped', 'Die Story zur Saison', 'Rekorde, Medaillen und Anekdoten zum Durchtippen.') +
+      (tale && tale.recap ? card('news.html#' + recap.season + '-saison-team-' + id, 'is-journey', '🗞️', 'Saisonreise', tale.headline || team, 'Die ganze Geschichte von Woche 1 bis zum Finale.') : '') + '</div>';
+  }
+
+  /* Alles mit data-after-season hidden (Wrapped) erscheint erst, wenn das Finale in Woche 17 entschieden ist.
+     In der neuen Saison ist das Bracket wieder leer, dann verschwindet es von selbst. */
+  function showAfterSeason(){
+    fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(b){
+      if(!(b && b.champBracket && b.champBracket.final && b.champBracket.final.winner)) return;
+      document.querySelectorAll('[data-after-season]').forEach(function(el){ el.hidden = false; });
+    }).catch(function(){});
+  }
+
   var appNavReady = false;
   function initHeaderNav(){
     if(appNavReady || !document.body) return;
     appNavReady = true;
-    initHeaderSearch();
+    showAfterSeason();
     if(NAV_STYLE === 'play') return initPlayNav();
     if(NAV_STYLE === 'board') return initBoardNav();
     var cur = currentPageId();
@@ -428,7 +644,7 @@
       '<div class="app-sheet-panel" role="dialog" aria-label="Weitere Seiten">' +
         '<div class="app-sheet-grip" aria-hidden="true"></div>' +
         MORE_LINKS.map(function(l){
-          return '<a class="app-sheet-link' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '"><span class="app-sheet-title">' + l.label + '</span><span class="app-sheet-desc">' + l.desc + '</span></a>';
+          return '<a class="app-sheet-link' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '"' + (l.afterSeason ? ' data-after-season hidden' : '') + '><span class="app-sheet-title">' + l.label + '</span><span class="app-sheet-desc">' + l.desc + '</span></a>';
         }).join('') +
       '</div>';
 
@@ -448,24 +664,35 @@
   }
 
   /* ---- Spielzug-Button: Football unten rechts, fächert die Seiten wie einen Spielzug auf ----
-     Hauptseiten als grosse Routen, seltenere Seiten und das Profil kleiner darüber. */
+     Hauptseiten als grosse Routen, darüber Suche und Profil, der Rest hinter «Liga» und «Tools».
+     Die Auswahl klappt nach oben auf, weil das Menü unten verankert ist: so bleibt jeder Knopf stehen. */
   var BALL_FAB = '<svg class="play-fab-ball" viewBox="0 0 34 20" aria-hidden="true"><ellipse cx="17" cy="10" rx="15.5" ry="8.5" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/><path d="M4.5 6.2c1.6.5 1.6 7.1 0 7.6M29.5 6.2c-1.6.5-1.6 7.1 0 7.6" stroke="#F3EFE4" stroke-width="1.2" fill="none" stroke-linecap="round"/><line x1="10" y1="10" x2="24" y2="10" stroke="#F3EFE4" stroke-width="1.5" stroke-linecap="round"/><line x1="13" y1="7.6" x2="13" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/><line x1="17" y1="7.6" x2="17" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/><line x1="21" y1="7.6" x2="21" y2="12.4" stroke="#F3EFE4" stroke-width="1.3" stroke-linecap="round"/></svg>';
   function initPlayNav(){
     var cur = currentPageId();
-    var main = TABS.concat([{ id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', icon: 'more' }]);
-    var minor = MORE_LINKS.filter(function(l){ return l.id !== 'rankings'; });
-    var marks = ['X', 'O', 'X', 'O', 'X'];
+    var mainIds = ['news', 'rankings', 'hof'];
+    var main = TABS.concat(mainIds.map(function(id){ return MORE_LINKS.filter(function(l){ return l.id === id; })[0]; }));
+    var groups = NAV_GROUPS.map(function(g){
+      var links = MORE_LINKS.filter(function(l){ return !l.pinned && mainIds.indexOf(l.id) < 0 && (l.group || 'liga') === g.id; });
+      return { id: g.id, label: g.label, links: links, active: links.some(function(l){ return l.id === cur; }) };
+    });
 
     var wrap = document.createElement('div');
     wrap.className = 'play-nav';
     wrap.innerHTML =
       '<div class="play-backdrop" data-close hidden></div>' +
       '<nav class="play-menu" id="playMenu" aria-label="Hauptnavigation" hidden>' +
-        '<div class="play-minor">' + minor.map(function(l){
-          return '<a class="play-chip' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '">' + l.label + '</a>';
-        }).join('') + '</div>' +
+        '<div class="play-more">' + groups.map(function(g){
+          return '<div class="play-panel" id="playPanel-' + g.id + '" role="group" aria-label="' + g.label + '" inert><div class="play-panel-clip"><div class="play-panel-grid">' + g.links.map(function(l){
+            return '<a class="play-chip' + (l.id === cur ? ' is-active' : '') + '" href="' + l.href + '"' + (l.id === cur ? ' aria-current="page"' : '') + (l.afterSeason ? ' data-after-season hidden' : '') + '>' + l.label + '</a>';
+          }).join('') + '</div></div></div>';
+        }).join('') +
+        '<div class="play-groups">' + groups.map(function(g){
+          return '<button type="button" class="play-group' + (g.active ? ' is-active' : '') + '" data-group="' + g.id + '" aria-controls="playPanel-' + g.id + '" aria-expanded="false"><span>' + g.label + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>';
+        }).join('') + MORE_LINKS.filter(function(l){ return l.pinned; }).map(function(l){
+          return '<a class="play-group play-pin' + (l.id === cur ? ' is-active' : '') + '" id="playPin-' + l.id + '" href="' + l.href + '"' + (l.id === cur ? ' aria-current="page"' : '') + '>' + icon(l.icon) + '<span>' + l.label + '</span></a>';
+        }).join('') + '</div></div>' +
         '<ol class="play-routes">' + main.slice().reverse().map(function(t, i){
-          var mark = marks[i % marks.length];
+          var mark = (main.length - 1 - i) % 2 ? 'O' : 'X';
           var active = t.id === cur;
           return '<li style="--i:' + (main.length - 1 - i) + '"><a class="play-route' + (active ? ' is-active' : '') + '" href="' + t.href + '"' + (active ? ' aria-current="page"' : '') + '>' +
             '<span class="play-label">' + t.label + '</span><span class="play-mark" aria-hidden="true">' + mark + '</span></a></li>';
@@ -474,19 +701,56 @@
       '<button type="button" class="play-fab" id="playFab" aria-controls="playMenu" aria-expanded="false" aria-label="Navigation öffnen">' + BALL_FAB + '</button>';
     document.body.appendChild(wrap);
     document.body.classList.add('has-play-nav');
+    renderHeaderProfile();
 
     var fab = document.getElementById('playFab');
     var menu = document.getElementById('playMenu');
     var backdrop = wrap.querySelector('.play-backdrop');
+    /* immer höchstens eine Gruppe offen, '' schliesst alle */
+    function openGroup(id){
+      wrap.querySelectorAll('[data-group]').forEach(function(b){
+        var open = b.dataset.group === id;
+        var panel = document.getElementById('playPanel-' + b.dataset.group);
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+        panel.classList.toggle('is-open', open);
+        panel.inert = !open;
+      });
+    }
+    wrap.querySelector('.play-groups').addEventListener('click', function(e){
+      var b = e.target.closest('[data-group]');
+      if(b) openGroup(b.getAttribute('aria-expanded') === 'true' ? '' : b.dataset.group);
+    });
     function setOpen(open){
       menu.hidden = !open; backdrop.hidden = !open;
+      if(open) menu.scrollTop = menu.scrollHeight; else openGroup('');
       wrap.classList.toggle('is-open', open);
       fab.setAttribute('aria-expanded', open ? 'true' : 'false');
       fab.setAttribute('aria-label', open ? 'Navigation schliessen' : 'Navigation öffnen');
     }
     fab.addEventListener('click', function(){ setOpen(menu.hidden); });
+    /* Safari auf dem iPhone zeigt :active (theme.css) nur, wenn die Seite auf Berührungen hört */
+    document.addEventListener('touchstart', function(){}, { passive: true });
+    initFabHiding();
     backdrop.addEventListener('click', function(){ setOpen(false); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !menu.hidden){ setOpen(false); fab.focus(); } });
+  }
+
+  /* Auf dem Handy liegt der Football über den Resultaten. Beim Runterscrollen verschwindet er samt Pfeil
+     nach oben, beim Hochscrollen, ganz oben und ganz unten ist er da (body.is-reading, siehe theme.css). */
+  function initFabHiding(){
+    var STEP = 14; // so weit muss man in eine Richtung scrollen, sonst flackert es
+    var from = global.scrollY;
+    function update(){
+      var y = Math.max(0, global.scrollY), height = document.documentElement.scrollHeight;
+      var atEnd = y < 60 || y + global.innerHeight > height - 40;
+      if(atEnd){ document.body.classList.remove('is-reading'); from = y; return; }
+      if(Math.abs(y - from) < STEP) return;
+      document.body.classList.toggle('is-reading', y > from);
+      from = y;
+    }
+    global.addEventListener('scroll', update, { passive: true });
+    /* Auf- und Zuklappen oder nachgeladene Daten ändern die Höhe, ohne dass jemand scrollt */
+    if(global.ResizeObserver) new ResizeObserver(function(){ from = global.scrollY; }).observe(document.body);
   }
 
   /* ---- Anzeigetafel: Header wird zur Stadion-Tafel mit dem eigenen Live-Stand, darunter eine
@@ -500,6 +764,7 @@
       { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame' },
       { id: 'guide', href: 'index.html#guide', label: 'Regeln' },
       { id: 'draft', href: 'draft-board.html', label: 'Draft' },
+      { id: 'search', href: 'suche.html', label: 'Suche' },
       { id: 'profile', href: 'profil.html', label: 'Profil' }
     ]);
     var board = document.createElement('div');
@@ -568,10 +833,29 @@
     13: '03.12.–07.12.2026', 14: '10.12.–14.12.2026', 15: '17.12.–21.12.2026',
     16: '24.12.–28.12.2026', 17: '31.12.2026–04.01.2027'
   };
+  /* Spielplan der Liga-Phase 2026: [links, Conference, rechts, Conference, Art, Doppel-Duell]. Er bestimmt auf der ganzen
+     Seite, welches Team links steht. ESPN führt bei rund der Hälfte der Spiele Heim und Auswärts umgekehrt. Jede Saison ersetzen. */
+  var SCHEDULE = [{"w":1,"ty":"max","g":[["Tackleberry Finn","NFC","Apukalypse Now","NFC","intern",false],["Hopp Schwiiz","NFC","Buhaaner","NFC","intern",false],["Run CMC","AFC","Queen of Chaos","AFC","intern",false],["Sherlock Mahomes","AFC","TM06","AFC","intern",false],["Saints of Anarchy","NFC","Zurich City Ravens","AFC","inter",true]]},{"w":2,"ty":"mixed","g":[["Saints of Anarchy","NFC","Apukalypse Now","NFC","intern",false],["Sherlock Mahomes","AFC","Queen of Chaos","AFC","intern",false],["Tackleberry Finn","NFC","TM06","AFC","inter",false],["Hopp Schwiiz","NFC","Zurich City Ravens","AFC","inter",false],["Buhaaner","NFC","Run CMC","AFC","inter",false]]},{"w":3,"ty":"mixed","g":[["Buhaaner","NFC","Apukalypse Now","NFC","intern",false],["Run CMC","AFC","Sherlock Mahomes","AFC","intern",false],["Saints of Anarchy","NFC","Queen of Chaos","AFC","inter",false],["Tackleberry Finn","NFC","Zurich City Ravens","AFC","inter",false],["Hopp Schwiiz","NFC","TM06","AFC","inter",true]]},{"w":4,"ty":"mixed","g":[["Saints of Anarchy","NFC","Hopp Schwiiz","NFC","intern",false],["Zurich City Ravens","AFC","TM06","AFC","intern",false],["Tackleberry Finn","NFC","Sherlock Mahomes","AFC","inter",true],["Buhaaner","NFC","Queen of Chaos","AFC","inter",false],["Apukalypse Now","NFC","Run CMC","AFC","inter",false]]},{"w":5,"ty":"mixed","g":[["Tackleberry Finn","NFC","Buhaaner","NFC","intern",false],["Zurich City Ravens","AFC","Run CMC","AFC","intern",false],["Saints of Anarchy","NFC","TM06","AFC","inter",false],["Hopp Schwiiz","NFC","Sherlock Mahomes","AFC","inter",false],["Apukalypse Now","NFC","Queen of Chaos","AFC","inter",true]]},{"w":6,"ty":"mixed","g":[["Tackleberry Finn","NFC","Hopp Schwiiz","NFC","intern",false],["Run CMC","AFC","Queen of Chaos","AFC","intern",false],["Saints of Anarchy","NFC","Zurich City Ravens","AFC","inter",true],["Buhaaner","NFC","Sherlock Mahomes","AFC","inter",true],["Apukalypse Now","NFC","TM06","AFC","inter",true]]},{"w":7,"ty":"mixed","g":[["Tackleberry Finn","NFC","Apukalypse Now","NFC","intern",false],["Sherlock Mahomes","AFC","TM06","AFC","intern",false],["Saints of Anarchy","NFC","Run CMC","AFC","inter",true],["Hopp Schwiiz","NFC","Queen of Chaos","AFC","inter",true],["Buhaaner","NFC","Zurich City Ravens","AFC","inter",true]]},{"w":8,"ty":"max","g":[["Saints of Anarchy","NFC","Buhaaner","NFC","intern",false],["Apukalypse Now","NFC","Hopp Schwiiz","NFC","intern",false],["Zurich City Ravens","AFC","TM06","AFC","intern",false],["Queen of Chaos","AFC","Sherlock Mahomes","AFC","intern",false],["Tackleberry Finn","NFC","Run CMC","AFC","inter",true]]},{"w":9,"ty":"mixed","g":[["Saints of Anarchy","NFC","Tackleberry Finn","NFC","intern",false],["Zurich City Ravens","AFC","Queen of Chaos","AFC","intern",false],["Hopp Schwiiz","NFC","Run CMC","AFC","inter",false],["Buhaaner","NFC","TM06","AFC","inter",false],["Apukalypse Now","NFC","Sherlock Mahomes","AFC","inter",false]]},{"w":10,"ty":"mixed","g":[["Hopp Schwiiz","NFC","Buhaaner","NFC","intern",false],["Run CMC","AFC","TM06","AFC","intern",false],["Saints of Anarchy","NFC","Sherlock Mahomes","AFC","inter",false],["Tackleberry Finn","NFC","Queen of Chaos","AFC","inter",false],["Apukalypse Now","NFC","Zurich City Ravens","AFC","inter",false]]},{"w":11,"ty":"mixed","g":[["Hopp Schwiiz","NFC","Apukalypse Now","NFC","intern",false],["TM06","AFC","Queen of Chaos","AFC","intern",false],["Saints of Anarchy","NFC","Run CMC","AFC","inter",true],["Tackleberry Finn","NFC","Sherlock Mahomes","AFC","inter",true],["Buhaaner","NFC","Zurich City Ravens","AFC","inter",true]]},{"w":12,"ty":"mixed","g":[["Saints of Anarchy","NFC","Buhaaner","NFC","intern",false],["Zurich City Ravens","AFC","Sherlock Mahomes","AFC","intern",false],["Tackleberry Finn","NFC","Run CMC","AFC","inter",true],["Hopp Schwiiz","NFC","Queen of Chaos","AFC","inter",true],["Apukalypse Now","NFC","TM06","AFC","inter",true]]},{"w":13,"ty":"max","g":[["Saints of Anarchy","NFC","Tackleberry Finn","NFC","intern",false],["Buhaaner","NFC","Apukalypse Now","NFC","intern",false],["Zurich City Ravens","AFC","Queen of Chaos","AFC","intern",false],["Run CMC","AFC","Sherlock Mahomes","AFC","intern",false],["Hopp Schwiiz","NFC","TM06","AFC","inter",true]]},{"w":14,"ty":"max","g":[["Saints of Anarchy","NFC","Apukalypse Now","NFC","intern",false],["Tackleberry Finn","NFC","Hopp Schwiiz","NFC","intern",false],["Zurich City Ravens","AFC","Run CMC","AFC","intern",false],["TM06","AFC","Queen of Chaos","AFC","intern",false],["Buhaaner","NFC","Sherlock Mahomes","AFC","inter",true]]},{"w":15,"ty":"max","g":[["Saints of Anarchy","NFC","Hopp Schwiiz","NFC","intern",false],["Buhaaner","NFC","Tackleberry Finn","NFC","intern",false],["Zurich City Ravens","AFC","Sherlock Mahomes","AFC","intern",false],["TM06","AFC","Run CMC","AFC","intern",false],["Apukalypse Now","NFC","Queen of Chaos","AFC","inter",true]]}];
+  /* Spiel aus scoreboard.json oder game-recaps.json so gedreht, dass home links und away rechts steht wie im Spielplan.
+     Playoff-Spiele stehen nicht im festen Spielplan und behalten die Reihenfolge von ESPN. */
+  function planGame(week, g){
+    var turned = SCHEDULE.some(function(wk){
+      return wk.w === Number(week) && wk.g.some(function(p){ return p[0] === g.awayName && p[2] === g.homeName; });
+    });
+    if(!turned) return g;
+    var out = {};
+    Object.keys(g).forEach(function(k){
+      out[k.replace(/^(home|away)(?=[A-Z])/, function(s){ return s === 'home' ? 'away' : 'home'; })] = g[k];
+    });
+    if(g.winner === 'HOME' || g.winner === 'AWAY') out.winner = g.winner === 'HOME' ? 'AWAY' : 'HOME';
+    return out;
+  }
   /* Termine für den Countdown auf der Startseite, mit Zeitzone. Jede Saison ersetzen.
-     finalKickoff: erstes NFL-Spiel der Woche 17. draft: null, solange der Termin nicht feststeht. */
+     finalKickoff: erstes NFL-Spiel der Woche 17. offseasonFrom: ab dann zeigt die Startseite die Zwischensaison, eine Woche nach dem Sync mit
+     dem Finalresultat (nie vor dem Resultat). draft: null, solange der Termin nicht feststeht. */
   var SEASON_EVENTS = {
     finalKickoff: '2026-12-31T20:15:00-05:00',
+    offseasonFrom: '2027-01-12T00:00:00+01:00',
     draftYear: 2027,
     draft: null
   };
@@ -641,11 +925,10 @@
   function loadMatchup(team){
     if(!team) return Promise.resolve(null);
     return Promise.all([
-      getJsonSafe('data/scoreboard.json'), getJsonSafe('data/live-snapshots.json'),
-      getJsonSafe('data/week-previews.json'), getJsonSafe('data/playoff-bracket.json')
+      getJsonSafe('data/scoreboard.json'), getJsonSafe('data/live-snapshots.json'), getJsonSafe('data/playoff-bracket.json')
     ]).then(function(res){
       var weeks = ((res[0] && res[0].data) || []).slice().sort(function(a, b){ return a.week - b.week; });
-      var live = res[1], previews = (res[2] && res[2].data) || {}, bracket = res[3];
+      var live = res[1], bracket = res[2];
       function involves(g){ return g.homeName === team || g.awayName === team; }
       var found = null, last = null;
       weeks.forEach(function(wk){
@@ -691,12 +974,28 @@
           if(pg.teamA && pg.teamB && [pg.teamA.name, pg.teamB.name].indexOf(team) >= 0 && [pg.teamA.name, pg.teamB.name].indexOf(m.opp) >= 0) m.label = pg.label;
         });
       }
-      var pv = previews[m.week];
-      if(pv && pv.headline && m.state !== 'final') m.previewHeadline = pv.headline;
+      /* Bisherige Duelle dieser Saison, ohne das angezeigte */
+      m.duels = [];
+      weeks.forEach(function(wk){
+        (wk.games || []).forEach(function(g){
+          if(wk.week === m.week || g.winner === 'UNDECIDED' || !involves(g) || (g.homeName !== m.opp && g.awayName !== m.opp)) return;
+          var home = g.homeName === team;
+          m.duels.push({ week: wk.week, my: home ? g.homeScore : g.awayScore, them: home ? g.awayScore : g.homeScore });
+        });
+      });
       return m;
     });
   }
   function fmtScore(n){ return (n == null ? 0 : n).toFixed(1); }
+  function duelsText(m){
+    if(!m.duels.length) return 'Erstes Duell gegen ' + m.opp + ' in dieser Saison.';
+    var wins = m.duels.filter(function(d){ return d.my > d.them; }).length;
+    var losses = m.duels.filter(function(d){ return d.my < d.them; }).length;
+    var d = m.duels[m.duels.length - 1];
+    var end = d.my > d.them ? 'gewonnen' : (d.my < d.them ? 'verloren' : 'geteilt');
+    return 'Diese Saison ' + wins + ' : ' + losses + ' gegen ' + m.opp + '. ' + (m.duels.length > 1 ? 'Zuletzt in' : 'In') +
+      ' Woche ' + d.week + ' mit ' + fmtScore(d.my) + ' zu ' + fmtScore(d.them) + ' ' + end + '.';
+  }
   function matchupHtml(m){
     if(!m) return '';
     var title = (m.label ? m.label + ' · ' : '') + 'Woche ' + m.week;
@@ -707,7 +1006,7 @@
       '<div class="mu-top"><span class="mu-kicker">🏈 ' + escHtml(title) + '</span><span class="mu-state">' + stateLabel + '</span></div>' +
       '<div class="mu-row"><span class="mu-name is-mine">' + escHtml(m.team) + '</span><span class="mu-score">' + (showScore ? fmtScore(m.my) : '–') + '</span></div>' +
       '<div class="mu-row"><span class="mu-name">' + escHtml(m.opp) + '</span><span class="mu-score">' + (showScore ? fmtScore(m.them) : '–') + '</span></div>' +
-      (m.previewHeadline ? '<div class="mu-preview">🔮 ' + escHtml(m.previewHeadline) + '</div>' : '') +
+      (m.state !== 'final' ? '<div class="mu-duels">⚔️ ' + escHtml(duelsText(m)) + '</div>' : '') +
       '<div class="mu-link">Zum Spielplan →</div>' +
     '</a>';
   }
@@ -911,9 +1210,9 @@
     START_PAGES: START_PAGES,
     getStartPage: getStartPage,
     setStartPage: setStartPage,
-    HOME_BLOCKS: HOME_BLOCKS,
-    getHiddenBlocks: getHiddenBlocks,
-    setBlockHidden: setBlockHidden,
+    getHomeList: getHomeList,
+    setHomeList: setHomeList,
+    iconHtml: icon,
     getRival: getRival,
     setRival: setRival,
     loadRivalry: loadRivalry,
@@ -921,10 +1220,22 @@
     isTransfersView: isTransfersView,
     getMyTeam: getMyTeam,
     WEEK_DATES: WEEK_DATES,
+    SCHEDULE: SCHEDULE,
+    planGame: planGame,
     SEASON_EVENTS: SEASON_EVENTS,
     shareButtonHtml: shareButtonHtml,
+    isInstalled: isInstalled,
+    deviceKind: deviceKind,
+    stepsHtml: stepsHtml,
+    osGuideHtml: osGuideHtml,
+    installGuideHtml: installGuideHtml,
     teamUrl: teamUrl,
     teamLinkHtml: teamLinkHtml,
+    teamLogoHtml: teamLogoHtml,
+    teamLogoUrl: teamLogoUrl, seasonCardsHtml: seasonCardsHtml,
+    articleHtml: articleHtml,
+    plainRefs: plainRefs,
+    recapHtml: recapHtml,
     weekRevealDate: weekRevealDate,
     loadMatchup: loadMatchup,
     matchupHtml: matchupHtml,

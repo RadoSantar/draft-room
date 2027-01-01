@@ -1925,3 +1925,175 @@ Teilen, Suche, Saison-Awards, Draft-Rückschau und weitere Verbesserungen
 ## 2026-12-30 – `c17401a` Merge pull request #16 from RadoSantar/claude/project-thread-k4msea
 
 Aufstellungen, Team-Seiten und Regeln & Guide als Kapitel
+
+## 2026-12-30 – `0063163` Merge pull request #17 from RadoSantar/claude/project-thread-72o5gx
+
+Seite offline lesbar mit dem letzten Stand
+
+## 2026-12-30 – `0995e3f` Merge pull request #21 from RadoSantar/claude/project-thread-72o5gx
+
+Offline-Hinweis: «Offline-Modus», Neuladen erst bei echter Verbindung
+
+## 2026-12-30 – `02fa954` Merge pull request #20 from RadoSantar/claude/project-thread-k4msea
+
+Wrapped, Team-Vergleich, perfekte Aufstellung, Team der Woche, Kalender
+
+## 2026-12-30 – `a16c138` Merge pull request #18 from RadoSantar/claude/project-thread-bplxsq
+
+Playoff-Rechner für 2027
+
+## 2026-12-30 – `3ee9f38` Merge pull request #23 from RadoSantar/claude/project-thread-k4msea
+
+Countdown-Kachel: Kalender-Frage als Pop-up
+
+## 2026-12-30 – `a01abeb` Merge pull request #24 from RadoSantar/claude/project-thread-k4msea
+
+Bankpunkte: Wrapped und Bank-Krone zeigen dieselbe Saisonsumme
+
+## 2026-12-30 – `bc4eea2` Merge pull request #25 from RadoSantar/claude/project-thread-k4msea
+
+Anleitungen für Android und iPhone mit Umschalter
+
+## 2026-12-30 – `b67200e` Merge pull request #26 from RadoSantar/claude/project-thread-k4msea
+
+Wrapped erst nach dem letzten Spieltag zeigen
+
+## 2026-12-30 – `72f4bc0` Merge pull request #27 from RadoSantar/claude/project-thread-k4msea
+
+Wrapped als Story mit eigener Geschichte je Team
+
+## 2026-12-31 – `2c95511` Merge pull request #28 from RadoSantar/claude/project-thread-8m9n95
+
+Menü aufgeräumt: Hall of Fame gross, Rest unter Liga und Tools
+
+## 2026-12-31 – `22b0572` Merge pull request #29 from RadoSantar/claude/project-thread-d8e9uo
+
+Paket A zum Saisonende: Recaps nachholen, Meister-Feier, Draft-Reihenfolge
+
+## 2026-12-31 – `4cdecbd` Merge pull request #30 from RadoSantar/claude/project-thread-px4nol
+
+Neues App-Icon: Wappen
+
+## 2026-12-31 – `ee16fa4` Merge pull request #31 from RadoSantar/claude/project-thread-0264wj
+
+Paket B: bessere Texte
+
+## 2026-12-31 – `b829237` Merge pull request #33 from RadoSantar/claude/project-thread-941cxu
+
+Eigene Team-Logos für alle zehn Teams
+
+## 2026-12-31 – `d21fd4b` Merge pull request #32 from RadoSantar/claude/project-thread-0264wj
+
+Buhaaner heisst neu «die Freibeuterin»
+
+## 2026-12-31 – `4160869` Merge pull request #34 from RadoSantar/claude/project-thread-85xkz9
+
+News-Seite mit allen Texten der Saison
+
+## 2026-12-31 – `10c10ca` Merge pull request #35 from RadoSantar/claude/project-thread-85xkz9
+
+News-Seite: Verweise, Saison-Rückblicke, Team der Woche, Bilder beim Teilen
+
+## 2026-12-31 – `8780187` Merge pull request #36 from RadoSantar/claude/project-thread-o78329
+
+Paket C: Aufräumen am Handy
+
+## 2026-12-31 – `7eaa5dd` Merge pull request #39 from RadoSantar/claude/project-thread-0264wj
+
+Champions Ring statt Pokal in den Texten
+
+## 2026-12-31 – `5818c74` Merge pull request #38 from RadoSantar/claude/project-thread-k4msea
+
+Wrapped: Zahlen, Rekorde, Medaillen und Saisonreise
+
+## 2026-12-31 – `6127b1c` Merge pull request #37 from RadoSantar/claude/project-thread-2d5pxi
+
+Saisonreisen: eine Geschichte pro Team nach dem Finale
+
+## 2026-12-31 – `557019b` Merge pull request #40 from RadoSantar/claude/project-thread-k4msea
+
+Startseite: Wrapped und Saisonreise nach dem Finale anpreisen
+
+## 2026-12-31 – `e3f0215` Merge pull request #41 from RadoSantar/claude/project-thread-9stn1k
+
+Team-Seite und «Mein Team» zusammengelegt
+
+## 2026-12-31 – `40bb18b` Merge pull request #42 from RadoSantar/claude/project-thread-9stn1k
+
+Hall of Fame: Award «Härtester Spielplan»
+
+## 2026-12-31 – `b9a4975` Merge pull request #43 from RadoSantar/claude/project-thread-9stn1k
+
+Awards pro Jahr, Rekorde seit 2026 und Saison-Archiv
+
+## 2026-12-31 – `0ca9069` Merge pull request #44 from RadoSantar/claude/project-thread-9stn1k
+
+Award und Rekord zum Team der Woche
+
+## 2026-12-31 – `d539b6e` Merge pull request #45 from RadoSantar/claude/project-thread-2lgy7t
+
+Ewige Tabelle auf dem Handy: eine Zeile pro Team
+
+## 2026-12-31 – `fefce5b` Merge pull request #46 from RadoSantar/claude/project-thread-9stn1k
+
+Wochen-Awards zum Sammeln
+
+## 2026-12-31 – `d7ec567` Merge pull request #47 from RadoSantar/claude/project-thread-941cxu
+
+Logo für Lord of the Rings
+
+## 2026-12-31 – `5a54337` Merge pull request #48 from RadoSantar/claude/project-thread-9stn1k
+
+Mein Team ohne Teamauswahl
+
+## 2026-12-31 – `f899986` Merge pull request #49 from RadoSantar/claude/project-thread-85xkz9
+
+Bild beim Teilen auch auf Startseite, Spielplan und Transfermarkt
+
+## 2026-12-31 – `8321209` Merge pull request #51 from RadoSantar/claude/project-thread-ct5zjb
+
+Grosser Liga-Rückblick und Reise des Meisters
+
+## 2026-12-31 – `46c8b5c` Merge pull request #50 from RadoSantar/claude/project-thread-jp6fao
+
+Menü ohne blaues Quadrat und ohne Scrollleiste
+
+## 2026-12-31 – `a21176c` Merge pull request #52 from RadoSantar/claude/project-thread-hk839o
+
+Draft-Rückschau: Was wäre möglich gewesen?
+
+## 2026-12-31 – `8b0b126` Merge pull request #53 from RadoSantar/claude/project-thread-ixarto
+
+Startseite: Zwischensaison nach dem Finale
+
+## 2026-12-31 – `1402bc6` Merge pull request #54 from RadoSantar/claude/project-thread-gz36rf
+
+Speicher wach halten und Fehlendes melden
+
+## 2027-01-01 – `815f6b7` Merge pull request #58 from RadoSantar/claude/project-thread-od3ldu
+
+Trades 2026: Trade vom 8.12. nachgetragen, Vorgeschichte für die Texte 2027
+
+## 2027-01-01 – `dc98964` Merge pull request #57 from RadoSantar/claude/project-thread-00oztq
+
+Saisonverlauf als Kurve im Spielplan
+
+## 2027-01-01 – `0c2a199` Merge pull request #59 from RadoSantar/claude/project-thread-od3ldu
+
+Trade-Krone und Waiver-Wertung nach Schnitt pro Transfer
+
+## 2027-01-01 – `b73b773` Merge pull request #60 from RadoSantar/claude/project-thread-kuvnfq
+
+Transfermarkt übersichtlicher
+
+## 2027-01-01 – `4074081` Merge pull request #61 from RadoSantar/claude/project-thread-9stn1k
+
+Mein Team: Tipp-Kachel oben entfernt
+
+## 2027-01-01 – `f76563b` Merge pull request #62 from RadoSantar/claude/project-thread-63hm2u
+
+Titelseite der Woche als Bild
+
+## 2027-01-01 – `f561434` Merge pull request #63 from RadoSantar/claude/project-thread-kc0si4
+
+Resultate überall wie im Spielplan anordnen

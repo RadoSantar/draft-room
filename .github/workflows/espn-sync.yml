@@ -64,6 +64,24 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node scripts/sync-espn.mjs
 
+      # Der Kalender darf den Sync nie aufhalten
+      - name: Liga-Kalender aktualisieren
+        continue-on-error: true
+        run: node scripts/build-calendar.mjs
+
+      # Volle Punkte der gedrafteten Spieler für die Draft-Rückschau, darf den Sync nie aufhalten
+      - name: Draft-Punkte aktualisieren
+        continue-on-error: true
+        env:
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          ESPN_SWID: ${{ secrets.ESPN_SWID }}
+        run: node scripts/draft-points.mjs
+
+      # Awards und Rekorde nach dem Finale fest speichern, darf den Sync nie aufhalten
+      - name: Saison archivieren
+        continue-on-error: true
+        run: node scripts/archive-season.mjs
+
       - name: Änderungen committen
         run: |
           git config user.name "espn-sync-bot"

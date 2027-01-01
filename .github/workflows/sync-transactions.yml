@@ -40,6 +40,14 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node scripts/sync-transactions.mjs
 
+      # Volle Punkte der gedrafteten Spieler für die Draft-Rückschau, darf den Sync nie aufhalten
+      - name: Draft-Punkte aktualisieren
+        continue-on-error: true
+        env:
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          ESPN_SWID: ${{ secrets.ESPN_SWID }}
+        run: node scripts/draft-points.mjs
+
       - name: transactions.json + Transfer-Analysen committen
         # WICHTIG: Reset beim Retry ist "--mixed", NICHT "--soft" - siehe ausführlicher Kommentar
         # in espn-sync.yml (identisches Commit-Muster). Kurzfassung: "--soft" lässt den Index für
@@ -61,6 +69,7 @@ jobs:
             fi
             git add data/transactions.json
             [ -f data/transaction-analyses.json ] && git add data/transaction-analyses.json
+            [ -f data/draft-points.json ] && git add data/draft-points.json
             if git diff --cached --quiet; then
               echo "Keine Änderungen, nichts zu committen."
               exit 0
