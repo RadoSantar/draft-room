@@ -51,6 +51,9 @@
   .n-tabs{display:flex;gap:4px;flex:1 0 100%;border-bottom:2px solid var(--turf);}
   .n-tabs button{flex:1 1 auto;min-height:44px;padding:0 6px;font:600 15px 'Source Serif 4', serif;color:var(--ink-soft);background:none;border:0;border-radius:10px 10px 0 0;cursor:pointer;}
   @media (max-width:420px){ .n-tabs{gap:2px;} .n-tabs button{padding:0 3px;font-size:14px;} }
+  /* Nach dem Finale kommt der sechste Reiter «Saison» dazu */
+  @media (max-width:379px){ .n-tabs button{padding:0 1px;} }
+  @media (max-width:359px){ .n-tabs{gap:0;} .n-tabs button{font-size:13px;} }
   .n-tabs button[aria-pressed="true"]{background:var(--turf);color:var(--chalk);}
   :is(.n-tabs button,.n-filter select,.n-more,.n-back,.n-front-btn,.n-art a):focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
 

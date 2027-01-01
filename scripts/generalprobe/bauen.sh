@@ -3,7 +3,8 @@
 # Aufruf: scripts/generalprobe/bauen.sh [ARBEITSORDNER]
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); W=${1:-$(mktemp -d)}; P="$ROOT/scripts/generalprobe"
-MAIN=origin/main; ARCHIV=origin/claude/project-thread-ki0w0l
+# PROBE_BASIS: Branch, der vor dem Livegang mitgeprobt wird. Die Archiv-Technik bekommt ihn ebenfalls.
+MAIN=${PROBE_BASIS:-origin/main}; ARCHIV=$(git -C "$ROOT" merge-tree --write-tree origin/claude/project-thread-ki0w0l "$MAIN")
 holen() { rm -rf "$W/$1"; mkdir -p "$W/$1"; git -C "$ROOT" archive "$2" | tar x -C "$W/$1"; cp -r "$P" "$W/$1/scripts/"
   # Transfers holt sonst der tägliche Lauf bei ESPN, hier bleiben sie, wie sie sind
   sed -i 's/const txData = buildTrans/const txData = globalThis.__probeTx || buildTrans/' "$W/$1/scripts/sync-espn.mjs"; grep -q __probeTx "$W/$1/scripts/sync-espn.mjs"; }
