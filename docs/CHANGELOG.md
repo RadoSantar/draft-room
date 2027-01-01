@@ -2077,3 +2077,7 @@ Trades 2026: Trade vom 8.12. nachgetragen, Vorgeschichte für die Texte 2027
 ## 2027-01-01 – `dc98964` Merge pull request #57 from RadoSantar/claude/project-thread-00oztq
 
 Saisonverlauf als Kurve im Spielplan
+
+## 2027-01-01 – `0c2a199` Merge pull request #59 from RadoSantar/claude/project-thread-od3ldu
+
+Trade-Krone und Waiver-Wertung nach Schnitt pro Transfer
