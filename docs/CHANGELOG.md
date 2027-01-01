@@ -2093,3 +2093,7 @@ Mein Team: Tipp-Kachel oben entfernt
 ## 2027-01-01 – `f76563b` Merge pull request #62 from RadoSantar/claude/project-thread-63hm2u
 
 Titelseite der Woche als Bild
+
+## 2027-01-01 – `f561434` Merge pull request #63 from RadoSantar/claude/project-thread-kc0si4
+
+Resultate überall wie im Spielplan anordnen
