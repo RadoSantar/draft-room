@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
 <script src="shared.js?v=20270101f"></script>
@@ -423,6 +423,7 @@
   }
 
   .board-details{margin-top:16px;}
+  @media (max-width:359px){.board-table th:nth-child(2),.board-table td:nth-child(2){display:none;}}
   .board-details summary{
     cursor:pointer;
     font-family:'IBM Plex Mono', monospace;
@@ -493,6 +494,8 @@
     .team-card h2{font-size:21px;}
     .pos-table{font-size:12px;}
     .board-table{font-size:12px;}
+    .board-table th{letter-spacing:0;}
+    .board-table th,.board-table td{padding-left:3px;padding-right:3px;}
     .tx-item{flex-direction:column;gap:4px;}
     .hype-text{font-size:15px;}
   }
@@ -678,7 +681,7 @@
         '<td class="num">' + (p.proj !== null ? fmt(p.proj) : '–') + '</td>' +
         '<td class="num">' + fmt(p.adp) + '</td></tr>';
     }).join('');
-    return '<table class="board-table details-content"><thead><tr><th>Runde.Pick</th><th class="num">Overall</th><th>Pos</th><th>Spieler</th><th class="num">Proj.</th><th class="num">ADP</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    return '<table class="board-table details-content"><thead><tr><th class="num">Pick</th><th class="num">Overall</th><th>Pos</th><th>Spieler</th><th class="num">Proj.</th><th class="num">ADP</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
 
   function rankMoveHtml(t){
