@@ -2073,3 +2073,7 @@ Speicher wach halten und Fehlendes melden
 ## 2027-01-01 – `815f6b7` Merge pull request #58 from RadoSantar/claude/project-thread-od3ldu
 
 Trades 2026: Trade vom 8.12. nachgetragen, Vorgeschichte für die Texte 2027
+
+## 2027-01-01 – `dc98964` Merge pull request #57 from RadoSantar/claude/project-thread-00oztq
+
+Saisonverlauf als Kurve im Spielplan
