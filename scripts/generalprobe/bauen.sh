@@ -4,8 +4,8 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); W=${1:-$(mktemp -d)}; P="$ROOT/scripts/generalprobe"
 # PROBE_BASIS: Branch, der vor dem Livegang mitgeprobt wird. Die Archiv-Technik bekommt ihn ebenfalls.
-MAIN=${PROBE_BASIS:-origin/main}; ARCHIV=$(git -C "$ROOT" merge-tree --write-tree origin/claude/project-thread-ki0w0l "$MAIN")
-holen() { rm -rf "$W/$1"; mkdir -p "$W/$1"; git -C "$ROOT" archive "$2" | tar x -C "$W/$1"; cp -r "$P" "$W/$1/scripts/"
+MAIN=${PROBE_BASIS:-origin/main}; ARCHIV=$(git -C "$ROOT" merge-tree --write-tree --no-messages --name-only origin/claude/project-thread-ki0w0l "$MAIN" | head -1) || true
+holen() { rm -rf "$W/$1"; mkdir -p "$W/$1"; git -C "$ROOT" archive "$2" | tar x -C "$W/$1"; node "$P/versionen.mjs" "$W/$1"; cp -r "$P" "$W/$1/scripts/"
   # Transfers holt sonst der tägliche Lauf bei ESPN, hier bleiben sie, wie sie sind
   sed -i 's/const txData = buildTrans/const txData = globalThis.__probeTx || buildTrans/' "$W/$1/scripts/sync-espn.mjs"; grep -q __probeTx "$W/$1/scripts/sync-espn.mjs"; }
 am() { (cd "$W/$1"; shift; export PROBE_DATUM=$1 ESPN_S2=x ESPN_SWID=x ANTHROPIC_API_KEY=x; shift; node --import ./scripts/generalprobe/datum.mjs "$@"); }

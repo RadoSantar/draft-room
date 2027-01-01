@@ -25,6 +25,7 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
 
 ## Offen
 - **Tippspiel (30.12.2026)**: Entwurf nur auf der Testseite, nicht freigegeben (siehe session-log-2026-12-30-tippspiel.md).
+- **MVP (1.1.2027)**: nach dem Sync vom 5.1.2027 MVP und Finals-MVP in der Hall of Fame prüfen (siehe session-log-2027-01-01-mvp.md).
 - **Automatische Prüfung (1.1.2027)**: vor jedem Livegang `node scripts/check-site.mjs` laufen lassen (siehe automatische-pruefung.md).
 - **Tägliche Kontrolle (31.12.2026)**: hält den Speicher wach und meldet Fehlendes per GitHub-Issue. Kommt eine neue Textart dazu,
   in `findMissing()` (scripts/daily-check.mjs) ergänzen (siehe session-log-2026-12-31-taegliche-kontrolle.md).
