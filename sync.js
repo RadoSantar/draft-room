@@ -5,6 +5,10 @@
   var SUPABASE_URL = 'https://tcmmduefxdafjquqvgts.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_T3VDp-jyWU629N9_E7CmWQ_eXKSQtG4';
 
+  /* Testseite (Cloudflare, Netlify): kein Online-Speicher, alles bleibt auf dem Gerät. Die eigentliche
+     Sperre ist connect-src in _headers, das hier verhindert nur Fehlermeldungen. Nur auf dem Testbranch. */
+  if(/\.(workers\.dev|netlify\.app)$/.test(global.location.hostname)) SUPABASE_URL = '';
+
   var NAME_KEY = 'draftroom-my-name';
   var client = null;
 

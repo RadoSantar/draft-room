@@ -1,2 +1,5 @@
+# Nur Testseite. connect-src sperrt den echten Online-Speicher (supabase.co) für Seiten und Service Worker, auch für
+# neue Entwürfe. supabase.co hier nie eintragen. Braucht ein Entwurf einen neuen Dienst, dessen Adresse ergänzen.
 /*
   X-Robots-Tag: noindex
+  Content-Security-Policy: connect-src 'self' https://lm-api-reads.fantasy.espn.com https://fantasy.espn.com https://site.api.espn.com https://site.web.api.espn.com https://a.espncdn.com https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com https://gc.zgo.at https://radosantar.goatcounter.com
