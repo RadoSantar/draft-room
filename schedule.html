@@ -32,9 +32,16 @@
 <script src="season.js?v=20261231zi"></script>
 <script src="lineups.js?v=20261231zi"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="saisonverlauf.js?v=20270101a"></script>
+<script src="saisonverlauf.js?v=20270101b"></script>
 <style>
   /* Saisonverlauf als Kurve (saisonverlauf.js) */
+  .sv-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;}
+  .sv-tabs button{min-height:44px;font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;}
+  .sv-tabs button[aria-pressed="true"]{color:var(--chalk);background:var(--turf);border-color:var(--turf);}
+  .sv-tabs button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .sv-conf{height:26px;}
+  .sv-plot text.sv-label{font-size:13px;font-weight:600;letter-spacing:.06em;fill:var(--chalk);}
+  .sv-row small{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
   .sv-card{background:var(--turf);color:var(--chalk);border-radius:12px;padding:14px 12px 10px;}
   .sv-read{padding:0 2px 10px;margin-bottom:8px;border-bottom:1px solid color-mix(in srgb, var(--chalk) 25%, transparent);}
   .sv-week{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--label-dark);margin-bottom:2px;}
@@ -45,7 +52,7 @@
   .sv-key{height:4px;border-radius:2px;background:var(--chalk);}
   .sv-key.is-mine{background:var(--amber);}
   .sv-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 4px;}
-  .sv-plot{min-width:0;height:386px;overflow:hidden;cursor:crosshair;touch-action:pan-y;border-radius:8px;}
+  .sv-plot{min-width:0;overflow:hidden;cursor:crosshair;touch-action:pan-y;border-radius:8px;}
   .sv-plot:focus{outline:none;}
   .sv-plot:focus-visible{outline:2px solid var(--amber);}
   .sv-plot svg{display:block;user-select:none;-webkit-user-select:none;}
@@ -528,7 +535,7 @@
   <details class="fold-btn js-animatable" id="saisonverlauf" style="margin-top:14px" hidden>
     <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Saisonverlauf</span><span class="sched-week-date">Tabellenplatz als Kurve</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
     <div class="details-content">
-      <p class="fx-note">Der Platz in der Liga-Tabelle nach jeder Woche, ohne Playoffs. Tippe in die Kurve oder wische darüber, um eine andere Woche zu sehen.</p>
+      <p class="fx-note">Der Platz in der Tabelle nach jeder Woche, ohne Playoffs. Tippe in die Kurve oder wische darüber, um eine andere Woche zu sehen.</p>
       <div id="seasonCurve"></div>
     </div>
   </details>
@@ -861,7 +868,7 @@
           return '<tr' + (r.team === myTeam ? ' class="is-mine"' : '') + '><td>' + window.DraftRoomShared.teamLinkHtml(r.team) + '</td><td class="num">' + rec(r.wins, r.losses, r.ties) + '</td><td class="num">' + rec(r.realWins, r.realLosses, r.realTies) + '</td>' +
             '<td class="num ' + (r.luck > 0 ? 'fx-pos' : (r.luck < 0 ? 'fx-neg' : '')) + '">' + S.signed(r.luck) + '</td></tr>';
         }).join('') + '</tbody></table>';
-      document.getElementById('saisonverlauf').hidden = !window.PlaybookSeasonCurve.mount(document.getElementById('seasonCurve'), scoreboard, { myTeam: myTeam, logo: window.DraftRoomShared.teamLogoHtml });
+      document.getElementById('saisonverlauf').hidden = !window.PlaybookSeasonCurve.mount(document.getElementById('seasonCurve'), scoreboard, { myTeam: myTeam, conferences: teams, logo: window.DraftRoomShared.teamLogoHtml });
       document.getElementById('was-waere-wenn').hidden = false;
       document.getElementById('perfekte-aufstellung').hidden = false;
       renderPerfect();
