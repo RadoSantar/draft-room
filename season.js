@@ -241,8 +241,8 @@
 
     var trades = topAll(((d.analyses || {}).tradeBalance || []).filter(function(t){ return t.best && t.best.net > 0; }), function(t){ return t.best.net; });
     if(trades.length) add('🤝', 'Bester Trade', trades.map(function(t){ return t.name; }), trades.map(function(t){ return t.best.title.replace(/^Trade: /, ''); }).join(', ') + ', ' + signed(trades[0].best.net) + ' Punkte.');
-    var waiver = topAll((d.analyses || {}).waiverBalance || [], function(t){ return t.net; });
-    if(waiver.length) add('🧲', 'Bestes Händchen am Waiver Wire', waiver.map(function(t){ return t.name; }), signed(waiver[0].net) + ' Punkte aus ' + waiver.map(function(t){ return t.moves; }).join(' bzw. ') + ' Transfers.');
+    var waiver = topAll((d.analyses || {}).waiverBalance || [], function(t){ return t.moves ? t.net / t.moves : null; });
+    if(waiver.length) add('🧲', 'Bestes Händchen am Waiver Wire', waiver.map(function(t){ return t.name; }), signed(waiver[0].net / waiver[0].moves) + ' Punkte pro Transfer, bei ' + waiver.map(function(t){ return t.moves; }).join(' bzw. ') + ' Transfers.');
 
     var draft = draftReview(d.power, d.seasonStats);
     var skill = draft.picks.filter(function(p){ return p.pos !== 'K' && p.pos !== 'DST'; });

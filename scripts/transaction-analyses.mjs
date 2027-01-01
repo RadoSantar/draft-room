@@ -474,7 +474,8 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
           if (!b.worst || net < b.worst.net) b.worst = { id: m.id, title: m.title, net };
         });
       });
-      return Object.values(byTeam).sort((x, y) => y.net - x.net);
+      // Gewertet wird der Schnitt pro Transfer, damit viele Transfers weder Vorteil noch Nachteil sind (Andi, 1.1.2027)
+      return Object.values(byTeam).sort((x, y) => y.net / y.moves - x.net / x.moves || y.net - x.net).map((b) => ({ ...b, avg: round1(b.net / b.moves) }));
     };
     store.tradeBalance = computeBalance((m) => m.kind === 'TRADE');
     store.waiverBalance = computeBalance((m) => m.kind !== 'TRADE');
@@ -574,15 +575,15 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
     ];
     for (const c of crowns) {
       if (lastCompletedWeek < finalWeek || store[c.key] || !c.balance.length || !canCall()) continue;
-      const lines = [`Saisonende nach Woche ${finalWeek}. Bilanz aller Teams aus ihren ${c.what} (Netto-Punkte vom Transfer bis Saisonende). Gesucht: ${c.titleM} bzw. ${c.titleF} der Saison.`];
+      const lines = [`Saisonende nach Woche ${finalWeek}. Bilanz aller Teams aus ihren ${c.what} (Netto-Punkte vom Transfer bis Saisonende). Gewertet wird der SCHNITT PRO TRANSFER, nicht das Total. Gesucht: ${c.titleM} bzw. ${c.titleF} der Saison.`];
       c.balance.forEach((b, i) => {
-        lines.push(`${i + 1}. ${managerLabel(b.name)}: ${fmtSigned(b.net)} Pkt aus ${b.moves} Transfers. Bester: ${b.best?.title} (${fmtSigned(b.best?.net)}). Schlimmster: ${b.worst?.title} (${fmtSigned(b.worst?.net)}).`);
+        lines.push(`${i + 1}. ${managerLabel(b.name)}: im Schnitt ${fmtSigned(b.avg)} Pkt pro Transfer (${b.moves === 1 ? '1 Transfer' : `${b.moves} Transfers`}, total ${fmtSigned(b.net)} Pkt). Bester: ${b.best?.title} (${fmtSigned(b.best?.net)}). Schlimmster: ${b.worst?.title} (${fmtSigned(b.worst?.net)}).`);
       });
       const raw = await generate(lines.join('\n'), crownSystemPrompt(c.titleM, c.titleF, c.what), 4000, { headline: true });
       if (!raw) continue;
       try {
         const winner = c.balance[0];
-        store[c.key] = { ...splitHeadline(raw), teamId: winner.teamId, name: winner.name, title: MANAGER_GENDER[winner.name] === 'f' ? c.titleF : c.titleM, net: winner.net, generatedAt: nowIso() };
+        store[c.key] = { ...splitHeadline(raw), teamId: winner.teamId, name: winner.name, title: MANAGER_GENDER[winner.name] === 'f' ? c.titleF : c.titleM, net: winner.net, avg: winner.avg, moves: winner.moves, generatedAt: nowIso() };
         dirty++;
       } catch (e) {
         console.error('Krönung:', e.message);
