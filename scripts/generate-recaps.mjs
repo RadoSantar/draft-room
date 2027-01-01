@@ -185,8 +185,8 @@ async function requestComplete(userPrompt, systemPrompt, maxTokens) {
 // ==== Schlussredaktion (Nummer 22, siehe polish.mjs) ====
 // Ein einziger Versuch mit festem Zeitlimit. Was auch immer schiefgeht, es bleibt beim geprüften Text.
 // Nach zwei Fehlern in Folge ist für den Rest des Laufs Schluss, damit eine lahme API den Sync nicht bremst.
-const POLISH_TIMEOUT_MS = 90000;
-const POLISH_MAX_TOKENS = 6000;
+const POLISH_TIMEOUT_MS = 120000;
+const POLISH_MAX_TOKENS = 7900; // 6000 war am 1.1.2027 für einen Wochenüberblick zu knapp, ab STREAM_FROM_TOKENS gälte das Zeitlimit nicht
 let polishFailures = 0;
 export const polishRuns = []; // Vorher, Nachher und Verbrauch je Text dieses Laufs, zum Nachsehen
 async function polish(text, facts, banned, check, headline) {
