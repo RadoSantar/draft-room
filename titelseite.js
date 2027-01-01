@@ -29,12 +29,13 @@
   function article(week, slug){ return source.byId[source.SEASON + '-w' + String(week).padStart(2, '0') + '-' + slug]; }
   function decided(g){ return !!g.winner && g.winner !== 'UNDECIDED'; }
 
-  /* Spiele einer Woche, Sieger immer links */
+  /* Spiele einer Woche: win und lose für die Texte, left und right für die Resultate (Seiten wie im Spielplan) */
   function gamesOf(week){
     var w = data.weeks.filter(function(x){ return x.week === week; })[0];
     return ((w && w.games) || []).map(function(g){
+      g = shared.planGame(week, g);
       var home = { id: g.homeId, name: g.homeName, pts: g.homeScore }, away = { id: g.awayId, name: g.awayName, pts: g.awayScore }, swap = g.winner === 'AWAY';
-      return { done: decided(g), tie: g.winner === 'TIE', tier: g.playoffTier, win: swap ? away : home, lose: swap ? home : away, gap: Math.abs(g.homeScore - g.awayScore) };
+      return { done: decided(g), tie: g.winner === 'TIE', tier: g.playoffTier, win: swap ? away : home, lose: swap ? home : away, left: home, right: away, gap: Math.abs(g.homeScore - g.awayScore) };
     });
   }
   /* Eine Titelseite gibt es, sobald alle Spiele entschieden sind und der Text zum Spieltag da ist. */
@@ -221,13 +222,13 @@
     groups(week, games).forEach(function(g){
       if(g.label){ text(g.label.toUpperCase(), PAD, y + 24, mono(23), RED); y += 36; }
       g.games.forEach(function(m){
-        logo(m.win.name, PAD + 26, y + 7, 60); logo(m.lose.name, W - PAD - 26, y + 7, 60);
-        fit(m.win.name, PAD + 66, y + 48, nameW, 33, INK);
-        fit(m.lose.name, W - PAD - 66, y + 48, nameW, 33, m.tie ? INK : SOFT, 'right');
+        logo(m.left.name, PAD + 26, y + 7, 60); logo(m.right.name, W - PAD - 26, y + 7, 60);
+        fit(m.left.name, PAD + 66, y + 48, nameW, 33, m.tie || m.left === m.win ? INK : SOFT);
+        fit(m.right.name, W - PAD - 66, y + 48, nameW, 33, m.tie || m.right === m.win ? INK : SOFT, 'right');
         ctx.fillStyle = turf; ctx.fillRect(mid - CELL, y + 9, CELL * 2, 56);
         ctx.fillStyle = PAPER; ctx.fillRect(mid - 1, y + 9, 2, 56);
-        text(num(m.win.pts), mid - CELL / 2, y + 51, anton(37), m.tie ? PAPER : AMBER, 'center');
-        text(num(m.lose.pts), mid + CELL / 2, y + 51, anton(37), PAPER, 'center');
+        text(num(m.left.pts), mid - CELL / 2, y + 51, anton(37), !m.tie && m.left === m.win ? AMBER : PAPER, 'center');
+        text(num(m.right.pts), mid + CELL / 2, y + 51, anton(37), !m.tie && m.right === m.win ? AMBER : PAPER, 'center');
         y += ROW; rule(y - 2, 1, THIN);
       });
       y += 12;
@@ -275,7 +276,7 @@
   function title(week){ return article(week, 'spieltag').title; }
   /* Für Vorlesegeräte: was auf dem Bild steht */
   function alt(week){
-    return 'Titelseite Woche ' + week + ': ' + title(week) + '. Resultate: ' + gamesOf(week).map(function(g){ return g.win.name + ' ' + num(g.win.pts) + ' zu ' + num(g.lose.pts) + ' ' + g.lose.name; }).join(', ') + '.';
+    return 'Titelseite Woche ' + week + ': ' + title(week) + '. Resultate: ' + gamesOf(week).map(function(g){ return g.left.name + ' ' + num(g.left.pts) + ' zu ' + num(g.right.pts) + ' ' + g.right.name; }).join(', ') + '.';
   }
   window.PlaybookTitelseite = { load: load, has: has, make: make, title: title, alt: alt, ads: function(week){ return adsFor(week, gamesOf(week)); } };
 })();

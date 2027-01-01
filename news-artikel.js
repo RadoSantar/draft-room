@@ -106,7 +106,7 @@
       Object.keys(recaps).forEach(function(k){ add({ type: 'spieltag', slug: 'spieltag', week: +k, title: recaps[k].headline, text: recaps[k].recap, top: top[k] }); });
       Object.keys(cols).forEach(function(k){ add({ type: 'transfers', slug: 'transfers', week: +k, title: cols[k].headline, text: cols[k].recap }); });
       Object.keys(games).forEach(function(k){
-        var r = results[k], g = { home: games[k].homeName, away: games[k].awayName, hs: null, as: null };
+        var r = results[k], sides = shared.planGame(games[k].week, games[k]), g = { home: sides.homeName, away: sides.awayName, hs: null, as: null };
         if(r){ var same = r.homeName === g.home; g.hs = same ? r.homeScore : r.awayScore; g.as = same ? r.awayScore : r.homeScore; }
         g.type = 'spiel'; g.slug = 'spiel-' + k.split('-').slice(1).join('-'); g.week = games[k].week; g.text = g.recap = clean(games[k].recap); g.form = games[k].form; g.number = games[k].number;
         g.title = games[k].headline || g.home + ' gegen ' + g.away;

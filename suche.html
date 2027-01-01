@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="theme.css?v=20261231zi">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20261231zi"></script>
+<script src="shared.js?v=20270101f"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -181,7 +181,7 @@
     var texts = [];
     function add(week, rank, tag, title, text, href, names){ text = shared.plainRefs(text).replace(/^#{2,4}\s*/gm, ''); if(text) texts.push({ week: week, rank: rank, title: title, text: text, meta: tag, href: href, names: names }); }
     var g = (res[5] && res[5].data) || {}, w = (res[6] && res[6].data) || {}, pv = (res[7] && res[7].data) || {}, col = (res[8] && res[8].weeks) || {}, sr = res[9];
-    Object.keys(g).forEach(function(k){ add(g[k].week, 1, 'Spiel-Recap · Woche ' + g[k].week + (g[k].headline ? ' · ' + g[k].homeName + ' – ' + g[k].awayName : ''), g[k].headline || g[k].homeName + ' – ' + g[k].awayName, g[k].recap, 'schedule.html#game-recap-' + k, g[k].homeName + ' ' + g[k].awayName); });
+    Object.keys(g).forEach(function(k){ g[k] = shared.planGame(g[k].week, g[k]); add(g[k].week, 1, 'Spiel-Recap · Woche ' + g[k].week + (g[k].headline ? ' · ' + g[k].homeName + ' – ' + g[k].awayName : ''), g[k].headline || g[k].homeName + ' – ' + g[k].awayName, g[k].recap, 'schedule.html#game-recap-' + k, g[k].homeName + ' ' + g[k].awayName); });
     Object.keys(w).forEach(function(k){ add(Number(k), 2, 'Spieltag · Woche ' + k, w[k].headline, w[k].recap, 'schedule.html#week-recap-' + k); });
     Object.keys(pv).forEach(function(k){
       var from = shared.weekRevealDate(k);
