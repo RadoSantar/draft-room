@@ -4,6 +4,9 @@
   // Muss gleich heissen wie der Worker im Cloudflare-Dashboard, sonst bricht der Build ab.
   "name": "fantasy-playbook-test",
   "compatibility_date": "2026-12-01",
+  // Nur die feste workers.dev-Adresse, keine eigenen Adressen pro Version.
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": ".",
     // Adressen behalten ihr .html wie auf GitHub Pages; shared.js erkennt die Seite am Dateinamen.
