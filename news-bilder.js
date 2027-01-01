@@ -256,6 +256,16 @@
         '<path d="M150 330V420M650 330V420M400 330V420" stroke="#39414c" stroke-width="16"/><rect x="100" y="308" width="600" height="28" rx="5" fill="#c98f52"/><rect x="100" y="326" width="600" height="12" rx="4" fill="#7e5227"/>' +
         helmet(330, 226, 1.02, o.a) + '<g transform="translate(560 256)"><path d="M-30 -56H30L24 52H-24Z" fill="#f3efe4"/><path d="M8 -56H30L24 52H4Z" fill="#c9c2ae"/><rect x="-34" y="-68" width="68" height="16" rx="5" fill="#e9a73b"/></g><path d="' + rain + '" stroke="#cfe2f2" stroke-width="3" stroke-linecap="round" opacity=".45"/>';
     },
+    /* Leerer Stuhl im Schnee, zwei Helme daneben: Winterserie */
+    stuhl: function(o, id){
+      var marks = '';
+      for(var i = 0; i < 26; i++){ var g = Math.floor(i / 5), n = i % 5, x = 356 + (g % 3) * 32, y = 128 + Math.floor(g / 3) * 34; marks += n < 4 ? 'M' + (x + n * 5) + ' ' + y + 'v20' : 'M' + (x - 4) + ' ' + (y + 17) + 'l23 -14'; }
+      return stadium(id, 5, true) + '<ellipse cx="400" cy="412" rx="128" ry="15" fill="#7f98a5" opacity=".5"/>' +
+        '<path d="M338 104V404M462 104V404" stroke="#7e5227" stroke-width="16" stroke-linecap="round"/><path d="M318 290V412M482 290V412" stroke="#c98f52" stroke-width="18" stroke-linecap="round"/>' +
+        '<rect x="330" y="112" width="140" height="86" rx="8" fill="#c98f52"/><path d="M330 122q0 -14 14 -14h112q14 0 14 14q-20 9 -42 2q-28 10 -56 0q-22 8 -42 -2z" fill="#fff"/><path d="' + marks + '" stroke="#5e3a1c" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+        '<path d="M322 262H478L500 298H300Z" fill="#dda565"/><rect x="300" y="296" width="200" height="14" rx="4" fill="#7e5227"/><path d="M336 262H464L470 273q-34 10 -68 1q-36 9 -72 -1z" fill="#fff"/>' +
+        helmet(160, 330, .8, o.a) + '<g transform="translate(800 0) scale(-1 1)">' + helmet(150, 330, .8, o.b, true) + '</g>';
+    },
     /* Zwei Trikots tauschen die Seite: Transfers */
     tausch: function(o, id){
       var a = col(o.a), b = o.b ? col(o.b) : NEUTRAL;
