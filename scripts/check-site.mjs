@@ -26,8 +26,8 @@ import { parseArgs } from 'node:util';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LATEST_ARTICLES = 12;
 const PARALLEL = 4;
-/* Dateien, die es vor einem bestimmten Zeitpunkt noch nicht gibt. Die Seiten kommen ohne sie aus. */
-const MAY_BE_MISSING = ['data/season-recap.json'];
+/* Dateien, die erst im Lauf der Saison entstehen und nach dem Saisonwechsel wieder fehlen. Die Seiten kommen ohne sie aus. */
+const MAY_BE_MISSING = ['season-recap', 'season-stories', 'draft-points', 'wrapped-story'].map(n => 'data/' + n + '.json');
 /* Diese Meldungen sind richtig, wenn ESPN nicht antwortet */
 const NEEDS_ESPN = /Lade (alle Positionen|Live-Daten)|Live-Daten konnten nicht geladen werden|Free Agents konnten nicht geladen werden/;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ics': 'text/calendar' };
@@ -384,7 +384,11 @@ try {
   const wanted = opt.seiten ? opt.seiten.split(',') : null;
   const want = p => !wanted || wanted.some(w => p.includes(w));
   const pages = readdirSync(ROOT).filter(f => f.endsWith('.html') && f !== 'my-team.html');
-  const teams = [...readFileSync(join(ROOT, 'shared.js'), 'utf8').match(/TEAM_NAMES\s*=\s*\[([^\]]+)\]/)[1].matchAll(/'((?:[^'\\]|\\.)+)'/g)].map(m => m[1]);
+  /* Teams aus der Seite selbst lesen, damit es gleich ist, in welcher Datei sie stehen */
+  const first = await newContext(widths[0]), start = await first.newPage();
+  await start.goto(base + 'profil.html', { waitUntil: 'load', timeout: 30000 });
+  const teams = await start.evaluate(() => window.DraftRoomShared?.TEAM_NAMES || []);
+  await first.close();
   if(!teams.includes(opt.team)) stop('Unbekanntes Team: ' + opt.team + '. Möglich: ' + teams.join(', '));
   const q = encodeURIComponent, jobs = [];
   for(const width of widths){
