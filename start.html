@@ -40,7 +40,7 @@ try {
 <link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101f"></script>
+<script src="shared.js?v=20270101w"></script>
 <script src="calendar.js?v=20261231zi"></script>
 <script src="season.js?v=20270101c"></script>
 <script src="share.js?v=20270101f"></script>
@@ -398,6 +398,7 @@ try {
     if(b) window.setOffseason(Season.isOver(b));
     return b;
   });
+  var winterReady = window.DraftRoomShared.loadWinterSeries();
   function maxKey(obj){
     var keys = Object.keys(obj || {}).map(Number).filter(function(n){ return !isNaN(n); });
     return keys.length ? Math.max.apply(null, keys) : null;
@@ -421,7 +422,7 @@ try {
     return window.DraftRoomShared.planGame(week, g);
   }
   /* Je der neueste Eintrag: eigenes Spiel, Transfers, Spieltag. In der Zwischensaison steht statt der alten
-     Transfer-Kolumne die Reise des Meisters. Auswahl und Reihenfolge aus dem Profil. */
+     Transfer-Kolumne die Reise des Meisters, dazu kommt der neuste Text der Winterserie. Auswahl und Reihenfolge aus dem Profil. */
   function renderNews(over){
     var section = document.getElementById('headlinesSection');
     var el = document.getElementById('headlines');
@@ -438,7 +439,7 @@ try {
     var preview = !over && previewWeek != null && previewWeek > (week || 0) ? previews[previewWeek] : null;
     /* Nach dem Finale gibt es keine Vorschau mehr, dann übernehmen die Saison-Rückblicke */
     var season = !preview && news.season && news.season.headline ? news.season : null;
-    var items = { game: ownGameItem(season), transfers: (isOffseason() && championItem(season)) || transferItem(), matchday: matchdayItem(preview, previewWeek, season, weekRecaps[week], week) };
+    var items = { winter: winterItem(), game: ownGameItem(season), transfers: (isOffseason() && championItem(season)) || transferItem(), matchday: matchdayItem(preview, previewWeek, season, weekRecaps[week], week) };
     var parts = window.DraftRoomShared.getHomeList('news').filter(function(n){ return n.on; }).map(function(n){ return items[n.id]; }).filter(Boolean);
     if(!parts.length){ section.hidden = true; return; }
     el.innerHTML = parts.join('');
@@ -467,6 +468,10 @@ try {
     if(!tale || !tale.headline) return '';
     return itemHtml('👑 Die Reise des Meisters · ' + esc(tale.name), tale.headline, paragraphs(String(tale.recap || '').split(/\n\s*###/)[0].split(/\n\n/).slice(0, 2).join('\n\n')), 'news.html#' + season.season + '-saison-meister', 'Die ganze Reise lesen');
   }
+  function winterItem(){
+    var t = isOffseason() && news.winter && news.winter[0];
+    return t ? itemHtml('❄️ Winterserie · ' + t.label, t.title, paragraphs(t.text.split(/\n\s*###/)[0]), t.url, 'Ganz lesen') : '';
+  }
   function transferItem(){
     var weeks = (news.trades && news.trades.weeks) || {};
     var week = maxKey(weeks), col = weeks[week];
@@ -490,7 +495,7 @@ try {
   ]).then(function(res){
     news.week = res[0]; news.trades = res[1]; news.games = res[2];
     news.scores = res[3] && res[3].data; news.season = res[4]; news.previews = res[5];
-    renderNews(Season.isOver(res[6]));
+    winterReady.then(function(list){ news.winter = list; renderNews(Season.isOver(res[6])); });
   });
 
   /* ---------- Cockpit: Duell der Woche + Playoff-Rennen bzw. Bracket ---------- */
