@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
 <script src="shared.js?v=20270101f"></script>
@@ -199,6 +199,7 @@
   .hof-rivalry-card summary:hover,.hof-rivalry-card[open] summary{border-color:var(--amber);}
   .hof-rivalry-card summary:focus-visible{outline:2px solid var(--amber);outline-offset:-4px;}
   .hof-rivalry-card.is-mine summary{font-weight:700;box-shadow:inset 4px 0 0 var(--amber);}
+  @media (max-width:359px){.hof-rivalry-card summary{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);}}
   .hof-rivalry-card .side-a{text-align:right;}
   .hof-rivalry-tally{text-align:center;font-family:'Anton', sans-serif;font-weight:400;font-size:19px;white-space:nowrap;}
   .hof-rivalry-games{padding:6px 12px 4px;}
