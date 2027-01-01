@@ -266,9 +266,11 @@
   @media (max-width:640px){
     header.topbar{padding:12px 16px;flex-wrap:wrap;}
     main{padding:24px 16px 80px;}
-    .db-row{padding:8px 10px;gap:6px;font-size:12px;}
-    .db-adp{min-width:56px;}
-    .db-proj{min-width:48px;}
+    /* Zwei Zeilen: oben der Name, darunter Werte und Knöpfe. In einer Zeile wäre «Vergeben» abgeschnitten */
+    .db-row{flex-wrap:wrap;padding:9px 10px;gap:6px 8px;font-size:12px;}
+    .db-name{flex:1 1 calc(100% - 76px);}
+    .db-adp,.db-proj{min-width:0;white-space:nowrap;}
+    .db-status-group{margin-left:auto;}
     .db-status-btn{padding:5px 8px;}
   }
 </style>

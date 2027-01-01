@@ -201,6 +201,68 @@
           "text": "Finale gegen TM06 mit 171.5 – 158.0 gewonnen."
         },
         {
+          "icon": "💎",
+          "title": "MVP der Saison",
+          "teams": [
+            "TM06"
+          ],
+          "text": "Jaxon Smith-Njigba (WR): 3 gerettete Siege (Woche 3, Halbfinale doppelt) und 184.3 Punkte mehr als ein durchschnittlicher Starter seiner Position.",
+          "player": "Jaxon Smith-Njigba (WR)",
+          "detail": "3 gerettete Siege (Woche 3, Halbfinale doppelt) und 184.3 Punkte mehr als ein durchschnittlicher Starter seiner Position.",
+          "ranking": [
+            {
+              "name": "Jaxon Smith-Njigba",
+              "pos": "WR",
+              "team": "TM06",
+              "saves": 3,
+              "edge": 184.3,
+              "where": "Woche 3, Halbfinale doppelt"
+            },
+            {
+              "name": "CeeDee Lamb",
+              "pos": "WR",
+              "team": "Tackleberry Finn",
+              "saves": 3,
+              "edge": 103.2,
+              "where": "Woche 4, 7 und 11"
+            },
+            {
+              "name": "Jahmyr Gibbs",
+              "pos": "RB",
+              "team": "Buhaaner",
+              "saves": 2,
+              "edge": 198.6,
+              "where": "Halbfinale doppelt"
+            },
+            {
+              "name": "Joe Burrow",
+              "pos": "QB",
+              "team": "Queen of Chaos",
+              "saves": 2,
+              "edge": 110.2,
+              "where": "Woche 3 und 10"
+            },
+            {
+              "name": "Brock Bowers",
+              "pos": "TE",
+              "team": "Buhaaner",
+              "saves": 2,
+              "edge": 83.4,
+              "where": "Halbfinale doppelt"
+            }
+          ]
+        },
+        {
+          "icon": "🏈",
+          "title": "Finals-MVP",
+          "teams": [
+            "Buhaaner"
+          ],
+          "text": "Jonah Coleman (RB): 24.5 Punkte im Finale, der beste Starter des Meisters.",
+          "player": "Jonah Coleman (RB)",
+          "detail": "24.5 Punkte im Finale, der beste Starter des Meisters."
+        },
+        {
           "icon": "🔥",
           "title": "Punktemaschine",
           "teams": [

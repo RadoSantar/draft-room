@@ -30,7 +30,7 @@
 <script src="sync.js"></script>
 <script src="season-config.js?v=20270101g"></script>
 <script src="shared.js?v=20270101g"></script>
-<script src="season.js?v=20270101g"></script>
+<script src="season.js?v=20270101h"></script>
 <script src="lineups.js?v=20270101g"></script>
 <script src="share.js?v=20270101g"></script>
 <style>
@@ -184,6 +184,8 @@
   .hof-award{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px;background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:12px 14px;margin-bottom:8px;}
   .hof-award.is-mine{border-color:var(--amber);}
   .hof-award-icon{font-size:24px;line-height:1.3;}
+  .hof-award.is-player .hof-award-team{font-family:'Anton', sans-serif;font-size:22px;font-weight:400;letter-spacing:.01em;}
+  .hof-award.is-player .hof-award-by{margin:4px 0;}
   .hof-weekly td{vertical-align:top;}
   .hof-weekly td.hof-award-icon{width:42px;padding-right:0;}
   @media(max-width:360px){.hof-weekly{font-size:13px;}.hof-weekly th{letter-spacing:0;padding:9px 4px;}.hof-weekly td{padding:8px 4px;}}
@@ -200,6 +202,7 @@
   .hof-rivalry-card summary:hover,.hof-rivalry-card[open] summary{border-color:var(--amber);}
   .hof-rivalry-card summary:focus-visible{outline:2px solid var(--amber);outline-offset:-4px;}
   .hof-rivalry-card.is-mine summary{font-weight:700;box-shadow:inset 4px 0 0 var(--amber);}
+  @media (max-width:359px){.hof-rivalry-card summary{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);}}
   .hof-rivalry-card .side-a{text-align:right;}
   .hof-rivalry-tally{text-align:center;font-family:'Anton', sans-serif;font-weight:400;font-size:19px;white-space:nowrap;}
   .hof-rivalry-games{padding:6px 12px 4px;}
@@ -689,17 +692,26 @@
       return '<tr><td class="hof-award-icon" aria-hidden="true">' + a.icon + '</td><td><strong>' + a.title + '</strong><small>' + a.text + '</small></td><td>' + top.map(function(t){ return t === myTeam ? '<strong>' + t + '</strong>' : t; }).join('<br>') + '</td><td class="num">' + a.teams[top[0]].length + 'x</td></tr>';
     }).join('') + '</tbody></table>' : '<p class="copy">Noch keine Woche gespielt.</p>';
   }
+  /* Die besten fünf der MVP-Wertung, darunter die Erklärung */
+  function mvpHtml(list){
+    return '<details class="fold-btn js-animatable" id="mvp"><summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">MVP-Rangliste</span><span class="sched-week-date">Top ' + list.length + ' und Berechnung</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary><div class="details-content">' +
+      '<table class="fx-table hof-mvp"><thead><tr><th colspan="2">Spieler</th><th class="num">Gerettete Siege</th><th class="num">Vorsprung</th></tr></thead><tbody>' + list.map(function(r, i){
+        return '<tr' + (r.team === myTeam ? ' class="is-mine"' : '') + '><td>' + (i + 1) + '</td><td>' + r.name + '<small>' + r.pos + ', ' + r.team + '</small>' + (r.where ? '<small>' + r.where + '</small>' : '') + '</td><td class="num">' + (r.saves % 1 ? fmt(r.saves) : r.saves) + '</td><td class="num">' + S.signed(r.edge) + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<p class="fx-note">Ein Sieg ist gerettet, wenn das Team ihn mit einem durchschnittlichen Starter der Liga auf derselben Position verpasst hätte. Siege im Halbfinale und im Finale zählen doppelt. Bei Gleichstand entscheidet der Vorsprung: alle Punkte über dem Schnitt der Position. Es zählen nur Punkte aus der Startaufstellung.</p></div></details>';
+  }
   function renderAwards(list, over){
     document.getElementById('hofAwardsNote').textContent = over ? 'Die Auszeichnungen der Saison ' + CURRENT_SEASON_YEAR + '.' : 'Zwischenstand. Vergeben werden die Awards nach dem Finale.';
     awardsEl.innerHTML = list.length ? list.map(function(a){
-      return '<div class="hof-award' + (a.teams.indexOf(myTeam) >= 0 ? ' is-mine' : '') + '"><span class="hof-award-icon" aria-hidden="true">' + a.icon + '</span><div>' +
-        '<div class="hof-award-title">' + a.title + '</div><div class="hof-award-team">' + S.joinNames(a.teams.map(window.DraftRoomShared.teamLinkHtml)) + '</div><div class="hof-award-text">' + a.text + '</div></div></div>';
+      var teams = S.joinNames(a.teams.map(window.DraftRoomShared.teamLinkHtml));
+      return '<div class="hof-award' + (a.player ? ' is-player' : '') + (a.teams.indexOf(myTeam) >= 0 ? ' is-mine' : '') + '"><span class="hof-award-icon" aria-hidden="true">' + a.icon + '</span><div>' +
+        '<div class="hof-award-title">' + a.title + '</div><div class="hof-award-team">' + (a.player || teams) + '</div>' + (a.player ? '<div class="hof-award-by">' + teams + '</div>' : '') + '<div class="hof-award-text">' + (a.detail || a.text) + '</div></div></div>' + (a.ranking ? mvpHtml(a.ranking) : '');
     }).join('') : '<p class="copy">Noch nicht genug Daten für Awards.</p>';
     if(!list.length) return;
     document.getElementById('hofAwardsShare').innerHTML = window.PlaybookShare.buttonHtml('awards', 'Saison-Awards', 'hall-of-fame.html', 'Awards als Bild teilen');
     window.PlaybookShare.register('awards', function(){
       return { title: over ? 'Die Awards der Saison ' + CURRENT_SEASON_YEAR : 'Wer holt die Awards?', kicker: over ? 'Saison ' + CURRENT_SEASON_YEAR : 'Zwischenstand',
-        items: list.map(function(a){ return { icon: a.icon, title: a.title, name: S.joinNames(a.teams), text: a.text }; }) };
+        items: list.map(function(a){ return { icon: a.icon, title: a.title, name: a.player || S.joinNames(a.teams), text: a.player ? S.joinNames(a.teams) + ', ' + a.detail : a.text }; }) };
     });
   }
 

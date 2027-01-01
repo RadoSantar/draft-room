@@ -31,7 +31,7 @@
 <script src="season-config.js?v=saison2027"></script>
 <script src="shared.js?v=saison2027"></script>
 <script src="share.js?v=saison2027"></script>
-<script src="season.js?v=saison2027"></script>
+<script src="season.js?v=20270101h"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
   html{scroll-behavior:smooth;}
@@ -424,6 +424,7 @@
   }
 
   .board-details{margin-top:16px;}
+  @media (max-width:359px){.board-table th:nth-child(2),.board-table td:nth-child(2){display:none;}}
   .board-details summary{
     cursor:pointer;
     font-family:'IBM Plex Mono', monospace;
@@ -494,6 +495,8 @@
     .team-card h2{font-size:21px;}
     .pos-table{font-size:12px;}
     .board-table{font-size:12px;}
+    .board-table th{letter-spacing:0;}
+    .board-table th,.board-table td{padding-left:3px;padding-right:3px;}
     .tx-item{flex-direction:column;gap:4px;}
     .hype-text{font-size:15px;}
   }
@@ -679,7 +682,7 @@
         '<td class="num">' + (p.proj !== null ? fmt(p.proj) : '–') + '</td>' +
         '<td class="num">' + fmt(p.adp) + '</td></tr>';
     }).join('');
-    return '<table class="board-table details-content"><thead><tr><th>Runde.Pick</th><th class="num">Overall</th><th>Pos</th><th>Spieler</th><th class="num">Proj.</th><th class="num">ADP</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    return '<table class="board-table details-content"><thead><tr><th class="num">Pick</th><th class="num">Overall</th><th>Pos</th><th>Spieler</th><th class="num">Proj.</th><th class="num">ADP</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
 
   function rankMoveHtml(t){

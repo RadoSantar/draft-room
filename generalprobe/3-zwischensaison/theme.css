@@ -743,6 +743,15 @@ details.fold-btn > .details-content{padding-top:10px;}
 .fx-table th.num{font-size:12px;}
 .fx-table .is-mine td{font-weight:700;color:var(--turf);}
 .fx-table small{display:block;font-size:12px;font-weight:400;color:var(--ink-soft);}
+/* Schmale Handys: Titel dürfen umbrechen, sonst wird die letzte Spalte abgeschnitten */
+@media (max-width:420px){
+  .fx-table th.num{white-space:normal;letter-spacing:0;}
+}
+@media (max-width:359px){
+  .fx-table th,.fx-table td{padding-left:3px;padding-right:3px;}
+  .fx-table th:first-child,.fx-table td:first-child{padding-left:6px;}
+  .fx-table th:last-child,.fx-table td:last-child{padding-right:6px;}
+}
 .fx-pos{color:var(--label);}
 .fx-neg{color:var(--endzone);}
 .fx-note{font-size:13px;line-height:1.5;color:var(--ink-soft);margin:0 2px 12px;max-width:66ch;}

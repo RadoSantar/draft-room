@@ -117,7 +117,7 @@
     function update(){
       /* Immer zwei Zeilen, damit beim Antippen nichts verspringt */
       read.innerHTML = '<div class="sv-week">Nach Woche ' + week + '</div>' + (mine ? row(mine, 'is-mine') : '') + (picked ? row(picked, 'is-picked') : '') +
-        (mine && picked ? '' : '<div class="sv-row sv-hint">Tippe rechts ein Team an' + (mine ? ', um es zu vergleichen.' : '.') + '</div>');
+        (mine && picked ? '' : '<div class="sv-row sv-hint">Tippe rechts ' + (mine ? 'auf ein Team zum Vergleich.' : 'ein Team an.') + '</div>');
       plot.setAttribute('aria-valuenow', week);
       plot.setAttribute('aria-valuetext', [mine, picked].filter(Boolean).map(function(t){ return t.name + (conf ? ' ' + t.conf : '') + ' Platz ' + place(t.rows[week - 1]); }).join(', ') + ' nach Woche ' + week);
       list.querySelectorAll('button').forEach(function(b){

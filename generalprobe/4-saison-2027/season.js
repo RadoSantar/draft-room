@@ -216,9 +216,64 @@
     }).filter(function(a){ return Object.keys(a.teams).length; });
   }
 
+  /* MVP der Saison: Jeder Starter wird in jedem gespielten Duell gedanklich durch einen durchschnittlichen Starter seiner
+     Position ersetzt (Schnitt aller Starter der Liga in dieser Woche). Kippt das Resultat, hat er den Sieg gerettet.
+     saves = gerettete Siege, in Halbfinale und Finale doppelt, ein gerettetes Unentschieden zählt halb. edge = Punkte über
+     dem Schnitt, entscheidet bei Gleichstand. Gerechnet pro Spieler und Team, denn nach einem Trade beginnt er beim neuen
+     Team von vorn. Braucht lineups.js und d.lineups, sonst leer. */
+  function mvpRanking(d){
+    var L = global.PlaybookLineups, cb = (d.bracket && d.bracket.champBracket) || {}, rows = {}, starters = {}, ids = {};
+    if(!L || !d.lineups) return [];
+    (d.standings || []).forEach(function(s){ ids[s.name] = s.id; });
+    function playoff(g){
+      function plays(m){ return !!m && m.week === g.week && [m.teamA, m.teamB].some(function(t){ return t && t.name === g.team; }); }
+      return plays(cb.final) ? 'Finale' : plays(cb.semiA) || plays(cb.semiB) ? 'Halbfinale' : '';
+    }
+    function result(margin){ return margin > 0 ? 1 : margin < 0 ? 0 : 0.5; }
+    teamGames(d.scoreboard).forEach(function(g){
+      if(!d.lineups.weeks[g.week]) return;
+      var wk = starters[g.week];
+      if(!wk){
+        wk = starters[g.week] = { list: L.weekRoster(d.lineups, g.week).filter(function(p){ return p.started && p.pos; }), sum: {}, n: {} };
+        wk.list.forEach(function(p){ wk.sum[p.pos] = (wk.sum[p.pos] || 0) + p.points; wk.n[p.pos] = (wk.n[p.pos] || 0) + 1; });
+      }
+      wk.list.forEach(function(p){
+        if(p.teamId !== ids[g.team]) return;
+        var r = rows[p.id + '|' + g.team] = rows[p.id + '|' + g.team] || { name: p.name, pos: p.pos === 'DST' ? 'DEF' : p.pos, team: g.team, points: 0, edge: 0, saves: 0, weeks: [] };
+        var more = p.points - wk.sum[p.pos] / wk.n[p.pos], saved = result(g.my - g.them) - result(g.my - g.them - more), stage = playoff(g);
+        r.points += p.points;
+        r.edge += more;
+        if(saved > 0){ r.saves += saved * (stage ? 2 : 1); r.weeks.push({ week: g.week, stage: stage }); }
+      });
+    });
+    return Object.keys(rows).map(function(k){ rows[k].edge = Math.round(rows[k].edge * 10) / 10; return rows[k]; })
+      .sort(function(a, b){ return b.saves - a.saves || b.edge - a.edge || b.points - a.points; });
+  }
+  function savesText(n){ return (n % 1 ? num(n) : n) + (n === 1 ? ' geretteter Sieg' : ' gerettete Siege'); }
+  function savedWeeks(r){
+    var normal = r.weeks.filter(function(w){ return !w.stage; }).map(function(w){ return w.week; });
+    return (normal.length ? ['Woche ' + joinNames(normal)] : []).concat(r.weeks.filter(function(w){ return w.stage; }).map(function(w){ return w.stage + ' doppelt'; })).join(', ');
+  }
+
+  /* Bester Starter des Siegers im Finale, nach Punkten. Bei Gleichstand mehrere. */
+  function finalsMvp(d){
+    var L = global.PlaybookLineups;
+    if(!L || !d.lineups || !isOver(d.bracket)) return [];
+    var f = d.bracket.champBracket.final, champ = f.winner === 'A' ? f.teamA : f.teamB;
+    return topAll(L.weekRoster(d.lineups, f.week, champ.id).filter(function(p){ return p.started; }), function(p){ return p.points; }).map(function(p){
+      return { name: p.name, pos: p.pos === 'DST' ? 'DEF' : p.pos, team: champ.name, points: p.points };
+    });
+  }
+
+  /* player und detail nur bei den Spieler-Awards (MVP): text enthält beides und reicht für alle anderen Anzeigen. */
   function awards(d){
     var out = [];
     function add(icon, title, teams, text){ if(teams.length) out.push({ icon: icon, title: title, teams: teams, text: text }); }
+    function addPlayers(icon, title, list, detail, extra){
+      if(!list.length) return;
+      var names = joinNames(list.map(function(p){ return p.name + ' (' + p.pos + ')'; }));
+      out.push(Object.assign({ icon: icon, title: title, teams: list.map(function(p){ return p.team; }).filter(function(t, i, all){ return all.indexOf(t) === i; }), text: names + ': ' + detail, player: names, detail: detail }, extra));
+    }
     var names = {};
     (d.standings || []).forEach(function(s){ names[s.id] = s.name; });
 
@@ -226,6 +281,11 @@
       var f = d.bracket.champBracket.final, aWon = f.winner === 'A';
       add('🏆', 'Meistertitel', [(aWon ? f.teamA : f.teamB).name], 'Finale gegen ' + (aWon ? f.teamB : f.teamA).name + ' mit ' + num(aWon ? f.scoreA : f.scoreB) + ' – ' + num(aWon ? f.scoreB : f.scoreA) + ' gewonnen.');
     }
+    var ranking = mvpRanking(d), best = ranking.filter(function(r){ return r.edge > 0 && r.saves === ranking[0].saves && r.edge === ranking[0].edge; });
+    if(best.length) addPlayers('💎', 'MVP der Saison', best, (best[0].saves ? savesText(best[0].saves) + (best.length === 1 ? ' (' + savedWeeks(best[0]) + ')' : '') + ' und ' : '') + num(best[0].edge) + ' Punkte mehr als ein durchschnittlicher Starter seiner Position.',
+      { ranking: ranking.slice(0, 5).map(function(r){ return { name: r.name, pos: r.pos, team: r.team, saves: r.saves, edge: r.edge, where: savedWeeks(r) }; }) });
+    var star = finalsMvp(d);
+    if(star.length) addPlayers('🏈', 'Finals-MVP', star, num(star[0].points) + ' Punkte im Finale, der beste Starter des Meisters.');
     var pf = topAll(d.standings || [], function(s){ return s.pointsFor; });
     if(pf.length && pf[0].pointsFor > 0) add('🔥', 'Punktemaschine', pf.map(function(s){ return s.name; }), num(pf[0].pointsFor) + ' Punkte in der Liga-Phase.');
 
@@ -408,6 +468,6 @@
   global.PlaybookSeason = {
     records: records, bestRecords: bestRecords, seasonSummary: seasonSummary, closeSeason: closeSeason, withArchive: withArchive, awardsByYear: awardsByYear, weekAwards: weekAwards,
     REGULAR_WEEKS: REGULAR_WEEKS, isOver: isOver, placements: placements, teamGames: teamGames, allPlay: allPlay,
-    draftReview: draftReview, possibleDraft: possibleDraft, topAll: topAll, joinNames: joinNames, awards: awards, num: num, signed: signed
+    draftReview: draftReview, possibleDraft: possibleDraft, topAll: topAll, joinNames: joinNames, awards: awards, mvpRanking: mvpRanking, finalsMvp: finalsMvp, num: num, signed: signed
   };
 })(window);

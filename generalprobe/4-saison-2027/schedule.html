@@ -31,7 +31,7 @@
 <script src="season-config.js?v=saison2027"></script>
 <script src="shared.js?v=saison2027"></script>
 <script src="share.js?v=saison2027"></script>
-<script src="season.js?v=saison2027"></script>
+<script src="season.js?v=20270101h"></script>
 <script src="lineups.js?v=saison2027"></script>
 <script src="saisonverlauf.js?v=saison2027"></script>
 <style>
@@ -908,7 +908,7 @@
           return '<li>Woche ' + g.week + ' gegen ' + (g.home === my ? g.away : g.home) + ': ' + mine.toFixed(1) + ' – ' + them.toFixed(1) + (mine > them ? ', <strong class="fx-pos">Sieg statt Niederlage</strong>' : ', <strong class="fx-neg">Niederlage statt Sieg</strong>') + '</li>';
         });
         el.innerHTML = '<p class="fx-note">So sähe die Liga-Phase aus, wenn alle Teams jede Woche ihre elf Besten aufgestellt hätten. Es zählt immer der Kader der jeweiligen Woche. «Verschenkt» sind die Punkte, die in der Liga-Phase (Woche 1 bis ' + S.REGULAR_WEEKS + ') auf der Bank blieben.</p>' +
-          '<table class="fx-table"><thead><tr><th>Team</th><th class="num">Perfekt</th><th class="num">Echt</th><th class="num">Verschenkt</th></tr></thead><tbody>' + p.rows.map(function(r){
+          '<table class="fx-table"><thead><tr><th>Team</th><th class="num">Perfekt</th><th class="num">Echt</th><th class="num">Ver&shy;schenkt</th></tr></thead><tbody>' + p.rows.map(function(r){
             return '<tr' + (r.team === my ? ' class="is-mine"' : '') + '><td>' + shared.teamLinkHtml(r.team) + '</td><td class="num">' + rec(r.wins, r.losses, r.ties) + '</td><td class="num">' + rec(r.realWins, r.realLosses, r.realTies) + '</td><td class="num">' + (r.points - r.realPoints).toFixed(1) + '</td></tr>';
           }).join('') + '</tbody></table>' +
           (p.games.length === S.REGULAR_WEEKS * 5 ? '<p class="fx-note">In die Playoffs wären gekommen: ' + S.joinNames(p.playoffs) + '.</p>' : '') +
