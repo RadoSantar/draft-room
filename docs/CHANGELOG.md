@@ -2089,3 +2089,7 @@ Transfermarkt übersichtlicher
 ## 2027-01-01 – `4074081` Merge pull request #61 from RadoSantar/claude/project-thread-9stn1k
 
 Mein Team: Tipp-Kachel oben entfernt
+
+## 2027-01-01 – `f76563b` Merge pull request #62 from RadoSantar/claude/project-thread-63hm2u
+
+Titelseite der Woche als Bild
