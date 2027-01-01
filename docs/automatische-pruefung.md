@@ -26,5 +26,6 @@ Datum und Daten zusammen. Weitere Schalter stehen oben im Skript.
 
 ## Beim ersten Lauf gefunden und behoben (1.1.2027)
 - Draft-Board in den Power Rankings: Spalte ADP auf normalen Handys abgeschnitten.
+- Draft-Board: Knopf «Vergeben» auf Handys abgeschnitten, jetzt zwei Zeilen pro Spieler.
 - Auf schmalen Handys (320 px): letzte Spalte in mehreren Tabellen (Draft-Rückschau, «Gegen alle», «Perfekte Aufstellung»),
   «Tackleberry» in den Rivalitäten der Hall of Fame und der Hinweis in der Saisonkurve.
