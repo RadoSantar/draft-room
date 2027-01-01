@@ -26,7 +26,7 @@ var FILES = [
   'playoff-picture', 'power-rankings', 'power-rankings-history', 'power-rating', 'roster', 'rostered-ids',
   'scoreboard', 'season-archive', 'season-personality', 'season-recap', 'season-stats', 'standings', 'suggestion-history',
   'team-content', 'transaction-analyses', 'transactions', 'waiver-trends', 'week-previews', 'week-recaps',
-  'weekly-lineups', 'wrapped-story'
+  'weekly-lineups', 'winter-series', 'wrapped-story'
 ].map(function(n){ return 'data/' + n + '.json'; }));
 
 self.addEventListener('install', function(){ self.skipWaiting(); });
