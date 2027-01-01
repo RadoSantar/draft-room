@@ -113,7 +113,7 @@
   .tx-weeks{grid-template-columns:repeat(3,minmax(0,1fr));}
   @media (min-width:700px){ .tx-weeks{grid-template-columns:repeat(6,minmax(0,1fr));} }
   .tx-pick{
-    min-width:0;min-height:54px;padding:7px 6px;cursor:pointer;text-align:center;
+    min-width:0;min-height:48px;padding:7px 6px;cursor:pointer;text-align:center;
     font-family:'Source Serif 4', serif;font-size:13px;line-height:1.35;color:var(--ink-soft);
     background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;
     transition:border-color .15s ease;
@@ -1002,9 +1002,9 @@
       return '<table class="tx-balance-table"><thead><tr><th>#</th><th>Team</th><th class="num">Schnitt</th><th class="num">Total</th><th class="num">Anz.</th></tr></thead><tbody>' + rows + '</tbody></table>' +
         '<p class="tx-balance-note">' + note + '</p>';
     }
-    /* Knopf und Inhalt fürs Raster (.tx-grid), sub ist die zweite Zeile im Knopf */
+    /* Knopf und Inhalt fürs Raster (.tx-grid), sub ist eine zweite Zeile im Knopf (nur das Siegerteam nach der Krönung) */
     function pickHtml(id, label, sub, content){
-      return '<button type="button" class="tx-pick" aria-expanded="false" aria-controls="' + id + '"><strong>' + label + '</strong><span class="tx-pick-sub">' + sub + '</span></button>' +
+      return '<button type="button" class="tx-pick" aria-expanded="false" aria-controls="' + id + '"><strong>' + label + '</strong>' + (sub || '') + '</button>' +
         '<div class="tx-panel fade-in" id="' + id + '" hidden>' + content + '</div>';
     }
     /* Pro Raster ist höchstens ein Inhalt offen. Schliesst sich dabei einer weiter oben, bleibt der Knopf am Ort. */
@@ -1022,12 +1022,11 @@
       if (btn) togglePick(btn, btn.getAttribute('aria-expanded') !== 'true');
     });
     function crownHtml(){
-      var stand = analyses.balanceThroughWeek ? 'Stand Woche ' + analyses.balanceThroughWeek : 'Aktueller Stand';
       var trade = analyses.tradeBalance || [];
       var waiver = analyses.waiverBalance || [];
       function ranking(id, label, crown, bal, note){
         if (!crown && !bal.length) return '';
-        return pickHtml(id, label, crown ? esc(crown.name) : stand, crownCardHtml(crown) + balanceTableHtml(bal, note));
+        return pickHtml(id, label, crown ? esc(crown.name) : '', crownCardHtml(crown) + balanceTableHtml(bal, note));
       }
       return ranking('tx-trade-krone', '👑 Trade-Krone', analyses.crown, trade, 'Nur Trades, gewertet nach dem Schnitt pro Trade.' + (trade.length < TEAMS.length ? ' Teams ohne Trade fehlen in der Wertung.' : '')) +
         ranking('tx-waiver-wertung', '🧲 Waiver-Wertung', analyses.waiverCrown, waiver, 'Waiver-Claims und Free-Agent-Pickups (ohne K und D/ST), gewertet nach dem Schnitt pro Transfer.');
@@ -1055,7 +1054,6 @@
           var column = week.querySelector('.tx-col');
           if (column) column.hidden = filtered;
           btn.hidden = !n && (filtered || !column);
-          btn.querySelector('.tx-pick-sub').textContent = n + (n === 1 ? ' Eintrag' : ' Einträge');
           total += n;
         });
         if (byUser) {
