@@ -49,3 +49,7 @@ Award «Dauergast im Team der Woche» und Rekord `week-team`: Nominationen je Te
 Neun Awards, die jede Woche neu vergeben werden (`weekAwards()` in season.js, Archivfeld `weekAwards`, nur Wochen mit entschiedenen Spielen).
 Bei Gleichstand zählt die Woche für alle. Zähler auf jeder Team-Seite im Kapitel «Awards», Bestenliste in der Hall of Fame unter «Diese Saison».
 Für 2024 und 2025 gibt es keine Wochenzahlen.
+
+## Nachtrag 1.1.2027
+
+Kachel «Tipp für deinen Kader» unter «Diese Woche» entfernt (Andi): Schwächste Position und freie Spieler stehen schon im Kapitel «Tipps».
