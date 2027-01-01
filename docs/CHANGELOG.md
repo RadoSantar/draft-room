@@ -2097,3 +2097,7 @@ Titelseite der Woche als Bild
 ## 2027-01-01 – `f561434` Merge pull request #63 from RadoSantar/claude/project-thread-kc0si4
 
 Resultate überall wie im Spielplan anordnen
+
+## 2027-01-01 – `5abfd5f` Merge pull request #64 from RadoSantar/claude/project-thread-otky2c
+
+Automatische Prüfung vor jedem Livegang
