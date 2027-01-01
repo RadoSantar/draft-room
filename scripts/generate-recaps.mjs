@@ -657,6 +657,8 @@ function collectFacts(game) {
     facts.push({ category: 'tradeImpact', text: `Trade-Wirkung: ${t.name} (${t.pos}), per Trade zu ${t.team} gewechselt, liefert mit ${t.points.toFixed(1)} Punkten direkt ab.` });
   }
 
+  if (game.lastSeasonTrade) facts.push({ category: 'lastSeasonTrade', text: game.lastSeasonTrade });
+
   if (game.consistency) {
     const c = game.consistency;
     facts.push({ category: 'consistency', text: `Konstanz-Award: ${c.team} hat über die bisherige Saison die gleichmässigsten Punktzahlen der ganzen Liga, von Woche zu Woche schwankt niemand weniger.` });
@@ -1524,6 +1526,8 @@ function collectPreviewFacts(game) {
     if (r.h2h) t += ` Siege in den bisherigen direkten Duellen dieser Saison: ${r.h2h}.`;
     facts.push({ category: 'rematch', text: t });
   }
+
+  if (game.lastSeasonTrade) facts.push({ category: 'lastSeasonTrade', text: game.lastSeasonTrade });
 
   if (game.defendingChampion) {
     const d = game.defendingChampion;
