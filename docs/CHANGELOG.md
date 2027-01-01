@@ -2069,3 +2069,7 @@ Startseite: Zwischensaison nach dem Finale
 ## 2026-12-31 – `1402bc6` Merge pull request #54 from RadoSantar/claude/project-thread-gz36rf
 
 Speicher wach halten und Fehlendes melden
+
+## 2027-01-01 – `815f6b7` Merge pull request #58 from RadoSantar/claude/project-thread-od3ldu
+
+Trades 2026: Trade vom 8.12. nachgetragen, Vorgeschichte für die Texte 2027
