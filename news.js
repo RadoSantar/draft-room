@@ -1,9 +1,9 @@
 /* Fantasy Playbook – News-Seite. Zeigt die Artikel aus news-artikel.js unter fester Adresse:
    news.html#2026-w16-spieltag, #2026-w16-spiel-8-9, #2026-w16-transfers,
-   #2026-w16-vorschau, #2026-w16-team-der-woche. Nach dem Finale kommen #2026-saison, #2026-saison-meister und #2026-saison-team-7 dazu. Die Saison steckt in der Adresse, damit alte Links nach dem Jahreswechsel stimmen. */
+   #2026-w16-vorschau, #2026-w16-team-der-woche, #2026-w16-titelseite. Nach dem Finale kommen #2026-saison, #2026-saison-meister und #2026-saison-team-7 dazu. Die Saison steckt in der Adresse, damit alte Links nach dem Jahreswechsel stimmen. */
 (function(){
   var source = window.PlaybookArtikel, SEASON = source.SEASON, AFTER = source.AFTER, NAMES = source.NAMES, teamsIn = source.teamsIn, articles = source.articles, byId = source.byId, FIRST_WEEKS = 3;
-  var shared = window.DraftRoomShared, root = document.getElementById('news'), bilder = window.PlaybookBilder, lineups = window.PlaybookLineups;
+  var shared = window.DraftRoomShared, root = document.getElementById('news'), bilder = window.PlaybookBilder, lineups = window.PlaybookLineups, paper = window.PlaybookTitelseite;
   if(shared.initHeaderNav) shared.initHeaderNav();
   if(shared.initSettings) shared.initSettings();
 
@@ -94,7 +94,7 @@
       function small(a){ return a.type === 'spiel' || !!a.team || (a.type === 'vorschau' && played); }
       var games = list.filter(small);
       var big = list.filter(function(a){ return !small(a); }), rest = big.slice(1);
-      return '<section class="n-week"><h2 class="week">' + period(w) + dates(w) + '</h2><div class="n-grid n-cards-' + rest.length + '">' + (big[0] ? card(big[0], true) : '') + rest.map(function(a){ return card(a); }).join('') +
+      return '<section class="n-week"><h2 class="week">' + period(w) + dates(w) + (paper.has(w) ? '<a class="n-front-btn" href="#' + paperId(w) + '" aria-label="Titelseite Woche ' + w + '">Titelseite</a>' : '') + '</h2><div class="n-grid n-cards-' + rest.length + '">' + (big[0] ? card(big[0], true) : '') + rest.map(function(a){ return card(a); }).join('') +
         (games.length ? '<div class="n-games">' + games.map(row).join('') + '</div>' : '') + '</div></section>';
     }).join('') || '<p class="n-empty">Dazu gibt es noch keinen Artikel. Wähle ein anderes Team, eine andere Woche oder «Alle».</p>';
     root.innerHTML = '<div class="n-front"><div class="n-head"><h1>News</h1><div class="n-filter">' +
@@ -129,9 +129,32 @@
       (a.home && a.hs != null ? '<div class="n-result"><span>' + esc(a.home) + '</span><b' + (a.hs > a.as ? ' class="win"' : '') + '>' + a.hs.toFixed(1) + '</b><i>:</i><b' + (a.as > a.hs ? ' class="win"' : '') + '>' + a.as.toFixed(1) + '</b><span>' + esc(a.away) + '</span></div>' : '') +
       '<div class="n-body details-content">' + body + (a.elf ? lineups.weekTeamHtml(a.elf) : '') + (a.path && a.path.length ? pathHtml(a) : '') + (a.elf ? window.PlaybookShare.buttonHtml('week-team', a.title, 'news.html#' + a.id, 'Teilen') : shared.shareButtonHtml(a.title, 'news.html#' + a.id, (a.team || RUBRIK[a.type]) + ' · ' + period(a.week))) + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml((a.type === 'saison' ? 'Mehr zur ' : 'Mehr aus ') + period(a.week), same) + '</article>';
   }
+  /* Titelseite der Woche als Bild, gezeichnet in titelseite.js */
+  function paperId(week){ return SEASON + '-w' + String(week).padStart(2, '0') + '-titelseite'; }
+  function showPaper(week){
+    var title = 'Titelseite Woche ' + week, id = paperId(week);
+    document.title = title + ' – Fantasy Playbook';
+    root.innerHTML = '<article class="n-article"><a class="n-back" href="#">Alle News</a><h1 tabindex="-1">' + title + '</h1>' +
+      '<div class="n-paper" aria-live="polite"><p class="n-empty">Die Zeitung wird gedruckt…</p></div><div class="n-body"></div></article>';
+    var box = root.querySelector('.n-paper'), foot = root.querySelector('.n-body');
+    paper.make(week).then(function(canvas){
+      return new Promise(function(ok, fail){ canvas.toBlob(function(b){ if(b) ok(b); else fail(); }, 'image/png'); }).then(function(blob){
+        if(!box.isConnected) return;
+        var img = new Image();
+        img.alt = paper.alt(week); img.width = canvas.width; img.height = canvas.height;
+        img.onload = function(){ URL.revokeObjectURL(img.src); };
+        img.src = URL.createObjectURL(blob);
+        box.replaceChildren(img);
+        window.PlaybookShare.register('titelseite', function(){ return { title: paper.title(week), canvas: canvas }; });
+        foot.innerHTML = window.PlaybookShare.buttonHtml('titelseite', paper.title(week), 'news.html#' + id, 'Titelseite teilen');
+      });
+    }).catch(function(){ if(box.isConnected) box.innerHTML = '<p class="n-empty">Die Titelseite konnte nicht erstellt werden. Bitte später erneut versuchen.</p>'; });
+  }
   function route(e){
     var a = byId[decodeURIComponent(location.hash.slice(1))];
-    if(a){ showArticle(a); window.scrollTo(0, 0); if(e) root.querySelector('h1').focus({ preventScroll: true }); }
+    var front = /^#\d{4}-w(\d+)-titelseite$/.exec(location.hash);
+    if(front && paper.has(+front[1])){ showPaper(+front[1]); window.scrollTo(0, 0); if(e) root.querySelector('h1').focus({ preventScroll: true }); }
+    else if(a){ showArticle(a); window.scrollTo(0, 0); if(e) root.querySelector('h1').focus({ preventScroll: true }); }
     else { showFront(); window.scrollTo(0, frontScroll); }
   }
 
@@ -153,7 +176,7 @@
   });
   window.addEventListener('hashchange', route);
 
-  source.load().then(function(){
+  paper.load().then(function(){
     if(!articles.length){ root.innerHTML = '<p class="n-empty">Die News konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
     route();
   });
