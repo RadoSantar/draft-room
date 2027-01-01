@@ -490,7 +490,7 @@ export async function runSeasonRecap({ scoreboard, standings, bracket, teamNames
 
   if (!store.recap && !(written && stories.league?.text)) {
     try {
-      const { headline, recap } = splitHeadline(await callClaude(leaguePrompt(facts), LEAGUE_SYSTEM_PROMPT, LEAGUE_MAX_TOKENS, { headline: true, refs: refsForSeason(articles), checks: { words: [900, 1700] } }));
+      const { headline, recap } = splitHeadline(await callClaude(leaguePrompt(facts), LEAGUE_SYSTEM_PROMPT, LEAGUE_MAX_TOKENS, { headline: true, polish: false, refs: refsForSeason(articles), checks: { words: [900, 1700] } }));
       store.headline = headline; store.recap = recap;
       console.log('Saison-Rückblick (Liga) geschrieben:', headline);
       await save();
@@ -503,7 +503,7 @@ export async function runSeasonRecap({ scoreboard, standings, bracket, teamNames
     const t = facts.teams[tid];
     if (!t) return;
     try {
-      const { headline, recap } = splitHeadline(await callClaude(teamPrompt(facts, t), TEAM_SYSTEM_PROMPT, TEAM_MAX_TOKENS, { headline: true, refs: refsForSeason(articles, t.name), recent: Object.values(store.teams).filter((x) => !x.motif).map((x) => `${x.headline}\n\n${x.recap}`), checks: { words: [400, 750] } }));
+      const { headline, recap } = splitHeadline(await callClaude(teamPrompt(facts, t), TEAM_SYSTEM_PROMPT, TEAM_MAX_TOKENS, { headline: true, polish: false, refs: refsForSeason(articles, t.name), recent: Object.values(store.teams).filter((x) => !x.motif).map((x) => `${x.headline}\n\n${x.recap}`), checks: { words: [400, 750] } }));
       store.teams[tid] = { id: tid, name: t.name, place: t.place, headline, recap, generatedAt: nowIso() };
       console.log(`Saison-Rückblick ${t.name} geschrieben:`, headline);
     } catch (e) {

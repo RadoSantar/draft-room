@@ -4,6 +4,7 @@
 import { teamRulesNote, cleanText, splitHeadline, findIssues, dropSentences, bannedPhrases, banNote, assignForms, formNote, lengthOf, LENGTH_RULES,
   numberOfGame, loadGags, saveGags, offerGags, gagsNote, splitNotes, rememberGags, plainRefs } from './text-tools.mjs';
 import { loadArticles, refsForGame, refsForWeek, refsNote, refFacts, refIssues, applyRefs } from './article-refs.mjs';
+import { polishSystem, polishPrompt, parseEdits, applyEdits } from './polish.mjs';
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 const MODEL = 'claude-sonnet-5';
@@ -86,10 +87,11 @@ async function requestClaudeStream(userPrompt, systemPrompt, maxTokens) {
   return { text: text.trim(), stopReason };
 }
 
-async function requestClaude(userPrompt, systemPrompt, maxTokens) {
+async function requestClaude(userPrompt, systemPrompt, maxTokens, timeoutMs = 0) {
   if (maxTokens >= STREAM_FROM_TOKENS) return requestClaudeStream(userPrompt, systemPrompt, maxTokens);
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
+    ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
     headers: {
       'x-api-key': ANTHROPIC_API_KEY,
       'anthropic-version': '2023-06-01',
@@ -116,7 +118,7 @@ async function requestClaude(userPrompt, systemPrompt, maxTokens) {
     .map((block) => block.text)
     .join('')
     .trim();
-  return { text, stopReason: data.stop_reason };
+  return { text, stopReason: data.stop_reason, usage: data.usage };
 }
 
 // ==== Grundregel für ALLE automatisch geschriebenen Texte (Wunsch von Andi, 30.12.2026) ====
@@ -180,6 +182,31 @@ async function requestComplete(userPrompt, systemPrompt, maxTokens) {
   throw new Error(`Claude-Antwort wurde auch nach ${SHORTER_RETRY_HINTS.length + 1} Versuchen bei max_tokens abgeschnitten (${maxTokens} Tokens reichten nicht)`);
 }
 
+// ==== Schlussredaktion (Nummer 22, siehe polish.mjs) ====
+// Ein einziger Versuch mit festem Zeitlimit. Was auch immer schiefgeht, es bleibt beim geprüften Text.
+// Nach zwei Fehlern in Folge ist für den Rest des Laufs Schluss, damit eine lahme API den Sync nicht bremst.
+const POLISH_TIMEOUT_MS = 120000;
+const POLISH_MAX_TOKENS = 7900; // 6000 war am 1.1.2027 für einen Wochenüberblick zu knapp, ab STREAM_FROM_TOKENS gälte das Zeitlimit nicht
+let polishFailures = 0;
+export const polishRuns = []; // Vorher, Nachher und Verbrauch je Text dieses Laufs, zum Nachsehen
+async function polish(text, facts, banned, check, headline) {
+  if (polishFailures >= 2) return text;
+  try {
+    const rules = teamRulesNote(`${text}\n${facts}`);
+    const { text: raw, stopReason, usage } = await requestClaude(polishPrompt(text, facts, banned), polishSystem(rules), POLISH_MAX_TOKENS, POLISH_TIMEOUT_MS);
+    if (stopReason !== 'end_turn' || !raw) throw new Error(`Antwort unvollständig (${stopReason})`);
+    polishFailures = 0;
+    const result = applyEdits(text, parseEdits(raw), facts, check, headline);
+    polishRuns.push({ before: text, after: result.text, applied: result.applied, rejected: result.rejected, usage });
+    console.log(`Schlussredaktion: ${result.applied.length} Stelle(n) geschliffen, ${result.rejected.length} abgelehnt${result.rejected.length ? ` (${result.rejected.map((e) => e.reason).join('; ')})` : ''}.`);
+    return result.text;
+  } catch (e) {
+    polishFailures++;
+    console.warn('Schlussredaktion übersprungen, der ursprüngliche Text gilt:', e.message);
+    return text;
+  }
+}
+
 /**
  * Schreibt einen Text und prüft ihn gegen seine Fakten (findIssues in text-tools.mjs). Stimmt etwas
  * nicht, muss Claude genau diese Stellen verbessern. Nach zwei Runden werden nachweislich falsche
@@ -192,6 +219,7 @@ async function requestComplete(userPrompt, systemPrompt, maxTokens) {
  * @param {string|null} [o.angle] - Erzählidee, null = keine (z.B. bei fester Textform).
  * @param {boolean} [o.headline] - beginnt der Text mit einer Schlagzeile?
  * @param {Object|null} [o.refs] - ältere Artikel zum Verlinken (refsFor...() in article-refs.mjs).
+ * @param {boolean} [o.polish] - false = ohne Schlussredaktion (Saison-Rückblicke).
  * @param {Function} [o.onNotes] - bekommt die MERKEN-Zeilen für die Running Gags.
  */
 const MAX_CORRECTIONS = 2;
@@ -247,7 +275,8 @@ export async function callClaude(basePrompt, baseSystemPrompt = SYSTEM_PROMPT, m
     draft.text = cut;
   }
   if (notes.length && o.onNotes) o.onNotes(notes);
-  return applyRefs(draft.text, o.refs);
+  const text = o.polish === false ? draft.text : await polish(draft.text, facts, banned, check, !!o.headline);
+  return applyRefs(text, o.refs);
 }
 
 const WEEK_SYSTEM_PROMPT = `Du schreibst den WOCHENÜBERBLICK für die "Swiss League", eine private Fantasy-Football-Liga – im Stil einer reisserischen Sport-Boulevard-Zeitung (wie die Titelseite einer Boulevard-Sportredaktion): grosse Schlagzeilen-Sprache, zugespitzt, aber unterhaltsam statt gemein. Du bekommst alle Spiele der Woche mit ihren wichtigsten Fakten – daraus bastelst du EINEN zusammenhängenden Überblick über den gesamten Spieltag, keine Aneinanderreihung von Einzelrecaps.

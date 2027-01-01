@@ -2101,3 +2101,11 @@ Resultate überall wie im Spielplan anordnen
 ## 2027-01-01 – `5abfd5f` Merge pull request #64 from RadoSantar/claude/project-thread-otky2c
 
 Automatische Prüfung vor jedem Livegang
+
+## 2027-01-01 – `038643c` Merge pull request #69 from RadoSantar/claude/project-thread-rk9kkc
+
+Hall of Fame: ab dem 12. Januar nur noch Allzeit-Rekorde
+
+## 2027-01-01 – `a287492` Merge pull request #66 from RadoSantar/claude/project-thread-e2qh22
+
+Schlussredaktion: Feinschliff für neue Texte
