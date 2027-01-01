@@ -2085,3 +2085,7 @@ Trade-Krone und Waiver-Wertung nach Schnitt pro Transfer
 ## 2027-01-01 – `b73b773` Merge pull request #60 from RadoSantar/claude/project-thread-kuvnfq
 
 Transfermarkt übersichtlicher
+
+## 2027-01-01 – `4074081` Merge pull request #61 from RadoSantar/claude/project-thread-9stn1k
+
+Mein Team: Tipp-Kachel oben entfernt
