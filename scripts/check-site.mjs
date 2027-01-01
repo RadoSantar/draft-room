@@ -29,7 +29,7 @@ const PARALLEL = 4;
 /* Dateien, die es vor einem bestimmten Zeitpunkt noch nicht gibt. Die Seiten kommen ohne sie aus. */
 const MAY_BE_MISSING = ['data/season-recap.json'];
 /* Diese Meldungen sind richtig, wenn ESPN nicht antwortet */
-const NEEDS_ESPN = /Live-Daten konnten nicht geladen werden|Free Agents konnten nicht geladen werden/;
+const NEEDS_ESPN = /Lade (alle Positionen|Live-Daten)|Live-Daten konnten nicht geladen werden|Free Agents konnten nicht geladen werden/;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ics': 'text/calendar' };
 
 const { values: opt } = parseArgs({ options: {
@@ -320,9 +320,10 @@ async function check(ctx, job){
     const from = m.location().url || '';
     if(m.type() === 'error' && !/^Failed to load resource|blocked by|ERR_FAILED/.test(m.text()) && (!from || from.startsWith(base))) fail(m.text());
   });
-  /* Ruhig ist die Seite erst, wenn auch keine eigene Datei mehr unterwegs ist (über das Netz kann das dauern) */
+  /* Ruhig ist die Seite erst, wenn auch keine eigene Datei und keine Antwort von ESPN mehr unterwegs ist */
+  const espn = url => /\.espn\.com$/.test(new URL(url).host);
   const pending = new Set(), ended = r => pending.delete(r);
-  page.on('request', r => { if(r.url().startsWith(base)) pending.add(r); });
+  page.on('request', r => { if(r.url().startsWith(base) || espn(r.url())) pending.add(r); });
   page.on('requestfinished', ended);
   page.on('requestfailed', ended);
   async function quiet(){
@@ -331,8 +332,8 @@ async function check(ctx, job){
       while(pending.size && Date.now() < until) await page.waitForTimeout(50);
       await page.evaluate(settled);
     } while(pending.size && Date.now() < until);
+    if([...pending].some(r => espn(r.url()))) espnDown = true;
   }
-  const espn = url => /\.espn\.com$/.test(new URL(url).host);
   page.on('requestfailed', r => { if(espn(r.url())) espnDown = true; });
   page.on('response', r => {
     if(r.status() >= 400 && espn(r.url())) espnDown = true;
