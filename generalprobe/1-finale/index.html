@@ -1,0 +1,3173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="generalprobe.js"></script>
+<script>
+(function(){
+  try {
+    var isHome = /\/(index\.html)?$/.test(location.pathname);
+    if (isHome && !location.hash && !sessionStorage.getItem('draftroom-entered')) {
+      location.replace('start.html');
+    }
+  } catch(e) {}
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regeln &amp; Guide · Test Playbook</title>
+<meta name="description" content="FAQ &amp; Strategie-Guide für unsere ESPN NFL Fantasy Football Liga.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Test Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Regeln &amp; Guide · Test Playbook">
+<meta property="og:description" content="Regeln, Scoring und Tipps der Swiss League.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/regeln.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icons/test-favicon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4638">
+<link rel="apple-touch-icon" href="icons/test-wappen-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Test Playbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20261231zi">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js"></script>
+<script src="shared.js?v=20270101f"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.65;
+    transition:background-color .3s ease, color .3s ease;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--turf);
+    text-wrap:balance;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+
+  /* Header */
+  header.topbar{
+    background:var(--turf);
+    color:var(--chalk);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:3px solid var(--amber);
+  }
+  header.topbar .title{
+    font-family:'Anton', sans-serif;
+    font-size:20px;
+    letter-spacing:0.04em;
+    white-space:nowrap;
+  }
+  .title-group{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  header.topbar .sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--label-dark);
+    background:rgba(255,255,255,0.06);
+    padding:4px 10px;
+    border-radius:3px;
+  }
+  header.topbar .row{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px 14px;
+    width:100%;
+  }
+  .chapter-nav{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  /* Am Desktop transparent (Kinder verhalten sich wie direkte .row-Kinder, exakt wie vorher) -
+     nur am Handy wird daraus ein eigener nowrap-Block, siehe @media unten. */
+  .header-top-row{display:contents;}
+  .chapter-label{
+    font-size:12px;
+    color:var(--chalk);
+    opacity:.8;
+  }
+  .menu-btn{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:none;
+    border:1px solid rgba(255,255,255,0.3);
+    border-radius:5px;
+    color:var(--chalk);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    padding:5px 10px;
+    cursor:pointer;
+  }
+  .menu-btn .bar{
+    display:block;
+    width:14px;
+    height:2px;
+    background:var(--chalk);
+    position:relative;
+  }
+  .menu-btn .bar::before,.menu-btn .bar::after{
+    content:'';
+    position:absolute;
+    left:0;
+    width:14px;
+    height:2px;
+    background:var(--chalk);
+  }
+  .menu-btn .bar::before{top:-4px;}
+  .menu-btn .bar::after{top:4px;}
+
+  /* Layout with yard-line nav */
+  .layout{
+    display:grid;
+    grid-template-columns:76px 1fr;
+    max-width:920px;
+    margin:0 auto;
+  }
+  nav.yardline{
+    position:sticky;
+    top:64px;
+    height:calc(100vh - 64px);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding-top:24px;
+    padding-bottom:24px;
+  }
+  nav.yardline .line{
+    position:relative;
+    width:2px;
+    background:var(--hash);
+    flex:1;
+  }
+  nav.yardline .ball{
+    position:absolute;
+    left:50%;
+    transform:translate(-50%,-50%);
+    top:calc(2% + 14px);
+    z-index:2;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,0.35));
+  }
+
+  main{padding:32px 24px 96px;min-width:0;}
+
+  /* Hero */
+  .hero h1{font-size:36px;line-height:1.15;margin-bottom:10px;}
+  .hero p.lead{font-size:17px;color:var(--ink-soft);max-width:56ch;margin-bottom:22px;}
+
+  .snapshot{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:12px;
+    margin:28px 0 48px;
+  }
+  .snap-card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .snap-card .label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--label);
+    margin-bottom:6px;
+  }
+  .snap-card .value{
+    font-family:'Anton', sans-serif;
+    font-size:18px;
+    color:var(--turf);
+  }
+
+  section{margin-bottom:56px;scroll-margin-top:136px;}
+  .guide-chapter{margin-bottom:10px;}
+  .guide-chapter > details.guide-fold{margin:0;}
+  .guide-chapter > details.guide-fold[open]{margin-bottom:28px;}
+  .guide-group{font-size:20px;margin:32px 0 12px;}
+  .guide-intro{margin-bottom:0;}
+  .guide-fold > summary .sched-week-meta{flex:1 1 0;min-width:0;white-space:normal;align-items:flex-start;gap:3px;}
+  .guide-fold > summary .sched-week-head{gap:12px;}
+  .guide-fold > summary h2{line-height:1.25;}
+  .guide-desc{font-family:'Source Serif 4', serif;font-size:13.5px;line-height:1.35;color:var(--ink-soft);}
+  .guide-fold[open] > summary .guide-desc{color:var(--chalk);}
+  .guide-fold[open] > summary .badge.start{background:var(--amber);color:var(--turf);}
+  .guide-body{padding-top:18px;}
+  .guide-body > .kicker{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--label);margin-bottom:6px;}
+  section > h2{font-size:24px;margin-bottom:18px;padding-bottom:8px;border-bottom:2px solid var(--turf);}
+  section > .kicker{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--label);
+    margin-bottom:6px;
+  }
+  h3.sub-head{
+    font-size:15px;
+    color:var(--turf);
+    margin:28px 0 10px;
+  }
+  h3.sub-head:first-of-type{margin-top:0;}
+  p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:64ch;}
+  p.copy:last-child{margin-bottom:0;}
+
+  /* Glossary cards */
+  .glossary{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;}
+  .term-card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-left:4px solid var(--hash);
+    border-radius:6px;
+    padding:12px 14px;
+    overflow:hidden;
+    scroll-margin-top:100px;
+    transition:box-shadow .3s ease, border-left-color .3s ease;
+  }
+  .term-card.jump-highlight{
+    border-left-color:var(--amber);
+    box-shadow:0 0 0 2px rgba(233,167,59,0.35);
+  }
+  .gloss-link{
+    color:var(--turf);
+    text-decoration:underline;
+    text-decoration-color:var(--hash);
+    text-decoration-thickness:1px;
+    text-underline-offset:2px;
+    cursor:pointer;
+  }
+  .gloss-link:hover{text-decoration-color:var(--amber);}
+
+  /* Overview / table of contents */
+  .toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+  .toc-card{
+    display:block;
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-left:4px solid var(--hash);
+    border-radius:8px;
+    padding:12px 14px;
+    text-decoration:none;
+    transition:border-left-color .2s ease, transform .2s ease;
+  }
+  .toc-card:hover{border-left-color:var(--amber);transform:translateX(2px);}
+  .toc-card.essential{border-left-color:var(--amber);}
+  .toc-card .toc-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--label);
+    letter-spacing:.06em;
+  }
+  .toc-card .toc-title{
+    display:block;
+    font-family:'Anton', sans-serif;
+    font-size:16px;
+    letter-spacing:.01em;
+    color:var(--turf);
+    margin:2px 0 4px;
+  }
+  .toc-card .toc-desc{font-size:13px;color:var(--ink-soft);}
+  .tools-callout{
+    background:var(--turf);
+    border-radius:10px;
+    padding:16px 18px;
+    margin-top:16px;
+    color:var(--chalk);
+  }
+  .tools-callout .tools-title{
+    font-family:'Anton', sans-serif;
+    font-size:15px;
+    letter-spacing:.02em;
+    color:var(--amber);
+    margin-bottom:8px;
+  }
+  .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;}
+  .tool-card{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:rgba(255,255,255,0.07);
+    border:1px solid rgba(255,255,255,0.16);
+    border-radius:8px;
+    padding:12px 14px;
+    text-decoration:none;
+    color:var(--chalk);
+    transition:background .15s ease, border-color .15s ease, transform .15s ease;
+  }
+  .tool-card:hover, .tool-card:focus-visible{background:rgba(255,255,255,0.13);border-color:var(--amber);}
+  .tool-card:active{background:rgba(255,255,255,0.18);transform:scale(0.98);}
+  .tool-card .tool-body{flex:1;min-width:0;}
+  .tool-card .tool-title{
+    display:block;
+    font-family:'Anton', sans-serif;
+    font-size:14px;
+    letter-spacing:.01em;
+    color:var(--chalk);
+    margin-bottom:3px;
+  }
+  .tool-card .tool-desc{display:block;font-size:12.5px;color:var(--chalk);opacity:.72;line-height:1.35;}
+  .tool-card .tool-arrow{
+    flex-shrink:0;
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    background:var(--amber);
+    color:var(--turf);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+    font-weight:700;
+  }
+  .tools-note{font-size:14px;color:var(--ink-soft);margin-top:12px;}
+  @media (max-width:640px){
+    .toc-grid{grid-template-columns:1fr;}
+    .tool-grid{grid-template-columns:1fr;}
+  }
+
+  .term-card summary{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    cursor:pointer;
+    list-style:none;
+  }
+  .term-card summary::-webkit-details-marker{display:none;}
+  .term-card .term{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:13px;
+    color:var(--turf);
+  }
+  .term-card .caret{
+    font-family:'Anton', sans-serif;
+    color:var(--label);
+    font-size:15px;
+    flex:0 0 auto;
+    display:inline-block;
+    transition:transform .25s ease;
+  }
+  .term-card.is-open .caret{transform:rotate(45deg);}
+  .term-card .def{font-size:14px;color:var(--ink-soft);margin:8px 0 0;}
+  .glossary-category{
+    grid-column:1 / -1;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--label);
+    margin:18px 0 2px;
+    padding-bottom:4px;
+    border-bottom:1px solid var(--card-border);
+  }
+  .glossary-category:first-child{margin-top:0;}
+
+  /* Scoreboard table */
+  .scoreboard{
+    background:var(--turf);
+    border-radius:10px;
+    overflow:hidden;
+    color:var(--chalk);
+  }
+  .scoreboard + .scoreboard{margin-top:14px;}
+  .scoreboard .row{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:10px 18px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .scoreboard .row:last-child{border-bottom:none;}
+  .scoreboard .row.head{
+    background:rgba(0,0,0,0.2);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--label-dark);
+  }
+  .scoreboard .row span:first-child{font-family:'Source Serif 4', serif;font-size:14px;}
+  .scoreboard .row.head span:first-child{font-family:'IBM Plex Mono', monospace;}
+  .val{font-variant-numeric:tabular-nums;font-weight:600;}
+  .val.pos{color:var(--amber);}
+  .val.neg{color:var(--neg-dark);}
+
+  .note-text{font-size:13px;color:var(--ink-soft);font-style:italic;margin-top:8px;max-width:64ch;}
+
+  /* Example standings table (playoff format) */
+  .standings-div-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--label);margin:14px 0 4px;}
+  .standings-div-label:first-of-type{margin-top:12px;}
+  .standings{background:var(--turf);border-radius:10px;overflow:hidden;color:var(--chalk);max-width:560px;}
+  .standings .srow{display:grid;grid-template-columns:24px 1fr 46px 56px 72px;gap:8px;padding:8px 16px;font-family:'IBM Plex Mono', monospace;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.08);align-items:center;}
+  .standings .srow:last-child{border-bottom:none;}
+  .standings .srow.head{background:rgba(0,0,0,0.2);font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--label-dark);}
+  .standings .srow .team{font-family:'Source Serif 4', serif;font-size:13px;color:var(--chalk);}
+  .standings .srow.head .team{font-family:'IBM Plex Mono', monospace;font-size:12px;}
+  .standings .srow .seed{color:var(--label-dark);}
+  .standings .srow.playoff .seed{color:var(--amber);}
+  .standings .srow .qual-tag{font-size:12px;color:var(--amber);text-transform:uppercase;letter-spacing:.03em;overflow-wrap:break-word;line-height:1.3;}
+
+  /* Playoff / consolation bracket */
+  .bracket-wrap{display:flex;flex-direction:column;gap:26px;margin-top:18px;}
+  .bracket-heading{font-family:'Anton', sans-serif;font-size:15px;letter-spacing:.02em;margin-bottom:10px;}
+  .bracket-heading.champ{color:var(--turf);}
+  .bracket-heading.cons{color:var(--label);}
+  .bracket{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:14px;}
+  .bracket.single{grid-template-columns:1fr;max-width:340px;}
+  .bracket-round-label{font-size:12px;color:var(--label);letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px;}
+  .bracket-match{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:0 8px;align-items:baseline;background:var(--card);border:1px solid var(--card-border);border-radius:6px;padding:8px 10px;font-size:12px;color:var(--ink-soft);margin-bottom:6px;}
+  .bracket-match:last-child{margin-bottom:0;}
+  .bracket-match .seed{display:inline-block;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--chalk);background:var(--turf);border-radius:4px;padding:1px 0;width:22px;flex:0 0 auto;text-align:center;}
+  .bracket-match .side{display:flex;align-items:baseline;gap:6px;min-width:0;}
+  .bracket-match .vs{color:var(--label);font-size:12px;text-align:center;text-transform:uppercase;}
+  .bracket-match .game-tag{grid-column:1 / -1;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+  .bracket-match.bye{opacity:.6;font-style:italic;}
+  .bracket-match.final{border-left:4px solid var(--amber);padding-left:7px;color:var(--ink);font-weight:600;}
+  .bracket.cons .bracket-match.final{border-left-color:var(--hash);}
+  @media (max-width:720px){
+    .bracket{grid-template-columns:1fr;}
+  }
+
+  .note-box{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-left:4px solid var(--endzone);
+    border-radius:6px;
+    padding:12px 16px;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:12px;
+    max-width:64ch;
+  }
+  .note-box .flag{
+    font-family:'Anton', sans-serif;
+    color:var(--endzone);
+    font-size:12px;
+    letter-spacing:.04em;
+    flex:0 0 auto;
+  }
+
+  .tip-box{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-left:4px solid var(--amber);
+    border-radius:6px;
+    padding:12px 16px;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:12px;
+    max-width:64ch;
+  }
+  .tip-box .flag{
+    font-family:'Anton', sans-serif;
+    color:var(--turf);
+    font-size:12px;
+    letter-spacing:.04em;
+    flex:0 0 auto;
+  }
+
+  /* Range scale (defense points/yards allowed) */
+  .range-scale{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:2px 2px 8px;
+    margin-top:10px;
+  }
+  .range-cell{
+    background:var(--turf);
+    color:var(--chalk);
+    border-radius:8px;
+    padding:10px 12px;
+    min-width:64px;
+    text-align:center;
+    flex:0 0 auto;
+  }
+  .range-cell .range{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--label-dark);
+    margin-bottom:5px;
+    white-space:nowrap;
+  }
+  .range-cell .pts{
+    font-family:'Anton', sans-serif;
+    font-size:16px;
+  }
+  .range-cell .pts.pos{color:var(--amber);}
+  .range-cell .pts.neg{color:var(--neg-dark);}
+
+  /* Insight cards (strategy section) */
+  .insight-list{display:flex;flex-direction:column;gap:10px;}
+  .insight-card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-left:4px solid var(--amber);
+    border-radius:8px;
+    padding:14px 16px;
+    font-size:14px;
+    color:var(--ink-soft);
+  }
+  .insight-card strong{color:var(--turf);}
+
+  /* Info list (waiver, trades, draft-ablauf) */
+  .info-list{list-style:none;display:flex;flex-direction:column;gap:10px;max-width:64ch;}
+  .info-list li{
+    position:relative;
+    padding-left:20px;
+    font-size:15px;
+    color:var(--ink-soft);
+  }
+  .info-list li::before{
+    content:'';
+    position:absolute;
+    left:0;
+    top:9px;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--hash);
+  }
+  .info-list li strong{color:var(--ink);}
+
+  /* Check list (weekly lineup) */
+  .check-list{display:flex;flex-direction:column;gap:10px;}
+  .check-item{
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:8px;
+    padding:12px 16px;
+  }
+  .check-item .mark{
+    font-family:'Anton', sans-serif;
+    color:var(--label);
+    font-size:16px;
+    line-height:1.3;
+    flex:0 0 auto;
+  }
+  .check-item strong{
+    display:block;
+    font-family:'Source Serif 4', serif;
+    font-weight:600;
+    color:var(--turf);
+    margin-bottom:2px;
+    font-size:15px;
+  }
+  .check-item p{font-size:14px;color:var(--ink-soft);}
+
+  /* Draft tip card */
+  .tip-card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+    padding:18px 20px;
+    overflow:hidden;
+  }
+  .tip-card + .tip-card{margin-top:12px;}
+  .tip-card summary{
+    display:flex;
+    gap:14px;
+    align-items:center;
+    cursor:pointer;
+    list-style:none;
+  }
+  .tip-card summary::-webkit-details-marker{display:none;}
+  .tip-card .num{
+    font-family:'Anton', sans-serif;
+    font-size:26px;
+    color:var(--label);
+    min-width:36px;
+    flex:0 0 auto;
+  }
+  .tip-card .tip-title{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--turf);
+    text-wrap:balance;
+    font-size:16px;
+    flex:1;
+  }
+  .tip-card .caret{
+    font-family:'Anton', sans-serif;
+    color:var(--label);
+    font-size:20px;
+    flex:0 0 auto;
+    display:inline-block;
+    transition:transform .25s ease;
+  }
+  .tip-card.is-open .caret{transform:rotate(45deg);}
+  .tip-card p{font-size:14px;color:var(--ink-soft);margin:10px 0 0 50px;}
+
+  /* Roster table */
+  .roster-note{font-size:14px;color:var(--ink-soft);margin-top:14px;max-width:64ch;}
+  .roster-breakdown{font-size:12px;color:var(--label);letter-spacing:.03em;margin:-6px 0 14px;}
+
+  /* Level badges (Einsteiger/Fortgeschritten) */
+  .badge{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    padding:2px 7px;
+    border-radius:3px;
+    vertical-align:middle;
+    margin-left:8px;
+  }
+  .badge.adv{background:rgba(184,64,47,0.12);color:var(--endzone);}
+  .badge.start{background:rgba(233,167,59,0.18);color:#7d5410;}
+
+  /* FAQ accordion */
+  .faq-list{display:flex;flex-direction:column;gap:10px;}
+  .faq-item{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:8px;
+    padding:0 16px;
+    overflow:hidden;
+  }
+  .faq-item summary{
+    font-family:'Source Serif 4', serif;
+    font-weight:600;
+    font-size:15px;
+    color:var(--turf);
+    padding:14px 26px 14px 0;
+    cursor:pointer;
+    list-style:none;
+    position:relative;
+  }
+  .faq-item summary::-webkit-details-marker{display:none;}
+  .faq-item summary::after{
+    content:'+';
+    position:absolute;
+    right:2px;
+    top:12px;
+    font-family:'Anton', sans-serif;
+    color:var(--amber);
+    font-size:18px;
+    display:inline-block;
+    transition:transform .25s ease;
+  }
+  .faq-item.is-open summary::after{transform:rotate(45deg);}
+  .faq-item p{
+    font-size:14px;
+    color:var(--ink-soft);
+    max-width:64ch;
+    margin:0;
+    padding-bottom:14px;
+    opacity:0;
+    transition:opacity .18s ease;
+  }
+  .faq-item.is-open p{opacity:1;transition:opacity .2s ease .08s;}
+  @media (prefers-reduced-motion: reduce){
+    .faq-item summary::after{transition:none;}
+    .faq-item p{transition:none;}
+  }
+
+  /* Punkterechner */
+  .calc-controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    align-items:end;
+    margin:20px 0 4px;
+  }
+  .calc-field{display:flex;flex-direction:column;gap:5px;}
+  .calc-field label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--label);
+  }
+  .calc-field select{
+    font-family:'Source Serif 4', serif;
+    font-size:14px;
+    color:var(--ink);
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:6px;
+    padding:9px 10px;
+    min-width:170px;
+  }
+  .calc-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    background:var(--turf);
+    color:var(--chalk);
+    border:none;
+    border-radius:6px;
+    padding:11px 18px;
+    cursor:pointer;
+    height:38px;
+  }
+  .calc-btn:hover{background:var(--turf-2);}
+  .calc-btn:disabled{opacity:.6;cursor:default;}
+  .calc-status{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--label);
+    margin-top:16px;
+    min-height:1em;
+  }
+  .calc-status.error{color:var(--endzone);}
+  .calc-result{margin-top:18px;}
+  .calc-total{
+    background:var(--turf);
+    border-radius:10px;
+    padding:18px 22px;
+    margin-bottom:16px;
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .calc-total-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--label-dark);
+    width:100%;
+  }
+  .calc-total-value{
+    font-family:'Anton', sans-serif;
+    font-size:40px;
+    color:var(--amber);
+    line-height:1;
+  }
+  .calc-total-meta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--chalk);
+    opacity:.85;
+  }
+  .calc-chart-wrap{margin-top:18px;}
+  .calc-chart-box{
+    position:relative;
+    background:var(--turf);
+    border-radius:10px;
+    padding:16px 12px 26px;
+  }
+  .calc-chart-baseline{position:absolute;left:12px;right:12px;height:1px;background:rgba(255,255,255,0.18);}
+  .calc-chart{position:relative;display:flex;align-items:stretch;gap:3px;height:140px;}
+  .chart-col{flex:1;position:relative;min-width:0;cursor:pointer;border-radius:4px;}
+  .chart-col::before{
+    content:'';
+    position:absolute;
+    top:0; bottom:0; left:0; right:0;
+    border-radius:4px;
+    background:rgba(255,255,255,0.08);
+    opacity:0;
+    transition:opacity .15s ease;
+  }
+  .chart-col:hover::before, .chart-col.is-selected::before{opacity:1;}
+  .chart-bar{position:absolute;left:15%;right:15%;border-radius:2px 2px 0 0;pointer-events:none;}
+  .chart-bar.chart-pos{background:var(--amber);}
+  .chart-bar.chart-neg{background:var(--endzone-soft);border-radius:0 0 2px 2px;}
+  .chart-bar.chart-bye{left:32%;right:32%;height:0 !important;border-top:2px dashed var(--hash);}
+  .chart-wk{
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:-18px;
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--chalk);
+    opacity:.7;
+    pointer-events:none;
+  }
+  .chart-col.is-selected .chart-wk{opacity:1;color:var(--amber);font-weight:600;}
+  .calc-chart-detail{
+    margin-top:22px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+    min-height:1.2em;
+  }
+
+  /* Beliebteste Picks */
+  .pos-tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:18px 0 4px;
+  }
+  .pos-tab{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    background:var(--card);
+    color:var(--turf);
+    border:1px solid var(--card-border);
+    border-radius:20px;
+    padding:7px 16px;
+    cursor:pointer;
+    transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .pos-tab.active{
+    background:var(--amber);
+    border-color:var(--amber);
+    color:var(--turf);
+    font-weight:600;
+  }
+  .picks-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 18px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .picks-row:last-child{border-bottom:none;}
+  .picks-rank{
+    color:var(--label-dark);
+    min-width:22px;
+  }
+  .picks-name{
+    font-family:'Source Serif 4', serif;
+    font-size:14px;
+    flex:1;
+  }
+  .picks-team{color:var(--label-dark);margin-left:6px;}
+  .picks-adp{color:var(--amber);min-width:80px;text-align:right;}
+  .picks-own{color:var(--chalk);opacity:.75;min-width:70px;text-align:right;}
+  .picks-more-btn{
+    display:none;
+    margin-top:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    background:none;
+    color:var(--turf);
+    border:1px solid var(--card-border);
+    border-radius:20px;
+    padding:7px 16px;
+    cursor:pointer;
+  }
+  .picks-more-btn:hover{border-color:var(--amber);color:var(--amber);}
+  .picks-more-btn.is-visible{display:inline-block;}
+
+  /* Trade fairness calculator */
+  .trade-calc{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    gap:16px;
+    align-items:start;
+    margin:20px 0;
+  }
+  .trade-side{display:flex;flex-direction:column;gap:10px;}
+  .trade-side-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--label);
+  }
+  .trade-vs{
+    align-self:center;
+    font-size:22px;
+    color:var(--label);
+    padding-top:26px;
+  }
+  .trade-players{display:flex;flex-direction:column;gap:8px;}
+  .trade-player-row{
+    display:flex;
+    gap:6px;
+    align-items:center;
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:6px;
+    padding:8px;
+  }
+  .trade-player-row select{
+    font-family:'Source Serif 4', serif;
+    font-size:13px;
+    color:var(--ink);
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:4px;
+    padding:6px;
+    min-width:0;
+  }
+  .trade-player-row .trade-pos-select{flex:0 0 64px;}
+  .trade-player-row .trade-player-select{flex:1;}
+  .trade-remove-btn{
+    background:none;
+    border:none;
+    color:var(--endzone);
+    font-size:20px;
+    line-height:1;
+    cursor:pointer;
+    flex:0 0 auto;
+    padding:0 2px;
+  }
+  .trade-add-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--label);
+    background:none;
+    border:1px dashed var(--card-border);
+    border-radius:6px;
+    padding:9px;
+    cursor:pointer;
+  }
+  .trade-add-btn:hover{border-color:var(--amber);color:var(--turf);}
+  .trade-result{margin-top:20px;}
+  .trade-verdict{
+    font-family:'Anton', sans-serif;
+    font-size:22px;
+    color:var(--turf);
+    text-transform:uppercase;
+    margin-bottom:12px;
+  }
+  .trade-bar{
+    display:flex;
+    height:26px;
+    border-radius:6px;
+    overflow:hidden;
+    border:1px solid var(--card-border);
+  }
+  .trade-bar-a{background:var(--turf);transition:width .4s ease;}
+  .trade-bar-b{background:var(--amber);transition:width .4s ease;}
+  .trade-bar-labels{
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:6px;
+  }
+  .trade-breakdown{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    margin-top:16px;
+  }
+  .trade-breakdown-col{display:flex;flex-direction:column;gap:4px;}
+  .trade-breakdown-row{
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    font-size:13px;
+    color:var(--ink-soft);
+    padding:4px 0;
+    border-bottom:1px solid var(--card-border);
+  }
+  .trade-breakdown-row span:last-child{font-family:'IBM Plex Mono', monospace;color:var(--turf);}
+
+  /* Mobile nav: horizontal progress bar + hamburger menu */
+  .mobile-progress{display:none;}
+  .mobile-menu{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:var(--turf);
+    z-index:40;
+    padding:80px 28px 28px;
+    overflow-y:auto;
+  }
+  .mobile-menu.open{display:block;}
+  .mobile-menu .close-btn{
+    position:absolute;
+    top:20px;
+    right:24px;
+    background:none;
+    border:none;
+    color:var(--chalk);
+    font-size:28px;
+    line-height:1;
+    cursor:pointer;
+  }
+  .mobile-menu ul{list-style:none;}
+  .mobile-menu li{
+    border-bottom:1px solid rgba(255,255,255,0.15);
+  }
+  .mobile-menu a{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:16px 4px;
+    color:var(--chalk);
+    text-decoration:none;
+    font-family:'Anton', sans-serif;
+    font-size:18px;
+    letter-spacing:0.02em;
+  }
+  .mobile-menu a .yard{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--amber);
+    min-width:28px;
+  }
+  .mobile-menu .menu-section-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:24px 0 4px;
+  }
+  .mobile-menu .menu-section-label:first-of-type{margin-top:0;}
+
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--amber);
+    outline-offset:2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+  }
+
+  @media (max-width:640px){
+    .layout{grid-template-columns:1fr;}
+    nav.yardline{display:none;}
+    .glossary{grid-template-columns:1fr;}
+    .tip-card p{margin-left:0;}
+
+    .picks-row{padding:10px 12px;gap:6px;font-size:12px;}
+    .picks-name{font-size:13px;}
+    .picks-adp{min-width:auto;}
+    .picks-own{min-width:auto;}
+    .calc-controls{gap:10px;}
+    .calc-field select{min-width:0;width:100%;}
+    .calc-total-value{font-size:32px;}
+
+    .trade-calc{grid-template-columns:1fr;}
+    .trade-vs{padding-top:0;transform:rotate(90deg);}
+    .trade-breakdown{grid-template-columns:1fr;}
+    .trade-player-row{flex-wrap:wrap;}
+    .trade-player-row .trade-pos-select{flex:0 0 auto;width:80px;}
+    .trade-player-row .trade-player-select{flex:1 1 140px;}
+
+    header.topbar{
+      flex-direction:column;
+      align-items:flex-start;
+      gap:8px;
+      padding:12px 16px 0;
+      border-bottom:none;
+    }
+    /* Lange Kapitelnamen (z.B. "Draft-Ablauf") liessen die Kapitel-Anzeige samt Button beim
+       Scrollen auf eine eigene Zeile springen, sobald sie nicht mehr neben dem Titel passten.
+       Fix: Titel+Kapitel-Anzeige werden hier zu einem eigenen nowrap-Block (siehe .header-top-row
+       oben, am Desktop per display:contents transparent) - der bleibt immer auf einer Zeile, der
+       Name wird bei Platzmangel mit "…" abgeschnitten statt umzubrechen. Die Team-Sync-Auswahl
+       bleibt unabhängig davon frei, bei Bedarf auf eine eigene Zeile darunter zu wandern. */
+    .header-top-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:14px;width:100%;}
+    .title-group{flex:0 0 auto;}
+    .chapter-nav{min-width:0;}
+    .chapter-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .menu-btn{flex:0 0 auto;}
+    /* liegende Yard-Linie als Fortschrittsbalken */
+    .mobile-progress{
+      display:flex;
+      align-items:center;
+      gap:0;
+      width:100%;
+      padding:10px 0 12px;
+      position:relative;
+    }
+    .mobile-progress .track{
+      position:relative;
+      flex:1;
+      height:2px;
+      background:var(--hash);
+    }
+    .mobile-progress .ball-h{
+      position:absolute;
+      top:50%;
+      left:2%;
+      transform:translate(-50%,-50%);
+      z-index:2;
+      filter:drop-shadow(0 1px 1px rgba(0,0,0,0.35));
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="row">
+    <div class="header-top-row">
+    <a class="title-group" href="start.html">
+      <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
+      <span class="title">Test Playbook</span>
+    </a>
+    <div class="chapter-nav">
+      <span class="chapter-label mono" id="chapterLabel">Basics</span>
+      <button class="menu-btn" id="menuOpenBtn" aria-label="Kapitelmenü öffnen" aria-controls="mobileMenu" aria-expanded="false">
+        <span class="bar"></span> Kapitel
+      </button>
+    </div>
+    </div>
+    <a class="header-profile" id="headerProfile" href="profil.html" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
+  </div>
+  <div class="mobile-progress">
+    <div class="track">
+      <svg class="ball-h" aria-hidden="true" viewBox="0 0 34 20" width="20" height="12" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="17" cy="10" rx="16" ry="8.5" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/>
+        <line x1="7" y1="10" x2="27" y2="10" stroke="#F3EFE4" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="12" y1="7" x2="12" y2="13" stroke="#F3EFE4" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="17" y1="7" x2="17" y2="13" stroke="#F3EFE4" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="22" y1="7" x2="22" y2="13" stroke="#F3EFE4" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<div id="mobileMenu" class="mobile-menu">
+  <button class="close-btn" id="menuCloseBtn" aria-label="Menü schliessen">×</button>
+  <div class="menu-section-label mono">Kapitel</div>
+  <ul>
+    <li><a href="#basics">Basics</a></li>
+    <li><a href="#scoring">Scoring</a></li>
+    <li><a href="#rechner">Punkterechner</a></li>
+    <li><a href="#lineup">Lineup</a></li>
+    <li><a href="#waiver">Waiver Wire</a></li>
+    <li><a href="#trades">Trades</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#glossar">Glossar</a></li>
+    <li><a href="#draft-ablauf">Draft-Ablauf</a></li>
+    <li><a href="#draft-tipps">Draft-Tipps</a></li>
+    <li><a href="#beliebte-picks">Beliebte Picks</a></li>
+    <li><a href="#strategie">Strategie</a></li>
+    <li><a href="#advanced">Advanced</a></li>
+  </ul>
+</div>
+
+<div class="layout">
+  <nav class="yardline" aria-label="Kapitel-Navigation">
+    <div class="line">
+      <svg class="ball" aria-hidden="true" viewBox="0 0 20 34" width="14" height="24" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="10" cy="17" rx="8.5" ry="16" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/>
+        <line x1="10" y1="7" x2="10" y2="27" stroke="#F3EFE4" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="7" y1="12" x2="13" y2="12" stroke="#F3EFE4" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="7" y1="17" x2="13" y2="17" stroke="#F3EFE4" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="7" y1="22" x2="13" y2="22" stroke="#F3EFE4" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+
+      <h1>Regeln &amp; Guide</h1>
+      <p class="lead">Alles, was du für unsere Liga wissen musst – Regeln, Begriffe, Scoring und Strategie, kompakt erklärt und auf unser Format zugeschnitten.</p>
+
+      <div class="snapshot">
+        <div class="snap-card">
+          <div class="label">Format</div>
+          <div class="value">Full PPR</div>
+        </div>
+        <div class="snap-card">
+          <div class="label">Draft</div>
+          <div class="value">Snake · 20 Picks</div>
+        </div>
+        <div class="snap-card">
+          <div class="label">Waiver</div>
+          <div class="value">Reihenfolge</div>
+        </div>
+        <div class="snap-card">
+          <div class="label">Stärkste Position</div>
+          <div class="value">QB</div>
+        </div>
+      </div>
+    </section>
+
+    <p class="copy guide-intro">Tippe ein Kapitel an, um es zu öffnen. Neu in der Liga? Die vier mit <span class="badge start">Starte hier</span> markierten Kapitel reichen für den Einstieg.</p>
+    <p class="tools-note">Tipp: Im <a href="profil.html">Profil</a> lässt sich das Farbschema deines Lieblings-NFL-Teams für die ganze Seite aktivieren.</p>
+
+    <h2 class="guide-group">Während der Saison</h2>
+    <section class="guide-chapter" id="basics" data-yard="9" data-label="Basics">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Basics <span class="badge start">Starte hier</span></h2><span class="guide-desc">Liga-Format, Roster-Grösse und die wichtigsten Eckdaten auf einen Blick.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Liga-Steckbrief</div>
+      <p class="copy">Wir spielen auf der ESPN Fantasy App, im Kern nach Standard-Regeln – aber mit individuell angepasstem Scoring und einer grösseren Rostergrösse als in klassischen Ligen. Der Draft läuft als <a class="gloss-link" href="#term-snake-draft">Snake Draft</a>, Waiver-Zugriff wird über eine feste <a class="gloss-link" href="#term-waiver-priority-order">Reihenfolge</a> geregelt (kein <a class="gloss-link" href="#term-faab">FAAB</a>-Budget). Bewusstes Design-Ziel unseres Scorings: der Quarterback ist die klar stärkste Position.</p>
+
+      <h3 class="sub-head">Wie funktioniert eine Saison?</h3>
+      <p class="copy">Dein Team besteht aus echten NFL-Spielern – im echten Spiel musst du selbst nichts tun. Punkte kommen automatisch aus deren realer Leistung am Wochenende, nach dem Scoring-System weiter unten.</p>
+      <p class="copy">Jede Woche trittst du im Direktduell gegen ein anderes Team der Liga an: Wer mit seiner Startaufstellung mehr Punkte holt, gewinnt die Woche. Die Liga ist in zwei Conferences zu je 5 Teams aufgeteilt (NFC und AFC). Nach 15 Wochen Liga-Phase geht's in die Playoffs: Die Top 2 jeder Conference ziehen ein – macht 4 Playoff-Teams, die zwei Wochen lang um den Titel spielen. Die übrigen 6 Teams spielen parallel, ebenfalls zwei Wochen lang, eine Consolation Bracket um die Plätze 5–10.</p>
+      <p class="copy">Neben dem Ruhm gibt's am Saisonende einen Champions Ring für den Sieger. Design wird mitten in der Saison gemeinsam abgestimmt, die Kosten (ca. 5–10 CHF pro Person) werden unter allen geteilt.</p>
+      <div class="tip-box">
+        <span class="flag">Tool</span>
+        <span>Der komplette <a class="gloss-link" href="schedule.html">Spielplan</a> aller 15 Wochen steht auf einer eigenen Seite – nach Team filterbar, inklusive Doppel-Duelle.</span>
+      </div>
+
+      <h3 class="sub-head">Playoff-Format</h3>
+      <p class="copy">Nach Woche 15 steht die Endplatzierung jeder Conference fest. Die Top 2 jeder Conference (NFC und AFC) ziehen direkt in die Playoffs ein – unabhängig davon, wie ihre Bilanz im Vergleich zur jeweils anderen Conference aussieht, auch wenn eine Conference insgesamt schwächer ist als die andere. Der Rest (Platz 3–5 je Conference) spielt parallel, ebenfalls über Woche 16 und 17, eine Consolation Bracket um die Plätze 5–10. So könnte ein Beispiel-Endstand nach 15 Wochen aussehen (nur zur Veranschaulichung):</p>
+      <div class="standings-div-label mono">NFC</div>
+      <div class="standings">
+        <div class="srow head"><span>#</span><span class="team">Team</span><span>Bilanz</span><span>Punkte</span><span>Quali</span></div>
+        <div class="srow playoff"><span class="seed">1.</span><span class="team">Saints of Anarchy</span><span>11-3</span><span>1742.4</span><span class="qual-tag">Conf.-Sieger</span></div>
+        <div class="srow playoff"><span class="seed">2.</span><span class="team">Hopp Schwiiz</span><span>9-5</span><span>1655.7</span><span class="qual-tag">Conf. #2</span></div>
+        <div class="srow"><span class="seed">3.</span><span class="team">Tackleberry Finn</span><span>7-7</span><span>1589.9</span><span></span></div>
+        <div class="srow"><span class="seed">4.</span><span class="team">Buhaaner</span><span>6-8</span><span>1518.6</span><span></span></div>
+        <div class="srow"><span class="seed">5.</span><span class="team">Apukalypse Now</span><span>3-11</span><span>1402.8</span><span></span></div>
+      </div>
+      <div class="standings-div-label mono">AFC</div>
+      <div class="standings">
+        <div class="srow head"><span>#</span><span class="team">Team</span><span>Bilanz</span><span>Punkte</span><span>Quali</span></div>
+        <div class="srow playoff"><span class="seed">1.</span><span class="team">Zurich City Ravens</span><span>10-4</span><span>1698.2</span><span class="qual-tag">Conf.-Sieger</span></div>
+        <div class="srow playoff"><span class="seed">2.</span><span class="team">Sherlock Mahomes</span><span>8-6</span><span>1611.3</span><span class="qual-tag">Conf. #2</span></div>
+        <div class="srow"><span class="seed">3.</span><span class="team">Run CMC</span><span>7-7</span><span>1572.5</span><span></span></div>
+        <div class="srow"><span class="seed">4.</span><span class="team">TM06</span><span>6-8</span><span>1540.1</span><span></span></div>
+        <div class="srow"><span class="seed">5.</span><span class="team">Queen of Chaos</span><span>5-9</span><span>1455.2</span><span></span></div>
+      </div>
+      <p class="note-text">"#" ist die Platzierung innerhalb der Conference. Die Top 2 jeder Conference ziehen immer in die Playoffs ein, unabhängig von der Bilanz der anderen Conference – auch wenn eine Conference insgesamt schwächer ist als die andere und ein Conference-Dritter anderswo eigentlich die bessere Bilanz hätte.</p>
+
+      <div class="tip-box">
+        <span class="flag">Tiebreaker</span>
+        <span>Bei gleicher Bilanz entscheidet in dieser Reihenfolge: 1. Head-to-Head-Bilanz der direkten Duelle in der Liga-Phase (sind drei oder mehr Teams gleichauf, zählt die gemeinsame Bilanz aus allen Duellen untereinander, aber nur wenn alle gleich viele Duelle gegeneinander hatten) 2. Punkte gesamt in der Liga-Phase.</span>
+      </div>
+      <p class="note-text">Tackleberry Finn und Run CMC sind beide 7-7 – das direkte Duell in der Liga-Phase entscheidet, wer als Seed 5 (statt 6) in die Consolation Bracket geht: Tackleberry Finn hat gegen Run CMC gewonnen und schnappt sich den besseren Seed.</p>
+      <p class="note-text">Playoff-Seeds (die 4 Top-2-Teams aus NFC und AFC, sortiert nach Gesamt-Bilanz über beide Conferences): 1 Saints of Anarchy · 2 Zurich City Ravens · 3 Hopp Schwiiz · 4 Sherlock Mahomes. Consolation Bracket: 5 Tackleberry Finn · 6 Run CMC · 7 TM06 · 8 Buhaaner · 9 Queen of Chaos · 10 Apukalypse Now.</p>
+
+      <p class="copy">Die Playoffs laufen mit echtem <strong>Reseeding</strong>: Nach jeder Runde werden die verbliebenen Teams neu nach Seed sortiert, der höchste verbliebene Seed spielt immer gegen den niedrigsten. Bei 4 Teams braucht's dafür keine Freilose: Seed 1 gegen Seed 4, Seed 2 gegen Seed 3 – die Sieger spielen danach um den Titel, die Verlierer um Platz 3.</p>
+
+      <div class="bracket-wrap">
+        <div>
+          <div class="bracket-heading champ">Playoffs um den Titel (Platz 1–4)</div>
+          <div class="bracket">
+            <div>
+              <div class="bracket-round-label">Woche 16 · Halbfinale · 24.–28.12.2026</div>
+              <div class="bracket-match"><span class="game-tag">Halbfinale A</span><span class="side"><span class="seed">1</span><span>Saints of Anarchy</span></span><span class="vs">vs</span><span class="side"><span class="seed">4</span><span>Sherlock Mahomes</span></span></div>
+              <div class="bracket-match"><span class="game-tag">Halbfinale B</span><span class="side"><span class="seed">2</span><span>Zurich City Ravens</span></span><span class="vs">vs</span><span class="side"><span class="seed">3</span><span>Hopp Schwiiz</span></span></div>
+            </div>
+            <div>
+              <div class="bracket-round-label">Woche 17 · Finale · 31.12.2026–04.01.2027</div>
+              <div class="bracket-match final"><span class="game-tag">Finale · Platz 1/2</span><span class="side">Sieger Halbfinale A</span><span class="vs">vs</span><span class="side">Sieger Halbfinale B</span></div>
+              <div class="bracket-match"><span class="game-tag">Spiel um Platz 3</span><span class="side">Verlierer Halbfinale A</span><span class="vs">vs</span><span class="side">Verlierer Halbfinale B</span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="bracket-heading cons">Consolation Bracket um Platz 5–10</div>
+          <div class="bracket cons">
+            <div>
+              <div class="bracket-round-label">Woche 16 · Runde 1 · 24.–28.12.2026</div>
+              <div class="bracket-match"><span class="game-tag">Duell um Platz 5/6</span><span class="side"><span class="seed">5</span><span>Tackleberry Finn</span></span><span class="vs">vs</span><span class="side"><span class="seed">6</span><span>Run CMC</span></span></div>
+              <div class="bracket-match"><span class="game-tag">Duell um Platz 7/8</span><span class="side"><span class="seed">7</span><span>TM06</span></span><span class="vs">vs</span><span class="side"><span class="seed">8</span><span>Buhaaner</span></span></div>
+              <div class="bracket-match"><span class="game-tag">Duell um Platz 9/10</span><span class="side"><span class="seed">9</span><span>Queen of Chaos</span></span><span class="vs">vs</span><span class="side"><span class="seed">10</span><span>Apukalypse Now</span></span></div>
+            </div>
+            <div>
+              <div class="bracket-round-label">Woche 17 · Platzierungsspiele · 31.12.2026–04.01.2027</div>
+              <div class="bracket-match final"><span class="game-tag">Duell um Platz 5/6</span><span class="side">Sieger Duell 5/6</span><span class="vs">vs</span><span class="side">Sieger Duell 7/8</span></div>
+              <div class="bracket-match"><span class="game-tag">Duell um Platz 7/8</span><span class="side">Verlierer Duell 5/6</span><span class="vs">vs</span><span class="side">Sieger Duell 9/10</span></div>
+              <div class="bracket-match"><span class="game-tag">Duell um Platz 9/10</span><span class="side">Verlierer Duell 7/8</span><span class="vs">vs</span><span class="side">Verlierer Duell 9/10</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note-text">Beide Brackets brauchen dank gerader Team-Zahl (4 bzw. 6) keine Freilose und sind schon nach 2 Wochen (Woche 16+17) komplett durchgespielt: In den Playoffs spielen die Sieger der Halbfinals um den Titel und die Verlierer um Platz 3. In der Consolation Bracket geht es in Woche 17 so weiter: Sieger 5/6 gegen Sieger 7/8 um Platz 5, Verlierer 5/6 gegen Sieger 9/10 um Platz 7, Verlierer 7/8 gegen Verlierer 9/10 um Platz 9. So hat am Ende jedes Team seine exakte Endplatzierung von 1 bis 10.</p>
+
+      <h3 class="sub-head">Roster (23 Plätze gesamt)</h3>
+      <div class="roster-breakdown mono">11 Starter · 9 Bench · 3 IR</div>
+      <div class="scoreboard">
+        <div class="row head"><span>Slot</span><span>Anzahl</span></div>
+        <div class="row"><span>QB</span><span class="val mono">1</span></div>
+        <div class="row"><span>RB</span><span class="val mono">2</span></div>
+        <div class="row"><span>WR</span><span class="val mono">2</span></div>
+        <div class="row"><span>RB/WR (Flex)</span><span class="val mono">2</span></div>
+        <div class="row"><span>TE</span><span class="val mono">2</span></div>
+        <div class="row"><span>K</span><span class="val mono">1</span></div>
+        <div class="row"><span>DEF</span><span class="val mono">1</span></div>
+        <div class="row"><span>Bench</span><span class="val mono">9</span></div>
+        <div class="row"><span>IR</span><span class="val mono">3</span></div>
+      </div>
+      <p class="note-text">Gedraftet werden nur <strong>20 Plätze</strong> (11 Starter + 9 Bench). Die 3 IR-Slots zählen zwar zum Gesamtkader, werden aber nicht gedraftet – sie kommen erst im Saisonverlauf dazu, sobald ein Spieler tatsächlich verletzt auf die IR-Liste wandert.</p>
+      <p class="roster-note">2× TE-Slot + 2× Flex bedeutet: Ein Team braucht insgesamt <strong>6 RB/WR-taugliche Starter</strong> (2 RB + 2 WR + 2 Flex) und <strong>2 starttaugliche TE</strong> – deutlich mehr Tiefe an Skill-Positionen als in Standard-Ligen mit nur 1 <a class="gloss-link" href="#term-flex">Flex</a> und 1 TE.</p>
+
+      <h3 class="sub-head">Positionen erklärt</h3>
+      <div class="glossary">
+        <details class="term-card"><summary><span class="term">QB – Quarterback</span><span class="caret">+</span></summary><p class="def">Der Spielmacher, wirft die meisten Pässe – bei uns durch das Scoring die mit Abstand wertvollste Position.</p></details>
+        <details class="term-card"><summary><span class="term">RB – Running Back</span><span class="caret">+</span></summary><p class="def">Läuft den Ball, fängt aber auch oft Pässe aus dem Backfield – bei Full PPR sind Pass-Catching-RBs besonders wertvoll.</p></details>
+        <details class="term-card"><summary><span class="term">WR – Wide Receiver</span><span class="caret">+</span></summary><p class="def">Der klassische Passempfänger, meist am Spielfeldrand postiert – Hauptziel der meisten Pässe.</p></details>
+        <details class="term-card"><summary><span class="term">TE – Tight End</span><span class="caret">+</span></summary><p class="def">Mischung aus Passempfänger und Blocker, spielt näher an der Line – bei uns durch 2× TE-Slot und Full-PPR eine Premium-Position.</p></details>
+        <details class="term-card"><summary><span class="term">K – Kicker</span><span class="caret">+</span></summary><p class="def">Tritt Field Goals und Extrapunkte (PAT) – macht Punkte unabhängig vom eigentlichen Ballbesitz-Spiel.</p></details>
+        <details class="term-card"><summary><span class="term">DEF – Team Defense</span><span class="caret">+</span></summary><p class="def">Die komplette Abwehr eines NFL-Teams als eine Einheit – punktet über Sacks, Turnover und wenig zugelassene Punkte/Yards.</p></details>
+      </div>
+
+      <h3 class="sub-head">IR im Detail</h3>
+      <p class="copy">Landet ein Spieler auf der Injured-Reserve-Liste der NFL, fällt er für mindestens 4 Wochen aus. Genau dann kannst du ihn auf deinen IR-Slot legen – er blockiert dort keinen normalen Roster-Platz, und du kannst dafür einen Ersatzspieler vom <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> holen. Ist der Spieler wieder einsatzbereit, musst du dich entscheiden: den Ersatzspieler behalten oder zurück auf den ursprünglichen Spieler wechseln.</p>
+      <p class="copy">IR-Slot-tauglich sind Spieler mit NFL-Status <a class="gloss-link" href="#term-ir">IR</a>, <a class="gloss-link" href="#term-pup">PUP</a> oder <a class="gloss-link" href="#term-nfi">NFI</a> – <a class="gloss-link" href="#term-suspended">Suspendierte</a> Spieler dagegen nicht, die blockieren einen normalen Roster-Platz.</p>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="scoring" data-yard="16" data-label="Scoring">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Scoring <span class="badge start">Starte hier</span></h2><span class="guide-desc">Das komplette Punktesystem – was jede Aktion wert ist.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Komplettes Punktesystem</div>
+
+      <h3 class="sub-head">Was bedeuten diese Begriffe?</h3>
+      <p class="copy">Die Tabellen unten sind reine Zahlen – hier kurz erklärt, was die einzelnen Spielzüge bedeuten und wie sie zusammenspielen.</p>
+      <div class="glossary">
+        <details class="term-card"><summary><span class="term">Completion</span><span class="caret">+</span></summary><p class="def">Ein Pass, der erfolgreich ankommt – zählt unabhängig von den gewonnenen Yards.</p></details>
+        <details class="term-card"><summary><span class="term">Touchdown (TD)</span><span class="caret">+</span></summary><p class="def">Der Ball wird in der gegnerischen Endzone ins Spiel gebracht – 6 Grundpunkte, egal aus welcher Distanz.</p></details>
+        <details class="term-card"><summary><span class="term">PAT</span><span class="caret">+</span></summary><p class="def">Point After Touchdown – der Extra-Kick direkt nach einem Touchdown.</p></details>
+        <details class="term-card"><summary><span class="term">2pt Conversion</span><span class="caret">+</span></summary><p class="def">Statt des PAT-Kicks ein riskanterer Spielzug direkt in die Endzone – bei Erfolg 2 statt 1 Punkt.</p></details>
+        <details class="term-card"><summary><span class="term">FG (Field Goal)</span><span class="caret">+</span></summary><p class="def">Kicker-Versuch durchs Torgestänge – die Punkte steigen mit der Distanz.</p></details>
+        <details class="term-card"><summary><span class="term">Sack</span><span class="caret">+</span></summary><p class="def">Der Quarterback wird hinter der Line of Scrimmage zu Boden gebracht, bevor er passen kann.</p></details>
+        <details class="term-card"><summary><span class="term">Interception (INT)</span><span class="caret">+</span></summary><p class="def">Ein geworfener Pass wird von der gegnerischen Defense gefangen – Abzug für den Passer, Punkte für die gegnerische Team-Defense.</p></details>
+        <details class="term-card"><summary><span class="term">Fumble</span><span class="caret">+</span></summary><p class="def">Ein Spieler verliert den Ball beim Laufen oder Fangen – wer ihn sich schnappt ("recovered"), bekommt Punkte.</p></details>
+        <details class="term-card"><summary><span class="term">Safety</span><span class="caret">+</span></summary><p class="def">Der Ballträger wird in der eigenen Endzone zu Boden gebracht – seltenes Play, das der Defense Punkte bringt.</p></details>
+        <details class="term-card"><summary><span class="term">Return TD</span><span class="caret">+</span></summary><p class="def">Defense oder Special Teams bringt den Ball nach Interception, Fumble, Kickoff oder Punt direkt zurück in die gegnerische Endzone.</p></details>
+        <details class="term-card"><summary><span class="term">Yard-Bonus (z.B. 100–199)</span><span class="caret">+</span></summary><p class="def">Zusatzpunkte, wenn ein Spieler in einem einzelnen Spiel eine bestimmte Yard-Marke überschreitet – kommt oben auf die normalen Yard-Punkte drauf.</p></details>
+        <details class="term-card"><summary><span class="term">Points/Yards Allowed</span><span class="caret">+</span></summary><p class="def">Wie viele Punkte bzw. Yards die gegnerische Offense gegen eure Team-Defense gemacht hat – weniger zugelassen bedeutet mehr Punkte für euch.</p></details>
+      </div>
+
+      <h3 class="sub-head">Passing (alle Positionen)</h3>
+      <div class="scoreboard">
+        <div class="row head"><span>Kategorie</span><span>Punkte</span></div>
+        <div class="row"><span>Pro 25 Passing Yards</span><span class="val pos">+1</span></div>
+        <div class="row"><span>Completion</span><span class="val pos">+0.5</span></div>
+        <div class="row"><span>Passing TD</span><span class="val pos">+6</span></div>
+        <div class="row"><span>50+ Yard TD Bonus</span><span class="val pos">+5</span></div>
+        <div class="row"><span>Interception</span><span class="val neg">−2</span></div>
+        <div class="row"><span>2pt Passing Conversion</span><span class="val pos">+2</span></div>
+        <div class="row"><span>300–399 Yard Game Bonus</span><span class="val pos">+2</span></div>
+        <div class="row"><span>400+ Yard Game Bonus</span><span class="val pos">+4</span></div>
+        <div class="row"><span>Sacked</span><span class="val neg">−1</span></div>
+      </div>
+      <p class="note-text">Der 300–399-Yard-Bonus und der Sacked-Abzug gelten nur für den QB – bei RB/WR/TE, die passen, sind diese Boni nicht aktiv.</p>
+
+      <h3 class="sub-head">Rushing – Quarterback (angepasst)</h3>
+      <div class="scoreboard">
+        <div class="row head"><span>Kategorie</span><span>Punkte</span></div>
+        <div class="row"><span>Pro 10 Rushing Yards</span><span class="val pos">+1.0</span></div>
+        <div class="row"><span>Rushing TD</span><span class="val pos">+6</span></div>
+        <div class="row"><span>50+ Yard TD Bonus</span><span class="val pos">+5</span></div>
+        <div class="row"><span>Rushing First Down</span><span class="val pos">+0.5</span></div>
+        <div class="row"><span>2pt Rushing Conversion</span><span class="val pos">+2</span></div>
+        <div class="row"><span>100–199 Yard Game Bonus</span><span class="val pos">+1</span></div>
+        <div class="row"><span>200+ Yard Game Bonus</span><span class="val pos">+4</span></div>
+      </div>
+
+      <h3 class="sub-head">Rushing – Running Back</h3>
+      <div class="scoreboard">
+        <div class="row head"><span>Kategorie</span><span>Punkte</span></div>
+        <div class="row"><span>Pro 10 Rushing Yards</span><span class="val pos">+1</span></div>
+        <div class="row"><span>Rushing TD</span><span class="val pos">+6</span></div>
+        <div class="row"><span>40+ Yard TD Bonus</span><span class="val pos">+1</span></div>
+        <div class="row"><span>50+ Yard TD Bonus</span><span class="val pos">+1</span></div>
+        <div class="row"><span>200+ Yard Game Bonus</span><span class="val pos">+1</span></div>
+      </div>
+
+      <h3 class="sub-head">Rushing – Wide Receiver / Tight End</h3>
+      <div class="scoreboard">
+        <div class="row head"><span>Kategorie</span><span>Punkte</span></div>
+        <div class="row"><span>Pro 10 Rushing Yards</span><span class="val pos">+1</span></div>
+        <div class="row"><span>Rushing TD</span><span class="val pos">+6</span></div>
+      </div>
+      <p class="note-text">Keine weiteren Boni aktiv.</p>
+
+      <h3 class="sub-head">Receiving (Full PPR, alle Positionen)</h3>
+      <div class="scoreboard">
+        <div class="row head"><span>Kategorie</span><span>Punkte</span></div>
+        <div class="row"><span>Pro 10 Receiving Yards</span><span class="val pos">+1</span></div>
+        <div class="row"><span>Reception (pro Catch)</span><span class="val pos">+1</span></div>
+        <div class="row"><span>Receiving TD</span><span class="val pos">+6</span></div>
+        <div class="row"><span>200+ Yard Game Bonus</span><span class="val pos">+1</span></div>
+      </div>
+
+      <h3 class="sub-head">Kicking</h3>
+      <div class="scoreboard">
+        <div class="row head"><span>Kategorie</span><span>Punkte</span></div>
+        <div class="row"><span>PAT gemacht</span><span class="val pos">+1</span></div>
+        <div class="row"><span>PAT verpasst</span><span class="val neg">−1</span></div>
+        <div class="row"><span>FG gesamt verpasst</span><span class="val neg">−0.5</span></div>
+        <div class="row"><span>FG gemacht 0–39 Yards</span><span class="val pos">+3</span></div>
+        <div class="row"><span>FG gemacht 40–49 Yards</span><span class="val pos">+4</span></div>
+        <div class="row"><span>FG gemacht 50–59 Yards</span><span class="val pos">+5</span></div>
+        <div class="row"><span>FG gemacht 60+ Yards</span><span class="val pos">+6</span></div>
+      </div>
+
+      <h3 class="sub-head">Team Defense / Special Teams</h3>
+      <div class="scoreboard">
+        <div class="row head"><span>Kategorie</span><span>Punkte</span></div>
+        <div class="row"><span>Sack</span><span class="val pos">+1</span></div>
+        <div class="row"><span>Interception Return TD</span><span class="val pos">+6</span></div>
+        <div class="row"><span>Fumble Return TD</span><span class="val pos">+6</span></div>
+        <div class="row"><span>Kickoff Return TD</span><span class="val pos">+6</span></div>
+        <div class="row"><span>Punt Return TD</span><span class="val pos">+6</span></div>
+        <div class="row"><span>Blocked Punt/FG Return TD</span><span class="val pos">+6</span></div>
+        <div class="row"><span>Blocked Punt, PAT oder FG</span><span class="val pos">+2</span></div>
+        <div class="row"><span>Interception</span><span class="val pos">+2</span></div>
+        <div class="row"><span>Fumble Recovered</span><span class="val pos">+2</span></div>
+        <div class="row"><span>Fumble Forced</span><span class="val pos">+1</span></div>
+        <div class="row"><span>Safety</span><span class="val pos">+2</span></div>
+      </div>
+
+      <h3 class="sub-head">Defense – Points Allowed</h3>
+      <div class="range-scale">
+        <div class="range-cell"><div class="range">0 Pkt</div><div class="pts pos">+10</div></div>
+        <div class="range-cell"><div class="range">1–6</div><div class="pts pos">+7</div></div>
+        <div class="range-cell"><div class="range">7–13</div><div class="pts pos">+4</div></div>
+        <div class="range-cell"><div class="range">14–17</div><div class="pts pos">+1</div></div>
+        <div class="range-cell"><div class="range">18–27</div><div class="pts">0</div></div>
+        <div class="range-cell"><div class="range">28–34</div><div class="pts neg">−4</div></div>
+        <div class="range-cell"><div class="range">35–45</div><div class="pts neg">−7</div></div>
+        <div class="range-cell"><div class="range">46+</div><div class="pts neg">−10</div></div>
+      </div>
+
+      <h3 class="sub-head">Defense – Yards Allowed</h3>
+      <div class="range-scale">
+        <div class="range-cell"><div class="range">&lt;100</div><div class="pts pos">+5</div></div>
+        <div class="range-cell"><div class="range">100–199</div><div class="pts pos">+3</div></div>
+        <div class="range-cell"><div class="range">200–349</div><div class="pts">0</div></div>
+        <div class="range-cell"><div class="range">350–399</div><div class="pts neg">−0.5</div></div>
+        <div class="range-cell"><div class="range">400–449</div><div class="pts neg">−1</div></div>
+        <div class="range-cell"><div class="range">450–499</div><div class="pts neg">−3</div></div>
+        <div class="range-cell"><div class="range">500–549</div><div class="pts neg">−5</div></div>
+        <div class="range-cell"><div class="range">550+</div><div class="pts neg">−8</div></div>
+      </div>
+
+      <h3 class="sub-head">Miscellaneous</h3>
+      <div class="scoreboard">
+        <div class="row head"><span>Kategorie</span><span>Punkte</span></div>
+        <div class="row"><span>Fumble Recovered for TD</span><span class="val pos">+6</span></div>
+        <div class="row"><span>Total Fumbles Lost</span><span class="val neg">−2</span></div>
+      </div>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="rechner" data-yard="23" data-label="Rechner">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Punkterechner</h2><span class="guide-desc">Live-Rechner für alle Positionen – Stats eintragen, Punkte sehen.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Live-Daten · ESPN</div>
+      <p class="copy">Wähle eine Position, einen Spieler (bzw. ein Team bei Defense), ein Jahr und eine Saison-Woche – der Rechner holt die echten NFL-Daten und rechnet sie live nach unserem Liga-Scoring um, inklusive Aufschlüsselung nach Kategorie.</p>
+
+      <div class="calc-controls">
+        <div class="calc-field">
+          <label for="calcPos">Position</label>
+          <select id="calcPos">
+            <option value="QB">QB</option>
+            <option value="RB">RB</option>
+            <option value="WR">WR</option>
+            <option value="TE">TE</option>
+            <option value="K">K</option>
+            <option value="DST">Defense</option>
+          </select>
+        </div>
+        <div class="calc-field">
+          <label for="calcQb" id="calcPlayerLabel">Quarterback</label>
+          <select id="calcQb"></select>
+        </div>
+        <div class="calc-field">
+          <label for="calcYear">Jahr</label>
+          <select id="calcYear"></select>
+        </div>
+        <div class="calc-field">
+          <label for="calcWeek">Woche</label>
+          <select id="calcWeek"></select>
+        </div>
+        <button class="calc-btn" id="calcBtn" type="button">Punkte berechnen</button>
+      </div>
+
+      <div class="calc-status" id="calcStatus" aria-live="polite"></div>
+
+      <div class="calc-result" id="calcResult" hidden>
+        <div class="calc-total">
+          <div class="calc-total-label" id="calcTotalLabel"></div>
+          <div class="calc-total-value" id="calcTotalValue"></div>
+          <div class="calc-total-meta" id="calcTotalMeta"></div>
+        </div>
+        <div class="scoreboard" id="calcBreakdown"></div>
+      </div>
+
+      <div class="calc-chart-wrap" id="calcChartWrap" hidden>
+        <div class="calc-total">
+          <div class="calc-total-label" id="calcChartLabel"></div>
+          <div class="calc-total-value" id="calcChartValue"></div>
+          <div class="calc-total-meta" id="calcChartMeta"></div>
+        </div>
+        <div class="calc-chart-box">
+          <div class="calc-chart-baseline" id="calcChartBaseline"></div>
+          <div class="calc-chart" id="calcChart"></div>
+        </div>
+        <div class="calc-chart-detail" id="calcChartDetail">Woche antippen oder mit der Maus darüberfahren für die genauen Punkte.</div>
+      </div>
+
+      <div class="note-box">
+        <span class="flag">Hinweis</span>
+        <span id="calcNote">Datenquelle: öffentliche ESPN-Daten. 2pt-Conversions und der 50+-Yard-TD-Bonus werden erkannt, der QB-Rushing-First-Down-Bonus (+0.5/Stück) ist in diesen Daten aber nicht enthalten und fehlt daher in der Berechnung – bei laufstarken QBs kann der echte Wert dadurch etwas höher liegen.</span>
+      </div>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="lineup" data-yard="37" data-label="Lineup">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Wöchentliches Lineup-Management <span class="badge start">Starte hier</span></h2><span class="guide-desc">Checkliste fürs wöchentliche Lineup-Management.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Vor jedem Lineup-Lock</div>
+      <div class="check-list">
+        <div class="check-item">
+          <span class="mark">✓</span>
+          <div><strong>Matchup checken</strong><p>Spielt dein Spieler gegen eine schwache oder starke Verteidigung?</p></div>
+        </div>
+        <div class="check-item">
+          <span class="mark">✓</span>
+          <div><strong><a class="gloss-link" href="#term-bye-week">Bye Weeks</a> im Blick behalten</strong><p>Rechtzeitig planen, wer in welcher Woche pausiert.</p></div>
+        </div>
+        <div class="check-item">
+          <span class="mark">✓</span>
+          <div><strong>Verletzungsreport prüfen</strong><p>Vor dem <a class="gloss-link" href="#term-lineup-lock">Lineup-Lock</a> den <a class="gloss-link" href="#term-injury-report">Injury Report</a> checken (<a class="gloss-link" href="#term-questionable">Questionable</a>/<a class="gloss-link" href="#term-doubtful">Doubtful</a>/<a class="gloss-link" href="#term-out">Out</a>).</p></div>
+        </div>
+        <div class="check-item">
+          <span class="mark">✓</span>
+          <div><strong>Wetter beachten</strong><p>Starker Wind oder Regen kann Passing-Offenses und Kicker beeinträchtigen.</p></div>
+        </div>
+        <div class="check-item">
+          <span class="mark">✓</span>
+          <div><strong><a class="gloss-link" href="#term-lineup-lock">Lineup-Lock</a> beachten</strong><p>Sobald ein NFL-Spiel beginnt, ist der jeweilige Spieler nicht mehr austauschbar.</p></div>
+        </div>
+      </div>
+      <div class="tip-box">
+        <span class="flag">Sicherheitsnetz</span>
+        <span>In unserer Liga ist eingestellt: Falls du mal keine Zeit hast oder's vergisst, dein Lineup vor dem Lock zu prüfen, wandert ein verletzter Spieler oder einer mit <a class="gloss-link" href="#term-bye-week">Bye Week</a> automatisch auf die Bank – ein passender Ersatz von der Bank rückt nach.</span>
+      </div>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="waiver" data-yard="44" data-label="Waiver">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Waiver Wire</h2><span class="guide-desc">Wie unser Prioritäten-System für Waiver-Claims funktioniert.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">ESPN · Reihenfolge-System</div>
+      <ul class="info-list">
+        <li>Die Startreihenfolge ist meist umgekehrt zur Draft-Reihenfolge – wer zuerst gedraftet hat, startet mit der niedrigsten Priorität.</li>
+        <li>Nicht gedraftete Spieler gehen direkt nach dem Draft auf Waivers.</li>
+        <li>Claims werden täglich verarbeitet (ESPN: ca. 3 Uhr morgens ET).</li>
+        <li>Wer eine Claim gewinnt, rutscht ans Ende der Prioritätenliste.</li>
+        <li>Beim wöchentlichen Reset basiert die neue Reihenfolge auf den umgekehrten Standings – schlechtere Teams zuerst.</li>
+        <li><a class="gloss-link" href="#term-free-agent">Free Agents</a> (unbeanspruchte Spieler ausserhalb der Waiver-Phase) können meist sofort geholt werden.</li>
+      </ul>
+      <div class="tip-box">
+        <span class="flag">Tipp</span>
+        <span>Setzt eure <a class="gloss-link" href="#term-waiver-priority-order">Waiver Priority</a> nur für Spieler ein, die das Team wirklich verbessern – nicht für jeden Hype-Pickup.</span>
+      </div>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="trades" data-yard="51" data-label="Trades">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Trades</h2><span class="guide-desc">Wie ein Trade abläuft, plus Fairness-Kalkulator.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Spielertausch zwischen Managern</div>
+      <p class="copy">Ein Trade ist ein Spielertausch zwischen zwei Managern – ihr einigt euch direkt miteinander, ohne dass <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> oder <a class="gloss-link" href="#term-free-agent">Free Agents</a> beteiligt sind. Anders als beim Draft handelt ihr hier live gegeneinander: Was für dich ein guter Deal ist, hängt stark von deinem eigenen <a class="gloss-link" href="#term-roster">Roster</a> und Bedarf ab, nicht nur vom reinen Marktwert der Spieler.</p>
+
+      <h3 class="sub-head">Wie ein Trade abläuft</h3>
+      <ul class="info-list">
+        <li>Du schickst über die ESPN App ein Angebot an einen anderen Manager: deine Spieler gegen seine.</li>
+        <li>Der andere Manager kann annehmen, ablehnen oder ein Gegenangebot schicken.</li>
+        <li>Nach der Annahme läuft meist eine kurze Review-Phase (in ESPN üblicherweise 1–2 Tage), in der die restliche Liga den Trade sehen kann.</li>
+        <li>Je nach Liga-Einstellung kann in dieser Zeit per Abstimmung oder durch den Commissioner ein offensichtlich unfairer Trade (z.B. bei Verdacht auf Absprache) noch gestoppt werden – normale, nachvollziehbare Trades sind davon nicht betroffen.</li>
+        <li>Läuft die Review-Phase ohne Einspruch ab, wechseln die Spieler automatisch die Teams.</li>
+        <li>Trades sind nur bis zur Trade-Deadline möglich – meist einige Wochen vor den Playoffs, danach ist der Kader für den Rest der Saison fix.</li>
+      </ul>
+
+      <h3 class="sub-head">Worauf du achten solltest</h3>
+      <div class="insight-list">
+        <div class="insight-card"><strong>Bedarf schlägt reinen Marktwert:</strong> Ein Spieler an einer Position, wo dir spürbar die Tiefe fehlt, kann für dich wertvoller sein als ein objektiv "besserer" Spieler an einer Position, die bei dir schon stark besetzt ist.</div>
+        <div class="insight-card"><strong>Bye Weeks im Blick behalten:</strong> Holst du dir zwei Spieler mit derselben <a class="gloss-link" href="#term-bye-week">Bye Week</a> ins Team, schwächt das genau diese eine Woche zusätzlich.</div>
+        <div class="insight-card"><strong>Restplan mitdenken:</strong> Vor allem Richtung Playoffs lohnt sich ein Blick auf die <a class="gloss-link" href="#term-strength-of-schedule">Strength of Schedule</a> der gehandelten Spieler.</div>
+        <div class="insight-card"><strong>Nicht auf Namen oder Ruf reagieren:</strong> Klassischer Anfängerfehler – zähl aktuelle Form, Rolle im Team und Restplan mehr als den bekannten Namen.</div>
+        <div class="insight-card"><strong>Verletzungsrisiko einkalkulieren:</strong> Ein Spieler mit fragiler Verletzungshistorie ist riskanter, als es sein reiner Marktwert zeigt.</div>
+      </div>
+
+      <h3 class="sub-head">Fairness-Rechner</h3>
+      <p class="copy">Vergleicht die Saison-Projektionen beider Trade-Seiten nach unserem eigenen Liga-Scoring – ein grober Anhaltspunkt, ob ein Trade objektiv ausgeglichen ist.</p>
+
+      <div class="trade-calc">
+        <div class="trade-side">
+          <div class="trade-side-label">Team A gibt ab</div>
+          <div class="trade-players" id="tradeSideA"></div>
+          <button class="trade-add-btn" type="button" data-side="a">+ Spieler hinzufügen</button>
+        </div>
+        <div class="trade-vs mono">↔</div>
+        <div class="trade-side">
+          <div class="trade-side-label">Team B gibt ab</div>
+          <div class="trade-players" id="tradeSideB"></div>
+          <button class="trade-add-btn" type="button" data-side="b">+ Spieler hinzufügen</button>
+        </div>
+      </div>
+
+      <button class="calc-btn" id="tradeCalcBtn" type="button">Fairness berechnen</button>
+      <div class="calc-status" id="tradeStatus" aria-live="polite"></div>
+
+      <div class="trade-result" id="tradeResult" hidden>
+        <div class="trade-verdict" id="tradeVerdict"></div>
+        <div class="trade-bar" id="tradeBar">
+          <div class="trade-bar-a" id="tradeBarA"></div>
+          <div class="trade-bar-b" id="tradeBarB"></div>
+        </div>
+        <div class="trade-bar-labels">
+          <span id="tradeValueA"></span>
+          <span id="tradeValueB"></span>
+        </div>
+        <div class="trade-breakdown">
+          <div class="trade-breakdown-col" id="tradeBreakdownA"></div>
+          <div class="trade-breakdown-col" id="tradeBreakdownB"></div>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <span class="flag">Wichtig</span>
+        <span>Der Rechner kennt nur die reine Saison-Projektion nach unserem Scoring – nicht deinen <a class="gloss-link" href="#term-roster">Roster</a> oder deinen Bedarf. Ein Trade kann laut Rechner rechnerisch "unfair" gegen dich sein und trotzdem genau richtig für dich – etwa wenn du an einer Position dringend Tiefe brauchst, den Spieler unbedingt willst oder er perfekt zu deinem Restplan passt. Nutze das Ergebnis als groben Ausgangspunkt für die Diskussion, nicht als letztes Wort.</span>
+      </div>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="faq" data-yard="86" data-label="FAQ">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Häufige Fragen</h2><span class="guide-desc">Die häufigsten Einsteigerfragen, kurz beantwortet.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Zum Nachschlagen · für Einsteiger</div>
+      <p class="copy">Die wichtigsten Fragen zum Einstieg, kurz beantwortet – zum Aufklappen. Alles darüber hinaus findest du in den anderen Kapiteln dieser Seite.</p>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Was ist Fantasy Football überhaupt?</summary>
+          <p><span>Du stellst ein virtuelles Team aus echten NFL-Spielern zusammen. Diese Spieler sammeln für dich Punkte, basierend auf ihrer tatsächlichen Leistung am jeweiligen NFL-Spieltag – jede Woche trittst du damit gegen ein anderes Team unserer Liga an.</span></p>
+        </details>
+        <details class="faq-item">
+          <summary>Ich kenne kaum NFL-Spieler – kann ich trotzdem mitspielen?</summary>
+          <p><span>Ja, problemlos. Nutze aktuelle Rankings direkt in der ESPN App oder frag KI-Tools/Google nach Empfehlungen für den Draft. Ein <a class="gloss-link" href="#term-mock-draft">Mock Draft</a> vorher (siehe Draft-Ablauf) hilft zusätzlich, ein Gefühl für Spielernamen und Tempo zu bekommen.</span></p>
+        </details>
+        <details class="faq-item">
+          <summary>Muss ich jede Woche aktiv etwas tun?</summary>
+          <p><span>Zwingend nicht, aber du solltest vor jedem <a class="gloss-link" href="#term-lineup-lock">Lineup-Lock</a> kurz dein Team checken (Verletzungen, <a class="gloss-link" href="#term-bye-week">Bye Weeks</a>) – siehe Kapitel "Lineup". Vergisst du es mal, greift unser Sicherheitsnetz mit automatischem Ersatz. Regelmässiges Reinschauen bringt aber klar bessere Ergebnisse.</span></p>
+        </details>
+        <details class="faq-item">
+          <summary>Was, wenn ich am Draft-Tag nicht live dabei sein kann?</summary>
+          <p><span>Leg dir vorher eine Draft-Queue (Rangliste) an – das System pickt dann automatisch für dich, wenn du an der Reihe bist. Live dabei zu sein ist trotzdem von Vorteil, weil du spontan auf andere Picks reagieren kannst.</span></p>
+        </details>
+        <details class="faq-item">
+          <summary>Kostet die Teilnahme etwas?</summary>
+          <p><span>Die Liga selbst läuft kostenlos über die ESPN Fantasy App. Einzige Ausgabe ist der Champions Ring am Saisonende (ca. 5–10 CHF pro Person, wird unter allen geteilt).</span></p>
+        </details>
+        <details class="faq-item">
+          <summary>Wo sehe ich meine Punkte und den Stand meines Teams?</summary>
+          <p><span>Alles läuft über die ESPN Fantasy App bzw. Website: Live-Scores während der Spiele, Matchup-Ansicht, Liga-Standings und Push-Benachrichtigungen kannst du dort direkt einsehen bzw. aktivieren.</span></p>
+        </details>
+        <details class="faq-item">
+          <summary>Zwei meiner Spieler brauchen denselben Slot – was jetzt?</summary>
+          <p><span>Du entscheidest jede Woche selbst, wer von deinem <a class="gloss-link" href="#term-roster">Roster</a> tatsächlich startet (<a class="gloss-link" href="#term-start-sit">Start/Sit</a>). Der Rest bleibt auf der <a class="gloss-link" href="#term-bench">Bench</a> und sammelt in dieser Woche keine Punkte für dich – verletzungsbedingt automatisch getauschte Spieler ausgenommen (siehe Sicherheitsnetz im Kapitel Lineup).</span></p>
+        </details>
+      </div>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="glossar" data-yard="93" data-label="Glossar">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Glossar</h2><span class="guide-desc">Alle Fachbegriffe zum Nachschlagen, verlinkt aus dem ganzen Text.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Vokabeln zum Nachschlagen</div>
+      <div class="glossary">
+        <div class="glossary-category">Draft &amp; Format</div>
+        <details class="term-card" id="term-draft"><summary><span class="term">Draft</span><span class="caret">+</span></summary><p class="def">Die Auswahlrunde zu Saisonbeginn, bei der jeder Manager sein Team aus echten NFL-Spielern zusammenstellt.</p></details>
+        <details class="term-card" id="term-snake-draft"><summary><span class="term">Snake Draft</span><span class="caret">+</span></summary><p class="def">Draft-Reihenfolge dreht sich nach jeder Runde um (1→10, dann 10→1, usw.).</p></details>
+        <details class="term-card" id="term-mock-draft"><summary><span class="term">Mock Draft</span><span class="caret">+</span></summary><p class="def">Kostenlose Proberunde des Drafts, oft gegen Bots – zum Üben, zählt nicht für die echte Liga.</p></details>
+        <details class="term-card" id="term-adp"><summary><span class="term">ADP</span><span class="caret">+</span></summary><p class="def">Average Draft Position – durchschnittliche Position, an der ein Spieler in Drafts gewählt wird.</p></details>
+        <details class="term-card" id="term-ppr"><summary><span class="term">PPR</span><span class="caret">+</span></summary><p class="def">Points per Reception – jeder Catch bringt zusätzliche Punkte. Bei uns Full PPR (1 Punkt/Catch); andere Ligen nutzen oft Half-PPR (0,5 Punkte) oder Standard-Scoring (0 Punkte, nur Yards/TDs zählen).</p></details>
+
+        <div class="glossary-category">Roster &amp; Lineup</div>
+        <details class="term-card" id="term-roster"><summary><span class="term">Roster</span><span class="caret">+</span></summary><p class="def">Der komplette Kader eines Teams (Starter + Bench + IR).</p></details>
+        <details class="term-card" id="term-starter-lineup"><summary><span class="term">Starter/Lineup</span><span class="caret">+</span></summary><p class="def">Die Spieler, die in der jeweiligen Woche aktiv Punkte sammeln.</p></details>
+        <details class="term-card" id="term-bench"><summary><span class="term">Bench</span><span class="caret">+</span></summary><p class="def">Reservespieler, die nicht in der Startaufstellung stehen.</p></details>
+        <details class="term-card" id="term-flex"><summary><span class="term">Flex</span><span class="caret">+</span></summary><p class="def">Slot, der mit mehreren Positionen besetzt werden kann (bei uns: RB oder WR).</p></details>
+        <details class="term-card" id="term-start-sit"><summary><span class="term">Start/Sit</span><span class="caret">+</span></summary><p class="def">Die wöchentliche Entscheidung, wer ins Lineup kommt.</p></details>
+        <details class="term-card" id="term-lineup-lock"><summary><span class="term">Lineup-Lock</span><span class="caret">+</span></summary><p class="def">Der Zeitpunkt, ab dem ein Spieler nicht mehr aus deinem Lineup getauscht werden kann – meist der Kickoff seines NFL-Spiels.</p></details>
+
+        <div class="glossary-category">Verletzungsstatus &amp; Spezial-Listen</div>
+        <details class="term-card" id="term-ir"><summary><span class="term">IR (Injured Reserve)</span><span class="caret">+</span></summary><p class="def">Spezial-Slot für verletzte Spieler, blockiert keinen normalen Roster-Platz. Ein NFL-Spieler auf IR muss mindestens 4 Spiele pausieren, bevor er zurückkehren darf – danach hat sein Team ein 21-Tage-Fenster, um ihn wieder in den 53-Mann-Kader zu aktivieren. Nur Spieler mit IR-, PUP- oder NFI-Status sind für den Fantasy-IR-Slot zulässig, Suspendierte nicht.</p></details>
+        <details class="term-card" id="term-pup"><summary><span class="term">PUP</span><span class="caret">+</span></summary><p class="def">Physically Unable to Perform – Liste zu Saisonbeginn für Spieler, die die Vorbereitung verletzungsbedingt verpasst haben. Wer beim finalen Rosterschnitt auf der Reserve/PUP-Liste landet, verpasst mindestens die ersten 4 Saisonspiele, bevor überhaupt ein Comeback möglich wird.</p></details>
+        <details class="term-card" id="term-nfi"><summary><span class="term">NFI</span><span class="caret">+</span></summary><p class="def">Non-Football Injury/Illness – wie PUP, aber für Verletzungen oder Erkrankungen ohne Football-Bezug. Gleiche Mindestpause wie bei PUP: mindestens die ersten 4 Saisonspiele, bevor ein Comeback möglich wird.</p></details>
+        <details class="term-card" id="term-suspended"><summary><span class="term">Suspended</span><span class="caret">+</span></summary><p class="def">Sperre der NFL wegen Regel- oder Verhaltensverstössen (z.B. Doping) – die Dauer legt die Liga fest, nicht das Team, variiert also von Fall zu Fall. Wichtig für Fantasy: Suspendierte Spieler sind NICHT für den IR-Slot zulässig, sie blockieren einen normalen Roster-Platz.</p></details>
+        <details class="term-card" id="term-questionable"><summary><span class="term">Questionable (Q)</span><span class="caret">+</span></summary><p class="def">Verletzungsstatus: Einsatz ungewiss, 50/50.</p></details>
+        <details class="term-card" id="term-doubtful"><summary><span class="term">Doubtful (D)</span><span class="caret">+</span></summary><p class="def">Verletzungsstatus: Einsatz unwahrscheinlich.</p></details>
+        <details class="term-card" id="term-out"><summary><span class="term">Out (O)</span><span class="caret">+</span></summary><p class="def">Verletzungsstatus: spielt diese Woche sicher nicht.</p></details>
+        <details class="term-card" id="term-injury-report"><summary><span class="term">Injury Report</span><span class="caret">+</span></summary><p class="def">Offizielle NFL-Liste mit dem Verletzungsstatus aller Spieler vor dem Spieltag (Questionable/Doubtful/Out) – Basis für deine Start/Sit-Entscheidungen.</p></details>
+        <details class="term-card" id="term-bye-week"><summary><span class="term">Bye Week</span><span class="caret">+</span></summary><p class="def">Woche, in der ein NFL-Team spielfrei hat.</p></details>
+        <details class="term-card" id="term-bye-week-stacking"><summary><span class="term">Bye-Week-Stacking</span><span class="caret">+</span></summary><p class="def">Wenn zu viele Starter derselben Position in derselben Woche gleichzeitig Bye haben – schwächt dein Lineup in genau dieser Woche empfindlich.</p></details>
+        <details class="term-card" id="term-bye-week-fill"><summary><span class="term">Bye-Week-Fill</span><span class="caret">+</span></summary><p class="def">Ein Ersatzspieler auf der Bench, der einspringt, wenn ein Stammspieler Bye Week hat.</p></details>
+
+        <div class="glossary-category">Waiver &amp; Trades</div>
+        <details class="term-card" id="term-waiver-wire"><summary><span class="term">Waiver Wire</span><span class="caret">+</span></summary><p class="def">Pool aller Spieler, die aktuell in keinem Team stehen.</p></details>
+        <details class="term-card" id="term-free-agent"><summary><span class="term">Free Agent</span><span class="caret">+</span></summary><p class="def">Spieler auf dem Waiver Wire, der sofort ohne Anspruch geholt werden kann.</p></details>
+        <details class="term-card" id="term-waiver-priority-order"><summary><span class="term">Waiver Priority/Order</span><span class="caret">+</span></summary><p class="def">Reihenfolge, in der Manager Zugriff auf Waiver-Spieler haben.</p></details>
+        <details class="term-card" id="term-faab"><summary><span class="term">FAAB</span><span class="caret">+</span></summary><p class="def">Free Agent Acquisition Budget – ein Budget-System, mit dem Manager in manchen Ligen für Waiver-Spieler bieten. Bei uns nicht im Einsatz: Wir regeln Waiver-Zugriff stattdessen über eine feste Waiver Priority/Order.</p></details>
+        <details class="term-card" id="term-waiver-stash"><summary><span class="term">Waiver-Stash</span><span class="caret">+</span></summary><p class="def">Ein aussichtsreicher Spieler, den du auf Verdacht vom Waiver Wire holst und erstmal nur auf der Bench "bunkerst", falls er später wichtig wird.</p></details>
+        <details class="term-card" id="term-trade"><summary><span class="term">Trade</span><span class="caret">+</span></summary><p class="def">Spielertausch zwischen zwei Managern.</p></details>
+
+        <div class="glossary-category">Strategie &amp; Analyse</div>
+        <details class="term-card" id="term-handcuff"><summary><span class="term">Handcuff</span><span class="caret">+</span></summary><p class="def">Der Backup-Spieler hinter einem wichtigen Starter (meist RB).</p></details>
+        <details class="term-card" id="term-sleeper"><summary><span class="term">Sleeper</span><span class="caret">+</span></summary><p class="def">Ein unterschätzter Spieler mit Potenzial.</p></details>
+        <details class="term-card" id="term-bust"><summary><span class="term">Bust</span><span class="caret">+</span></summary><p class="def">Ein hoch gedrafteter Spieler, der enttäuscht.</p></details>
+        <details class="term-card" id="term-streaming"><summary><span class="term">Streaming</span><span class="caret">+</span></summary><p class="def">Wöchentliches Wechseln einer Position je nach bestem Matchup.</p></details>
+        <details class="term-card" id="term-zero-rb-hero-rb"><summary><span class="term">Zero-RB / Hero-RB</span><span class="caret">+</span></summary><p class="def">Draft-Strategien: Zero-RB verzichtet in frühen Runden bewusst auf RBs zugunsten von WR/TE/QB, RB-Tiefe kommt später über Waiver. Hero-RB sichert nur einen einzigen Elite-RB früh und fokussiert danach auf andere Positionen.</p></details>
+        <details class="term-card" id="term-buy-low-sell-high"><summary><span class="term">Buy-Low / Sell-High</span><span class="caret">+</span></summary><p class="def">Trade-Strategie: Spieler nach einer schwachen Phase günstig einsammeln (Buy-Low), gehypte Spieler nach starken Wochen abgeben, solange ihr Marktwert noch hoch ist (Sell-High).</p></details>
+        <details class="term-card" id="term-strength-of-schedule"><summary><span class="term">Strength of Schedule (SOS)</span><span class="caret">+</span></summary><p class="def">Wie schwierig oder leicht die kommenden Gegner-Defenses eines Spielers sind – wichtig bei Waiver-, Trade- und vor allem Playoff-Entscheidungen.</p></details>
+        <details class="term-card" id="term-target-share"><summary><span class="term">Target Share</span><span class="caret">+</span></summary><p class="def">Anteil der Team-Pässe, die auf einen bestimmten Spieler abzielen. Ein hoher Wert deutet auf konstante Fantasy-Relevanz hin, unabhängig vom Ergebnis einzelner Wochen.</p></details>
+        <details class="term-card" id="term-snap-count"><summary><span class="term">Snap Count / Snap-%</span><span class="caret">+</span></summary><p class="def">Anzahl bzw. Anteil der gespielten Offense-Snaps eines Spielers – zeigt, wie fest er im Gameplan seines Teams verankert ist.</p></details>
+        <details class="term-card" id="term-red-zone"><summary><span class="term">Red Zone / Red-Zone-Looks</span><span class="caret">+</span></summary><p class="def">Der Bereich innerhalb der gegnerischen 20-Yard-Linie. Viele Targets oder Carries dort (Red-Zone-Looks) bedeuten hohe Touchdown-Chancen.</p></details>
+      </div>
+      </div>
+      </details>
+    </section>
+
+    <h2 class="guide-group">Draft &amp; Strategie</h2>
+    <section class="guide-chapter" id="draft-ablauf" data-yard="65" data-label="Draft-Ablauf">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Draft-Ablauf <span class="badge start">Starte hier</span></h2><span class="guide-desc">Wie der Draft-Tag abläuft, inklusive Mock-Draft-Tipps.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">So läuft der Draft-Tag ab</div>
+      <div class="tip-box">
+        <span class="flag">Termin</span>
+        <span>Unser Draft findet am <strong>06.09.2026, 16:00 Uhr</strong> statt. Zu dem Zeitpunkt hat noch niemand einen Spieler – alle wählen der Reihe nach aus allen verfügbaren Spielern, jeder startet mit den gleichen Voraussetzungen.</span>
+      </div>
+      <ul class="info-list">
+        <li>Die Reihenfolge wird vor dem Draft festgelegt (zufällig oder per Vorjahres-Standing).</li>
+        <li><strong>Snake-Prinzip:</strong> Runde 1 läuft z.B. 1→10, Runde 2 dreht sich um: 10→1, Runde 3 wieder 1→10, usw.</li>
+        <li>Pro Pick gibt es ein Zeitlimit (bei ESPN einstellbar) – schnappt dir jemand einen Spieler, den du wolltest, musst du spontan umdisponieren.</li>
+        <li>Insgesamt <strong>20 Picks pro Team</strong> – 11 Starter, 9 Bench. Die 3 IR-Slots werden nicht gedraftet, sondern erst im Saisonverlauf mit verletzten Spielern belegt.</li>
+        <li>Unser Format braucht dabei überdurchschnittlich viel Tiefe: 6 RB/WR-taugliche Starter + 2 starttaugliche TE, also deutlich mehr als in Standard-Ligen.</li>
+        <li>Kennst du dich noch nicht aus, welche Spieler gerade gut sind? Frag ruhig KI-Tools oder Google nach aktuellen Rankings.</li>
+        <li>Keine Zeit am Draft-Tag? Leg dir vorher eine Rangliste (Draft-Queue) an – das System pickt dann automatisch für dich. Praktischer ist es aber, wenn du live dabei bist und spontan entscheiden kannst.</li>
+      </ul>
+
+      <h3 class="sub-head" id="roster-tipps">Wie viele Spieler pro Position draften?</h3>
+      <p class="copy">Eine bewährte Faustregel für unser Format (1 QB, 2 RB, 2 WR, 2 Flex, 2 TE, 1 K, 1 DEF Starter):</p>
+      <div class="scoreboard">
+        <div class="row head"><span>Position</span><span>Empfehlung</span></div>
+        <div class="row"><span>QB</span><span class="val mono">1 (2 optional)</span></div>
+        <div class="row"><span>RB</span><span class="val mono">5–6</span></div>
+        <div class="row"><span>WR</span><span class="val mono">5–6</span></div>
+        <div class="row"><span>TE</span><span class="val mono">3</span></div>
+        <div class="row"><span>K</span><span class="val mono">1</span></div>
+        <div class="row"><span>DEF</span><span class="val mono">1</span></div>
+      </div>
+      <ul class="info-list">
+        <li><strong>Backup-QB nötig?</strong> Meist nicht. QB ist bei uns eine "Onesie-Position" (nur 1 Starter-Slot), und bei 10 Teams reicht die Tiefe im Free-Agent-Pool fast immer, um bei Bedarf kurzfristig nachzuziehen. Ein zweiter QB lohnt sich höchstens, wenn dir zusätzliche Sicherheit wichtiger ist als ein Bench-Platz woanders.</li>
+        <li><strong>Braucht's einen Bench-Kicker?</strong> Nein. Bei 10 Teams und 32 NFL-Kickern ist der Waiver-Wire-Pool immer voll – Kicker je nach Matchup zu <a class="gloss-link" href="#term-streaming">streamen</a> funktioniert genauso gut wie einen zweiten auf der Bank zu halten, kostet dich aber keinen wertvollen Bench-Platz. Bei DEF gilt dasselbe, auch wenn ein zweites Team fürs Streaming bei guten Matchups dort öfter Sinn macht als beim Kicker.</li>
+        <li><strong>Was soll auf die Bench?</strong> Vor allem RB/WR-Tiefe (höchstes Verletzungs- und Rotationsrisiko), dazu <a class="gloss-link" href="#term-handcuff">Handcuffs</a> für deine wichtigsten Starter und 1–2 <a class="gloss-link" href="#term-waiver-stash">Waiver-Stashes</a> mit Perspektive. K und DEF gehören eher nicht auf die Bench – die Plätze sind bei diesem Format zu wertvoll dafür.</li>
+        <li><strong>Bye Weeks im Blick behalten:</strong> Am einfachsten direkt beim Draften – die ESPN-App zeigt bei jedem Spieler seine Bye Week an, bevor du ihn nimmst. Vermeide es, mehrere Starter derselben Position mit derselben Bye Week zu stapeln (<a class="gloss-link" href="#term-bye-week-stacking">Bye-Week-Stacking</a>), sonst fehlt dir in genau dieser einen Woche unnötig viel Tiefe. Während der Saison lohnt sich vor jedem Lineup-Lock ein kurzer Blick auf die Bye-Week-Spalte deines Rosters in der App (siehe Kapitel <a class="gloss-link" href="#lineup">Lineup</a>).</li>
+      </ul>
+
+      <h3 class="sub-head">Mock Draft üben</h3>
+      <p class="copy">Ein <a class="gloss-link" href="#term-mock-draft">Mock Draft</a> ist eine kostenlose Proberunde, die den echten Draft simuliert – ideal, um Abläufe, Zeitlimit und App-Bedienung vorher kennenzulernen, ohne dass irgendetwas zählt.</p>
+      <ul class="info-list">
+        <li>Startbar jederzeit über die ESPN Fantasy App oder Website, eigener Menüpunkt für Mock- bzw. Practice-Drafts.</li>
+        <li>Freie Plätze werden automatisch von Bots aufgefüllt, falls nicht genug Mitspieler dabei sind – du kannst also auch komplett solo üben.</li>
+        <li>Läuft wie ein echter <a class="gloss-link" href="#term-snake-draft">Snake Draft</a>: du bekommst der Reihe nach deine Picks, das Zeitlimit tickt genauso.</li>
+        <li>Ergebnisse zählen nirgends – du kannst ihn beliebig oft abbrechen und neu starten.</li>
+        <li>Achtung: Der öffentliche Mock-Draft-Modus nutzt meist Standard-Scoring und Standard-Rostergrössen, nicht zwingend unsere angepassten Liga-Einstellungen – trotzdem super, um ein Gefühl für Tempo und Spieler-Reihenfolge zu bekommen.</li>
+      </ul>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="draft-tipps" data-yard="79" data-label="Draft-Tipps">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Draft-Strategie-Tipps</h2><span class="guide-desc">Praktische Tipps für den Draft, auf unser Format zugeschnitten.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Stand 2026 · an unser Format angepasst</div>
+      <div class="tip-box">
+        <span class="flag">Tool</span>
+        <span>Bereite dir ein eigenes <a class="gloss-link" href="draft-board.html">Draft Board</a> vor: Live-ADP als Startpunkt, per Klick in deine eigene Reihenfolge gebracht – am Draft-Tag hakst du Spieler einfach ab, sobald sie weg sind.</span>
+      </div>
+      <details class="tip-card">
+        <summary>
+          <span class="num">01</span>
+          <span class="tip-title">TE ist wertvoller bei uns – aber nicht deshalb zu früh nehmen</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Durch 2× TE-Slot und <a class="gloss-link" href="#term-ppr">Full-PPR</a> ist Tight End bei uns wertvoller als in Standard-Ligen – RB/WR bleiben aber weiterhin priorisiert. Viele Manager überreagieren auf diesen Boost und reachen zu früh auf TE; meist lohnt sich Geduld trotzdem, weil andere Manager TEs überdraften, während bei RB/WR noch Value liegen bleibt.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">02</span>
+          <span class="tip-title">Onesie-Position QB nicht reflexartig früh nehmen<span class="badge adv">Fortgeschritten</span></span>
+          <span class="caret">+</span>
+        </summary>
+        <p>"Onesie-Position" heisst: Du brauchst nur einen einzigen Starter davon – bei uns trifft das nur auf QB zu (TE hat ja 2 Slots, zählt hier also nicht dazu). Die Tiefe an brauchbaren QBs reicht meist bis in spätere Runden – bei unserem QB-lastigen Scoring lohnt es sich trotzdem, den QB-Markt im Blick zu behalten und nicht zu spät zuzuschlagen.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">03</span>
+          <span class="tip-title">Handcuffs gezielt einsetzen, nicht flächendeckend<span class="badge adv">Fortgeschritten</span></span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Nur bei Startern mit schlechter Verletzungshistorie oder dünner Depth Chart <a class="gloss-link" href="#term-handcuff">handcuffen</a>. Bei gesunden Stammspielern verschwendet man wertvolle Bench-Plätze.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">04</span>
+          <span class="tip-title">Bench-Tiefe nutzen</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Mit 9 <a class="gloss-link" href="#term-bench">Bench</a>-Plätzen musst du nicht jeden Slot fest verplanen. Lass dir Luft für zwei Dinge: <a class="gloss-link" href="#term-waiver-stash">Waiver-Stashes</a> (aussichtsreiche Spieler, die du auf Verdacht vom <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> holst und erstmal nur auf der Bank "bunkerst", falls sie später wichtig werden) und <a class="gloss-link" href="#term-bye-week-fill">Bye-Week-Fill</a>-Optionen (Ersatzspieler, die einspringen, wenn ein Stammspieler spielfrei hat).</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">05</span>
+          <span class="tip-title">Kicker & Defense zuletzt draften</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Beide machen verhältnismässig am wenigsten Punkte – brauchbare Optionen sind meist bis zum Schluss des Drafts noch verfügbar.</p>
+      </details>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="beliebte-picks" data-yard="72" data-label="Picks">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Beliebteste Picks nach Position</h2><span class="guide-desc">Live-ADP und Ownership-Werte aus allen ESPN-Ligen.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Live-Daten · ESPN Fantasy</div>
+      <p class="copy">Live-Rangliste nach <a class="gloss-link" href="#term-adp">Average Draft Position (ADP)</a> und Ownership-Quote über alle ESPN-Fantasy-Ligen – ein guter Anhaltspunkt, wer aktuell wo eingeordnet wird. Lädt bei jedem Seitenaufruf automatisch die aktuellen Werte.</p>
+
+      <div class="pos-tabs" id="picksTabs">
+        <button class="pos-tab active" data-pos="QB" type="button">QB</button>
+        <button class="pos-tab" data-pos="RB" type="button">RB</button>
+        <button class="pos-tab" data-pos="WR" type="button">WR</button>
+        <button class="pos-tab" data-pos="TE" type="button">TE</button>
+        <button class="pos-tab" data-pos="K" type="button">K</button>
+        <button class="pos-tab" data-pos="DST" type="button">DEF</button>
+      </div>
+
+      <div class="calc-status" id="picksStatus" aria-live="polite">Lade Live-Daten…</div>
+      <div class="scoreboard" id="picksList" style="display:none"></div>
+      <button class="picks-more-btn" id="picksMoreBtn" type="button">Mehr anzeigen (Top 50)</button>
+      <p class="note-text">ADP = durchschnittliche Draft-Position, Own% = Anteil der ESPN-Ligen, in denen der Spieler aktuell gerostert ist. Beide Werte verschieben sich täglich bis zum Saisonstart.</p>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="strategie" data-yard="30" data-label="Strategie">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Strategische Einordnung</h2><span class="guide-desc">Wie sich unser Scoring auf Draft- und Waiver-Entscheidungen auswirkt.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Was das Scoring bedeutet</div>
+      <div class="insight-list">
+        <div class="insight-card"><strong><a class="gloss-link" href="#term-ppr">Full-PPR</a></strong> (1 Punkt/Catch) macht Volumen-Fänger – Pass-Catching-RBs, Slot-WRs, targetstarke TEs – sehr wertvoll, unabhängig von Yards oder TDs.</div>
+        <div class="insight-card"><strong>QB ist klar die stärkste Position</strong> – dank des grosszügigen Passing-Scorings (0.5 Pkt/Completion, 6 statt 4 Pkt/Passing-TD, gestaffelte Yard-Boni) und zusätzlich geboostetem Rushing (Rushing-First-Down-Bonus, den nur QBs bekommen). Laufstarke QBs profitieren von beidem gleichzeitig.</div>
+        <div class="insight-card"><strong>2× TE-Slot + <a class="gloss-link" href="#term-ppr">Full-PPR</a></strong> macht Top-Tight-Ends zu Premium-Assets – jede Woche werden zwei davon gebraucht.</div>
+        <div class="insight-card"><strong>Gestaffelte Defense-Skala</strong> (Punkte + Yards erlaubt) belohnt <a class="gloss-link" href="#term-streaming">Streaming</a> von Defenses nach Matchup.</div>
+        <div class="insight-card"><strong>Kicker mit Distanz-Staffelung</strong>: Kicker mit starkem Leg (viele 50+ Yard Versuche) sind leicht bevorzugt.</div>
+      </div>
+      </div>
+      </details>
+    </section>
+
+    <section class="guide-chapter" id="advanced" data-yard="58" data-label="Advanced">
+      <details class="fold-btn guide-fold">
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Advanced-Strategien</h2><span class="guide-desc">Vertiefte Draft- und Trade-Strategien für Fortgeschrittene.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <div class="guide-body">
+      <div class="kicker">Endzone · für Fortgeschrittene</div>
+      <p class="copy">Wer die Basics und die Draft-Tipps schon verinnerlicht hat, findet hier ein paar tiefere Konzepte für den nächsten Schritt.</p>
+      <details class="tip-card">
+        <summary>
+          <span class="num">01</span>
+          <span class="tip-title">Zero-RB / Hero-RB als Draft-Ansatz</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Statt in den ersten Runden reflexartig RBs zu nehmen, gezielt früh auf WR/TE/QB setzen und RB-Tiefe erst später über Volumen und Waiver aufbauen (<a class="gloss-link" href="#term-zero-rb-hero-rb">Zero-RB</a>) – oder nur einen Elite-RB früh sichern und danach auf WR fokussieren (<a class="gloss-link" href="#term-zero-rb-hero-rb">Hero-RB</a>). Funktioniert besonders gut in <a class="gloss-link" href="#term-ppr">Full-PPR</a>-Formaten wie unserem.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">02</span>
+          <span class="tip-title">Positional Scarcity gezielt einschätzen</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Nicht nur nach reinem Gesamt-Ranking draften, sondern beobachten, wie schnell die Tiefe an einer Position abfällt – bei uns z.B. TE durch den 2×-Slot besonders eng. Lieber zuschlagen, bevor die brauchbare Tiefe komplett weg ist.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">03</span>
+          <span class="tip-title">Bye-Week-Stacking vermeiden</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Beim Draften im Hinterkopf behalten, wenn zu viele Starter derselben Position in derselben Woche Bye haben (<a class="gloss-link" href="#term-bye-week-stacking">Bye-Week-Stacking</a>). Gerade bei unseren hohen Starter-Anforderungen (6 RB/WR-taugliche + 2 TE) kann das eine einzelne Woche empfindlich schwächen.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">04</span>
+          <span class="tip-title">Buy-Low / Sell-High im Trade-Markt</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Spieler nach einer schwachen Phase, aber mit gutem Restplan, günstig einsammeln (<a class="gloss-link" href="#term-buy-low-sell-high">Buy-Low</a>) – gehypte Spieler nach starken Wochen abgeben, solange ihr Marktwert bei den anderen Managern noch hoch ist (<a class="gloss-link" href="#term-buy-low-sell-high">Sell-High</a>).</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">05</span>
+          <span class="tip-title">Strength of Schedule für die Playoffs mitdenken</span>
+          <span class="caret">+</span>
+        </summary>
+        <p>Bei Draft- und Waiver-Entscheidungen nicht nur die aktuelle Form zählen lassen, sondern auch die <a class="gloss-link" href="#term-strength-of-schedule">Strength of Schedule</a> – gegen welche Defenses ein Spieler in den entscheidenden Playoff-Wochen antritt.</p>
+      </details>
+      <details class="tip-card">
+        <summary>
+          <span class="num">06</span>
+          <span class="tip-title">Advanced Stats statt nur Endergebnis</span>
+          <span class="caret">+</span>
+        </summary>
+        <p><a class="gloss-link" href="#term-target-share">Target Share</a>, <a class="gloss-link" href="#term-snap-count">Snap-%</a> und <a class="gloss-link" href="#term-red-zone">Red-Zone-Looks</a> sagen oft mehr über die künftige Fantasy-Relevanz eines Spielers aus als reine Yards oder TDs der letzten Woche – hilfreich vor allem für Waiver-Wire-Entscheidungen.</p>
+      </details>
+      </div>
+      </details>
+    </section>
+
+
+
+
+
+
+
+
+
+
+
+
+  </main>
+</div>
+
+<button id="backToTop" class="back-to-top is-hidden" aria-label="Nach oben scrollen" title="Nach oben">
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<script>
+(function(){
+  var sections = document.querySelectorAll('main section[data-yard]');
+  var ball = document.querySelector('nav.yardline .ball');
+  var ballH = document.querySelector('.mobile-progress .ball-h');
+  var chapterLabel = document.getElementById('chapterLabel');
+  var menuLinks = document.querySelectorAll('#mobileMenu a');
+  var menuOpenBtn = document.getElementById('menuOpenBtn');
+  var menuCloseBtn = document.getElementById('menuCloseBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+
+  function setActive(id, label){
+    if(chapterLabel) chapterLabel.textContent = label;
+  }
+
+  if('IntersectionObserver' in window){
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          var t = entry.target;
+          setActive(t.id, t.dataset.label);
+        }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+
+    sections.forEach(function(s){ observer.observe(s); });
+  }
+
+  function checkBottom(){
+    var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    if(atBottom){
+      var last = sections[sections.length - 1];
+      setActive(last.id, last.dataset.label);
+    }
+  }
+
+  // Football folgt fliessend dem Scrollfortschritt der Seite statt zwischen Kapiteln zu springen
+  var ballTicking = false;
+  function updateBallPosition(){
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var progress = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+    var pct = progress * 100;
+    if(ball) ball.style.top = 'calc(' + pct + '% + 14px)';
+    if(ballH) ballH.style.left = pct + '%';
+    ballTicking = false;
+  }
+  var backToTop = document.getElementById('backToTop');
+  function updateBackToTop(){
+    if(!backToTop) return;
+    backToTop.classList.toggle('is-hidden', window.scrollY < window.innerHeight * 0.6);
+  }
+  function onScroll(){
+    checkBottom();
+    if(!ballTicking){
+      window.requestAnimationFrame(updateBallPosition);
+      ballTicking = true;
+    }
+    updateBackToTop();
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', updateBallPosition);
+  updateBallPosition();
+  checkBottom();
+  updateBackToTop();
+  if(backToTop){
+    backToTop.addEventListener('click', function(){
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  function openMenu(){
+    mobileMenu.classList.add('open');
+    menuOpenBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closeMenu(){
+    mobileMenu.classList.remove('open');
+    menuOpenBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  if(menuOpenBtn) menuOpenBtn.addEventListener('click', openMenu);
+  if(menuCloseBtn) menuCloseBtn.addEventListener('click', closeMenu);
+  menuLinks.forEach(function(a){ a.addEventListener('click', closeMenu); });
+})();
+</script>
+
+<script>
+(function(){
+  var GAMELOG_BASE = 'https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/';
+  var SUMMARY_BASE = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=';
+  var TEAM_BASE = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/';
+  var shared = window.DraftRoomShared;
+  var ADP_URL = shared.ADP_URL;
+  var SLOT_IDS = shared.SLOT_IDS;
+  var TEAM_ABBR = shared.TEAM_ABBR;
+  var TEAMS = [
+    { slug: 'ari', name: 'Arizona Cardinals' }, { slug: 'atl', name: 'Atlanta Falcons' },
+    { slug: 'bal', name: 'Baltimore Ravens' }, { slug: 'buf', name: 'Buffalo Bills' },
+    { slug: 'car', name: 'Carolina Panthers' }, { slug: 'chi', name: 'Chicago Bears' },
+    { slug: 'cin', name: 'Cincinnati Bengals' }, { slug: 'cle', name: 'Cleveland Browns' },
+    { slug: 'dal', name: 'Dallas Cowboys' }, { slug: 'den', name: 'Denver Broncos' },
+    { slug: 'det', name: 'Detroit Lions' }, { slug: 'gb', name: 'Green Bay Packers' },
+    { slug: 'hou', name: 'Houston Texans' }, { slug: 'ind', name: 'Indianapolis Colts' },
+    { slug: 'jax', name: 'Jacksonville Jaguars' }, { slug: 'kc', name: 'Kansas City Chiefs' },
+    { slug: 'lac', name: 'Los Angeles Chargers' }, { slug: 'lar', name: 'Los Angeles Rams' },
+    { slug: 'lv', name: 'Las Vegas Raiders' }, { slug: 'mia', name: 'Miami Dolphins' },
+    { slug: 'min', name: 'Minnesota Vikings' }, { slug: 'ne', name: 'New England Patriots' },
+    { slug: 'no', name: 'New Orleans Saints' }, { slug: 'nyg', name: 'New York Giants' },
+    { slug: 'nyj', name: 'New York Jets' }, { slug: 'phi', name: 'Philadelphia Eagles' },
+    { slug: 'pit', name: 'Pittsburgh Steelers' }, { slug: 'sea', name: 'Seattle Seahawks' },
+    { slug: 'sf', name: 'San Francisco 49ers' }, { slug: 'tb', name: 'Tampa Bay Buccaneers' },
+    { slug: 'ten', name: 'Tennessee Titans' }, { slug: 'wsh', name: 'Washington Commanders' }
+  ].sort(function(a, b){ return a.name.localeCompare(b.name); });
+
+  var POS_LABELS = { QB: 'Quarterback', RB: 'Running Back', WR: 'Wide Receiver', TE: 'Tight End', K: 'Kicker', DST: 'Team (Defense)' };
+  var POS_NOTES = {
+    QB: 'Datenquelle: öffentliche ESPN-Daten. 2pt-Conversions und der 50+-Yard-TD-Bonus werden erkannt, der QB-Rushing-First-Down-Bonus (+0.5/Stück) ist in diesen Daten aber nicht enthalten und fehlt daher in der Berechnung – bei laufstarken QBs kann der echte Wert dadurch etwas höher liegen.',
+    RB: 'Datenquelle: öffentliche ESPN-Daten. Rushing/Receiving inkl. 40+/50+-Yard-TD-Bonus werden erkannt. Seltene Trickspielzüge, bei denen ein RB selbst einen Passing-TD wirft, sind nicht enthalten.',
+    WR: 'Datenquelle: öffentliche ESPN-Daten. Receiving/Rushing werden vollständig erfasst. Seltene Trickspielzüge, bei denen ein WR/TE selbst einen Passing-TD wirft, sind nicht enthalten.',
+    TE: 'Datenquelle: öffentliche ESPN-Daten. Receiving/Rushing werden vollständig erfasst. Seltene Trickspielzüge, bei denen ein WR/TE selbst einen Passing-TD wirft, sind nicht enthalten.',
+    K: 'Datenquelle: öffentliche ESPN-Daten. Bei mehr als einem 50+-Yard-Field-Goal im selben Spiel (sehr selten) wird nur der längste Versuch exakt der 50–59- bzw. 60+-Stufe zugeordnet, alle weiteren pauschal der 50–59-Stufe.',
+    DST: 'Datenquelle: öffentliche ESPN-Team-Boxscore-Daten. Sacks, Interceptions, Fumbles Recovered, Defensive/Special-Teams-TDs sowie Points/Yards Allowed werden erfasst. Forced Fumbles (+1), Safeties (+2) und geblockte Kicks (+2/+6) sind in diesen Daten nicht zuverlässig enthalten und fehlen daher in der Berechnung.'
+  };
+
+  var posSelect = document.getElementById('calcPos');
+  var playerLabel = document.getElementById('calcPlayerLabel');
+  var playerSelect = document.getElementById('calcQb');
+  var yearSelect = document.getElementById('calcYear');
+  var weekSelect = document.getElementById('calcWeek');
+  var calcBtn = document.getElementById('calcBtn');
+  var statusEl = document.getElementById('calcStatus');
+  var resultEl = document.getElementById('calcResult');
+  var breakdownEl = document.getElementById('calcBreakdown');
+  var totalLabelEl = document.getElementById('calcTotalLabel');
+  var totalValueEl = document.getElementById('calcTotalValue');
+  var totalMetaEl = document.getElementById('calcTotalMeta');
+  var noteEl = document.getElementById('calcNote');
+  var chartWrapEl = document.getElementById('calcChartWrap');
+  var chartEl = document.getElementById('calcChart');
+  var chartBaselineEl = document.getElementById('calcChartBaseline');
+  var chartLabelEl = document.getElementById('calcChartLabel');
+  var chartValueEl = document.getElementById('calcChartValue');
+  var chartMetaEl = document.getElementById('calcChartMeta');
+  var chartDetailEl = document.getElementById('calcChartDetail');
+
+  if(!playerSelect) return;
+
+  var thisYear = new Date().getFullYear();
+  for(var y = thisYear; y >= 2015; y--){
+    var yOpt = document.createElement('option');
+    yOpt.value = y;
+    yOpt.textContent = y;
+    yearSelect.appendChild(yOpt);
+  }
+  yearSelect.value = thisYear - 1;
+
+  for(var w = 1; w <= 18; w++){
+    var wOpt = document.createElement('option');
+    wOpt.value = w;
+    wOpt.textContent = 'Woche ' + w;
+    weekSelect.appendChild(wOpt);
+  }
+  var seasonOpt = document.createElement('option');
+  seasonOpt.value = 'season';
+  seasonOpt.textContent = 'Ganze Saison';
+  weekSelect.appendChild(seasonOpt);
+
+  function fmtPts(n){
+    var r = Math.round(n * 10) / 10;
+    var sign = r > 0 ? '+' : (r < 0 ? '−' : '');
+    return sign + Math.abs(r).toFixed(1);
+  }
+
+  function ptsClass(n){
+    if(n > 0) return 'val pos';
+    if(n < 0) return 'val neg';
+    return 'val';
+  }
+
+  function addRow(label, raw, pts){
+    var row = document.createElement('div');
+    row.className = 'row';
+    var l = document.createElement('span');
+    l.textContent = raw !== null ? (label + ' (' + raw + ')') : label;
+    var p = document.createElement('span');
+    p.className = ptsClass(pts) + ' mono';
+    p.textContent = fmtPts(pts);
+    row.appendChild(l);
+    row.appendChild(p);
+    breakdownEl.appendChild(row);
+  }
+
+  function setStatus(text, isError){
+    statusEl.textContent = text || '';
+    statusEl.classList.toggle('error', !!isError);
+  }
+
+  // ---- Spieler-/Team-Listen je Position ----
+  var adpCache = {};
+
+  async function fetchAdpList(pos){
+    if(adpCache[pos]) return adpCache[pos];
+    var filter = JSON.stringify({
+      players: {
+        filterSlotIds: { value: [SLOT_IDS[pos]] },
+        sortDraftRanks: { sortPriority: 1, sortAsc: true, value: 'PPR' },
+        limit: 40,
+        offset: 0,
+        filterStatsForTopScoringPeriodIds: { value: 2, additionalValue: ['002026', '102026', '002025'] }
+      }
+    });
+    var res = await fetch(ADP_URL, { headers: { 'x-fantasy-filter': filter }, cache: 'no-store' });
+    if(!res.ok) throw new Error('adp-fetch-failed');
+    var data = await res.json();
+    var list = (data.players || []).map(function(p){
+      var pl = p.player;
+      var own = pl.ownership || {};
+      return { id: String(pl.id), name: pl.fullName, team: TEAM_ABBR[pl.proTeamId] || '', adp: own.averageDraftPosition || 999 };
+    }).sort(function(a, b){ return a.adp - b.adp; });
+    adpCache[pos] = list;
+    return list;
+  }
+
+  var loadToken = 0;
+
+  async function loadPlayerOptions(pos){
+    var myToken = ++loadToken;
+    playerLabel.textContent = POS_LABELS[pos];
+    noteEl.textContent = POS_NOTES[pos];
+    resultEl.hidden = true;
+    setStatus('', false);
+
+    if(pos === 'DST'){
+      playerSelect.innerHTML = '';
+      TEAMS.forEach(function(t){
+        var opt = document.createElement('option');
+        opt.value = t.slug;
+        opt.textContent = t.name;
+        opt.dataset.name = t.name;
+        playerSelect.appendChild(opt);
+      });
+      return;
+    }
+
+    playerSelect.innerHTML = '<option>Lade Spieler…</option>';
+    playerSelect.disabled = true;
+    try {
+      var list = await fetchAdpList(pos);
+      if(myToken !== loadToken) return;
+      playerSelect.innerHTML = '';
+      list.forEach(function(p){
+        var opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name + ' (' + p.team + ')';
+        opt.dataset.name = p.name;
+        playerSelect.appendChild(opt);
+      });
+    } catch(err){
+      if(myToken !== loadToken) return;
+      playerSelect.innerHTML = '<option>Fehler beim Laden</option>';
+    } finally {
+      if(myToken === loadToken) playerSelect.disabled = false;
+    }
+  }
+
+  posSelect.addEventListener('change', function(){ loadPlayerOptions(posSelect.value); });
+  loadPlayerOptions('QB');
+
+  // ---- Fetch-Helfer ----
+  async function fetchJson(url, opts){
+    var res = await fetch(url, opts);
+    if(!res.ok) throw new Error('fetch-failed: ' + url);
+    return res.json();
+  }
+
+  var gamelogCache = {};
+  function fetchGamelog(playerId, year){
+    var key = playerId + '_' + year;
+    if(!gamelogCache[key]){
+      gamelogCache[key] = (async function(){
+        var gl = await fetchJson(GAMELOG_BASE + playerId + '/gamelog?season=' + year);
+        var regSeason = (gl.seasonTypes || []).filter(function(st){ return /Regular Season/i.test(st.displayName || ''); })[0];
+        if(!regSeason) throw { code: 'no-data' };
+        return { gl: gl, regSeason: regSeason };
+      })().catch(function(err){ delete gamelogCache[key]; throw err; });
+    }
+    return gamelogCache[key];
+  }
+
+  function findWeekEvent(gl, week){
+    var targetEventId = null, gameInfo = null;
+    var events = gl.events || {};
+    Object.keys(events).forEach(function(eid){
+      if(events[eid].week === week && !targetEventId){
+        targetEventId = eid;
+        gameInfo = events[eid];
+      }
+    });
+    if(!targetEventId) throw { code: 'no-game' };
+    return { targetEventId: targetEventId, gameInfo: gameInfo };
+  }
+
+  function extractRawStats(regSeason, gl, targetEventId){
+    var statsArr = null;
+    regSeason.categories.forEach(function(cat){
+      cat.events.forEach(function(ev){ if(ev.eventId === targetEventId) statsArr = ev.stats; });
+    });
+    if(!statsArr) throw { code: 'no-stats' };
+    var raw = {};
+    gl.names.forEach(function(n, i){ raw[n] = statsArr[i]; });
+    return raw;
+  }
+
+  function gameMetaText(gameInfo){
+    var oppName = gameInfo.opponent ? gameInfo.opponent.displayName : '?';
+    var atVs = gameInfo.atVs === '@' ? 'bei' : 'vs.';
+    return atVs + ' ' + oppName + ' · ' + gameInfo.score + ' (' + gameInfo.gameResult + ')';
+  }
+
+  function findBoxscoreAthleteStat(sum, catName, statLabel, playerName){
+    var val = 0;
+    ((sum.boxscore || {}).players || []).forEach(function(team){
+      (team.statistics || []).forEach(function(cat){
+        if(cat.name === catName){
+          (cat.athletes || []).forEach(function(ath){
+            if(ath.athlete && ath.athlete.displayName === playerName){
+              var idx = cat.labels.indexOf(statLabel);
+              if(idx >= 0) val = parseFloat(ath.stats[idx]) || 0;
+            }
+          });
+        }
+      });
+    });
+    return val;
+  }
+
+  function findTdBonusesFromScoringPlays(sum, playerName, includeTwoPt){
+    var bonus50 = 0, twoPt = 0;
+    var escapedName = playerName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var twoPtRe = new RegExp(escapedName + '\\s+(Pass to [^)]+|Rush) for Two-Point Conversion');
+    (sum.scoringPlays || []).forEach(function(p){
+      var text = p.text || '';
+      var typeText = (p.type && p.type.text) || '';
+      if(typeText === 'Passing Touchdown'){
+        var m1 = text.match(/^(\d+)\s+Yd pass from (.+?)\s*\(/);
+        if(m1 && m1[2].trim() === playerName && parseInt(m1[1], 10) >= 50) bonus50 += 5;
+      }
+      if(typeText === 'Rushing Touchdown'){
+        var m2 = text.match(/^(.+?)\s+(\d+)\s+Yd Rush\s*\(/);
+        if(m2 && m2[1].trim() === playerName && parseInt(m2[2], 10) >= 50) bonus50 += 5;
+      }
+      if(includeTwoPt && twoPtRe.test(text)) twoPt += 2;
+    });
+    return { bonus50: bonus50, twoPt: twoPt };
+  }
+
+  function findRushTdDistanceBonus(sum, playerName){
+    var bonus = 0;
+    var escapedName = playerName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var re = new RegExp('^' + escapedName + '\\s+(\\d+)\\s+Yd Rush\\s*\\(');
+    (sum.scoringPlays || []).forEach(function(p){
+      var typeText = (p.type && p.type.text) || '';
+      if(typeText !== 'Rushing Touchdown') return;
+      var m = (p.text || '').match(re);
+      if(!m) return;
+      var yards = parseInt(m[1], 10);
+      if(yards >= 40) bonus += 1;
+      if(yards >= 50) bonus += 1;
+    });
+    return bonus;
+  }
+
+  function ptsAllowedBonus(pa){
+    if(pa === 0) return 10;
+    if(pa <= 6) return 7;
+    if(pa <= 13) return 4;
+    if(pa <= 17) return 1;
+    if(pa <= 27) return 0;
+    if(pa <= 34) return -4;
+    if(pa <= 45) return -7;
+    return -10;
+  }
+
+  function yardsAllowedBonus(ya){
+    if(ya < 100) return 5;
+    if(ya <= 199) return 3;
+    if(ya <= 349) return 0;
+    if(ya <= 399) return -0.5;
+    if(ya <= 449) return -1;
+    if(ya <= 499) return -3;
+    if(ya <= 549) return -5;
+    return -8;
+  }
+
+  // ---- Positions-spezifische Berechnungen ----
+  async function calcQB(id, name, year, week){
+    var g = await fetchGamelog(id, year);
+    var w = findWeekEvent(g.gl, week);
+    var raw = extractRawStats(g.regSeason, g.gl, w.targetEventId);
+    setStatus('Lade Boxscore-Details…', false);
+    var sum = await fetchJson(SUMMARY_BASE + w.targetEventId);
+
+    var fumblesLost = findBoxscoreAthleteStat(sum, 'fumbles', 'LOST', name);
+    var b = findTdBonusesFromScoringPlays(sum, name, true);
+
+    var passYds = parseFloat(raw.passingYards) || 0, comp = parseFloat(raw.completions) || 0,
+        passTD = parseFloat(raw.passingTouchdowns) || 0, ints = parseFloat(raw.interceptions) || 0,
+        sacks = parseFloat(raw.sacks) || 0, rushYds = parseFloat(raw.rushingYards) || 0,
+        rushTD = parseFloat(raw.rushingTouchdowns) || 0, rushAtt = parseFloat(raw.rushingAttempts) || 0,
+        att = parseFloat(raw.passingAttempts) || 0;
+
+    var passYardPts = passYds / 25, compPts = comp * 0.5, passTdPts = passTD * 6,
+        intPts = ints * -2, sackPts = sacks * -1,
+        passGameBonus = passYds >= 400 ? 4 : (passYds >= 300 ? 2 : 0);
+    var rushYardPts = rushYds / 10, rushTdPts = rushTD * 6,
+        rushGameBonus = rushYds >= 200 ? 4 : (rushYds >= 100 ? 1 : 0);
+    var fumblePts = fumblesLost * -2;
+
+    var total = passYardPts + compPts + passTdPts + intPts + sackPts + passGameBonus
+              + rushYardPts + rushTdPts + rushGameBonus + b.bonus50 + b.twoPt + fumblePts;
+
+    var rows = [];
+    rows.push(['Passing Yards', passYds, passYardPts]);
+    rows.push(['Completions (' + comp + '/' + att + ')', null, compPts]);
+    rows.push(['Passing TDs', passTD, passTdPts]);
+    rows.push(['Interceptions', ints, intPts]);
+    rows.push(['Sacked', sacks, sackPts]);
+    if(passGameBonus) rows.push(['Passing Yard-Game-Bonus', null, passGameBonus]);
+    rows.push(['Rushing Yards', rushYds + ' (' + rushAtt + ' Carries)', rushYardPts]);
+    rows.push(['Rushing TDs', rushTD, rushTdPts]);
+    if(rushGameBonus) rows.push(['Rushing Yard-Game-Bonus', null, rushGameBonus]);
+    if(b.bonus50) rows.push(['50+ Yard TD Bonus', null, b.bonus50]);
+    if(b.twoPt) rows.push(['2pt Conversions', null, b.twoPt]);
+    rows.push(['Fumbles Lost', fumblesLost, fumblePts]);
+
+    return { total: total, meta: gameMetaText(w.gameInfo), rows: rows };
+  }
+
+  async function calcRB(id, name, year, week){
+    var g = await fetchGamelog(id, year);
+    var w = findWeekEvent(g.gl, week);
+    var raw = extractRawStats(g.regSeason, g.gl, w.targetEventId);
+
+    var rushAtt = parseFloat(raw.rushingAttempts) || 0, rushYds = parseFloat(raw.rushingYards) || 0,
+        rushTD = parseFloat(raw.rushingTouchdowns) || 0, rec = parseFloat(raw.receptions) || 0,
+        tgt = parseFloat(raw.receivingTargets) || 0, recYds = parseFloat(raw.receivingYards) || 0,
+        recTD = parseFloat(raw.receivingTouchdowns) || 0, fumblesLost = parseFloat(raw.fumblesLost) || 0;
+
+    var tdBonus = 0;
+    if(rushTD > 0){
+      setStatus('Lade Boxscore-Details…', false);
+      var sum = await fetchJson(SUMMARY_BASE + w.targetEventId);
+      tdBonus = findRushTdDistanceBonus(sum, name);
+    }
+
+    var rushYardPts = rushYds / 10, rushTdPts = rushTD * 6, rushGameBonus = rushYds >= 200 ? 1 : 0;
+    var recYardPts = recYds / 10, recPts = rec * 1, recTdPts = recTD * 6, recGameBonus = recYds >= 200 ? 1 : 0;
+    var fumblePts = fumblesLost * -2;
+
+    var total = rushYardPts + rushTdPts + tdBonus + rushGameBonus
+              + recYardPts + recPts + recTdPts + recGameBonus + fumblePts;
+
+    var rows = [];
+    rows.push(['Rushing Yards', rushYds + ' (' + rushAtt + ' Carries)', rushYardPts]);
+    rows.push(['Rushing TDs', rushTD, rushTdPts]);
+    if(tdBonus) rows.push(['40+/50+ Yard TD Bonus', null, tdBonus]);
+    if(rushGameBonus) rows.push(['Rushing 200+ Yard Bonus', null, rushGameBonus]);
+    rows.push(['Receptions (Targets: ' + tgt + ')', rec, recPts]);
+    rows.push(['Receiving Yards', recYds, recYardPts]);
+    rows.push(['Receiving TDs', recTD, recTdPts]);
+    if(recGameBonus) rows.push(['Receiving 200+ Yard Bonus', null, recGameBonus]);
+    rows.push(['Fumbles Lost', fumblesLost, fumblePts]);
+
+    return { total: total, meta: gameMetaText(w.gameInfo), rows: rows };
+  }
+
+  async function calcWRTE(id, name, year, week){
+    var g = await fetchGamelog(id, year);
+    var w = findWeekEvent(g.gl, week);
+    var raw = extractRawStats(g.regSeason, g.gl, w.targetEventId);
+
+    var rec = parseFloat(raw.receptions) || 0, tgt = parseFloat(raw.receivingTargets) || 0,
+        recYds = parseFloat(raw.receivingYards) || 0, recTD = parseFloat(raw.receivingTouchdowns) || 0,
+        rushAtt = parseFloat(raw.rushingAttempts) || 0, rushYds = parseFloat(raw.rushingYards) || 0,
+        rushTD = parseFloat(raw.rushingTouchdowns) || 0, fumblesLost = parseFloat(raw.fumblesLost) || 0;
+
+    var recYardPts = recYds / 10, recPts = rec * 1, recTdPts = recTD * 6, recGameBonus = recYds >= 200 ? 1 : 0;
+    var rushYardPts = rushYds / 10, rushTdPts = rushTD * 6;
+    var fumblePts = fumblesLost * -2;
+
+    var total = recYardPts + recPts + recTdPts + recGameBonus + rushYardPts + rushTdPts + fumblePts;
+
+    var rows = [];
+    rows.push(['Receptions (Targets: ' + tgt + ')', rec, recPts]);
+    rows.push(['Receiving Yards', recYds, recYardPts]);
+    rows.push(['Receiving TDs', recTD, recTdPts]);
+    if(recGameBonus) rows.push(['Receiving 200+ Yard Bonus', null, recGameBonus]);
+    if(rushAtt) rows.push(['Rushing Yards', rushYds + ' (' + rushAtt + ' Carries)', rushYardPts]);
+    if(rushTD) rows.push(['Rushing TDs', rushTD, rushTdPts]);
+    rows.push(['Fumbles Lost', fumblesLost, fumblePts]);
+
+    return { total: total, meta: gameMetaText(w.gameInfo), rows: rows };
+  }
+
+  async function calcK(id, name, year, week){
+    var g = await fetchGamelog(id, year);
+    var w = findWeekEvent(g.gl, week);
+    var raw = extractRawStats(g.regSeason, g.gl, w.targetEventId);
+
+    function pair(key){
+      var v = (raw[key] || '0-0').split('-');
+      return { made: parseInt(v[0], 10) || 0, att: parseInt(v[1], 10) || 0 };
+    }
+    var p1 = pair('fieldGoalsMade1_19-fieldGoalAttempts1_19');
+    var p2 = pair('fieldGoalsMade20_29-fieldGoalAttempts20_29');
+    var p3 = pair('fieldGoalsMade30_39-fieldGoalAttempts30_39');
+    var p4 = pair('fieldGoalsMade40_49-fieldGoalAttempts40_49');
+    var p5 = pair('fieldGoalsMade50-fieldGoalAttempts50');
+    var pat = pair('extraPointsMade-extraPointAttempts');
+    var longMake = parseInt(raw.longFieldGoalMade, 10) || 0;
+
+    var made0_39 = p1.made + p2.made + p3.made, att0_39 = p1.att + p2.att + p3.att;
+    var fg0_39Pts = made0_39 * 3;
+    var fg40_49Pts = p4.made * 4;
+    var fg50Pts = 0;
+    if(p5.made === 1) fg50Pts = longMake >= 60 ? 6 : 5;
+    else if(p5.made > 1) fg50Pts = (p5.made - 1) * 5 + (longMake >= 60 ? 6 : 5);
+
+    var missed = (att0_39 - made0_39) + (p4.att - p4.made) + (p5.att - p5.made);
+    var missedPts = missed * -0.5;
+    var patMissed = pat.att - pat.made;
+    var patPts = pat.made * 1 + patMissed * -1;
+
+    var total = fg0_39Pts + fg40_49Pts + fg50Pts + missedPts + patPts;
+
+    var rows = [];
+    rows.push(['FG 0–39 Yards (' + made0_39 + '/' + att0_39 + ')', null, fg0_39Pts]);
+    rows.push(['FG 40–49 Yards (' + p4.made + '/' + p4.att + ')', null, fg40_49Pts]);
+    rows.push(['FG 50+ Yards (' + p5.made + '/' + p5.att + ', längster: ' + longMake + ')', null, fg50Pts]);
+    if(missed) rows.push(['FG verpasst', missed, missedPts]);
+    rows.push(['PAT (' + pat.made + '/' + pat.att + ')', null, patPts]);
+
+    return { total: total, meta: gameMetaText(w.gameInfo), rows: rows };
+  }
+
+  var teamScheduleCache = {};
+  function fetchTeamSchedule(slug, year){
+    var key = slug + '_' + year;
+    if(!teamScheduleCache[key]){
+      teamScheduleCache[key] = fetchJson(TEAM_BASE + slug + '/schedule?season=' + year)
+        .catch(function(err){ delete teamScheduleCache[key]; throw err; });
+    }
+    return teamScheduleCache[key];
+  }
+
+  async function calcDST(slug, teamName, year, week){
+    var schedule = await fetchTeamSchedule(slug, year);
+    var event = (schedule.events || []).filter(function(ev){
+      return ev.week && ev.week.number === week && ev.seasonType && ev.seasonType.type === 2;
+    })[0];
+    if(!event) throw { code: 'no-game' };
+
+    var teamAbbr = slug.toUpperCase();
+    var competitors = event.competitions[0].competitors;
+    var thisComp = competitors.filter(function(c){ return c.team.abbreviation === teamAbbr; })[0];
+    var oppComp = competitors.filter(function(c){ return c.team.abbreviation !== teamAbbr; })[0];
+    var pointsAllowed = (oppComp.score && oppComp.score.value) || 0;
+    var thisScore = (thisComp.score && thisComp.score.value) || 0;
+    var result = thisScore > pointsAllowed ? 'W' : (thisScore < pointsAllowed ? 'L' : 'T');
+    var atVs = thisComp.homeAway === 'home' ? 'vs.' : 'bei';
+
+    setStatus('Lade Boxscore-Details…', false);
+    var sum = await fetchJson(SUMMARY_BASE + event.id);
+    var teams = (sum.boxscore || {}).teams || [];
+    var thisStats = {}, oppStats = {};
+    teams.forEach(function(t){
+      var map = {};
+      (t.statistics || []).forEach(function(s){ map[s.name] = s.displayValue; });
+      if(t.team.abbreviation === teamAbbr) thisStats = map;
+      else oppStats = map;
+    });
+
+    var sacks = parseInt((oppStats.sacksYardsLost || '0-0').split('-')[0], 10) || 0;
+    var interceptions = parseFloat(oppStats.interceptions) || 0;
+    var fumRec = parseFloat(oppStats.fumblesLost) || 0;
+    var defTD = parseFloat(thisStats.defensiveTouchdowns) || 0;
+    var yardsAllowed = parseFloat(oppStats.totalYards) || 0;
+
+    var sackPts = sacks * 1, intPts = interceptions * 2, fumRecPts = fumRec * 2, defTdPts = defTD * 6;
+    var paBonus = ptsAllowedBonus(pointsAllowed), yaBonus = yardsAllowedBonus(yardsAllowed);
+
+    var total = sackPts + intPts + fumRecPts + defTdPts + paBonus + yaBonus;
+
+    var rows = [];
+    rows.push(['Sacks', sacks, sackPts]);
+    rows.push(['Interceptions', interceptions, intPts]);
+    rows.push(['Fumbles Recovered', fumRec, fumRecPts]);
+    rows.push(['Defensive/ST TDs', defTD, defTdPts]);
+    rows.push(['Points Allowed', pointsAllowed, paBonus]);
+    rows.push(['Yards Allowed', yardsAllowed, yaBonus]);
+
+    var meta = atVs + ' ' + oppComp.team.displayName + ' · ' + thisScore + '-' + pointsAllowed + ' (' + result + ')';
+    return { total: total, meta: meta, rows: rows };
+  }
+
+  var CALCULATORS = { QB: calcQB, RB: calcRB, WR: calcWRTE, TE: calcWRTE, K: calcK, DST: calcDST };
+
+  function renderChart(weeks){
+    var totals = weeks.map(function(w){ return w.total; }).filter(function(v){ return v !== null; });
+    var maxPos = Math.max(0, totals.reduce(function(m, v){ return Math.max(m, v); }, 0));
+    var maxNeg = Math.max(0, totals.reduce(function(m, v){ return Math.max(m, -v); }, 0));
+    var chartH = 140;
+    var posH = maxNeg > 0 ? Math.round(chartH * (maxPos / (maxPos + maxNeg))) : chartH;
+    var negH = chartH - posH;
+    chartBaselineEl.style.top = posH + 'px';
+
+    chartEl.innerHTML = '';
+    chartDetailEl.textContent = 'Woche antippen oder mit der Maus darüberfahren für die genauen Punkte.';
+
+    function selectCol(col, text){
+      var prev = chartEl.querySelector('.chart-col.is-selected');
+      if(prev) prev.classList.remove('is-selected');
+      col.classList.add('is-selected');
+      chartDetailEl.textContent = text;
+    }
+
+    weeks.forEach(function(w){
+      var col = document.createElement('div');
+      col.className = 'chart-col';
+      var bar = document.createElement('div');
+      var detailText;
+      if(w.total === null){
+        bar.className = 'chart-bar chart-bye';
+        bar.style.top = posH + 'px';
+        detailText = 'Woche ' + w.week + ': kein Spiel (Bye Week oder ausserhalb der Saison).';
+      } else {
+        var isPos = w.total >= 0;
+        var avail = isPos ? posH : negH;
+        var ref = isPos ? (maxPos || 1) : (maxNeg || 1);
+        var h = Math.max(2, Math.round(Math.abs(w.total) / ref * avail));
+        bar.className = 'chart-bar ' + (isPos ? 'chart-pos' : 'chart-neg');
+        bar.style.top = (isPos ? (posH - h) : posH) + 'px';
+        bar.style.height = h + 'px';
+        detailText = 'Woche ' + w.week + ': ' + fmtPts(w.total) + ' Pkt' + (w.meta ? ' · ' + w.meta : '');
+      }
+      col.title = detailText;
+      col.appendChild(bar);
+      var lbl = document.createElement('span');
+      lbl.className = 'chart-wk';
+      lbl.textContent = w.week;
+      col.appendChild(lbl);
+      col.addEventListener('click', function(){ selectCol(col, detailText); });
+      col.addEventListener('mouseenter', function(){ selectCol(col, detailText); });
+      chartEl.appendChild(col);
+    });
+  }
+
+  async function calculateSeason(pos, id, name, year){
+    setStatus('Lade Saisondaten von ESPN… (mehrere Wochen, kann etwas dauern)', false);
+    try {
+      var weekNums = [];
+      for(var w = 1; w <= 18; w++) weekNums.push(w);
+      var weeks = await Promise.all(weekNums.map(function(wk){
+        return CALCULATORS[pos](id, name, year, wk)
+          .then(function(r){ return { week: wk, total: r.total, meta: r.meta }; })
+          .catch(function(){ return { week: wk, total: null, meta: null }; });
+      }));
+
+      var valid = weeks.filter(function(r){ return r.total !== null; });
+      if(!valid.length){
+        setStatus('Keine Saison-Daten für dieses Jahr gefunden.', true);
+        return;
+      }
+      var seasonSum = valid.reduce(function(a, r){ return a + r.total; }, 0);
+      var seasonAvg = seasonSum / valid.length;
+
+      chartLabelEl.textContent = name + ' · ' + year + ' · Saisonverlauf';
+      chartValueEl.textContent = fmtPts(seasonSum) + ' Pkt gesamt';
+      chartMetaEl.textContent = valid.length + ' Spiele · Ø ' + fmtPts(seasonAvg) + ' Pkt/Spiel';
+      renderChart(weeks);
+
+      setStatus('', false);
+      chartWrapEl.hidden = false;
+    } catch(err){
+      setStatus('Daten konnten nicht geladen werden. Bitte später erneut versuchen.', true);
+    }
+  }
+
+  async function calculate(){
+    var pos = posSelect.value;
+    var id = playerSelect.value;
+    var name = playerSelect.options[playerSelect.selectedIndex] ? playerSelect.options[playerSelect.selectedIndex].dataset.name : null;
+    var year = yearSelect.value;
+    var weekVal = weekSelect.value;
+
+    if(!id || !name){ setStatus('Bitte warten, bis die Liste geladen ist.', true); return; }
+
+    resultEl.hidden = true;
+    chartWrapEl.hidden = true;
+    breakdownEl.innerHTML = '';
+    calcBtn.disabled = true;
+
+    if(weekVal === 'season'){
+      await calculateSeason(pos, id, name, year);
+      calcBtn.disabled = false;
+      return;
+    }
+
+    var week = parseInt(weekVal, 10);
+    setStatus('Lade Daten von ESPN…', false);
+
+    try {
+      var result = await CALCULATORS[pos](id, name, year, week);
+
+      totalLabelEl.textContent = name + ' · ' + year + ' · Woche ' + week;
+      totalValueEl.textContent = fmtPts(result.total) + ' Pkt';
+      totalMetaEl.textContent = result.meta;
+
+      breakdownEl.innerHTML = '';
+      result.rows.forEach(function(r){ addRow(r[0], r[1], r[2]); });
+
+      setStatus('', false);
+      resultEl.hidden = false;
+    } catch(err){
+      var code = err && err.code;
+      if(code === 'no-game'){
+        setStatus('Kein NFL-Spiel in dieser Woche gefunden (Bye Week oder ausserhalb der Saison).', true);
+      } else if(code === 'no-data'){
+        setStatus('Keine Saison-Daten für dieses Jahr gefunden.', true);
+      } else {
+        setStatus('Daten konnten nicht geladen werden. Bitte später erneut versuchen.', true);
+      }
+    } finally {
+      calcBtn.disabled = false;
+    }
+  }
+
+  calcBtn.addEventListener('click', calculate);
+})();
+</script>
+
+<script>
+(function(){
+  var shared = window.DraftRoomShared;
+  var ADP_URL = shared.ADP_URL;
+  var TEAM_ABBR = shared.TEAM_ABBR;
+  var SLOT_IDS = shared.SLOT_IDS;
+  var FETCH_LIMIT = { QB: 50, RB: 50, WR: 50, TE: 50, K: 32, DST: 32 };
+  var DEFAULT_SHOW = { QB: 12, RB: 12, WR: 12, TE: 12, K: 12, DST: 12 };
+
+  var tabsEl = document.getElementById('picksTabs');
+  var statusEl = document.getElementById('picksStatus');
+  var listEl = document.getElementById('picksList');
+  var moreBtn = document.getElementById('picksMoreBtn');
+  if(!tabsEl) return;
+
+  var cache = {};
+  var activePos = 'QB';
+  var expanded = {};
+  var DURATION = 260;
+  var EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
+  var listAnimation = null;
+
+  function render(pos, animate){
+    var data = cache[pos];
+    var showCount = expanded[pos] ? data.length : DEFAULT_SHOW[pos];
+    var startHeight = null;
+    if(animate){
+      if(listAnimation) listAnimation.cancel();
+      startHeight = listEl.offsetHeight;
+    }
+    listEl.innerHTML = '';
+    data.slice(0, showCount).forEach(function(p, i){
+      var row = document.createElement('div');
+      row.className = 'picks-row';
+      row.innerHTML =
+        '<span class="picks-rank mono">' + (i + 1) + '</span>' +
+        '<span class="picks-name">' + p.name + '<span class="picks-team mono">' + p.team + '</span></span>' +
+        '<span class="picks-adp mono">ADP ' + p.adp.toFixed(1) + '</span>' +
+        '<span class="picks-own mono">' + p.pct.toFixed(0) + '% own</span>';
+      listEl.appendChild(row);
+    });
+    listEl.style.display = '';
+    statusEl.textContent = '';
+    if(!animate){
+      listEl.classList.remove('fade-in');
+      void listEl.offsetWidth;
+      listEl.classList.add('fade-in');
+    }
+    if(data.length > DEFAULT_SHOW[pos]){
+      moreBtn.classList.add('is-visible');
+      moreBtn.textContent = expanded[pos] ? 'Weniger anzeigen' : 'Mehr anzeigen (Top ' + FETCH_LIMIT[pos] + ')';
+    } else {
+      moreBtn.classList.remove('is-visible');
+    }
+    if(animate && startHeight !== null){
+      var endHeight = listEl.offsetHeight;
+      listEl.style.overflow = 'hidden';
+      listEl.style.height = startHeight + 'px';
+      listAnimation = listEl.animate(
+        { height: [startHeight + 'px', endHeight + 'px'] },
+        { duration: DURATION, easing: EASING }
+      );
+      listAnimation.onfinish = function(){
+        listEl.style.height = '';
+        listEl.style.overflow = '';
+        listAnimation = null;
+      };
+      listAnimation.oncancel = function(){
+        listEl.style.height = '';
+        listEl.style.overflow = '';
+      };
+    }
+  }
+
+  async function loadPosition(pos){
+    activePos = pos;
+    if(cache[pos]){ render(pos); return; }
+    statusEl.textContent = 'Lade Live-Daten…';
+    statusEl.classList.remove('error');
+    listEl.style.display = 'none';
+    moreBtn.classList.remove('is-visible');
+    try {
+      var filter = JSON.stringify({
+        players: {
+          filterSlotIds: { value: [SLOT_IDS[pos]] },
+          sortDraftRanks: { sortPriority: 1, sortAsc: true, value: 'PPR' },
+          limit: FETCH_LIMIT[pos],
+          offset: 0,
+          filterStatsForTopScoringPeriodIds: { value: 2, additionalValue: ['002026', '102026', '002025'] }
+        }
+      });
+      var res = await fetch(ADP_URL, {
+        headers: { 'x-fantasy-filter': filter },
+        cache: 'no-store'
+      });
+      if(!res.ok) throw new Error('fetch-failed');
+      var data = await res.json();
+      var list = (data.players || []).map(function(p){
+        var pl = p.player;
+        var own = pl.ownership || {};
+        return {
+          name: pl.fullName,
+          team: TEAM_ABBR[pl.proTeamId] || '',
+          adp: own.averageDraftPosition || 999,
+          pct: own.percentOwned || 0
+        };
+      }).sort(function(a, b){ return a.adp - b.adp; });
+      cache[pos] = list;
+      if(activePos === pos) render(pos);
+    } catch(err){
+      if(activePos === pos){
+        statusEl.textContent = 'Live-Daten konnten nicht geladen werden. Bitte später erneut versuchen.';
+        statusEl.classList.add('error');
+      }
+    }
+  }
+
+  tabsEl.addEventListener('click', function(e){
+    var btn = e.target.closest('.pos-tab');
+    if(!btn) return;
+    tabsEl.querySelectorAll('.pos-tab').forEach(function(t){ t.classList.remove('active'); });
+    btn.classList.add('active');
+    loadPosition(btn.dataset.pos);
+  });
+
+  moreBtn.addEventListener('click', function(){
+    expanded[activePos] = !expanded[activePos];
+    render(activePos, true);
+  });
+
+  loadPosition('QB');
+})();
+</script>
+
+<script>
+(function(){
+  var DURATION = 260;
+  var EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
+
+  document.querySelectorAll('details').forEach(function(details){
+    var summary = details.querySelector('summary');
+    var animation = null;
+    var isClosing = false;
+    var isExpanding = false;
+
+    summary.addEventListener('click', function(e){
+      e.preventDefault();
+      details.style.overflow = 'hidden';
+      if(isClosing || !details.open){
+        openItem();
+      } else if(isExpanding || details.open){
+        closeItem();
+      }
+    });
+
+    function openItem(){
+      details.style.height = details.offsetHeight + 'px';
+      details.open = true;
+      details.classList.add('is-open');
+      window.requestAnimationFrame(function(){ expand(); });
+    }
+
+    function expand(){
+      isExpanding = true;
+      var startHeight = details.offsetHeight;
+      var endHeight = summary.offsetHeight + details.lastElementChild.offsetHeight;
+      if(animation) animation.cancel();
+      animation = details.animate(
+        { height: [startHeight + 'px', endHeight + 'px'] },
+        { duration: DURATION, easing: EASING }
+      );
+      animation.onfinish = function(){ onFinish(true); };
+      animation.oncancel = function(){ isExpanding = false; };
+    }
+
+    function closeItem(){
+      isClosing = true;
+      var startHeight = details.offsetHeight;
+      var endHeight = summary.offsetHeight;
+      details.classList.remove('is-open');
+      if(animation) animation.cancel();
+      animation = details.animate(
+        { height: [startHeight + 'px', endHeight + 'px'] },
+        { duration: DURATION, easing: EASING }
+      );
+      animation.onfinish = function(){ onFinish(false); };
+      animation.oncancel = function(){ isClosing = false; };
+    }
+
+    function onFinish(openState){
+      details.open = openState;
+      details.classList.toggle('is-open', openState);
+      animation = null;
+      isClosing = false;
+      isExpanding = false;
+      details.style.height = '';
+      details.style.overflow = '';
+    }
+  });
+})();
+</script>
+
+<script>
+(function(){
+  /* Klappt alles auf, worin ein Ziel steckt, und bei einem Kapitel das Kapitel selbst. */
+  function reveal(el){
+    var fold = el.querySelector(':scope > details.guide-fold') || el.parentElement.closest('details');
+    for(; fold; fold = fold.parentElement.closest('details')){ fold.open = true; fold.classList.add('is-open'); }
+  }
+  function openTarget(id){
+    var el = id && document.getElementById(id);
+    if(!el || !el.closest('main')) return;
+    if(id.indexOf('term-') === 0){ openGlossaryTerm(id); return; }
+    reveal(el);
+    window.requestAnimationFrame(function(){ el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  }
+
+  function openGlossaryTerm(id){
+    var el = document.getElementById(id);
+    if(!el || el.tagName !== 'DETAILS' || !el.classList.contains('term-card')) return;
+    reveal(el);
+
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    if(!el.open){
+      var summary = el.querySelector('summary');
+      if(summary) summary.click();
+    }
+
+    el.classList.add('jump-highlight');
+    window.clearTimeout(el._jumpTimeout);
+    el._jumpTimeout = window.setTimeout(function(){
+      el.classList.remove('jump-highlight');
+    }, 1800);
+  }
+
+  function handleHash(){ openTarget(decodeURIComponent(window.location.hash.slice(1))); }
+
+  window.addEventListener('hashchange', handleHash);
+  if(window.location.hash) window.setTimeout(handleHash, 50);
+
+  /* Nochmals derselbe Link löst kein hashchange aus, soll aber trotzdem öffnen */
+  document.addEventListener('click', function(e){
+    var link = e.target.closest && e.target.closest('a[href^="#"]');
+    if(link && link.getAttribute('href') === window.location.hash) handleHash();
+  });
+})();
+</script>
+
+<script>
+(function(){
+  window.DraftRoomShared.initHeaderNav();
+  window.DraftRoomShared.initSettings();
+})();
+</script>
+
+<script>
+(function(){
+  var shared = window.DraftRoomShared;
+  var ADP_URL = shared.ADP_URL;
+  var SLOT_IDS = shared.SLOT_IDS;
+  var TEAM_ABBR = shared.TEAM_ABBR;
+  var POS_LABELS = { QB: 'QB', RB: 'RB', WR: 'WR', TE: 'TE', K: 'K', DST: 'DEF' };
+
+  var sideAEl = document.getElementById('tradeSideA');
+  var sideBEl = document.getElementById('tradeSideB');
+  var calcBtn = document.getElementById('tradeCalcBtn');
+  var statusEl = document.getElementById('tradeStatus');
+  var resultEl = document.getElementById('tradeResult');
+  var verdictEl = document.getElementById('tradeVerdict');
+  var barAEl = document.getElementById('tradeBarA');
+  var barBEl = document.getElementById('tradeBarB');
+  var valueAEl = document.getElementById('tradeValueA');
+  var valueBEl = document.getElementById('tradeValueB');
+  var breakdownAEl = document.getElementById('tradeBreakdownA');
+  var breakdownBEl = document.getElementById('tradeBreakdownB');
+  if(!sideAEl) return;
+
+  var playerCache = {};
+  async function fetchPlayerList(pos){
+    if(playerCache[pos]) return playerCache[pos];
+    var filter = JSON.stringify({
+      players: {
+        filterSlotIds: { value: [SLOT_IDS[pos]] },
+        filterStatsForSourceIds: { value: [1] },
+        filterStatsForSplitTypeIds: { value: [0] },
+        sortDraftRanks: { sortPriority: 1, sortAsc: true, value: 'PPR' },
+        limit: 50,
+        offset: 0
+      }
+    });
+    var res = await fetch(ADP_URL, { headers: { 'x-fantasy-filter': filter }, cache: 'no-store' });
+    if(!res.ok) throw new Error('player-fetch-failed');
+    var data = await res.json();
+    var list = (data.players || []).map(function(p){
+      var pl = p.player;
+      var projStats = shared.findSeasonProjection(pl.stats);
+      return { id: String(pl.id), name: pl.fullName, team: TEAM_ABBR[pl.proTeamId] || '', proj: shared.projectedPoints(pos, projStats) };
+    }).sort(function(a, b){ return (b.proj || -999) - (a.proj || -999); });
+    playerCache[pos] = list;
+    return list;
+  }
+
+  function createPlayerRow(){
+    var row = document.createElement('div');
+    row.className = 'trade-player-row';
+
+    var posSelect = document.createElement('select');
+    posSelect.className = 'trade-pos-select';
+    Object.keys(POS_LABELS).forEach(function(pos){
+      var opt = document.createElement('option');
+      opt.value = pos;
+      opt.textContent = POS_LABELS[pos];
+      posSelect.appendChild(opt);
+    });
+
+    var playerSelect = document.createElement('select');
+    playerSelect.className = 'trade-player-select';
+
+    var removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'trade-remove-btn';
+    removeBtn.innerHTML = '&times;';
+    removeBtn.setAttribute('aria-label', 'Spieler entfernen');
+    removeBtn.addEventListener('click', function(){ row.remove(); });
+
+    async function loadPlayers(){
+      playerSelect.innerHTML = '<option>Lade…</option>';
+      playerSelect.disabled = true;
+      try {
+        var list = await fetchPlayerList(posSelect.value);
+        playerSelect.innerHTML = '';
+        list.forEach(function(p){
+          var opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = p.name + ' (' + p.team + ')';
+          opt.dataset.proj = p.proj || 0;
+          opt.dataset.name = p.name;
+          playerSelect.appendChild(opt);
+        });
+      } catch(err){
+        playerSelect.innerHTML = '<option value="">Fehler beim Laden</option>';
+      } finally {
+        playerSelect.disabled = false;
+      }
+    }
+    posSelect.addEventListener('change', loadPlayers);
+    loadPlayers();
+
+    row.appendChild(posSelect);
+    row.appendChild(playerSelect);
+    row.appendChild(removeBtn);
+    return row;
+  }
+
+  document.querySelectorAll('.trade-add-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var container = btn.dataset.side === 'a' ? sideAEl : sideBEl;
+      if(container.children.length >= 5) return;
+      container.appendChild(createPlayerRow());
+    });
+  });
+
+  sideAEl.appendChild(createPlayerRow());
+  sideBEl.appendChild(createPlayerRow());
+
+  function collectSide(container){
+    var players = [];
+    container.querySelectorAll('.trade-player-row').forEach(function(row){
+      var sel = row.querySelector('.trade-player-select');
+      var opt = sel.options[sel.selectedIndex];
+      if(!opt || !opt.value) return;
+      var value = parseFloat(opt.dataset.proj) || 0;
+      players.push({ name: opt.dataset.name, value: value });
+    });
+    return players;
+  }
+
+  function renderBreakdown(container, players){
+    container.innerHTML = '';
+    players.forEach(function(p){
+      var row = document.createElement('div');
+      row.className = 'trade-breakdown-row';
+      var l = document.createElement('span');
+      l.textContent = p.name;
+      var v = document.createElement('span');
+      v.textContent = Math.round(p.value);
+      row.appendChild(l);
+      row.appendChild(v);
+      container.appendChild(row);
+    });
+  }
+
+  function calculateTrade(){
+    var playersA = collectSide(sideAEl);
+    var playersB = collectSide(sideBEl);
+
+    if(!playersA.length || !playersB.length){
+      statusEl.textContent = 'Bitte auf beiden Seiten mindestens einen Spieler auswählen.';
+      statusEl.classList.add('error');
+      resultEl.hidden = true;
+      return;
+    }
+    statusEl.textContent = '';
+    statusEl.classList.remove('error');
+
+    var totalA = playersA.reduce(function(s, p){ return s + p.value; }, 0);
+    var totalB = playersB.reduce(function(s, p){ return s + p.value; }, 0);
+    var total = totalA + totalB;
+    var pctA = total > 0 ? (totalA / total * 100) : 50;
+    var pctB = 100 - pctA;
+
+    barAEl.style.width = pctA + '%';
+    barBEl.style.width = pctB + '%';
+    valueAEl.textContent = 'Team A: ' + Math.round(totalA) + ' Wertpunkte';
+    valueBEl.textContent = 'Team B: ' + Math.round(totalB) + ' Wertpunkte';
+
+    var diffPct = total > 0 ? Math.abs(totalA - totalB) / Math.max(totalA, totalB) * 100 : 0;
+    var winner = totalA > totalB ? 'Team A' : (totalB > totalA ? 'Team B' : null);
+    var verdict;
+    if(!winner || diffPct < 8) verdict = 'Sehr ausgeglichen';
+    else if(diffPct < 20) verdict = 'Leichter Vorteil für ' + winner;
+    else if(diffPct < 40) verdict = 'Deutlicher Vorteil für ' + winner;
+    else verdict = 'Einseitig zugunsten ' + winner;
+    verdictEl.textContent = verdict;
+
+    renderBreakdown(breakdownAEl, playersA);
+    renderBreakdown(breakdownBEl, playersB);
+
+    resultEl.hidden = false;
+  }
+
+  calcBtn.addEventListener('click', calculateTrade);
+})();
+</script>
+
+</body>
+</html>

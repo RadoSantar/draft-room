@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="generalprobe.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>News – Test Playbook</title>
+<meta name="description" content="Alle Spielberichte, Transfer-Kolumnen und Vorschauen der Swiss League an einem Ort.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Test Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="News · Test Playbook">
+<meta property="og:description" content="Spielberichte, Kolumnen und Vorschauen der Swiss League.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/news.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icons/test-favicon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4638">
+<link rel="apple-touch-icon" href="icons/test-wappen-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Test Playbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20261231zi">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js"></script>
+<script src="shared.js?v=20270101f"></script>
+<script src="share.js?v=20270101f"></script>
+<script src="lineups.js?v=20261231zi"></script>
+<!-- news-css -->
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--chalk);color:var(--ink);font-family:'Source Serif 4', Georgia, serif;line-height:1.6;}
+  a{color:inherit;}
+  h1,h2.week{font-family:'Anton', sans-serif;font-weight:400;letter-spacing:.02em;text-transform:uppercase;color:var(--turf);}
+  header.topbar{background:var(--turf);color:var(--chalk);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;z-index:20;border-bottom:3px solid var(--amber);}
+  .title-group{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:.04em;color:var(--chalk);}
+  main{max-width:1040px;margin:0 auto;padding:22px 24px 110px;}
+  .nb{display:block;width:100%;height:100%;}
+
+  .n-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-bottom:18px;}
+  h1{font-size:clamp(38px,7vw,56px);line-height:1.1;}
+  .n-filter{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:0 1 380px;}
+  .n-filter select{min-width:0;width:100%;height:44px;padding:0 10px;font:600 16px 'Source Serif 4', serif;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-radius:10px;}
+  .n-tabs{display:flex;gap:4px;flex:1 0 100%;border-bottom:2px solid var(--turf);}
+  .n-tabs button{flex:1 1 auto;min-height:44px;padding:0 6px;font:600 15px 'Source Serif 4', serif;color:var(--ink-soft);background:none;border:0;border-radius:10px 10px 0 0;cursor:pointer;}
+  @media (max-width:420px){ .n-tabs{gap:2px;} .n-tabs button{padding:0 3px;font-size:14px;} }
+  .n-tabs button[aria-pressed="true"]{background:var(--turf);color:var(--chalk);}
+  :is(.n-tabs button,.n-filter select,.n-more,.n-back,.n-front-btn,.n-art a):focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+
+  h2.week{display:flex;align-items:baseline;gap:12px;font-size:22px;margin:34px 0 12px;}
+  h2.week small{font:400 14px 'Source Serif 4', serif;letter-spacing:0;text-transform:none;color:var(--ink-soft);}
+  .n-front-btn{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font:600 16px 'Source Serif 4', serif;letter-spacing:0;text-transform:none;text-decoration:none;color:var(--turf);background:var(--card);border:2px solid var(--turf);border-radius:12px;}
+  .n-paper{margin-bottom:16px;}
+  .n-paper img{display:block;width:100%;height:auto;border:1px solid var(--card-border);box-shadow:0 6px 24px rgba(0,0,0,.18);}
+  .n-week:first-child h2.week{margin-top:0;}
+  .n-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
+  .n-art a{display:block;height:100%;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-radius:14px;overflow:hidden;}
+  .n-art a:hover h3{color:var(--turf);}
+  .n-pic{overflow:hidden;background:var(--turf);aspect-ratio:16/9;}
+  .n-txt{padding:12px 16px 16px;}
+  .n-kick{font-size:14px;font-weight:600;color:var(--endzone);}
+  h3{font-size:20px;line-height:1.2;font-weight:700;text-wrap:balance;hyphens:manual;}
+  .n-lead h3{font-size:clamp(26px,4.4vw,38px);line-height:1.1;}
+  .n-txt p{margin-top:6px;font-size:15.5px;line-height:1.5;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .n-games{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);}
+  .n-row a{display:grid;grid-template-columns:104px minmax(0,1fr);}
+  .n-row .n-pic{aspect-ratio:auto;min-height:84px;}
+  .n-row .n-txt{padding:10px 12px;align-self:center;}
+  .n-row h3{font-size:16.5px;}
+  .n-score{display:block;margin-top:3px;font:600 13.5px "IBM Plex Mono", monospace;letter-spacing:-.02em;color:var(--ink-soft);}
+  .n-more,.n-back{min-height:48px;padding:0 20px;font:600 16px 'Source Serif 4', serif;color:var(--turf);background:var(--card);border:2px solid var(--turf);border-radius:12px;cursor:pointer;}
+  .n-more{display:block;width:100%;margin-top:24px;}
+  .n-empty{padding:32px 0;color:var(--ink-soft);}
+
+  .n-article{max-width:720px;margin:0 auto;}
+  .n-back{min-height:44px;padding:0 16px;margin-bottom:14px;text-decoration:none;display:inline-flex;align-items:center;}
+  .n-article>.n-pic{border-radius:14px;}
+  .n-cap{margin:6px 0 16px;font-size:13px;color:var(--ink-soft);}
+  .n-article h1{font:700 clamp(29px,6vw,44px)/1.1 'Source Serif 4', serif;text-transform:none;letter-spacing:-.01em;color:var(--ink);text-wrap:balance;margin:4px 0 14px;}
+  .n-article h1:focus{outline:none;}
+  .n-result{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);align-items:center;gap:0 8px;padding:12px 14px;margin-bottom:16px;background:var(--turf);color:var(--chalk);border-radius:12px;line-height:1.2;}
+  .n-result span{font-weight:600;font-size:15px;}
+  .n-result span:last-child{text-align:right;}
+  .n-result b{font:400 25px 'Anton', sans-serif;font-variant-numeric:tabular-nums;}
+  .n-result b.win{color:var(--amber);}
+  .n-body .article{font-size:18px;line-height:1.62;max-width:none;}
+  .n-body .article p{margin-bottom:16px;}
+  .n-body .article .article-lead{font-size:19.5px;}
+  .n-body a{color:var(--turf);font-weight:700;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:3px;text-underline-offset:3px;}
+  .n-body .article h3{font:700 24px/1.2 'Source Serif 4', serif;text-transform:none;letter-spacing:0;margin:28px 0 10px;}
+  .n-path-title{margin:26px 0 10px;}
+  .n-path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:6px;}
+  .n-path li>*{display:block;min-height:64px;padding:7px 8px;border-radius:8px;background:var(--card);border:2px solid var(--card-border);color:var(--ink);text-decoration:none;font-weight:400;line-height:1.3;}
+  .n-path .won>*{background:var(--turf);border-color:var(--turf);color:var(--chalk);}
+  .n-path small,.n-path span{display:block;font-size:13px;}
+  .n-path b{font-size:15px;}
+  .n-path span{font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+  .n-body .wt{margin:20px 0;}
+  .n-body .wt .lu-pts{font-size:14px;}
+  .n-body .wt .lu-slot{font-size:12px;}
+  .n-body .wt .lu-name small{font-size:12px;}
+  .n-rel{margin-top:26px;padding-top:14px;border-top:3px solid var(--turf);}
+  .n-rel h2.week{font-size:20px;margin:0 0 10px;}
+  @media (min-width:720px){
+    .n-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .n-lead{grid-column:1/-1;}
+    .n-lead a{display:grid;grid-template-columns:3fr 2fr;}
+    .n-lead .n-pic{aspect-ratio:auto;min-height:330px;}
+    .n-lead .n-txt{padding:22px 24px;align-self:center;}
+    .n-lead p{-webkit-line-clamp:5;font-size:17px;}
+    .n-cards-1 .n-card{grid-column:1/-1;}
+    .n-cards-1 .n-card a{display:grid;grid-template-columns:2fr 3fr;}
+    .n-front .n-games{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+  @media (max-width:640px){
+    header.topbar{padding:12px 16px;}
+    main{padding:16px 16px 110px;}
+    .n-filter{flex:1 1 190px;}
+    .n-head{gap:10px 14px;}
+    .n-filter select{padding:0 6px;}
+  }
+</style>
+<!-- /news-css -->
+</head>
+<body>
+
+<header class="topbar">
+  <a class="title-group" href="start.html">
+    <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
+    <span class="title">Test Playbook</span>
+  </a>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
+</header>
+
+<main id="news"><p class="n-empty">News werden geladen…</p></main>
+
+<script src="news-motive.js?v=20261231zi"></script>
+<script src="news-bilder.js?v=20261231zi"></script>
+<script src="news-artikel.js?v=20270101f"></script>
+<script src="titelseite.js?v=20270101f"></script>
+<script src="news.js?v=20270101e"></script>
+</body>
+</html>

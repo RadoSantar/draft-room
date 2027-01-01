@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="generalprobe.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profil – Test Playbook</title>
+<meta name="description" content="Dein Team, dein Design und alle Einstellungen fürs Test Playbook.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Test Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Profil · Test Playbook">
+<meta property="og:description" content="Dein Team, dein Design und alle Einstellungen.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/start.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icons/test-favicon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4638">
+<link rel="apple-touch-icon" href="icons/test-wappen-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Test Playbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20261231zi">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js"></script>
+<script src="shared.js?v=20270101f"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.65;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--turf);
+    text-wrap:balance;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+
+  header.topbar{
+    background:var(--turf);
+    color:var(--chalk);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:3px solid var(--amber);
+  }
+  .title-group{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
+
+  main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
+  h1{font-size:clamp(38px,7vw,56px);margin-bottom:6px;}
+  p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
+  h2.section-head{font-size:20px;margin:28px 0 10px;}
+
+  /* Jede Einstellung: Name links, Auswahl rechts in einer festen Spalte, Erklärung darunter.
+     So stehen alle Auswahlfelder gleich breit genau untereinander. */
+  .set-card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:0 16px;}
+  .set-row{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:6px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--card-border);}
+  .set-row:first-child{border-top:none;}
+  .set-label{font-size:16px;font-weight:700;color:var(--turf);line-height:1.3;}
+  .set-desc{grid-column:1 / -1;font-size:13px;line-height:1.45;color:var(--ink-soft);}
+  .set-control{
+    display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;
+    background:var(--chalk);border:1px solid var(--card-border);border-radius:10px;padding:0 10px;
+  }
+  .set-control:focus-within{border-color:var(--amber);outline:2px solid var(--amber);outline-offset:1px;}
+  .set-control select{
+    flex:1;min-width:0;width:100%;height:42px;border:none;background:none;outline:none;cursor:pointer;
+    font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);text-overflow:ellipsis;
+  }
+  .set-control select option{color:#1a1a1a;background:#fff;}
+  /* Schalter für An/Aus, rechtsbündig in derselben Spalte; die ganze Zeile ist antippbar */
+  .set-switch{appearance:none;-webkit-appearance:none;flex:0 0 auto;position:relative;width:52px;height:30px;border-radius:15px;border:2px solid var(--ink-soft);background:var(--chalk);cursor:pointer;transition:background .15s ease;}
+  .set-switch::before{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink-soft);transition:transform .15s ease;}
+  .set-switch:checked{background:var(--turf);border-color:var(--turf);}
+  .set-switch:checked::before{background:#fff;transform:translateX(22px);}
+  .set-switch:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  /* Ordnen: Griff links, Schalter rechts, Pfeile klappen beim Antippen des Griffs darunter auf */
+  .set-intro{margin-top:14px;}
+  .ord-list{list-style:none;padding:0 14px 0 4px;}
+  .ord-row{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;border-top:1px solid var(--card-border);}
+  .ord-row:first-child{border-top-color:transparent;}
+  .ord-row.is-dragged{background:var(--card);position:relative;z-index:2;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.25);}
+  .ord-grip{width:48px;height:52px;border:none;background:none;cursor:grab;touch-action:none;}
+  .ord-grip::before,.ord-sample::before{content:'';display:block;width:20px;height:14px;margin:0 auto;background:linear-gradient(var(--label) 0 2px,transparent 2px 6px,var(--label) 6px 8px,transparent 8px 12px,var(--label) 12px 14px);}
+  .ord-sample{display:inline-block;vertical-align:-1px;}
+  .ord-row.is-dragged .ord-grip{cursor:grabbing;}
+  .ord-label{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;line-height:1.3;cursor:pointer;}
+  .ord-move{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 10px 10px;}
+  .ord-move[hidden]{display:none;}
+  .ord-move button,.ord-reset{min-height:44px;font:600 15px 'Source Serif 4', serif;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:10px;cursor:pointer;}
+  .ord-reset{padding:0 16px;}
+  .ord-grip:focus-visible,.ord-move button:focus-visible,.ord-reset:focus-visible{outline:2px solid var(--amber);outline-offset:-2px;border-radius:10px;}
+  .set-status{font-size:12px;color:var(--ink-soft);min-height:18px;margin-top:8px;}
+  @media (max-width:640px){
+    header.topbar{padding:12px 16px;}
+    main{padding:24px 16px 80px;}
+    .set-row{grid-template-columns:minmax(100px,1fr) minmax(0,210px);}
+  }
+  @media (max-width:359px){ .set-row{grid-template-columns:minmax(0,1fr);} }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="title-group" href="start.html">
+    <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
+    <span class="title">Test Playbook</span>
+  </a>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-current="page" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
+</header>
+
+<main>
+  <h1>Profil</h1>
+  <p class="copy">Dein Team, dein Design und wie sich die Seite für dich verhält.</p>
+
+  <h2 class="section-head">Team &amp; Design</h2>
+  <div class="set-card">
+    <div class="set-row">
+      <label class="set-label" for="syncTeamSelect">Mein Team</label>
+      <div class="set-control"><select id="syncTeamSelect" aria-describedby="descTeam"></select></div>
+      <p class="set-desc" id="descTeam">Gilt überall: Duell der Woche, Kader, Spielplan und Schlagzeilen.</p>
+    </div>
+    <div class="set-row">
+      <label class="set-label" for="themeSelect">Design</label>
+      <div class="set-control">
+        <svg class="theme-preview-ball" id="themePreviewBall" viewBox="0 0 24 34" width="20" height="28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="12" cy="17" rx="8.5" ry="16" fill="#7A4A2B" stroke="#4E2E19" stroke-width="1"/><line x1="12" y1="7" x2="12" y2="27" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="12" x2="15" y2="12" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="17" x2="15" y2="17" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="22" x2="15" y2="22" stroke="#F3EFE4" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <img class="theme-preview-logo is-hidden" id="themePreviewLogo" src="" alt="">
+        <select id="themeSelect" aria-describedby="descTheme"></select>
+      </div>
+      <p class="set-desc" id="descTheme">Farben und Logo deines NFL-Teams. Wird mit deinem Fantasy-Team gespeichert und gilt auf allen Geräten.</p>
+    </div>
+  </div>
+  <p class="set-status mono" id="syncStatus" role="status"></p>
+
+  <h2 class="section-head">Ansicht</h2>
+  <div class="set-card">
+    <div class="set-row">
+      <label class="set-label" for="startPageSelect">Startansicht</label>
+      <div class="set-control"><select id="startPageSelect" aria-describedby="descStart"></select></div>
+      <p class="set-desc" id="descStart">Diese Seite erscheint, wenn du das Test Playbook öffnest. Gilt nur auf diesem Gerät.</p>
+    </div>
+    <div class="set-row">
+      <label class="set-label" for="valueModeSelect">Bewertung</label>
+      <div class="set-control"><select id="valueModeSelect" aria-describedby="descValue">
+        <option value="live">Punkteschnitt</option>
+        <option value="proj">Projektion</option>
+      </select></div>
+      <p class="set-desc" id="descValue">Womit «Mein Team» Aufstellung, Team-Analyse und Trade-Ideen berechnet: echte Punkte dieser Saison oder die Saison-Projektion. Gilt nur auf diesem Gerät.</p>
+    </div>
+  </div>
+
+  <h2 class="section-head" id="startseite">Startseite</h2>
+  <div class="set-card">
+    <div class="set-row">
+      <label class="set-label" for="rivalSelect">Lieblings&shy;rivale</label>
+      <div class="set-control"><select id="rivalSelect" aria-describedby="descRival"></select></div>
+      <p class="set-desc" id="descRival">Eure direkten Duelle dieser Saison stehen dann auf der Startseite. Gilt nur auf diesem Gerät.</p>
+    </div>
+  </div>
+  <p class="copy set-intro">Schalte ein, was du sehen willst. Zum Ordnen ziehst du eine Zeile an den Strichen <span class="ord-sample" aria-hidden="true"></span>, oder du tippst sie an und nimmst die Pfeile. Gilt nur auf diesem Gerät.</p>
+  <div id="homeLists"></div>
+  <button type="button" class="ord-reset" id="homeReset">Zurück auf Standard</button>
+
+  <h2 class="section-head" id="app">Als App auf dem Handy</h2>
+  <div class="set-card" id="appCard" style="padding:14px 16px"></div>
+</main>
+
+<script>
+/* Anleitung, um die Seite als App auf den Startbildschirm zu legen */
+(function(){
+  var shared = window.DraftRoomShared;
+  document.getElementById('appCard').innerHTML = '<p style="margin-bottom:12px">' + (shared.isInstalled()
+    ? 'Du nutzt das Test Playbook bereits als App. So geht es auf einem anderen Handy:'
+    : 'Mit einem eigenen Symbol auf dem Startbildschirm öffnet sich das Playbook wie eine App.') + '</p>' + shared.installGuideHtml();
+})();
+</script>
+
+<script>
+(function(){
+  var shared = window.DraftRoomShared;
+  shared.initHeaderNav();
+
+  var teamSelect = document.getElementById('syncTeamSelect');
+  var themeSelect = document.getElementById('themeSelect');
+  var themePicker = shared.initThemePicker({
+    select: themeSelect,
+    headerLogo: document.getElementById('headerLogo'),
+    previewBall: document.getElementById('themePreviewBall'),
+    previewLogo: document.getElementById('themePreviewLogo')
+  });
+  var sync = shared.initSyncBar({
+    nameInput: teamSelect,
+    statusEl: document.getElementById('syncStatus'),
+    onPull: function(row){
+      if(row.theme !== undefined && row.theme !== null) themePicker.applyTheme(row.theme);
+    }
+  });
+  shared.renderHeaderProfile();
+  teamSelect.addEventListener('change', shared.renderHeaderProfile);
+  themeSelect.addEventListener('change', function(){ if(sync) sync.push({ theme: themeSelect.value }); });
+
+  var startSelect = document.getElementById('startPageSelect');
+  shared.START_PAGES.forEach(function(p){ startSelect.appendChild(new Option(p.label, p.href)); });
+  startSelect.value = shared.getStartPage();
+  if(startSelect.selectedIndex < 0) startSelect.value = '';
+  startSelect.addEventListener('change', function(){ shared.setStartPage(startSelect.value); });
+
+  /* Eigenes Team steht nicht zur Wahl, darum nach jedem Teamwechsel neu aufbauen. */
+  var rivalSelect = document.getElementById('rivalSelect');
+  function fillRivals(){
+    var myTeam = shared.getMyTeam();
+    rivalSelect.replaceChildren(new Option('Kein Rivale', ''));
+    shared.TEAM_NAMES.forEach(function(name){ if(name !== myTeam) rivalSelect.appendChild(new Option(name, name)); });
+    rivalSelect.value = shared.getRival();
+  }
+  fillRivals();
+  teamSelect.addEventListener('change', fillRivals);
+  rivalSelect.addEventListener('change', function(){ shared.setRival(rivalSelect.value); });
+
+  /* ---------- Startseite zusammenstellen: Blöcke, Schlagzeilen, Kacheln ---------- */
+  var listsEl = document.getElementById('homeLists');
+  var LISTS = [['blocks', 'Aufbau'], ['news', 'Schlagzeilen'], ['tiles', 'Kacheln «Direkt zu»']];
+  function esc(t){ return t.replace(/&/g, '&amp;'); }
+  function rowHtml(e){
+    return '<li class="ord-row" data-id="' + e.id + '">' +
+      '<button type="button" class="ord-grip" aria-label="' + esc(e.label) + ' verschieben" aria-expanded="false"></button>' +
+      '<label class="ord-label"><span>' + esc(e.label) + '</span><input type="checkbox" class="set-switch" role="switch"' + (e.on ? ' checked' : '') + '></label>' +
+      '<span class="ord-move" hidden><button type="button" data-move="-1">▲ Nach oben</button><button type="button" data-move="1">▼ Nach unten</button></span></li>';
+  }
+  function drawLists(){
+    listsEl.innerHTML = LISTS.map(function(l){
+      return '<details class="fold-btn" data-list="' + l[0] + '"><summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">' + l[1] + '</span>' +
+        '<span class="sched-week-date"></span></span></div><span class="sched-week-arrow" aria-hidden="true"></span></summary>' +
+        '<div class="details-content"><ul class="ord-list set-card">' + shared.getHomeList(l[0]).map(rowHtml).join('') + '</ul></div></details>';
+    }).join('');
+    listsEl.querySelectorAll('[data-list]').forEach(count);
+  }
+  function count(box){
+    var all = box.querySelectorAll('.set-switch');
+    box.querySelector('.sched-week-date').textContent = box.querySelectorAll('.set-switch:checked').length + ' von ' + all.length + ' eingeschaltet';
+  }
+  function save(box){
+    shared.setHomeList(box.dataset.list, Array.prototype.map.call(box.querySelectorAll('.ord-row'), function(r){ return { id: r.dataset.id, on: r.querySelector('.set-switch').checked }; }));
+    count(box);
+  }
+  /* Pfeile zeigen immer nur bei einer Zeile */
+  function openArrows(row){
+    listsEl.querySelectorAll('.ord-row').forEach(function(r){
+      r.querySelector('.ord-move').hidden = r !== row;
+      r.querySelector('.ord-grip').setAttribute('aria-expanded', String(r === row));
+    });
+  }
+  function move(row, dir){
+    var other = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if(!other) return;
+    /* die andere Zeile wandert, so behält der gedrückte Knopf den Fokus */
+    if(dir < 0) row.after(other); else row.before(other);
+    save(row.closest('[data-list]'));
+  }
+  listsEl.addEventListener('change', function(e){ save(e.target.closest('[data-list]')); });
+  listsEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-move]'), grip = e.target.closest('.ord-grip');
+    if(b) move(b.closest('.ord-row'), Number(b.dataset.move));
+    if(grip && !dragged) openArrows(grip.getAttribute('aria-expanded') === 'true' ? null : grip.closest('.ord-row'));
+  });
+  listsEl.addEventListener('keydown', function(e){
+    if(!e.target.closest('.ord-grip') || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    move(e.target.closest('.ord-row'), e.key === 'ArrowUp' ? -1 : 1);
+  });
+  /* Ziehen mit Finger oder Maus. dragged bleibt bis nach dem click stehen, damit Loslassen keine Pfeile öffnet. */
+  var dragged = false;
+  listsEl.addEventListener('pointerdown', function(e){
+    var grip = e.target.closest('.ord-grip');
+    dragged = false;
+    if(!grip || e.button) return;
+    var row = grip.closest('.ord-row'), startY = e.clientY + window.scrollY;
+    grip.setPointerCapture(e.pointerId);
+    function onMove(ev){
+      if(ev.pointerId !== e.pointerId) return;
+      var dy = ev.clientY + window.scrollY - startY;
+      if(!dragged){
+        if(Math.abs(dy) < 5) return;
+        dragged = true;
+        openArrows(null);
+        row.classList.add('is-dragged');
+      }
+      var prev = row.previousElementSibling, next = row.nextElementSibling;
+      if(prev && -dy > prev.offsetHeight / 2){ startY -= prev.offsetHeight; dy += prev.offsetHeight; row.after(prev); }
+      else if(next && dy > next.offsetHeight / 2){ startY += next.offsetHeight; dy -= next.offsetHeight; row.before(next); }
+      row.style.transform = 'translateY(' + dy + 'px)';
+      if(ev.clientY > window.innerHeight - 60) window.scrollBy(0, 10);
+      else if(ev.clientY < 110) window.scrollBy(0, -10);
+    }
+    function end(ev){
+      if(ev.pointerId !== e.pointerId) return;
+      grip.removeEventListener('pointermove', onMove);
+      grip.removeEventListener('pointerup', end);
+      grip.removeEventListener('pointercancel', end);
+      row.style.transform = '';
+      row.classList.remove('is-dragged');
+      if(dragged) save(row.closest('[data-list]'));
+    }
+    grip.addEventListener('pointermove', onMove);
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+  });
+  document.getElementById('homeReset').addEventListener('click', function(){
+    LISTS.forEach(function(l){ shared.setHomeList(l[0], null); });
+    var open = Array.prototype.map.call(listsEl.querySelectorAll('details[open]'), function(d){ return d.dataset.list; });
+    drawLists();
+    open.forEach(function(id){ listsEl.querySelector('[data-list="' + id + '"]').open = true; });
+  });
+  drawLists();
+
+  var valueSelect = document.getElementById('valueModeSelect');
+  valueSelect.value = shared.getValueMode();
+  valueSelect.addEventListener('change', function(){ shared.setValueMode(valueSelect.value); });
+})();
+</script>
+
+</body>
+</html>

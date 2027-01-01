@@ -1,0 +1,794 @@
+{
+  "seasons": {
+    "2026": {
+      "teams": {
+        "1": "Saints of Anarchy",
+        "2": "Zurich City Ravens",
+        "3": "Run CMC",
+        "4": "Tackleberry Finn",
+        "5": "Sherlock Mahomes",
+        "6": "Hopp Schwiiz",
+        "7": "TM06",
+        "8": "Buhaaner",
+        "9": "Apukalypse Now",
+        "10": "Queen of Chaos"
+      },
+      "season": {
+        "champion": "Buhaaner",
+        "runnerUp": "TM06",
+        "thirdPlace": "Queen of Chaos",
+        "finalStandings": [
+          {
+            "rank": 1,
+            "name": "Buhaaner",
+            "wins": 12,
+            "losses": 3,
+            "ties": 0,
+            "pointsFor": 2609.5
+          },
+          {
+            "rank": 2,
+            "name": "TM06",
+            "wins": 10,
+            "losses": 5,
+            "ties": 0,
+            "pointsFor": 2394.5
+          },
+          {
+            "rank": 3,
+            "name": "Queen of Chaos",
+            "wins": 11,
+            "losses": 4,
+            "ties": 0,
+            "pointsFor": 2359.5
+          },
+          {
+            "rank": 4,
+            "name": "Apukalypse Now",
+            "wins": 7,
+            "losses": 8,
+            "ties": 0,
+            "pointsFor": 2267
+          },
+          {
+            "rank": 5,
+            "name": "Saints of Anarchy",
+            "wins": 6,
+            "losses": 9,
+            "ties": 0,
+            "pointsFor": 2226.5
+          },
+          {
+            "rank": 6,
+            "name": "Zurich City Ravens",
+            "wins": 6,
+            "losses": 9,
+            "ties": 0,
+            "pointsFor": 2107
+          },
+          {
+            "rank": 7,
+            "name": "Run CMC",
+            "wins": 5,
+            "losses": 10,
+            "ties": 0,
+            "pointsFor": 1923.5
+          },
+          {
+            "rank": 8,
+            "name": "Hopp Schwiiz",
+            "wins": 7,
+            "losses": 8,
+            "ties": 0,
+            "pointsFor": 2232
+          },
+          {
+            "rank": 9,
+            "name": "Tackleberry Finn",
+            "wins": 6,
+            "losses": 9,
+            "ties": 0,
+            "pointsFor": 2082.5
+          },
+          {
+            "rank": 10,
+            "name": "Sherlock Mahomes",
+            "wins": 5,
+            "losses": 10,
+            "ties": 0,
+            "pointsFor": 1964
+          }
+        ],
+        "playoffs": {
+          "winnersBracket": {
+            "semifinal": [
+              {
+                "week": 16,
+                "team1": "Buhaaner",
+                "seed1": 1,
+                "score1": 132.5,
+                "team2": "Apukalypse Now",
+                "seed2": 4,
+                "score2": 131,
+                "winner": "Buhaaner"
+              },
+              {
+                "week": 16,
+                "team1": "Queen of Chaos",
+                "seed1": 2,
+                "score1": 150,
+                "team2": "TM06",
+                "seed2": 3,
+                "score2": 152.5,
+                "winner": "TM06"
+              }
+            ],
+            "championship": {
+              "week": 17,
+              "team1": "Buhaaner",
+              "seed1": 1,
+              "score1": 171.5,
+              "team2": "TM06",
+              "seed2": 3,
+              "score2": 158,
+              "winner": "Buhaaner"
+            },
+            "thirdPlaceGame": {
+              "week": 17,
+              "team1": "Apukalypse Now",
+              "seed1": 4,
+              "score1": 141.5,
+              "team2": "Queen of Chaos",
+              "seed2": 2,
+              "score2": 168,
+              "winner": "Queen of Chaos"
+            }
+          },
+          "consolationBracket": {
+            "fifthPlaceGame": {
+              "week": 17,
+              "team1": "Saints of Anarchy",
+              "seed1": 6,
+              "score1": 163.5,
+              "team2": "Zurich City Ravens",
+              "seed2": 7,
+              "score2": 149,
+              "winner": "Saints of Anarchy"
+            }
+          }
+        }
+      },
+      "hallOfFame": {
+        "champions": [
+          {
+            "year": 2026,
+            "team": "Buhaaner"
+          }
+        ],
+        "mostTeamPointsSeason": [
+          {
+            "year": 2026,
+            "team": "Buhaaner",
+            "points": 2609.5
+          }
+        ],
+        "mostTeamPointsWeek": [
+          {
+            "year": 2026,
+            "team": "Buhaaner",
+            "week": 5,
+            "points": 223.5
+          }
+        ],
+        "mostPlayerPointsWeek": [
+          {
+            "year": 2026,
+            "player": "Joe Burrow",
+            "pos": "QB",
+            "team": "Queen of Chaos",
+            "week": 8,
+            "points": 70
+          }
+        ]
+      },
+      "awards": [
+        {
+          "icon": "🏆",
+          "title": "Meistertitel",
+          "teams": [
+            "Buhaaner"
+          ],
+          "text": "Finale gegen TM06 mit 171.5 – 158.0 gewonnen."
+        },
+        {
+          "icon": "🔥",
+          "title": "Punktemaschine",
+          "teams": [
+            "Buhaaner"
+          ],
+          "text": "2609.5 Punkte in der Liga-Phase."
+        },
+        {
+          "icon": "🚀",
+          "title": "Beste Team-Woche",
+          "teams": [
+            "Buhaaner"
+          ],
+          "text": "223.5 Punkte in Woche 5."
+        },
+        {
+          "icon": "⭐",
+          "title": "Beste Spieler-Woche",
+          "teams": [
+            "Queen of Chaos"
+          ],
+          "text": "Joe Burrow (QB) in Woche 8 mit 70.0 Punkten."
+        },
+        {
+          "icon": "🏅",
+          "title": "Dauergast im Team der Woche",
+          "teams": [
+            "Buhaaner"
+          ],
+          "text": "31 Nominationen in 17 Wochen."
+        },
+        {
+          "icon": "🤝",
+          "title": "Bester Trade",
+          "teams": [
+            "Saints of Anarchy"
+          ],
+          "text": "TM06 ↔ Saints of Anarchy, +144.0 Punkte."
+        },
+        {
+          "icon": "🧲",
+          "title": "Bestes Händchen am Waiver Wire",
+          "teams": [
+            "Run CMC"
+          ],
+          "text": "+41.7 Punkte pro Transfer, bei 11 Transfers."
+        },
+        {
+          "icon": "🎯",
+          "title": "Draft-Volltreffer",
+          "teams": [
+            "Buhaaner"
+          ],
+          "text": "Jordan Love in Runde 17: als QB Nummer 19 gedraftet, auf Rang 5 gelandet."
+        },
+        {
+          "icon": "💸",
+          "title": "Draft-Fehlgriff",
+          "teams": [
+            "Sherlock Mahomes"
+          ],
+          "text": "Lamar Jackson in Runde 1: als QB Nummer 1 gedraftet, auf Rang 17 gelandet."
+        },
+        {
+          "icon": "😭",
+          "title": "Pechvogel",
+          "teams": [
+            "Apukalypse Now"
+          ],
+          "text": "1.1 Siege weniger, als die Punkte wert waren."
+        },
+        {
+          "icon": "🍀",
+          "title": "Glückskind",
+          "teams": [
+            "Queen of Chaos"
+          ],
+          "text": "1.7 Siege mehr, als die Punkte wert waren."
+        },
+        {
+          "icon": "🧗",
+          "title": "Härtester Spielplan",
+          "teams": [
+            "Tackleberry Finn"
+          ],
+          "text": "158.3 Punkte pro Woche von den Gegnern kassiert."
+        },
+        {
+          "icon": "🪑",
+          "title": "Bank-Krone",
+          "teams": [
+            "Saints of Anarchy"
+          ],
+          "text": "491.0 Punkte in 17 Wochen auf der Bank liegen gelassen."
+        }
+      ],
+      "weekAwards": [
+        {
+          "id": "week-win",
+          "icon": "👑",
+          "title": "Wochensieger",
+          "text": "meiste Punkte der Liga",
+          "teams": {
+            "Apukalypse Now": [
+              1,
+              4,
+              9
+            ],
+            "TM06": [
+              2,
+              6
+            ],
+            "Buhaaner": [
+              3,
+              5,
+              7,
+              11,
+              12,
+              13,
+              17
+            ],
+            "Queen of Chaos": [
+              8
+            ],
+            "Hopp Schwiiz": [
+              10,
+              15
+            ],
+            "Saints of Anarchy": [
+              14
+            ],
+            "Run CMC": [
+              16
+            ]
+          }
+        },
+        {
+          "id": "week-player",
+          "icon": "🌟",
+          "title": "Spieler der Woche",
+          "text": "bester aufgestellter Spieler",
+          "teams": {
+            "TM06": [
+              1
+            ],
+            "Tackleberry Finn": [
+              2,
+              13
+            ],
+            "Saints of Anarchy": [
+              3
+            ],
+            "Queen of Chaos": [
+              4,
+              6,
+              7,
+              8,
+              10
+            ],
+            "Buhaaner": [
+              5,
+              12
+            ],
+            "Apukalypse Now": [
+              9
+            ],
+            "Run CMC": [
+              11,
+              14,
+              15,
+              16
+            ],
+            "Zurich City Ravens": [
+              16
+            ],
+            "Hopp Schwiiz": [
+              17
+            ]
+          }
+        },
+        {
+          "id": "week-eleven",
+          "icon": "🏅",
+          "title": "Elf der Woche",
+          "text": "meiste Spieler im Team der Woche",
+          "teams": {
+            "Buhaaner": [
+              1,
+              3,
+              5,
+              12,
+              13
+            ],
+            "Tackleberry Finn": [
+              2,
+              9,
+              12,
+              13
+            ],
+            "TM06": [
+              2,
+              6,
+              7,
+              16
+            ],
+            "Sherlock Mahomes": [
+              2
+            ],
+            "Apukalypse Now": [
+              4,
+              9
+            ],
+            "Hopp Schwiiz": [
+              6,
+              11,
+              13,
+              15
+            ],
+            "Run CMC": [
+              6,
+              14
+            ],
+            "Zurich City Ravens": [
+              7
+            ],
+            "Queen of Chaos": [
+              8,
+              9,
+              14,
+              17
+            ],
+            "Saints of Anarchy": [
+              9,
+              10
+            ]
+          }
+        },
+        {
+          "id": "week-blowout",
+          "icon": "💥",
+          "title": "Kantersieg",
+          "text": "höchster Sieg",
+          "teams": {
+            "Apukalypse Now": [
+              1,
+              4,
+              9
+            ],
+            "TM06": [
+              2,
+              10
+            ],
+            "Buhaaner": [
+              3,
+              5,
+              6,
+              7,
+              11,
+              12,
+              13
+            ],
+            "Queen of Chaos": [
+              8,
+              17
+            ],
+            "Saints of Anarchy": [
+              14
+            ],
+            "Zurich City Ravens": [
+              15
+            ],
+            "Run CMC": [
+              16
+            ]
+          }
+        },
+        {
+          "id": "week-thriller",
+          "icon": "😅",
+          "title": "Krimi",
+          "text": "knappster Sieg",
+          "teams": {
+            "Queen of Chaos": [
+              1,
+              3,
+              13
+            ],
+            "Zurich City Ravens": [
+              2,
+              5
+            ],
+            "Tackleberry Finn": [
+              4,
+              7,
+              12
+            ],
+            "Hopp Schwiiz": [
+              6
+            ],
+            "Apukalypse Now": [
+              8,
+              10
+            ],
+            "Run CMC": [
+              9,
+              14,
+              17
+            ],
+            "TM06": [
+              11,
+              15
+            ],
+            "Buhaaner": [
+              16
+            ]
+          }
+        },
+        {
+          "id": "week-lineup",
+          "icon": "🧠",
+          "title": "Goldenes Händchen",
+          "text": "am wenigsten auf der Bank verschenkt",
+          "teams": {
+            "Apukalypse Now": [
+              1,
+              8,
+              9,
+              10
+            ],
+            "TM06": [
+              2
+            ],
+            "Sherlock Mahomes": [
+              3,
+              6
+            ],
+            "Queen of Chaos": [
+              4,
+              5,
+              8,
+              11,
+              16
+            ],
+            "Buhaaner": [
+              7
+            ],
+            "Zurich City Ravens": [
+              12
+            ],
+            "Run CMC": [
+              13,
+              17
+            ],
+            "Saints of Anarchy": [
+              14
+            ],
+            "Hopp Schwiiz": [
+              15
+            ]
+          }
+        },
+        {
+          "id": "week-last",
+          "icon": "🏮",
+          "title": "Rote Laterne",
+          "text": "wenigste Punkte der Liga",
+          "teams": {
+            "Hopp Schwiiz": [
+              1,
+              7
+            ],
+            "Saints of Anarchy": [
+              2,
+              4,
+              11
+            ],
+            "Run CMC": [
+              3,
+              10
+            ],
+            "Zurich City Ravens": [
+              4,
+              12
+            ],
+            "Tackleberry Finn": [
+              5,
+              14
+            ],
+            "Sherlock Mahomes": [
+              6,
+              8,
+              9,
+              15,
+              16,
+              17
+            ],
+            "Apukalypse Now": [
+              13
+            ]
+          }
+        },
+        {
+          "id": "week-unlucky",
+          "icon": "💔",
+          "title": "Pech der Woche",
+          "text": "meiste Punkte und trotzdem verloren",
+          "teams": {
+            "Tackleberry Finn": [
+              1,
+              2,
+              10
+            ],
+            "Hopp Schwiiz": [
+              3
+            ],
+            "Sherlock Mahomes": [
+              4
+            ],
+            "Queen of Chaos": [
+              5,
+              16
+            ],
+            "Apukalypse Now": [
+              6,
+              12
+            ],
+            "Zurich City Ravens": [
+              7,
+              11
+            ],
+            "Buhaaner": [
+              8
+            ],
+            "TM06": [
+              9,
+              14,
+              17
+            ],
+            "Saints of Anarchy": [
+              13,
+              15
+            ]
+          }
+        },
+        {
+          "id": "week-lucky",
+          "icon": "🤞",
+          "title": "Duselsieg",
+          "text": "wenigste Punkte und trotzdem gewonnen",
+          "teams": {
+            "Queen of Chaos": [
+              1,
+              7,
+              13,
+              15
+            ],
+            "Apukalypse Now": [
+              2,
+              10
+            ],
+            "Zurich City Ravens": [
+              3
+            ],
+            "TM06": [
+              4,
+              5
+            ],
+            "Saints of Anarchy": [
+              6
+            ],
+            "Tackleberry Finn": [
+              8,
+              12,
+              17
+            ],
+            "Run CMC": [
+              9,
+              11,
+              14
+            ],
+            "Buhaaner": [
+              16
+            ]
+          }
+        }
+      ],
+      "records": [
+        {
+          "id": "biggest-win",
+          "title": "Höchster Sieg",
+          "value": 129.5,
+          "display": "+129.5",
+          "teams": [
+            "Buhaaner"
+          ],
+          "text": "Woche 5 gegen Tackleberry Finn"
+        },
+        {
+          "id": "closest-win",
+          "title": "Knappster Sieg",
+          "value": 0.5,
+          "display": "+0.5",
+          "teams": [
+            "Run CMC"
+          ],
+          "text": "Woche 9 gegen Hopp Schwiiz"
+        },
+        {
+          "id": "bitter-loss",
+          "title": "Bitterste Niederlage",
+          "value": 174,
+          "display": "174.0",
+          "teams": [
+            "Queen of Chaos"
+          ],
+          "text": "Woche 5 gegen Apukalypse Now"
+        },
+        {
+          "id": "cheapest-win",
+          "title": "Billigster Sieg",
+          "value": 112,
+          "display": "112.0",
+          "teams": [
+            "Queen of Chaos"
+          ],
+          "text": "Woche 13 gegen Zurich City Ravens"
+        },
+        {
+          "id": "worst-week",
+          "title": "Schwächste Woche",
+          "value": 85.5,
+          "display": "85.5",
+          "teams": [
+            "Sherlock Mahomes"
+          ],
+          "text": "Woche 16 gegen Run CMC"
+        },
+        {
+          "id": "win-streak",
+          "title": "Längste Siegesserie",
+          "value": 7,
+          "display": "7 Siege",
+          "teams": [
+            "Buhaaner"
+          ],
+          "text": "in Folge"
+        },
+        {
+          "id": "week-highs",
+          "title": "Meiste Wochenbestwerte",
+          "value": 7,
+          "display": "7x",
+          "teams": [
+            "Buhaaner"
+          ],
+          "text": "meiste Punkte der Liga"
+        },
+        {
+          "id": "week-team",
+          "title": "Meiste Spieler im Team der Woche",
+          "value": 31,
+          "display": "31",
+          "teams": [
+            "Buhaaner"
+          ],
+          "text": "Nominationen in einer Saison"
+        },
+        {
+          "id": "most-moves",
+          "title": "Fleissigster Transfermarkt",
+          "value": 43,
+          "display": "43",
+          "teams": [
+            "TM06"
+          ],
+          "text": "Transfers in einer Saison"
+        },
+        {
+          "id": "hardest-schedule",
+          "title": "Härtester Spielplan",
+          "value": 158.33,
+          "display": "158.3",
+          "teams": [
+            "Tackleberry Finn"
+          ],
+          "text": "Gegenpunkte pro Woche"
+        }
+      ]
+    }
+  }
+}

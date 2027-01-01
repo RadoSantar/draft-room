@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="generalprobe.js"></script>
+<script>
+/* Erster Aufruf in dieser Sitzung: zur Startansicht aus dem Profil (Ziele wie START_PAGES in shared.js). */
+try {
+  var firstVisit = !sessionStorage.getItem('draftroom-entered');
+  sessionStorage.setItem('draftroom-entered', '1');
+  var startPage = localStorage.getItem('draftroom-start-page');
+  if (firstVisit && !location.hash && ['my-team.html', 'schedule.html', 'power-rankings.html?view=transfers', 'power-rankings.html'].indexOf(startPage) >= 0) location.replace(startPage === 'my-team.html' ? 'team.html?mein' : startPage);
+  /* Im Profil ausgeblendete Blöcke (HOME_LISTS in shared.js), schon vor dem Zeichnen bekannt */
+  document.documentElement.setAttribute('data-hide', localStorage.getItem('draftroom-home-hidden') || '');
+  /* Zwischensaison (siehe setOffseason unten) vom letzten Besuch, damit «Diese Woche» nicht kurz aufblitzt */
+  if (localStorage.getItem('draftroom-offseason')) document.documentElement.setAttribute('data-offseason', '');
+} catch(e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Start – Test Playbook</title>
+<meta name="description" content="Dein Duell der Woche, Schlagzeilen und schnell zu Mein Team, Spielplan, Power Rankings, Übersicht, Hall of Fame oder Draft Board springen.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Test Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Test Playbook">
+<meta property="og:description" content="Duell der Woche, Schlagzeilen und Playoffs der Swiss League.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/start.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icons/test-favicon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4638">
+<link rel="apple-touch-icon" href="icons/test-wappen-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Test Playbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=saison2027">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js"></script>
+<script src="season-config.js?v=saison2027"></script>
+<script src="shared.js?v=saison2027"></script>
+<script src="calendar.js?v=saison2027"></script>
+<script src="season.js?v=saison2027"></script>
+<script src="share.js?v=saison2027"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.65;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--turf);
+    text-wrap:balance;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+
+  header.topbar{
+    background:var(--turf);
+    color:var(--chalk);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:3px solid var(--amber);
+  }
+  .title-group{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
+
+  main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
+  .kicker{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--label);
+    margin-bottom:6px;
+  }
+  h1{font-size:clamp(38px,7vw,56px);margin-bottom:14px;}
+  h2.section-head{font-size:20px;margin:36px 0 4px;}
+  h1.is-champ{display:flex;flex-direction:column;align-items:center;margin-bottom:18px;}
+  .champ-arc{display:block;width:100%;max-width:460px;height:auto;overflow:visible;}
+  .champ-arc text{font-family:'Anton', sans-serif;font-size:40px;letter-spacing:.03em;text-transform:uppercase;fill:var(--turf);}
+  .champ-trophy{display:block;font-size:56px;line-height:1;margin-top:-34px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18));}
+
+  /* Meister-Feier nach dem Finale. Das Konfetti liegt über der Karte und ist nicht antippbar. */
+  .champ-card{position:relative;overflow:hidden;margin-bottom:14px;padding:22px 18px 18px;text-align:center;color:var(--chalk);background:radial-gradient(circle at 50% 0,var(--hash),var(--turf) 62%);border:2px solid var(--amber);border-radius:16px;}
+  .champ-card[hidden]{display:none;}
+  .champ-confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  .champ-cup{padding:0 10px;font-size:64px;line-height:1.1;background:none;border:none;border-radius:12px;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));}
+  .champ-cup:active{transform:scale(.94);}
+  .champ-cup:focus-visible,.champ-links a:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .champ-kicker{margin-top:4px;font-family:'IBM Plex Mono', monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);}
+  .champ-name{font-size:clamp(32px,10vw,50px);line-height:1.15;color:var(--chalk);overflow-wrap:break-word;}
+  .champ-result{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;max-width:320px;margin:14px auto 0;padding-top:12px;border-top:1px solid color-mix(in srgb, var(--chalk) 25%, transparent);text-align:left;}
+  .champ-result b{font-family:'IBM Plex Mono', monospace;font-weight:600;text-align:right;}
+  .champ-result .is-winner{font-weight:700;color:var(--amber);}
+  .champ-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;}
+  .champ-links a{flex:1 1 130px;padding:11px 10px;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;line-height:1.3;text-decoration:none;color:var(--turf-2);background:var(--amber);border-radius:10px;}
+  .has-champ-card .champ-trophy{display:none;}
+
+  p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
+
+  .start-section{margin-top:8px;}
+
+  #headlinesHead{margin-top:22px;}
+  .start-news{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+  .start-news-item{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .start-news-item[open]{border-color:var(--amber);}
+  .start-news-item > summary{list-style:none;cursor:pointer;padding:14px 16px;display:block;}
+  .start-news-item > summary::-webkit-details-marker{display:none;}
+  .start-news-tag{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--label);
+    margin-bottom:4px;
+  }
+  .start-news-head{display:flex;align-items:flex-start;gap:10px;}
+  .start-news-headline{flex:1;font-family:'Anton', sans-serif;font-size:18px;line-height:1.25;letter-spacing:.01em;color:var(--turf);}
+  .start-news-arrow{flex-shrink:0;color:var(--label);font-size:16px;line-height:1.4;transition:transform .15s ease;}
+  .start-news-item[open] .start-news-arrow{transform:rotate(90deg);}
+  .start-news-body{padding:0 16px 14px;font-size:15px;line-height:1.6;}
+  .start-news-link{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--turf);
+    text-decoration:none;
+    border-bottom:2px solid var(--amber);
+  }
+  #headlinesSection > .start-news-link{margin-top:16px;padding:6px 0;font-size:14px;}
+  .start-news-empty{font-size:14px;color:var(--ink-soft);padding:12px 16px;background:var(--card);border:1px dashed var(--card-border);border-radius:12px;}
+
+  .start-cockpit{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+  .ck-card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink);display:block;}
+  .ck-kicker{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--label);margin-bottom:8px;}
+  .ck-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--card-border);font-size:14.5px;}
+  .ck-row:first-of-type{border-top:none;}
+  .ck-seed{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);width:22px;flex:0 0 auto;}
+  .ck-name{flex:1;min-width:0;}
+  .ck-row.is-mine .ck-name{font-weight:700;color:var(--turf);}
+  .ck-tag{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);white-space:nowrap;}
+  .ck-rec{font-family:'IBM Plex Mono', monospace;font-size:13px;color:var(--turf);white-space:nowrap;}
+  .ck-chase .ck-name{color:var(--ink-soft);}
+  /* Endstand in der Zwischensaison: Platz, Team, Pick im nächsten Draft */
+  .ck-head{display:flex;justify-content:space-between;gap:10px;}
+  .ck-final .ck-seed,.ck-final .ck-rec{font-size:14px;}
+  .ck-final .ck-rec{width:26px;text-align:right;}
+  .ck-final .is-mine .ck-seed,.ck-final .is-mine .ck-rec{font-weight:600;color:var(--turf);}
+  .ck-game{padding:8px 0;border-top:1px solid var(--card-border);}
+  .ck-game:first-of-type{border-top:none;}
+  .ck-game-label{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);text-transform:uppercase;letter-spacing:.05em;}
+  /* Feste Spalten: beide Namensspalten gleich breit, "vs" dazwischen – steht so in jeder Zeile
+     an derselben Stelle, egal wie lang die Teamnamen sind. */
+  .ck-game-line{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:0 12px;align-items:baseline;font-size:14.5px;line-height:1.35;margin-top:2px;}
+  .ck-side{min-width:0;overflow-wrap:break-word;}
+  .ck-side:has(.team-logo){position:relative;padding-left:24px;}
+  .ck-side .team-logo{position:absolute;left:0;top:0;width:18px;}
+  @media (max-width:480px){
+    .ck-game-line{gap:0 4px;}
+    .ck-side:has(.team-logo){padding-left:21px;font-size:13px;white-space:nowrap;}
+    .ck-side .team-logo{width:17px;}
+  }
+  @media (max-width:374px){.ck-side:has(.team-logo){font-size:12.5px;}}
+  @media (max-width:345px){.ck-side:has(.team-logo){white-space:normal;}}
+  .ck-side.is-tbd{color:var(--ink-soft);}
+  .ck-vs{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);text-align:center;}
+  .ck-score{display:block;font-family:'IBM Plex Mono', monospace;font-size:12.5px;font-weight:400;}
+  .ck-game-line .win .ck-score{font-weight:600;}
+  .ck-game-line .win{font-weight:700;color:var(--turf);}
+  .ck-link{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--turf);border-bottom:2px solid var(--amber);display:inline-block;margin-top:8px;}
+  /* Lieblingsrivale: Bilanz und einzelne Duelle in denselben drei Spalten */
+  .rv-head, .rv-card .ck-game-line{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:0 8px;}
+  .rv-head{display:grid;align-items:center;padding-bottom:10px;line-height:1.25;}
+  .rv-name{min-width:0;overflow-wrap:break-word;font-size:16px;font-weight:700;color:var(--turf);}
+  .rv-tally{font-family:'Anton', sans-serif;font-size:26px;color:var(--turf);text-align:center;white-space:nowrap;}
+  .rv-card .ck-game:first-of-type{border-top:1px solid var(--card-border);}
+  .rv-card .ck-score{font-size:14px;}
+
+  /* Countdown bis zum Finale bzw. Draft */
+  .cd-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;margin-top:14px;padding:12px 16px;background:var(--card);border:1px solid var(--card-border);border-left:4px solid var(--amber);border-radius:12px;}
+  .cd-card[hidden]{display:none;}
+  .cd-title{font-weight:700;color:var(--turf);line-height:1.3;}
+  .cd-sub{font-size:13px;line-height:1.4;color:var(--ink-soft);}
+  /* Die ganze Kachel ist antippbar: der Knopf mit dem Kalender-Symbol spannt sich über sie */
+  .cd-card.is-open{position:relative;border-bottom-width:3px;transition:transform .12s ease;}
+  .cd-card.is-open:active{transform:translateY(1px);}
+  .cd-open{display:inline-flex;margin-left:7px;padding:0;color:var(--ink-soft);background:none;border:none;vertical-align:-2px;cursor:pointer;}
+  .cd-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .cd-open::after{content:'';position:absolute;inset:0;border-radius:12px;}
+  .cd-open:focus-visible{outline:none;}
+  .cd-open:focus-visible::after{outline:2px solid var(--amber);outline-offset:2px;}
+  @media (max-width:360px){.cd-card{column-gap:6px;padding:12px;}.cd-units{gap:5px;}.cd-open{margin-left:5px;}}
+  .cal-ask{width:min(88vw,360px);padding:20px;}
+  .cal-ask[open]{animation:calAsk .22s ease;}
+  .cal-ask[open]::backdrop{animation:calFade .22s ease;}
+  .cal-ask h2{font-size:22px;line-height:1.25;color:var(--turf);}
+  .cal-ask p{font-size:15px;line-height:1.5;color:var(--ink-soft);}
+  .cal-ask-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;}
+  .cal-ask .cal-btn[href]{color:var(--turf-2);background:var(--amber);}
+  @keyframes calAsk{from{opacity:0;transform:translateY(14px) scale(.97);}}
+  @keyframes calFade{from{opacity:0;}}
+  @media (prefers-reduced-motion:reduce){.cal-ask[open],.cal-ask[open]::backdrop{animation:none;}}
+  .cd-units{display:flex;gap:12px;}
+  .cd-unit{min-width:30px;text-align:center;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);}
+  .cd-unit b{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:24px;line-height:1.15;color:var(--turf);}
+
+  /* Im Profil ausgeblendete Blöcke, siehe data-hide oben */
+  html[data-hide~="season"] [data-block="season"],
+  html[data-hide~="countdown"] [data-block="countdown"],
+  html[data-hide~="matchup"] [data-block="matchup"],
+  html[data-hide~="table"] [data-block="table"],
+  html[data-hide~="rival"] [data-block="rival"],
+  html[data-hide~="news"] [data-block="news"],
+  html[data-hide~="areas"] [data-block="areas"],
+  html[data-offseason] [data-block="matchup"],
+  .start-section[hidden],#allHidden[hidden]{display:none;}
+  .start-section ~ [data-block="countdown"]{margin-top:32px;}
+  html:not([data-offseason]) #tableSection.is-joined{margin-top:0;}
+  html:not([data-offseason]) #tableSection.is-joined .section-head{display:none;}
+  .start-custom{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:28px;padding:8px 16px;font-size:16px;font-weight:600;color:var(--turf);text-decoration:none;border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .start-custom:hover{border-color:var(--amber);}
+  .start-custom:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  /* Kacheln «Direkt zu», Auswahl und Reihenfolge aus dem Profil */
+  .start-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;}
+  .start-card{
+    display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 12px;
+    font-family:'Anton', sans-serif;font-size:16px;line-height:1.2;letter-spacing:.01em;text-decoration:none;color:var(--turf);
+    background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;
+  }
+  .start-card svg{flex:0 0 auto;width:24px;height:24px;fill:none;stroke:var(--label);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .start-card:hover{border-color:var(--amber);}
+  .start-card:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .start-card:active{transform:translateY(1px);}
+  .start-card:last-child:nth-child(odd){grid-column:1 / -1;}
+  .start-more{margin-top:12px;font-size:14px;line-height:1.5;color:var(--ink-soft);}
+  @media (max-width:345px){.start-card{gap:8px;padding:10px;font-size:15px;}}
+
+  @media (max-width:640px){
+    header.topbar{padding:12px 16px;flex-wrap:wrap;}
+    main{padding:24px 16px 80px;}
+  }
+  .app-hint{display:flex;align-items:stretch;margin:10px 0 18px;background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .app-hint[hidden]{display:none;}
+  .app-hint a{flex:1;min-width:0;padding:10px 14px;color:var(--ink);text-decoration:none;line-height:1.35;}
+  .app-hint strong{display:block;color:var(--turf);}
+  .app-hint span{font-size:13.5px;color:var(--ink-soft);}
+  .app-hint button{flex:0 0 48px;font-size:16px;color:var(--ink-soft);background:none;border:none;cursor:pointer;}
+  .app-hint a:focus-visible,.app-hint button:focus-visible{outline:2px solid var(--amber);outline-offset:-3px;border-radius:12px;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="title-group">
+    <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
+    <span class="title">Test Playbook</span>
+  </div>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
+</header>
+
+<main>
+  <h1 id="welcomeHead">Willkommen</h1>
+
+  <section class="champ-card" id="champCard" aria-label="Meister der Saison" hidden></section>
+
+  <div class="app-hint" id="appHint" hidden><a href="profil.html#app"><strong>Playbook als App</strong><span>So kommt es auf deinen Startbildschirm.</span></a><button type="button" id="appHintClose" aria-label="Hinweis schliessen">✕</button></div>
+
+  <!-- Reihenfolge aus dem Profil: das Skript darunter ordnet die Blöcke um, bevor etwas gezeichnet wird -->
+  <div id="homeBlocks">
+  <div class="start-section" data-block="season" id="seasonSection" hidden>
+    <h2 class="section-head">Deine Saison</h2>
+    <div id="seasonCards"></div>
+  </div>
+
+  <div data-block="countdown"><div class="cd-card" id="countdown" role="timer" hidden></div></div>
+
+  <div class="start-section" data-block="matchup" id="matchupSection">
+    <h2 class="section-head" id="matchupHead">Diese Woche</h2>
+    <div class="start-cockpit" id="cockpitMatchup"><div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann siehst du hier dein Duell der Woche.</div></div>
+  </div>
+
+  <div class="start-section" data-block="table" id="tableSection">
+    <h2 class="section-head" id="tableHead">Playoffs</h2>
+    <div class="start-cockpit" id="cockpitTable"></div>
+  </div>
+
+  <div class="start-section" data-block="rival" id="rivalSection" hidden>
+    <h2 class="section-head">Lieblingsrivale</h2>
+    <div class="start-cockpit" id="rivalCard"></div>
+  </div>
+
+  <div class="start-section" data-block="news" id="headlinesSection" hidden>
+    <h2 class="section-head" id="headlinesHead">Schlagzeilen</h2>
+    <div class="start-news" id="headlines"></div>
+    <a class="start-news-link" href="news.html">Alle News →</a>
+  </div>
+
+  <div class="start-section" data-block="areas" id="areasSection">
+    <h2 class="section-head">Direkt zu</h2>
+    <div class="start-grid" id="tiles"></div>
+    <p class="start-more">Alles andere findest du über den Football unten rechts.</p>
+  </div>
+  </div>
+
+  <div class="start-news-empty" id="allHidden" hidden>Hier ist gerade kein Block eingeblendet.</div>
+  <a class="start-custom" href="profil.html#startseite">Startseite anpassen</a>
+</main>
+
+<script>
+/* Blöcke und Kacheln so, wie sie im Profil gewählt sind (HOME_LISTS in shared.js) */
+(function(){
+  var shared = window.DraftRoomShared, box = document.getElementById('homeBlocks');
+  var blocks = shared.getHomeList('blocks'), tiles = shared.getHomeList('tiles').filter(function(t){ return t.on; });
+  blocks.forEach(function(b){ box.appendChild(box.querySelector('[data-block="' + b.id + '"]')); });
+  document.getElementById('tiles').innerHTML = tiles.map(function(t){
+    return '<a class="start-card" href="' + t.href + '">' + shared.iconHtml(t.icon) + t.label.replace('&', '&amp;') + '</a>';
+  }).join('');
+  if(!tiles.length) document.getElementById('areasSection').hidden = true;
+  /* Duell und Tabelle direkt untereinander teilen sich die Überschrift «Diese Woche» */
+  var seasonOver = false;
+  function updateAllHidden(){
+    var off = document.documentElement.hasAttribute('data-offseason');
+    document.getElementById('allHidden').hidden = blocks.some(function(b){
+      return b.on && (b.id === 'season' ? seasonOver : b.id === 'matchup' ? !off : b.id !== 'rival' || shared.getRival());
+    });
+  }
+  /* Zwischensaison: ab SEASON_EVENTS.offseasonFrom, sofern das Finale entschieden ist, bis das Bracket der neuen
+     Saison leer ist. In der Woche davor stehen letztes Duell und Turnierbaum noch da. Kein Duell der Woche,
+     dafür Deine Saison, Endstand mit Draft-Reihenfolge und die Rückblicke. */
+  window.setOffseason = function(over){
+    /* Vor dem Draft der neuen Saison gilt noch das Bracket der letzten, siehe bracketReady */
+    var off = over && (window.PlaybookConfig.beforeDraft || new Date() >= new Date(shared.SEASON_EVENTS.offseasonFrom));
+    seasonOver = over;
+    document.documentElement.toggleAttribute('data-offseason', off);
+    document.getElementById('matchupHead').textContent = over ? 'Letztes Duell' : 'Diese Woche';
+    try { if(off) localStorage.setItem('draftroom-offseason', '1'); else localStorage.removeItem('draftroom-offseason'); } catch(e){}
+    updateAllHidden();
+  };
+  var shown = blocks.filter(function(b){ return b.on && b.id !== 'season' && (b.id !== 'rival' || shared.getRival()); }).map(function(b){ return b.id; });
+  document.getElementById('tableSection').classList.toggle('is-joined', shown.indexOf('table') === shown.indexOf('matchup') + 1 && shown.indexOf('matchup') >= 0);
+  updateAllHidden();
+})();
+</script>
+
+<script>
+/* Hinweis «als App»: nur auf dem Handy, nur im Browser und nur bis man ihn schliesst oder antippt */
+(function(){
+  var KEY = 'draftroom-app-hint', shared = window.DraftRoomShared, el = document.getElementById('appHint');
+  var done = false;
+  try { done = !!localStorage.getItem(KEY); } catch(e){}
+  if(done || shared.isInstalled() || shared.deviceKind() === 'other') return;
+  el.hidden = false;
+  function stop(){ try { localStorage.setItem(KEY, '1'); } catch(e){} el.hidden = true; }
+  document.getElementById('appHintClose').addEventListener('click', stop);
+  el.querySelector('a').addEventListener('click', stop);
+})();
+</script>
+
+<script>
+(function(){
+  window.DraftRoomShared.initHeaderNav();
+  window.DraftRoomShared.initSettings();
+
+  /* ---------- Schlagzeilen ---------- */
+  var news = { week: null, trades: null, games: null, scores: null, season: null, previews: null };
+  function isOffseason(){ return document.documentElement.hasAttribute('data-offseason'); }
+  var config = window.PlaybookConfig, lastSeason = config.beforeDraft && config.last;
+  function getJson(name, year){
+    return fetch(config.file(name, year), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  }
+  function esc(str){
+    return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  var paragraphs = window.DraftRoomShared.articleHtml, Season = window.PlaybookSeason;
+  var bracketReady = getJson('playoff-bracket', lastSeason).then(function(b){
+    /* Lädt die Datei nicht, bleibt der Stand vom letzten Besuch */
+    if(b) window.setOffseason(Season.isOver(b));
+    return b;
+  });
+  function maxKey(obj){
+    var keys = Object.keys(obj || {}).map(Number).filter(function(n){ return !isNaN(n); });
+    return keys.length ? Math.max.apply(null, keys) : null;
+  }
+  var team = window.DraftRoomShared.getMyTeam();
+  function itemHtml(tag, headline, body, href, linkLabel){
+    return '<details class="start-news-item js-animatable"><summary>' +
+        '<span class="start-news-tag">' + tag + '</span>' +
+        '<span class="start-news-head"><span class="start-news-headline">' + esc(headline) + '</span><span class="start-news-arrow" aria-hidden="true">▸</span></span>' +
+      '</summary><div class="details-content"><div class="start-news-body">' + body +
+        (href ? '<a class="start-news-link" href="' + href + '">' + linkLabel + ' →</a><div>' + window.DraftRoomShared.shareButtonHtml(headline, href, tag) + '</div>' : '') +
+      '</div></div></details>';
+  }
+  function finalGame(week, homeId, awayId){
+    var wk = (news.scores || []).filter(function(w){ return w.week === week; })[0];
+    if(!wk) return null;
+    var g = (wk.games || []).filter(function(g){
+      return (g.homeId === homeId && g.awayId === awayId) || (g.homeId === awayId && g.awayId === homeId);
+    })[0];
+    if(!g || g.winner === 'UNDECIDED') return null;
+    return window.DraftRoomShared.planGame(week, g);
+  }
+  /* Je der neueste Eintrag: eigenes Spiel, Transfers, Spieltag. In der Zwischensaison steht statt der alten
+     Transfer-Kolumne die Reise des Meisters. Auswahl und Reihenfolge aus dem Profil. */
+  function renderNews(over){
+    var section = document.getElementById('headlinesSection');
+    var el = document.getElementById('headlines');
+    var weekRecaps = (news.week && news.week.data) || {};
+    var previews = (news.previews && news.previews.data) || {};
+    /* Vorschauen liegen schon ab Dienstag bereit, sichtbar werden sie wie im Spielplan ab Mittwoch */
+    var visible = {};
+    Object.keys(previews).forEach(function(w){
+      var from = window.DraftRoomShared.weekRevealDate(w);
+      if(!from || new Date() >= from) visible[w] = previews[w];
+    });
+    var week = maxKey(weekRecaps), previewWeek = maxKey(visible);
+    /* Vorschau, sobald sie eine Woche weiter ist als der letzte Rückblick */
+    var preview = !over && previewWeek != null && previewWeek > (week || 0) ? previews[previewWeek] : null;
+    /* Nach dem Finale gibt es keine Vorschau mehr, dann übernehmen die Saison-Rückblicke */
+    var season = !preview && news.season && news.season.headline ? news.season : null;
+    var items = { game: ownGameItem(season), transfers: (isOffseason() && championItem(season)) || transferItem(), matchday: matchdayItem(preview, previewWeek, season, weekRecaps[week], week) };
+    var parts = window.DraftRoomShared.getHomeList('news').filter(function(n){ return n.on; }).map(function(n){ return items[n.id]; }).filter(Boolean);
+    /* Neue Saison ohne einen einzigen Text: statt einer Lücke ein Knopf zu den Texten der letzten */
+    if(week == null && !preview && !season && window.PlaybookConfig.years.length > 1) parts = [window.DraftRoomShared.seasonPendingHtml(lastSeason ? 'Die ersten Schlagzeilen kommen nach Woche 1.' : 'Die ersten Schlagzeilen der Saison ' + config.current + ' kommen nach Woche 1.')];
+    if(!parts.length){ section.hidden = true; return; }
+    el.innerHTML = parts.join('');
+    section.hidden = false;
+    window.DraftRoomShared.initAnimatableDetails(el);
+  }
+  function ownGameItem(season){
+    if(!team) return '<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann steht hier auch der Recap deines Spiels.</div>';
+    var teams = (season && season.teams) || {};
+    var teamRecap = Object.keys(teams).map(function(id){ return teams[id]; }).filter(function(t){ return t.name === team; })[0];
+    /* Steht schon im Block «Deine Saison», hier nur, wenn der ausgeblendet ist */
+    var blockOff = (document.documentElement.getAttribute('data-hide') || '').split(' ').indexOf('season') >= 0;
+    if(teamRecap && blockOff) return itemHtml('📖 Deine Saison · ' + esc(team), teamRecap.headline, paragraphs(teamRecap.recap), 'news.html#' + season.season + '-saison-team-' + teamRecap.id, 'Als Artikel lesen');
+    var gameRecaps = (news.games && news.games.data) || {};
+    var key = Object.keys(gameRecaps).filter(function(k){ return gameRecaps[k].homeName === team || gameRecaps[k].awayName === team; })
+      .sort(function(a, b){ return gameRecaps[b].week - gameRecaps[a].week; })[0];
+    if(!key) return '<div class="start-news-empty">Für ' + esc(team) + ' gibt es noch keinen Spiel-Recap.</div>';
+    var r = window.DraftRoomShared.planGame(gameRecaps[key].week, gameRecaps[key]), ids = key.split('-');
+    var g = finalGame(r.week, Number(ids[1]), Number(ids[2]));
+    var line = g ? g.homeName + ' ' + g.homeScore.toFixed(1) + ' – ' + g.awayScore.toFixed(1) + ' ' + g.awayName : r.homeName + ' vs ' + r.awayName;
+    var body = window.DraftRoomShared.recapHtml(r, g && g.homeScore, g && g.awayScore, r.headline ? { score: line } : {});
+    return itemHtml('🏈 Dein Spiel · Woche ' + r.week, r.headline || line, body, 'schedule.html#game-recap-' + key, 'Im Spielplan ansehen');
+  }
+  function championItem(season){
+    var tale = season && season.championStory;
+    if(!tale || !tale.headline) return '';
+    return itemHtml('👑 Die Reise des Meisters · ' + esc(tale.name), tale.headline, paragraphs(String(tale.recap || '').split(/\n\s*###/)[0].split(/\n\n/).slice(0, 2).join('\n\n')), 'news.html#' + season.season + '-saison-meister', 'Die ganze Reise lesen');
+  }
+  function transferItem(){
+    var weeks = (news.trades && news.trades.weeks) || {};
+    var week = maxKey(weeks), col = weeks[week];
+    if(!col || !col.headline) return '';
+    return itemHtml((col.focus === 'trades' ? '🔁 Trade-Kolumne' : '🔁 Transfer-Kolumne') + ' · Woche ' + week, col.headline, paragraphs(col.recap), 'power-rankings.html?view=transfers#tx-col-' + week, 'Zum Transfermarkt');
+  }
+  function matchdayItem(preview, previewWeek, season, recap, week){
+    if(preview) return itemHtml('🔮 Vorschau · Woche ' + previewWeek, preview.headline, paragraphs(preview.preview), 'schedule.html#week-preview-' + previewWeek, 'Im Spielplan lesen');
+    if(season) return itemHtml('🏆 Saison-Rückblick ' + (season.season || ''), season.headline, paragraphs(String(season.recap || '').split(/\n\s*###/)[0]), 'news.html#' + season.season + '-saison', 'Den ganzen Rückblick lesen');
+    if(recap) return itemHtml('🗞️ Spieltag · Woche ' + week, recap.headline, paragraphs(recap.recap), 'schedule.html#week-recap-' + week, 'Im Spielplan lesen');
+    return '';
+  }
+  Promise.all([
+    getJson('week-recaps'),
+    getJson('transaction-analyses'),
+    getJson('game-recaps'),
+    getJson('scoreboard'),
+    getJson('season-recap'),
+    getJson('week-previews'),
+    bracketReady
+  ]).then(function(res){
+    news.week = res[0]; news.trades = res[1]; news.games = res[2];
+    news.scores = res[3] && res[3].data; news.season = res[4]; news.previews = res[5];
+    renderNews(Season.isOver(res[6]));
+  });
+
+  /* ---------- Cockpit: Duell der Woche + Playoff-Rennen bzw. Bracket ---------- */
+  function renderMatchup(){
+    var el = document.getElementById('cockpitMatchup');
+    if(!team){ el.innerHTML = '<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann siehst du hier dein Duell der Woche.</div>'; return; }
+    window.DraftRoomShared.loadMatchup(team).then(function(m){
+      el.innerHTML = m ? window.DraftRoomShared.matchupHtml(m) : '';
+    });
+  }
+  /* ---------- Lieblingsrivale: Bilanz und alle Duelle dieser Saison ---------- */
+  function renderRival(){
+    var rival = window.DraftRoomShared.getRival();
+    if(!rival || lastSeason) return;
+    var section = document.getElementById('rivalSection'), el = document.getElementById('rivalCard');
+    if(!team){
+      el.innerHTML = '<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann siehst du hier dein Duell gegen ' + esc(rival) + '.</div>';
+      section.hidden = false;
+      return;
+    }
+    window.DraftRoomShared.loadRivalry(team, rival).then(function(duels){
+      if(!duels) return;
+      var done = duels.filter(function(d){ return d.state === 'final'; });
+      var wins = done.filter(function(d){ return d.my > d.them; }).length;
+      var losses = done.filter(function(d){ return d.my < d.them; }).length;
+      function side(score, other, d){
+        var open = d.state === 'open';
+        return '<span class="ck-side' + (d.state === 'final' && score > other ? ' win' : '') + '"><span class="ck-score">' + (open ? '–' : (score || 0).toFixed(1)) + '</span></span>';
+      }
+      var rows = duels.map(function(d){
+        var state = d.state === 'live' ? ' · ● Live' : (d.state === 'open' ? ' · noch offen' : '');
+        return '<div class="ck-game"><div class="ck-game-label">Woche ' + d.week + (d.label ? ' · ' + esc(d.label) : '') + state + '</div>' +
+          '<div class="ck-game-line">' + side(d.my, d.them, d) + '<span class="ck-vs">vs</span>' + side(d.them, d.my, d) + '</div></div>';
+      }).join('');
+      var inner = '<div class="ck-kicker">⚔️ Direkte Duelle · ' + (isOffseason() ? 'Saison ' + window.PlaybookConfig.current : 'diese Saison') + '</div>' +
+        '<div class="rv-head"><span class="rv-name">' + esc(team) + '</span><span class="rv-tally">' + wins + ' : ' + losses + '</span><span class="rv-name">' + esc(rival) + '</span></div>' +
+        (rows || '<div class="ck-game">Diese Saison steht kein Duell im Spielplan.</div>');
+      el.innerHTML = duels.length
+        ? '<a class="ck-card rv-card" href="schedule.html#week-' + duels[0].week + '">' + inner + '<span class="ck-link">Zum Spielplan →</span></a>'
+        : '<div class="ck-card rv-card">' + inner + '</div>';
+      section.hidden = false;
+    });
+  }
+  bracketReady.then(renderRival);
+  var tableData = null, draftYear = window.DraftRoomShared.SEASON_EVENTS.draftYear;
+  /* Teams nach Endplatzierung, sobald alle Spiele der letzten Woche entschieden sind, sonst null.
+     Der Draft läuft umgekehrt: der Letzte zuerst, der Champion zuletzt (wie draft-reihenfolge.html). */
+  function finalOrder(bracket){
+    if(!Season.isOver(bracket)) return null;
+    var cb = bracket.champBracket, cons = bracket.consBracket || {};
+    if([cb.thirdPlace, cons.place56, cons.place78, cons.place910].some(function(g){ return !g || !g.winner; })) return null;
+    var place = Season.placements(bracket);
+    return bracket.seeds.slice().sort(function(a, b){ return place[a.id] - place[b.id]; });
+  }
+  function bracketLine(g){
+    if(!g) return '';
+    var hasScore = g.scoreA != null && g.scoreB != null;
+    function side(t, placeholder, score, won){
+      /* "Verlierer Halbfinale A" passt auf dem Handy nicht in die Spalte, darum kurz "Verlierer A" */
+      var name = t ? t.name : (placeholder || 'offen').replace('Halbfinale ', '');
+      return '<span class="ck-side' + (t ? '' : ' is-tbd') + (won ? ' win' : '') + '">' + (t ? window.DraftRoomShared.teamLogoHtml(t.name) + ' ' : '') + esc(name) +
+        (hasScore ? '<span class="ck-score">' + score.toFixed(1) + '</span>' : '') + '</span>';
+    }
+    return '<div class="ck-game"><div class="ck-game-label">' + esc(g.label) + '</div><div class="ck-game-line">' +
+      side(g.teamA, g.placeholderA, g.scoreA, g.winner === 'A') + '<span class="ck-vs">vs</span>' + side(g.teamB, g.placeholderB, g.scoreB, g.winner === 'B') + '</div></div>';
+  }
+  function renderTable(){
+    var el = document.getElementById('cockpitTable');
+    if(!tableData) return;
+    var bracket = tableData.bracket, picture = tableData.picture;
+    var cb = bracket && bracket.champBracket;
+    var order = isOffseason() ? finalOrder(bracket) : null;
+    document.getElementById('tableHead').textContent = order ? 'Endstand' : 'Playoffs';
+    if(order){
+      el.innerHTML = '<a class="ck-card ck-final" href="draft-reihenfolge.html"><div class="ck-kicker ck-head"><span>Saison ' + (lastSeason || config.current) + '</span><span>Pick ' + draftYear + '</span></div>' +
+        order.map(function(t, i){
+          return '<div class="ck-row' + (t.name === team ? ' is-mine' : '') + '"><span class="ck-seed">' + (i + 1) + '</span><span class="ck-name">' + window.DraftRoomShared.teamLogoHtml(t.name) + ' ' + esc(t.name) + '</span><span class="ck-rec">' + (order.length - i) + '</span></div>';
+        }).join('') + '<span class="ck-link">Zur Draft-Reihenfolge →</span></a>';
+      return;
+    }
+    var regularDone = bracket && bracket.throughWeek >= 15 && cb && cb.semiA && cb.semiA.teamA;
+    if(regularDone){
+      el.innerHTML = '<a class="ck-card" href="schedule.html#playoffs"><div class="ck-kicker">🏆 Playoffs</div>' +
+        bracketLine(cb.semiA) + bracketLine(cb.semiB) + bracketLine(cb.final) + bracketLine(cb.thirdPlace) +
+        '<span class="ck-link">Ganzes Bracket →</span></a>';
+      return;
+    }
+    if(!picture || !picture.teams || !picture.teams.length || !picture.throughWeek){ document.getElementById('tableSection').hidden = true; return; }
+    var tagById = {};
+    ((bracket && bracket.seeds) || []).forEach(function(sd){ tagById[sd.id] = sd.qualTag; });
+    var inTeams = picture.teams.filter(function(t){ return t.seed; }).sort(function(a, b){ return a.seed - b.seed; });
+    var chasers = picture.teams.filter(function(t){ return t.status === 'chasing'; }).slice(0, 2);
+    function row(t, chase){
+      var badge = t.clinched ? ' ✓' : '';
+      var tag = chase ? (t.winsBehind ? t.winsBehind + ' Sieg' + (t.winsBehind === 1 ? '' : 'e') + ' zurück' : 'in Lauerstellung') : (tagById[t.id] || '');
+      return '<div class="ck-row' + (t.name === team ? ' is-mine' : '') + (chase ? ' ck-chase' : '') + '"><span class="ck-seed">' + (chase ? '–' : '#' + t.seed) + '</span>' +
+        '<span class="ck-name">' + window.DraftRoomShared.teamLogoHtml(t.name) + ' ' + esc(t.name) + badge + '</span><span class="ck-tag">' + esc(tag) + '</span>' +
+        '<span class="ck-rec">' + t.wins + '-' + t.losses + (t.ties ? '-' + t.ties : '') + '</span></div>';
+    }
+    el.innerHTML = '<a class="ck-card" href="schedule.html#standings"><div class="ck-kicker">📊 Playoff-Rennen · nach Woche ' + picture.throughWeek + '</div>' +
+      inTeams.map(function(t){ return row(t, false); }).join('') + chasers.map(function(t){ return row(t, true); }).join('') +
+      '<span class="ck-link">Ganze Tabelle →</span></a>';
+  }
+  /* ---------- Countdown: Finale, danach Draft ---------- */
+  function renderCountdown(){
+    var ev = window.DraftRoomShared.SEASON_EVENTS, el = document.getElementById('countdown');
+    var final = ((tableData && tableData.bracket && tableData.bracket.champBracket) || {}).final;
+    var pair = final && final.teamA && final.teamB ? final.teamA.name + ' – ' + final.teamB.name : '';
+    var kickoff = new Date(ev.finalKickoff), draft = ev.draft ? new Date(ev.draft) : null, now = new Date();
+    function when(d){ return d.toLocaleString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr'; }
+    /* Tippen auf die Kachel fragt, ob der angezeigte Termin (Finale oder Draft) in den Kalender soll */
+    function askCalendar(id){
+      var C = window.PlaybookCalendar;
+      var game = pair ? [{ week: 17, games: [{ homeName: final.teamA.name, awayName: final.teamB.name, playoffTier: 'WINNERS_BRACKET' }] }] : [];
+      var e = C.events(window.DraftRoomShared.WEEK_DATES, ev, game).filter(function(x){ return x.id.endsWith(id); })[0];
+      if(!e) return;
+      function day(ymd){ return new Date(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6)).toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric' }); }
+      var dlg = document.createElement('dialog');
+      dlg.className = 'share-dialog cal-ask';
+      dlg.setAttribute('aria-labelledby', 'calAskTitle');
+      dlg.innerHTML = '<h2 id="calAskTitle">In Kalender eintragen?</h2><p><strong>' + esc(e.title) + '</strong><br>' + (e.days ? day(e.days[0]) + ' bis ' + day(e.days[1]) : when(e.at)) + '</p>' +
+        '<div class="cal-ask-actions"><button type="button" class="cal-btn">Nein</button>' + C.buttonHtml(e, 'Eintragen') + '</div>';
+      dlg.addEventListener('click', function(x){
+        if(x.target === dlg || x.target.closest('.cal-btn')) setTimeout(function(){ dlg.close(); }, 0);
+      });
+      dlg.addEventListener('close', function(){ dlg.remove(); });
+      document.body.appendChild(dlg);
+      dlg.showModal();
+    }
+    function card(title, sub, target, id){
+      var units = '';
+      if(target){
+        var min = Math.max(0, Math.ceil((target - now) / 60000));
+        units = '<div class="cd-units">' + [[Math.floor(min / 1440), 'Tage'], [Math.floor(min / 60) % 24, 'Std'], [min % 60, 'Min']].map(function(u){
+          return '<span class="cd-unit"><b>' + u[0] + '</b>' + u[1] + '</span>';
+        }).join('') + '</div>';
+      }
+      var open = id ? '<button type="button" class="cd-open" aria-label="In Kalender eintragen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4M12 13v4M10 15h4"/></svg></button>' : '';
+      var hadFocus = el.contains(document.activeElement);
+      el.innerHTML = '<div><div class="cd-title">' + title + open + '</div><div class="cd-sub">' + sub + '</div></div>' + units;
+      el.classList.toggle('is-open', !!id);
+      if(id){
+        el.querySelector('.cd-open').addEventListener('click', function(){ askCalendar(id); });
+        if(hadFocus) el.querySelector('.cd-open').focus();
+      }
+      el.hidden = false;
+    }
+    /* Eigener Platz in Runde 1, danach dreht die Reihenfolge jede Runde */
+    var order = finalOrder(tableData && tableData.bracket), place = order ? order.map(function(t){ return t.name; }).indexOf(team) : -1;
+    var pick = place >= 0 ? order.length - place : 0;
+    if(!(final && final.winner)){
+      if(now < kickoff) card('Bis zum Finale', (pair ? esc(pair) + '<br>' : '') + when(kickoff), kickoff, '-woche-17');
+      else card('Das Finale läuft', (pair ? esc(pair) + '. ' : '') + 'Das Ergebnis steht nach dem Sync am Dienstag fest.');
+    } else if(draft && now < draft) card('Bis zum Draft ' + ev.draftYear, when(draft) + (pick ? '<br>Du hast Pick ' + pick : ''), draft, '-draft');
+    else if(!draft) card(pick ? 'Draft ' + ev.draftYear + ': Du hast Pick ' + pick : 'Draft ' + ev.draftYear, (pick ? 'Danach Pick ' + (2 * order.length + 1 - pick) + ' und ' + (2 * order.length + pick) + '. ' : '') + 'Der Termin folgt.');
+    else el.hidden = true;
+  }
+  Promise.all([bracketReady, getJson('playoff-picture')]).then(function(res){
+    tableData = { bracket: res[0], picture: res[1] };
+    renderTable();
+    renderCountdown();
+    setInterval(renderCountdown, 30000);
+  });
+  bracketReady.then(function(){ if(!isOffseason()) renderMatchup(); });
+
+  /* ---------- "Willkommen Champ!" für den amtierenden Meister ----------
+     Amtierend = Sieger des Finales dieser Saison, sobald entschieden, sonst der Meister der
+     letzten abgeschlossenen Saison aus league-history.json. */
+  var reigningChamp = null;
+  /* Meister-Feier: ab dem entschiedenen Finale, bis das Bracket der neuen Saison leer ist */
+  function renderChampion(fin, recap){
+    var aWon = fin.winner === 'A', el = document.getElementById('champCard');
+    var champ = (aWon ? fin.teamA : fin.teamB).name, loser = (aWon ? fin.teamB : fin.teamA).name;
+    function row(name, score, won){ return '<span' + (won ? ' class="is-winner"' : '') + '>' + esc(name) + '</span><b' + (won ? ' class="is-winner"' : '') + '>' + score.toFixed(1) + '</b>'; }
+    el.innerHTML = '<button type="button" class="champ-cup" aria-label="Konfetti werfen">🏆</button>' +
+      '<div class="champ-kicker">' + (team === champ ? 'Du bist Meister ' : 'Meister ') + window.PlaybookConfig.current + '</div>' +
+      '<h2 class="champ-name">' + esc(champ) + '</h2>' +
+      '<div class="champ-result">' + row(champ, aWon ? fin.scoreA : fin.scoreB, true) + row(loser, aWon ? fin.scoreB : fin.scoreA, false) + '</div>' +
+      '<div class="champ-links">' + (recap && recap.recap ? '<a href="news.html#' + recap.season + '-saison">Saison-Rückblick</a>' : '') + '<a href="draft-reihenfolge.html">Draft-Reihenfolge</a></div>' +
+      '<canvas class="champ-confetti" aria-hidden="true"></canvas>';
+    el.hidden = false;
+    document.body.classList.add('has-champ-card');
+    el.querySelector('.champ-cup').addEventListener('click', function(){ throwConfetti(el); });
+    var seen = false;
+    try { seen = !!sessionStorage.getItem('draftroom-confetti'); sessionStorage.setItem('draftroom-confetti', '1'); } catch(e){}
+    if(!seen) throwConfetti(el);
+  }
+  /* Wrapped und Saisonreise des eigenen Teams, nur solange auch der Meister gefeiert wird */
+  function renderSeason(recap){
+    document.getElementById('seasonCards').innerHTML = team ? window.DraftRoomShared.seasonCardsHtml(team, recap)
+      : '<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann findest du hier dein Saison-Wrapped und deine Saisonreise.</div>';
+    document.getElementById('seasonSection').hidden = false;
+  }
+  var confettiRun = 0;
+  function throwConfetti(card){
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var canvas = card.querySelector('.champ-confetti'), ctx = canvas.getContext('2d'), run = ++confettiRun;
+    var w = card.clientWidth, h = card.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2), css = getComputedStyle(document.documentElement);
+    canvas.width = w * dpr; canvas.height = h * dpr; ctx.scale(dpr, dpr);
+    var colors = [css.getPropertyValue('--amber').trim(), css.getPropertyValue('--chalk').trim(), '#E4572E', '#4FB3BF', '#FFFFFF'];
+    var bits = [], start = null, DURATION = 4500;
+    for(var i = 0; i < 110; i++) bits.push({ x: Math.random() * w, y: -Math.random() * h * 0.9 - 10, vy: 70 + Math.random() * 90, sway: 8 + Math.random() * 18, phase: Math.random() * 6.3, size: 5 + Math.random() * 5, color: colors[i % colors.length] });
+    function frame(now){
+      if(run !== confettiRun) return;
+      if(start === null) start = now;
+      var t = (now - start) / 1000;
+      ctx.clearRect(0, 0, w, h);
+      if(now - start > DURATION) return;
+      ctx.globalAlpha = Math.min(1, (DURATION - (now - start)) / 900);
+      bits.forEach(function(b){
+        ctx.save();
+        ctx.translate(b.x + Math.sin(t * 2 + b.phase) * b.sway, b.y + b.vy * t);
+        ctx.rotate(t * 3 + b.phase);
+        ctx.scale(1, Math.cos(t * 5 + b.phase));
+        ctx.fillStyle = b.color;
+        ctx.fillRect(-b.size / 2, -b.size / 3, b.size, b.size * 0.66);
+        ctx.restore();
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  function updateGreeting(){
+    var champ = reigningChamp && team === reigningChamp;
+    var head = document.getElementById('welcomeHead');
+    head.classList.toggle('is-champ', !!champ);
+    if(champ){
+      head.setAttribute('aria-label', 'Willkommen Champ!');
+      head.innerHTML =
+        '<svg class="champ-arc" viewBox="0 0 360 130" aria-hidden="true">' +
+          '<path id="champArcPath" d="M 18 122 A 210 210 0 0 1 342 122" fill="none"/>' +
+          '<text><textPath href="#champArcPath" startOffset="50%" text-anchor="middle" textLength="320" lengthAdjust="spacingAndGlyphs">Willkommen Champ!</textPath></text>' +
+        '</svg>' +
+        '<span class="champ-trophy" aria-hidden="true">🏆</span>';
+    } else {
+      head.removeAttribute('aria-label');
+      head.textContent = 'Willkommen';
+    }
+  }
+  Promise.all([bracketReady, getJson('league-history'), getJson('season-recap')]).then(function(res){
+    var fin = res[0] && res[0].champBracket && res[0].champBracket.final;
+    if(fin && fin.winner && fin.teamA && fin.teamB){
+      reigningChamp = (fin.winner === 'A' ? fin.teamA : fin.teamB).name;
+      if(!lastSeason){ renderChampion(fin, res[2]); renderSeason(res[2]); }
+    } else {
+      var seasons = (res[1] && res[1].seasons) || {};
+      var years = Object.keys(seasons).filter(function(y){ return seasons[y] && seasons[y].champion; }).sort();
+      if(years.length) reigningChamp = seasons[years[years.length - 1]].champion;
+    }
+    updateGreeting();
+  });
+})();
+</script>
+
+</body>
+</html>
