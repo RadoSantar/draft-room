@@ -34,8 +34,11 @@ export function findMissing(d, now, season) {
   const wednesday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 12));
   while (wednesday.getUTCDay() !== 3 || wednesday > now) wednesday.setUTCDate(wednesday.getUTCDate() - 1);
   const tuesday = wednesday.getTime() - 31 * HOUR;
+  // Bis zum Draft der Saison holt kein Sync etwas (waitsForDraft in espn-client.mjs), gezählt wird erst ab da.
+  const plans = globalThis.PlaybookConfig.seasons, start = time(plans[season]?.events.drafted);
+  const synced = (iso) => Math.max(time(iso), start);
   const month = now.getUTCMonth() + 1;
-  if ((month >= 9 || month === 1) && time(d.scoreboard?.lastUpdated) < tuesday) {
+  if ((month >= 9 || month === 1) && synced(d.scoreboard?.lastUpdated) < tuesday) {
     out.push(`Der wöchentliche ESPN-Sync ist diese Woche ausgeblieben (letzter Stand: ${day(d.scoreboard?.lastUpdated)}).`);
   } else if (done > 0 && done < lastWeek) {
     // Der Sync lief, die Woche war da aber noch nicht fertig gewertet. Die Vorschau stammt vom Dienstag davor.
@@ -44,8 +47,15 @@ export function findMissing(d, now, season) {
   }
   // Läuft der tägliche Sync nicht, gibt es auch keine Commits mehr, und nach 60 Tagen ohne Commit schaltet GitHub
   // alle Zeitpläne ab, auch diesen hier. Darum das ganze Jahr prüfen.
-  if (now - time(d.transactions?.lastUpdated) > 3 * DAY) {
+  if (now - synced(d.transactions?.lastUpdated) > 3 * DAY) {
     out.push(`Der tägliche Transaktions-Sync steht still (letzter Stand: ${day(d.transactions?.lastUpdated)}).`);
+  }
+
+  // Ohne Saisonwechsel überspringt der Sync im Herbst alle Wochentexte, weil es Woche 1 schon gibt
+  const nextYear = Number(season) + 1, draft = time(plans[nextYear]?.events.drafted);
+  if (d['season-archive']?.seasons?.[season]) {
+    if (!draft && now >= Date.UTC(nextYear, 6, 15)) out.push(`Der Termin für den Draft ${nextYear} fehlt noch. Nenn ihn Claude, einen Monat davor wechselt die Seite auf die neue Saison.`);
+    else if (draft && now >= draft - 31 * DAY) out.push(`Der Saisonwechsel auf ${nextYear} steht an, der Draft ist am ${day(plans[nextYear].events.drafted)}. Sag Claude Bescheid.`);
   }
 
   const gameRecaps = d['game-recaps']?.data || {};

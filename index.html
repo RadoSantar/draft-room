@@ -34,10 +34,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101f"></script>
+<script src="season-config.js?v=20270101g"></script>
+<script src="shared.js?v=20270101g"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -1277,12 +1278,12 @@
           <div class="bracket-heading champ">Playoffs um den Titel (Platz 1–4)</div>
           <div class="bracket">
             <div>
-              <div class="bracket-round-label">Woche 16 · Halbfinale · 24.–28.12.2026</div>
+              <div class="bracket-round-label">Woche 16 · Halbfinale<span data-week-dates="16"></span></div>
               <div class="bracket-match"><span class="game-tag">Halbfinale A</span><span class="side"><span class="seed">1</span><span>Saints of Anarchy</span></span><span class="vs">vs</span><span class="side"><span class="seed">4</span><span>Sherlock Mahomes</span></span></div>
               <div class="bracket-match"><span class="game-tag">Halbfinale B</span><span class="side"><span class="seed">2</span><span>Zurich City Ravens</span></span><span class="vs">vs</span><span class="side"><span class="seed">3</span><span>Hopp Schwiiz</span></span></div>
             </div>
             <div>
-              <div class="bracket-round-label">Woche 17 · Finale · 31.12.2026–04.01.2027</div>
+              <div class="bracket-round-label">Woche 17 · Finale<span data-week-dates="17"></span></div>
               <div class="bracket-match final"><span class="game-tag">Finale · Platz 1/2</span><span class="side">Sieger Halbfinale A</span><span class="vs">vs</span><span class="side">Sieger Halbfinale B</span></div>
               <div class="bracket-match"><span class="game-tag">Spiel um Platz 3</span><span class="side">Verlierer Halbfinale A</span><span class="vs">vs</span><span class="side">Verlierer Halbfinale B</span></div>
             </div>
@@ -1292,13 +1293,13 @@
           <div class="bracket-heading cons">Consolation Bracket um Platz 5–10</div>
           <div class="bracket cons">
             <div>
-              <div class="bracket-round-label">Woche 16 · Runde 1 · 24.–28.12.2026</div>
+              <div class="bracket-round-label">Woche 16 · Runde 1<span data-week-dates="16"></span></div>
               <div class="bracket-match"><span class="game-tag">Duell um Platz 5/6</span><span class="side"><span class="seed">5</span><span>Tackleberry Finn</span></span><span class="vs">vs</span><span class="side"><span class="seed">6</span><span>Run CMC</span></span></div>
               <div class="bracket-match"><span class="game-tag">Duell um Platz 7/8</span><span class="side"><span class="seed">7</span><span>TM06</span></span><span class="vs">vs</span><span class="side"><span class="seed">8</span><span>Buhaaner</span></span></div>
               <div class="bracket-match"><span class="game-tag">Duell um Platz 9/10</span><span class="side"><span class="seed">9</span><span>Queen of Chaos</span></span><span class="vs">vs</span><span class="side"><span class="seed">10</span><span>Apukalypse Now</span></span></div>
             </div>
             <div>
-              <div class="bracket-round-label">Woche 17 · Platzierungsspiele · 31.12.2026–04.01.2027</div>
+              <div class="bracket-round-label">Woche 17 · Platzierungsspiele<span data-week-dates="17"></span></div>
               <div class="bracket-match final"><span class="game-tag">Duell um Platz 5/6</span><span class="side">Sieger Duell 5/6</span><span class="vs">vs</span><span class="side">Sieger Duell 7/8</span></div>
               <div class="bracket-match"><span class="game-tag">Duell um Platz 7/8</span><span class="side">Verlierer Duell 5/6</span><span class="vs">vs</span><span class="side">Sieger Duell 9/10</span></div>
               <div class="bracket-match"><span class="game-tag">Duell um Platz 9/10</span><span class="side">Verlierer Duell 7/8</span><span class="vs">vs</span><span class="side">Verlierer Duell 9/10</span></div>
@@ -1779,7 +1780,7 @@
       <div class="kicker">So läuft der Draft-Tag ab</div>
       <div class="tip-box">
         <span class="flag">Termin</span>
-        <span>Unser Draft findet am <strong>06.09.2026, 16:00 Uhr</strong> statt. Zu dem Zeitpunkt hat noch niemand einen Spieler – alle wählen der Reihe nach aus allen verfügbaren Spielern, jeder startet mit den gleichen Voraussetzungen.</span>
+        <span><span id="guideDraftDate">Der Termin für unseren Draft steht auf der Startseite.</span> Zu dem Zeitpunkt hat noch niemand einen Spieler – alle wählen der Reihe nach aus allen verfügbaren Spielern, jeder startet mit den gleichen Voraussetzungen.</span>
       </div>
       <ul class="info-list">
         <li>Die Reihenfolge wird vor dem Draft festgelegt (zufällig oder per Vorjahres-Standing).</li>
@@ -1826,7 +1827,7 @@
       <details class="fold-btn guide-fold">
       <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Draft-Strategie-Tipps</h2><span class="guide-desc">Praktische Tipps für den Draft, auf unser Format zugeschnitten.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
       <div class="guide-body">
-      <div class="kicker">Stand 2026 · an unser Format angepasst</div>
+      <div class="kicker">Stand <span data-season-year></span> · an unser Format angepasst</div>
       <div class="tip-box">
         <span class="flag">Tool</span>
         <span>Bereite dir ein eigenes <a class="gloss-link" href="draft-board.html">Draft Board</a> vor: Live-ADP als Startpunkt, per Klick in deine eigene Reihenfolge gebracht – am Draft-Tag hakst du Spieler einfach ab, sobald sie weg sind.</span>
@@ -2200,7 +2201,7 @@
         sortDraftRanks: { sortPriority: 1, sortAsc: true, value: 'PPR' },
         limit: 40,
         offset: 0,
-        filterStatsForTopScoringPeriodIds: { value: 2, additionalValue: ['002026', '102026', '002025'] }
+        filterStatsForTopScoringPeriodIds: { value: 2, additionalValue: ['00' + shared.ADP_YEAR, '10' + shared.ADP_YEAR, '00' + (shared.ADP_YEAR - 1)] }
       }
     });
     var res = await fetch(ADP_URL, { headers: { 'x-fantasy-filter': filter }, cache: 'no-store' });
@@ -2821,7 +2822,7 @@
           sortDraftRanks: { sortPriority: 1, sortAsc: true, value: 'PPR' },
           limit: FETCH_LIMIT[pos],
           offset: 0,
-          filterStatsForTopScoringPeriodIds: { value: 2, additionalValue: ['002026', '102026', '002025'] }
+          filterStatsForTopScoringPeriodIds: { value: 2, additionalValue: ['00' + shared.ADP_YEAR, '10' + shared.ADP_YEAR, '00' + (shared.ADP_YEAR - 1)] }
         }
       });
       var res = await fetch(ADP_URL, {
@@ -2986,6 +2987,13 @@
 (function(){
   window.DraftRoomShared.initHeaderNav();
   window.DraftRoomShared.initSettings();
+
+  /* Jahr und Termine kommen aus season-config.js */
+  var config = window.PlaybookConfig, events = config.season.events, draft = events.draft || events.drafted;
+  document.querySelectorAll('[data-week-dates]').forEach(function(el){ el.textContent = ' · ' + config.season.weeks[el.dataset.weekDates]; });
+  document.querySelectorAll('[data-season-year]').forEach(function(el){ el.textContent = config.current; });
+  if(draft) document.getElementById('guideDraftDate').innerHTML = 'Unser Draft ' + (new Date(draft) > new Date() ? 'findet am' : 'fand am') + ' <strong>' +
+    new Date(draft).toLocaleString('de-CH', { timeZone: 'Europe/Zurich', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr</strong> statt.';
 })();
 </script>
 

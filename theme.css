@@ -843,3 +843,11 @@ details.fold-btn > .details-content{padding-top:10px;}
 .is-wrapped .season-card-kicker{color:#E9A73B;}
 .season-card strong{font-family:'Anton', sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:.01em;overflow-wrap:break-word;}
 .is-journey strong{color:var(--turf);}
+
+/* Hinweis über Seiten aus dem Archiv, siehe renderSeasonBar() in shared.js */
+.season-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 16px;padding:8px 8px 8px 14px;font-family:'IBM Plex Mono', monospace;font-size:14px;font-weight:600;color:var(--ink-soft);background:var(--card);border:2px solid var(--amber);border-radius:14px;}
+.season-bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;color:var(--chalk);background:var(--turf);border-radius:10px;text-decoration:none;}
+.season-pending{margin:16px 0;}
+/* Titel und Hinweis bleiben, siehe renderBeforeDraft() in shared.js */
+main.is-before-draft > :not(h1,.kicker,.season-pending,:has(h1)), main.is-before-draft > #txSection > :not(h1,.copy){display:none !important;}
+.season-pending-link{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:0 16px;font:600 16px 'Source Serif 4', serif;color:var(--turf);background:var(--card);border:2px solid var(--turf);border-radius:12px;text-decoration:none;}

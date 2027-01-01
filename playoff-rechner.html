@@ -24,11 +24,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101f"></script>
-<script src="playoff-calc.js?v=20261231zi"></script>
+<script src="season-config.js?v=20270101g"></script>
+<script src="shared.js?v=20270101g"></script>
+<script src="playoff-calc.js?v=20270101g"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -147,13 +148,13 @@
   shared.initSettings();
 
   var PICKS_KEY = 'draftroom-playoff-picks', REPLAY_WEEK = 8;
-  var season = (shared.WEEK_DATES[1] || '').slice(-4), myTeam = shared.getMyTeam();
+  var season = String(window.PlaybookConfig.current), myTeam = shared.getMyTeam();
   var body = document.getElementById('prBody'), scoreboard, teams, last, over, state, picks = {};
   document.getElementById('prKicker').textContent = 'Saison ' + season + ' · Liga-Phase';
 
   function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function getJson(name){
-    return fetch('data/' + name + '.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    return fetch(window.PlaybookConfig.file(name), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
   function el(id){ return document.getElementById(id); }
 
@@ -231,7 +232,7 @@
     var snaps = (r[1] && r[1].snapshots) || [], snap = snaps[snaps.length - 1];
     teams = ((snap && snap.teams) || []).map(function(t){ return { id: t.id, name: t.name, conf: t.conf }; });
     last = P.lastWeek(scoreboard);
-    if(!teams.length || !scoreboard.length){ body.innerHTML = '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
+    if(!teams.length || !scoreboard.length){ body.innerHTML = r[0] && r[1] ? window.DraftRoomShared.seasonPendingHtml('Der Rechner startet, sobald Woche 1 gewertet ist.') : '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
     if(!last){ body.innerHTML = '<p class="copy">Der Rechner startet, sobald Woche 1 gewertet ist.</p>'; return; }
     if(!P.isComplete(scoreboard, teams)){ body.innerHTML = '<p class="copy">Der Restspielplan ist noch nicht vollständig. Bitte nach dem nächsten Update erneut versuchen.</p>'; return; }
     over = last >= P.REGULAR_WEEKS;

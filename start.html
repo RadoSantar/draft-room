@@ -37,13 +37,14 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101f"></script>
-<script src="calendar.js?v=20261231zi"></script>
-<script src="season.js?v=20270101c"></script>
-<script src="share.js?v=20270101f"></script>
+<script src="season-config.js?v=20270101g"></script>
+<script src="shared.js?v=20270101g"></script>
+<script src="calendar.js?v=20270101g"></script>
+<script src="season.js?v=20270101g"></script>
+<script src="share.js?v=20270101g"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -351,7 +352,8 @@ try {
      Saison leer ist. In der Woche davor stehen letztes Duell und Turnierbaum noch da. Kein Duell der Woche,
      dafür Deine Saison, Endstand mit Draft-Reihenfolge und die Rückblicke. */
   window.setOffseason = function(over){
-    var off = over && new Date() >= new Date(shared.SEASON_EVENTS.offseasonFrom);
+    /* Vor dem Draft der neuen Saison gilt noch das Bracket der letzten, siehe bracketReady */
+    var off = over && (window.PlaybookConfig.beforeDraft || new Date() >= new Date(shared.SEASON_EVENTS.offseasonFrom));
     seasonOver = over;
     document.documentElement.toggleAttribute('data-offseason', off);
     document.getElementById('matchupHead').textContent = over ? 'Letztes Duell' : 'Diese Woche';
@@ -386,14 +388,15 @@ try {
   /* ---------- Schlagzeilen ---------- */
   var news = { week: null, trades: null, games: null, scores: null, season: null, previews: null };
   function isOffseason(){ return document.documentElement.hasAttribute('data-offseason'); }
-  function getJson(url){
-    return fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  var config = window.PlaybookConfig, lastSeason = config.beforeDraft && config.last;
+  function getJson(name, year){
+    return fetch(config.file(name, year), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
   function esc(str){
     return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   var paragraphs = window.DraftRoomShared.articleHtml, Season = window.PlaybookSeason;
-  var bracketReady = getJson('data/playoff-bracket.json').then(function(b){
+  var bracketReady = getJson('playoff-bracket', lastSeason).then(function(b){
     /* Lädt die Datei nicht, bleibt der Stand vom letzten Besuch */
     if(b) window.setOffseason(Season.isOver(b));
     return b;
@@ -440,6 +443,8 @@ try {
     var season = !preview && news.season && news.season.headline ? news.season : null;
     var items = { game: ownGameItem(season), transfers: (isOffseason() && championItem(season)) || transferItem(), matchday: matchdayItem(preview, previewWeek, season, weekRecaps[week], week) };
     var parts = window.DraftRoomShared.getHomeList('news').filter(function(n){ return n.on; }).map(function(n){ return items[n.id]; }).filter(Boolean);
+    /* Neue Saison ohne einen einzigen Text: statt einer Lücke ein Knopf zu den Texten der letzten */
+    if(week == null && !preview && !season && window.PlaybookConfig.years.length > 1) parts = [window.DraftRoomShared.seasonPendingHtml(lastSeason ? 'Die ersten Schlagzeilen kommen nach Woche 1.' : 'Die ersten Schlagzeilen der Saison ' + config.current + ' kommen nach Woche 1.')];
     if(!parts.length){ section.hidden = true; return; }
     el.innerHTML = parts.join('');
     section.hidden = false;
@@ -480,12 +485,12 @@ try {
     return '';
   }
   Promise.all([
-    getJson('data/week-recaps.json'),
-    getJson('data/transaction-analyses.json'),
-    getJson('data/game-recaps.json'),
-    getJson('data/scoreboard.json'),
-    getJson('data/season-recap.json'),
-    getJson('data/week-previews.json'),
+    getJson('week-recaps'),
+    getJson('transaction-analyses'),
+    getJson('game-recaps'),
+    getJson('scoreboard'),
+    getJson('season-recap'),
+    getJson('week-previews'),
     bracketReady
   ]).then(function(res){
     news.week = res[0]; news.trades = res[1]; news.games = res[2];
@@ -504,7 +509,7 @@ try {
   /* ---------- Lieblingsrivale: Bilanz und alle Duelle dieser Saison ---------- */
   function renderRival(){
     var rival = window.DraftRoomShared.getRival();
-    if(!rival) return;
+    if(!rival || lastSeason) return;
     var section = document.getElementById('rivalSection'), el = document.getElementById('rivalCard');
     if(!team){
       el.innerHTML = '<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann siehst du hier dein Duell gegen ' + esc(rival) + '.</div>';
@@ -525,7 +530,7 @@ try {
         return '<div class="ck-game"><div class="ck-game-label">Woche ' + d.week + (d.label ? ' · ' + esc(d.label) : '') + state + '</div>' +
           '<div class="ck-game-line">' + side(d.my, d.them, d) + '<span class="ck-vs">vs</span>' + side(d.them, d.my, d) + '</div></div>';
       }).join('');
-      var inner = '<div class="ck-kicker">⚔️ Direkte Duelle · ' + (isOffseason() ? 'Saison ' + (window.DraftRoomShared.SEASON_EVENTS.draftYear - 1) : 'diese Saison') + '</div>' +
+      var inner = '<div class="ck-kicker">⚔️ Direkte Duelle · ' + (isOffseason() ? 'Saison ' + window.PlaybookConfig.current : 'diese Saison') + '</div>' +
         '<div class="rv-head"><span class="rv-name">' + esc(team) + '</span><span class="rv-tally">' + wins + ' : ' + losses + '</span><span class="rv-name">' + esc(rival) + '</span></div>' +
         (rows || '<div class="ck-game">Diese Saison steht kein Duell im Spielplan.</div>');
       el.innerHTML = duels.length
@@ -565,7 +570,7 @@ try {
     var order = isOffseason() ? finalOrder(bracket) : null;
     document.getElementById('tableHead').textContent = order ? 'Endstand' : 'Playoffs';
     if(order){
-      el.innerHTML = '<a class="ck-card ck-final" href="draft-reihenfolge.html"><div class="ck-kicker ck-head"><span>Saison ' + (draftYear - 1) + '</span><span>Pick ' + draftYear + '</span></div>' +
+      el.innerHTML = '<a class="ck-card ck-final" href="draft-reihenfolge.html"><div class="ck-kicker ck-head"><span>Saison ' + (lastSeason || config.current) + '</span><span>Pick ' + draftYear + '</span></div>' +
         order.map(function(t, i){
           return '<div class="ck-row' + (t.name === team ? ' is-mine' : '') + '"><span class="ck-seed">' + (i + 1) + '</span><span class="ck-name">' + window.DraftRoomShared.teamLogoHtml(t.name) + ' ' + esc(t.name) + '</span><span class="ck-rec">' + (order.length - i) + '</span></div>';
         }).join('') + '<span class="ck-link">Zur Draft-Reihenfolge →</span></a>';
@@ -578,7 +583,7 @@ try {
         '<span class="ck-link">Ganzes Bracket →</span></a>';
       return;
     }
-    if(!picture || !picture.teams) return;
+    if(!picture || !picture.teams || !picture.teams.length || !picture.throughWeek){ document.getElementById('tableSection').hidden = true; return; }
     var tagById = {};
     ((bracket && bracket.seeds) || []).forEach(function(sd){ tagById[sd.id] = sd.qualTag; });
     var inTeams = picture.teams.filter(function(t){ return t.seed; }).sort(function(a, b){ return a.seed - b.seed; });
@@ -648,7 +653,7 @@ try {
     else if(!draft) card(pick ? 'Draft ' + ev.draftYear + ': Du hast Pick ' + pick : 'Draft ' + ev.draftYear, (pick ? 'Danach Pick ' + (2 * order.length + 1 - pick) + ' und ' + (2 * order.length + pick) + '. ' : '') + 'Der Termin folgt.');
     else el.hidden = true;
   }
-  Promise.all([bracketReady, getJson('data/playoff-picture.json')]).then(function(res){
+  Promise.all([bracketReady, getJson('playoff-picture')]).then(function(res){
     tableData = { bracket: res[0], picture: res[1] };
     renderTable();
     renderCountdown();
@@ -666,7 +671,7 @@ try {
     var champ = (aWon ? fin.teamA : fin.teamB).name, loser = (aWon ? fin.teamB : fin.teamA).name;
     function row(name, score, won){ return '<span' + (won ? ' class="is-winner"' : '') + '>' + esc(name) + '</span><b' + (won ? ' class="is-winner"' : '') + '>' + score.toFixed(1) + '</b>'; }
     el.innerHTML = '<button type="button" class="champ-cup" aria-label="Konfetti werfen">🏆</button>' +
-      '<div class="champ-kicker">' + (team === champ ? 'Du bist Meister ' : 'Meister ') + (draftYear - 1) + '</div>' +
+      '<div class="champ-kicker">' + (team === champ ? 'Du bist Meister ' : 'Meister ') + window.PlaybookConfig.current + '</div>' +
       '<h2 class="champ-name">' + esc(champ) + '</h2>' +
       '<div class="champ-result">' + row(champ, aWon ? fin.scoreA : fin.scoreB, true) + row(loser, aWon ? fin.scoreB : fin.scoreA, false) + '</div>' +
       '<div class="champ-links">' + (recap && recap.recap ? '<a href="news.html#' + recap.season + '-saison">Saison-Rückblick</a>' : '') + '<a href="draft-reihenfolge.html">Draft-Reihenfolge</a></div>' +
@@ -730,12 +735,11 @@ try {
       head.textContent = 'Willkommen';
     }
   }
-  Promise.all([bracketReady, getJson('data/league-history.json'), getJson('data/season-recap.json')]).then(function(res){
+  Promise.all([bracketReady, getJson('league-history'), getJson('season-recap')]).then(function(res){
     var fin = res[0] && res[0].champBracket && res[0].champBracket.final;
     if(fin && fin.winner && fin.teamA && fin.teamB){
       reigningChamp = (fin.winner === 'A' ? fin.teamA : fin.teamB).name;
-      renderChampion(fin, res[2]);
-      renderSeason(res[2]);
+      if(!lastSeason){ renderChampion(fin, res[2]); renderSeason(res[2]); }
     } else {
       var seasons = (res[1] && res[1].seasons) || {};
       var years = Object.keys(seasons).filter(function(y){ return seasons[y] && seasons[y].champion; }).sort();

@@ -16,11 +16,12 @@
 // wie hier (siehe Guard am Dateiende dort).
 //
 // Rührt NIE team-content.json an.
-import { fetchLeague, writeJson, nowIso } from './espn-client.mjs';
+import { fetchLeague, writeJson, nowIso, waitsForDraft } from './espn-client.mjs';
 import { fetchProjections, fetchAllTransactions, buildTransactionsFromLog, computeLastCompletedWeek } from './sync-espn.mjs';
 import { runTransactionAnalyses } from './transaction-analyses.mjs';
 
 async function main() {
+  if (waitsForDraft()) return;
   console.log('Lade Team-Namen und aktuelle Woche von ESPN…');
   const teamData = await fetchLeague(['mTeam']);
   const teamNames = {};

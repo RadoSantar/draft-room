@@ -24,13 +24,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101f"></script>
-<script src="season.js?v=20270101c"></script>
-<script src="lineups.js?v=20261231zi"></script>
-<script src="share.js?v=20270101f"></script>
+<script src="season-config.js?v=20270101g"></script>
+<script src="shared.js?v=20270101g"></script>
+<script src="season.js?v=20270101g"></script>
+<script src="lineups.js?v=20270101g"></script>
+<script src="share.js?v=20270101g"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -132,7 +133,7 @@
   function known(n){ return names.indexOf(n) >= 0 ? n : ''; }
   function rec(t){ return t.wins + '-' + t.losses + (t.ties ? '-' + t.ties : ''); }
   function getJson(name){
-    return fetch('data/' + name + '.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    return fetch(window.PlaybookConfig.file(name), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
 
   var a = known(q.get('a')) || shared.getMyTeam() || names[0];
@@ -146,7 +147,7 @@
     /* Zweimal dasselbe Team gewählt: das andere Feld übernimmt das bisherige */
     if(selA.value === selB.value){ if(e.target === selA) selB.value = a; else selA.value = b; }
     a = selA.value; b = selB.value;
-    history.replaceState(null, '', 'vergleich.html?a=' + encodeURIComponent(a) + '&b=' + encodeURIComponent(b));
+    history.replaceState(null, '', window.PlaybookConfig.link('vergleich.html?a=' + encodeURIComponent(a) + '&b=' + encodeURIComponent(b)));
     render();
   }
   selA.addEventListener('change', change);
@@ -167,7 +168,7 @@
       return { t: t, rank: over ? place[t.id] : i + 1, pct: (t.wins + t.ties / 2) / Math.max(1, t.wins + t.losses + t.ties), games: g,
         avg: my.length ? my.reduce(function(s, n){ return s + n; }, 0) / my.length : null, max: my.length ? Math.max.apply(null, my) : null, min: my.length ? Math.min.apply(null, my) : null,
         all: D.allPlay.filter(function(r){ return r.team === name; })[0], st: (D.stats.teams || {})[t.id] || null,
-        titles: Object.keys(D.seasons).filter(function(y){ return D.seasons[y].champion === name; }).length + (over && place[t.id] === 1 && !D.seasons[2026] ? 1 : 0) };
+        titles: Object.keys(D.seasons).filter(function(y){ return D.seasons[y].champion === name; }).length + (over && place[t.id] === 1 && !D.seasons[window.PlaybookConfig.view] ? 1 : 0) };
     }
     var A = info(a), B = info(b);
     row(out.season, over ? 'Endrang' : 'Platz', A.rank, B.rank, null, true);
@@ -217,7 +218,7 @@
 
   Promise.all(['standings', 'scoreboard', 'season-stats', 'playoff-bracket', 'league-history'].map(getJson)).then(function(r){
     var standings = (r[0] && r[0].data) || [], sb = (r[1] && r[1].data) || [];
-    if(!standings.length){ body.innerHTML = '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
+    if(!standings.length){ body.innerHTML = r[0] ? window.DraftRoomShared.seasonPendingHtml('Die Daten der Saison ' + window.PlaybookConfig.current + ' folgen.') : '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
     D = { standings: standings, games: S.teamGames(sb), allPlay: S.allPlay(sb), stats: r[2] || {}, bracket: r[3], seasons: (r[4] && r[4].seasons) || {} };
     render();
   });

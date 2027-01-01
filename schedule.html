@@ -24,15 +24,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101f"></script>
-<script src="share.js?v=20270101f"></script>
-<script src="season.js?v=20270101c"></script>
-<script src="lineups.js?v=20261231zi"></script>
+<script src="season-config.js?v=20270101g"></script>
+<script src="shared.js?v=20270101g"></script>
+<script src="share.js?v=20270101g"></script>
+<script src="season.js?v=20270101g"></script>
+<script src="lineups.js?v=20270101g"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="saisonverlauf.js?v=20270101b"></script>
+<script src="saisonverlauf.js?v=20270101g"></script>
 <style>
   /* Saisonverlauf als Kurve (saisonverlauf.js) */
   .sv-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;}
@@ -492,7 +493,7 @@
 
 <main>
 
-  <div class="kicker">Saison 2026 · ab 09.09. · 15 Wochen + Playoffs (Woche 16–17)</div>
+  <div class="kicker" id="schedKicker">15 Wochen + Playoffs (Woche 16–17)</div>
   <h1>Spielplan</h1>
 
   <div id="seasonRecapSection" hidden>
@@ -556,7 +557,7 @@
     <select class="sched-select" id="teamFilter" aria-label="Team filtern">
       <option value="">Alle Teams – kompletter Spielplan</option>
     </select>
-    <label class="sched-toggle"><input type="checkbox" id="doubleOnlyToggle"> Nur Doppel-Duelle (10 Paarungen)</label>
+    <label class="sched-toggle"><input type="checkbox" id="doubleOnlyToggle"> <span id="doubleLabel">Nur Doppel-Duelle</span></label>
     <label class="sched-toggle"><input type="checkbox" id="confOnlyToggle"> Nur Conference-Duelle</label>
     <span class="sched-legend"><span class="conf-badge nfc">NFC</span><span class="conf-badge afc">AFC</span></span>
   </div>
@@ -595,7 +596,7 @@
 </script>
 
 <script>
-  var SCHEDULE = window.DraftRoomShared.SCHEDULE.slice(); /* Kopie, die Playoff-Wochen kommen unten dazu */
+  var SCHEDULE = window.DraftRoomShared.SCHEDULE.slice(); /* Kopie, die Playoff-Wochen kommen unten dazu. Ohne festen Spielplan siehe buildSchedule() */
 
   (function(){
     var weeksEl = document.getElementById('schedWeeks');
@@ -603,13 +604,7 @@
     var doubleOnlyEl = document.getElementById('doubleOnlyToggle');
     var confOnlyEl = document.getElementById('confOnlyToggle');
 
-    var teams = {};
-    SCHEDULE.forEach(function(wk){
-      wk.g.forEach(function(g){
-        teams[g[0]] = g[1];
-        teams[g[2]] = g[3];
-      });
-    });
+    var teams = window.PlaybookConfig.season.conferences;
     var teamNames = Object.keys(teams).sort(function(a, b){
       if(teams[a] !== teams[b]) return teams[a] === 'NFC' ? -1 : 1;
       return a.localeCompare(b);
@@ -658,6 +653,25 @@
         }) });
       });
       SCHEDULE.sort(function(a, b){ return a.w - b.w; });
+    }
+
+    document.getElementById('schedKicker').textContent = 'Saison ' + window.PlaybookConfig.view + ' · ab ' + weekDateRange(1).split('–')[0] + ' · 15 Wochen + Playoffs (Woche 16–17)';
+
+    /* Liga-Phase aus dem ESPN-Spielplan. Doppel-Duell: Teams aus verschiedenen Conferences, die zweimal aufeinandertreffen.
+       Duelle innerhalb der Conference zuerst. */
+    function buildSchedule(weeks){
+      if(window.DraftRoomShared.SCHEDULE.length) return;
+      var regular = weeks.filter(function(wk){ return wk.week <= 15; }), meetings = {};
+      function key(g){ return [g.homeName, g.awayName].sort().join('|'); }
+      regular.forEach(function(wk){ wk.games.forEach(function(g){ meetings[key(g)] = (meetings[key(g)] || 0) + 1; }); });
+      SCHEDULE = regular.map(function(wk){
+        var games = wk.games.map(function(g){
+          var c1 = teams[g.homeName] || '', c2 = teams[g.awayName] || '', intern = c1 === c2;
+          return [g.homeName, c1, g.awayName, c2, intern ? 'intern' : 'inter', !intern && meetings[key(g)] > 1];
+        });
+        function count(kind){ return games.filter(function(g){ return g[4] === kind; }).length; }
+        return { w: wk.week, ty: count('intern') >= 4 ? 'max' : 'mixed', g: games.filter(function(g){ return g[4] === 'intern'; }).concat(games.filter(function(g){ return g[4] !== 'intern'; })) };
+      });
     }
 
     var SCORES_BY_WEEK = {};
@@ -822,6 +836,10 @@
     }
 
     function render(){
+      var doubles = {};
+      SCHEDULE.forEach(function(wk){ wk.g.forEach(function(g){ if(g[5]) doubles[[g[0], g[2]].sort().join('|')] = 1; }); });
+      var pairs = Object.keys(doubles).length;
+      document.getElementById('doubleLabel').textContent = 'Nur Doppel-Duelle' + (pairs ? ' (' + pairs + ' Paarungen)' : '');
       var currentWeek = computeCurrentWeek();
       var current = [], future = [], past = [];
       SCHEDULE.forEach(function(wk){
@@ -845,17 +863,19 @@
     }
 
     function loadScores(){
-      fetch('data/scoreboard.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
+      return fetch(window.PlaybookConfig.file('scoreboard'), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         (wrap.data || []).forEach(function(wk){ SCORES_BY_WEEK[wk.week] = wk.games; });
         /* Playoff-Rechner nur anbieten, solange in der Liga-Phase noch Spiele offen sind (ab Woche 1 gewertet) */
         var regularGames = (wrap.data || []).filter(function(wk){ return wk.week <= 15; }).reduce(function(all, wk){ return all.concat(wk.games); }, []);
         var openGames = regularGames.filter(function(g){ return g.winner === 'UNDECIDED'; }).length;
         document.getElementById('playoffCalcLink').hidden = !openGames || openGames === regularGames.length;
         SCOREBOARD = wrap.data || [];
-        addPlayoffWeeks(wrap.data || []);
+        buildSchedule(SCOREBOARD);
+        addPlayoffWeeks(SCOREBOARD);
         renderAllPlay(wrap.data || []);
         render();
-      }).catch(function(){});
+        if(!SCHEDULE.length) weeksEl.innerHTML = window.DraftRoomShared.seasonPendingHtml('Der Spielplan der Saison ' + window.PlaybookConfig.view + ' folgt.');
+      }).catch(function(){ if(!SCHEDULE.length) weeksEl.innerHTML = '<p class="copy">Der Spielplan lädt gerade nicht. Versuche es später nochmals.</p>'; });
     }
 
     function renderAllPlay(scoreboard){
@@ -903,7 +923,7 @@
     }
 
     function loadRecaps(){
-      fetch('data/game-recaps.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
+      return fetch(window.PlaybookConfig.file('game-recaps'), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         var byId = wrap.data || {};
         Object.keys(byId).forEach(function(key){
           var r = byId[key];
@@ -915,14 +935,14 @@
     }
 
     function loadWeekRecaps(){
-      fetch('data/week-recaps.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
+      return fetch(window.PlaybookConfig.file('week-recaps'), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         WEEK_RECAPS_BY_WEEK = wrap.data || {};
         render();
       }).catch(function(){});
     }
 
     function loadSeasonRecap(){
-      fetch('data/season-recap.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(sr){
+      return fetch(window.PlaybookConfig.file('season-recap'), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(sr){
         if(!sr || !sr.headline) return;
         function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
         var body = window.DraftRoomShared.articleHtml;
@@ -957,7 +977,7 @@
     }
 
     function loadWeekPreviews(){
-      fetch('data/week-previews.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
+      return fetch(window.PlaybookConfig.file('week-previews'), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         WEEK_PREVIEWS_BY_WEEK = wrap.data || {};
         render();
       }).catch(function(){});
@@ -995,8 +1015,8 @@
       var afcEl = document.getElementById('standingsTableAFC');
       var noteEl = document.getElementById('standingsNote');
       Promise.all([
-        fetch('data/standings.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
-        fetch('data/playoff-picture.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+        fetch(window.PlaybookConfig.file('standings'), { cache: 'no-store' }).then(function(r){ return r.json(); }),
+        fetch(window.PlaybookConfig.file('playoff-picture'), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
       ]).then(function(res){
         var wrap = res[0];
         var rows = wrap.data || [];
@@ -1017,7 +1037,7 @@
         setStandingsView(preferPlayoffsView ? 'playoffs' : 'conf');
         statusEl.textContent = '';
         var d = new Date(wrap.lastUpdated);
-        noteEl.textContent = 'Stand: ' + d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+        if(wrap.lastUpdated) noteEl.textContent = 'Stand: ' + d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
       }).catch(function(){
         statusEl.textContent = 'Standings konnten nicht geladen werden.';
         statusEl.classList.add('error');
@@ -1096,7 +1116,7 @@
     function bracketLabelKey(wk, t1, t2){ return wk + '|' + [t1, t2].sort().join('|'); }
 
     function renderBracket(){
-      fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
+      fetch(window.PlaybookConfig.file('playoff-bracket'), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(wrap){
         var cb = wrap.champBracket, ob = wrap.consBracket;
         /* Ab Ende der Liga-Phase ist das Bracket das Wichtigste: Reiter "Playoffs" automatisch
            öffnen (ausser jemand kommt per Deep-Link auf etwas anderes). */
@@ -1232,11 +1252,7 @@
       applyFilter();
     });
     render();
-    loadScores();
-    loadRecaps();
-    loadWeekRecaps();
-    loadWeekPreviews();
-    loadSeasonRecap();
+    Promise.all([loadScores(), loadRecaps(), loadWeekRecaps(), loadWeekPreviews(), loadSeasonRecap()]).then(window.DraftRoomShared.findInArchive);
     renderStandings();
     renderBracket();
   })();

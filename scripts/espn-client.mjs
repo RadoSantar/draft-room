@@ -5,12 +5,15 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
+import '../season-config.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = path.join(__dirname, '..', 'data');
 
 export const LEAGUE_ID = process.env.ESPN_LEAGUE_ID || '686672943';
-export const SEASON = process.env.ESPN_SEASON || '2026';
+// Das Jahr steht nur in season-config.js. ESPN_SEASON ist zum Ausprobieren.
+export const SEASON = process.env.ESPN_SEASON || String(globalThis.PlaybookConfig.current);
 const ESPN_S2 = process.env.ESPN_S2;
 const ESPN_SWID = process.env.ESPN_SWID;
 
@@ -22,7 +25,25 @@ if (!ESPN_S2 || !ESPN_SWID) {
 const COOKIE = `SWID=${ESPN_SWID}; espn_s2=${ESPN_S2}`;
 const LEAGUE_BASE = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${SEASON}/segments/0/leagues/${LEAGUE_ID}`;
 
+// Die Texte liegen nur nach Woche ab. Ohne Saisonwechsel hielte ein Sync die alten für die neuen und mischte zwei Jahre.
+// Gilt erst, wenn die Vorsaison im Saison-Archiv steht, die laufende Saison 2026 kann das nie blockieren.
+async function checkSeasonChange() {
+  const last = Number(SEASON) - 1;
+  const { seasons = {} } = await readJsonSafe('season-archive.json', {});
+  if (seasons[last] && !existsSync(path.join(DATA_DIR, 'archiv', String(last)))) {
+    throw new Error(`Saison ${last} ist nicht archiviert. Zuerst «node scripts/new-season.mjs ${SEASON}» ausführen, siehe docs/saisonwechsel.md.`);
+  }
+}
+
+// Zwischen Saisonwechsel und Draft hat die neue Liga keine Kader und Spiele, ESPN liefert dann nichts Brauchbares.
+export function waitsForDraft() {
+  const { beforeDraft, season } = globalThis.PlaybookConfig;
+  if (beforeDraft) console.log(`Die Saison ${SEASON} startet erst mit dem Draft (${season.events.drafted}). Bis dahin gibt es nichts zu holen.`);
+  return beforeDraft;
+}
+
 export async function fetchLeague(views, scoringPeriodId) {
+  await checkSeasonChange();
   let url = LEAGUE_BASE + '?' + views.map((v) => 'view=' + v).join('&');
   if (scoringPeriodId) url += '&scoringPeriodId=' + scoringPeriodId;
   const res = await fetch(url, { headers: { Cookie: COOKIE } });

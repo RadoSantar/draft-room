@@ -349,7 +349,7 @@
     var btn = e.target.closest && e.target.closest('.share-btn[data-share-url]');
     if(!btn || btn.disabled) return;
     e.preventDefault();
-    var title = btn.dataset.shareTitle, url = new URL(btn.dataset.shareUrl, location.href).href;
+    var title = btn.dataset.shareTitle, url = new URL(PlaybookConfig.withSeason(btn.dataset.shareUrl, PlaybookConfig.view), location.href).href; /* mit Jahr, damit der Link nach dem Saisonwechsel stimmt */
     var kicker = (btn.dataset.shareKicker || '').replace(/[^\wÀ-ÿ·&\- ]/g, '').trim();
     var label = btn.querySelector('span'), idle = label.textContent;
     btn.disabled = true;

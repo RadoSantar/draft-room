@@ -2,6 +2,7 @@
    Cache-Busting: wird überall als "shared.js?v=DATUM" eingebunden - bei Änderungen hier das v= in
    ALLEN Seiten hochzählen, siehe Hinweis in theme.css. */
 (function(global){
+  var CONFIG = global.PlaybookConfig;
   if('serviceWorker' in navigator){
     window.addEventListener('load', function(){
       navigator.serviceWorker.register('sw.js').catch(function(){});
@@ -68,14 +69,12 @@
     if(!navigator.onLine) showOffline();
   }
 
-  var ADP_URL = 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leaguedefaults/3?view=kona_player_info';
+  /* Projektionen und ADP. Im Sommer vor dem Draft zählt schon die kommende Saison, darum ab August das nächste Jahr. */
+  var ADP_YEAR = new Date() >= new Date(CONFIG.current + 1, 7, 1) ? CONFIG.current + 1 : CONFIG.current;
+  var ADP_URL = 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/' + ADP_YEAR + '/segments/0/leaguedefaults/3?view=kona_player_info';
   var SLOT_IDS = { QB: 0, RB: 2, WR: 4, TE: 6, K: 17, DST: 16 };
-  /* Einzige Quelle für die 10 Liga-Teamnamen (Teamwahl auf profil.html) – bewusst hier zentral
-     gepflegt statt pro Seite dupliziert, siehe die "Queen of Chaos"/"Apukalypse Now"-Verwechslung. */
-  var TEAM_NAMES = [
-    'Apukalypse Now', 'Buhaaner', 'Hopp Schwiiz', 'Queen of Chaos', 'Run CMC',
-    'Saints of Anarchy', 'Sherlock Mahomes', 'TM06', 'Tackleberry Finn', 'Zurich City Ravens'
-  ];
+  /* Die 10 Teamnamen der angezeigten Saison (Teamwahl auf profil.html), gepflegt in season-config.js */
+  var TEAM_NAMES = Object.keys(CONFIG.season.conferences).sort(function(a, b){ return a < b ? -1 : 1; });
   var TEAM_ABBR = {
     1:'ATL', 2:'BUF', 3:'CHI', 4:'CIN', 5:'CLE', 6:'DAL', 7:'DEN', 8:'DET', 9:'GB', 10:'TEN',
     11:'IND', 12:'KC', 13:'LV', 14:'LAR', 15:'MIA', 16:'MIN', 17:'NE', 18:'NO', 19:'NYG', 20:'NYJ',
@@ -524,7 +523,7 @@
   var LOGO_VERSION = '20261231q'; // hochzählen, wenn sich ein Logo ändert
   var PAST_TEAMS = ['Lord of the Rings']; // nicht mehr dabei, haben aber ein Logo
   /* Teamname als Link auf die Team-Seite; Teams früherer Saisons sehen gleich ausgerichtet aus, sind aber kein Knopf. */
-  function teamUrl(name){ return 'team.html?team=' + encodeURIComponent(name); }
+  function teamUrl(name){ return CONFIG.link('team.html?team=' + encodeURIComponent(name)); }
   function teamLinkHtml(name){
     return TEAM_NAMES.indexOf(name) >= 0 ? '<a class="team-link" href="' + teamUrl(name) + '">' + teamLogoHtml(name) + '<span>' + escHtml(name) + '</span></a>'
       : '<span class="team-link is-past">' + teamLogoHtml(name) + '<span>' + escHtml(name) + '</span></span>';
@@ -610,10 +609,45 @@
   /* Alles mit data-after-season hidden (Wrapped) erscheint erst, wenn das Finale in Woche 17 entschieden ist.
      In der neuen Saison ist das Bracket wieder leer, dann verschwindet es von selbst. */
   function showAfterSeason(){
-    fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(b){
+    fetch(CONFIG.file('playoff-bracket', CONFIG.current), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(b){
       if(!(b && b.champBracket && b.champBracket.final && b.champBracket.final.winner)) return;
       document.querySelectorAll('[data-after-season]').forEach(function(el){ el.hidden = false; });
     }).catch(function(){});
+  }
+
+  /* ---- Saisonwechsel: Hinweise im Archiv und vor dem Draft ---- */
+  function pageFile(){
+    var name = global.location.pathname.split('/').pop();
+    return name.indexOf('.') < 0 ? name + '.html' : name;
+  }
+  /* Vor dem Draft einer neuen Saison sind diese Seiten leer: nur Titel und Hinweis zeigen */
+  function renderBeforeDraft(){
+    var main = document.querySelector('main');
+    var text = { 'schedule.html': 'Der Spielplan folgt danach.', 'vergleich.html': 'Vergleichen kannst du ab Woche 1.',
+      'power-rankings.html': isTransfersView() ? 'Transfers gibt es danach.' : 'Das erste Ranking folgt danach.' }[pageFile()];
+    if(!main || !text || !CONFIG.beforeDraft || CONFIG.archived) return;
+    main.classList.add('is-before-draft');
+    main.insertAdjacentHTML('beforeend', seasonPendingHtml(text));
+  }
+  /* Wer über einen alten Link in einer früheren Saison landet, sieht das oben und kommt mit einem Knopf zurück */
+  function renderSeasonBar(){
+    var main = document.querySelector('main');
+    if(!main || !CONFIG.archived) return;
+    var q = new URLSearchParams(global.location.search);
+    q.delete('saison');
+    var search = q.toString().replace(/=(?=&|$)/g, '');
+    var bar = document.createElement('div');
+    bar.className = 'season-bar';
+    bar.setAttribute('data-current', '');
+    bar.innerHTML = '<span>Archiv, Saison ' + CONFIG.view + '</span><a href="' + pageFile() + (search ? '?' + search : '') + '">Zur Saison ' + CONFIG.current + '</a>';
+    main.insertBefore(bar, main.firstChild);
+  }
+
+  /* Die neue Saison hat hier noch keine Inhalte. Bis zum Draft steht der Termin dabei, danach nur text.
+     Der Knopf führt zum Rückblick auf die letzte Saison. */
+  function seasonPendingHtml(text){
+    if(CONFIG.beforeDraft && !CONFIG.archived) text = 'Die Saison ' + CONFIG.current + ' startet mit dem Draft am ' + new Date(SEASON_EVENTS.drafted).toLocaleDateString('de-CH', { timeZone: 'Europe/Zurich', day: 'numeric', month: 'long', year: 'numeric' }) + '. ' + text;
+    return '<div class="season-pending"><p class="copy">' + text + '</p>' + (CONFIG.last && !CONFIG.archived ? '<a class="season-pending-link" href="hall-of-fame.html#saison-' + CONFIG.last + '">Rückblick auf ' + CONFIG.last + '</a>' : '') + '</div>';
   }
 
   var appNavReady = false;
@@ -621,6 +655,8 @@
     if(appNavReady || !document.body) return;
     appNavReady = true;
     showAfterSeason();
+    renderSeasonBar();
+    renderBeforeDraft();
     if(NAV_STYLE === 'play') return initPlayNav();
     if(NAV_STYLE === 'board') return initBoardNav();
     var cur = currentPageId();
@@ -676,6 +712,7 @@
 
     var wrap = document.createElement('div');
     wrap.className = 'play-nav';
+    wrap.setAttribute('data-current', '');
     wrap.innerHTML =
       '<div class="play-backdrop" data-close hidden></div>' +
       '<nav class="play-menu" id="playMenu" aria-label="Hauptnavigation" hidden>' +
@@ -768,7 +805,7 @@
     var board = document.createElement('div');
     board.className = 'sb-wrap';
     board.innerHTML =
-      '<a class="sb-board" id="sbBoard" href="schedule.html"><span class="sb-idle">Fantasy Playbook · Saison 2026</span></a>' +
+      '<a class="sb-board" id="sbBoard" href="schedule.html"><span class="sb-idle">Fantasy Playbook · Saison ' + CONFIG.current + '</span></a>' +
       '<nav class="sb-ticker" aria-label="Hauptnavigation">' + items.map(function(t){
         var active = t.id === cur;
         return '<a class="sb-tab' + (active ? ' is-active' : '') + '" href="' + t.href + '"' + (active ? ' aria-current="page"' : '') + '>' + t.label + '</a>';
@@ -785,7 +822,7 @@
     function renderBoard(){
       var el = document.getElementById('sbBoard');
       var team = getMyTeam();
-      if(!team){ el.innerHTML = '<span class="sb-idle">Fantasy Playbook · Saison 2026</span>'; el.href = 'schedule.html'; return; }
+      if(!team){ el.innerHTML = '<span class="sb-idle">Fantasy Playbook · Saison ' + CONFIG.current + '</span>'; el.href = 'schedule.html'; return; }
       loadMatchup(team).then(function(m){
         if(!m || getMyTeam() !== team) return;
         var show = m.state !== 'open';
@@ -819,21 +856,10 @@
     return TEAM_NAMES.indexOf(name) >= 0 ? name : '';
   }
 
-  /* Echte Termine der NFL-Saison 2026 (offizieller Spielplan, Stand: ESPN-Schedule-API).
-     Unsere Liga-Woche N = NFL-Woche N, 1:1 – daher hier direkt übernommen statt berechnet
-     (die NFL-Wochen sind nicht immer exakt Do–Mo, z.B. Woche 1 startet 2026 an einem Mittwoch,
-     Woche 12 wegen Thanksgiving ebenfalls). */
-  var WEEK_DATES = {
-    1: '09.09.–14.09.2026', 2: '17.09.–21.09.2026', 3: '24.09.–28.09.2026',
-    4: '01.10.–05.10.2026', 5: '08.10.–12.10.2026', 6: '15.10.–19.10.2026',
-    7: '22.10.–26.10.2026', 8: '29.10.–02.11.2026', 9: '05.11.–09.11.2026',
-    10: '12.11.–16.11.2026', 11: '19.11.–23.11.2026', 12: '25.11.–30.11.2026',
-    13: '03.12.–07.12.2026', 14: '10.12.–14.12.2026', 15: '17.12.–21.12.2026',
-    16: '24.12.–28.12.2026', 17: '31.12.2026–04.01.2027'
-  };
-  /* Spielplan der Liga-Phase 2026: [links, Conference, rechts, Conference, Art, Doppel-Duell]. Er bestimmt auf der ganzen
-     Seite, welches Team links steht. ESPN führt bei rund der Hälfte der Spiele Heim und Auswärts umgekehrt. Jede Saison ersetzen. */
-  var SCHEDULE = [{"w":1,"ty":"max","g":[["Tackleberry Finn","NFC","Apukalypse Now","NFC","intern",false],["Hopp Schwiiz","NFC","Buhaaner","NFC","intern",false],["Run CMC","AFC","Queen of Chaos","AFC","intern",false],["Sherlock Mahomes","AFC","TM06","AFC","intern",false],["Saints of Anarchy","NFC","Zurich City Ravens","AFC","inter",true]]},{"w":2,"ty":"mixed","g":[["Saints of Anarchy","NFC","Apukalypse Now","NFC","intern",false],["Sherlock Mahomes","AFC","Queen of Chaos","AFC","intern",false],["Tackleberry Finn","NFC","TM06","AFC","inter",false],["Hopp Schwiiz","NFC","Zurich City Ravens","AFC","inter",false],["Buhaaner","NFC","Run CMC","AFC","inter",false]]},{"w":3,"ty":"mixed","g":[["Buhaaner","NFC","Apukalypse Now","NFC","intern",false],["Run CMC","AFC","Sherlock Mahomes","AFC","intern",false],["Saints of Anarchy","NFC","Queen of Chaos","AFC","inter",false],["Tackleberry Finn","NFC","Zurich City Ravens","AFC","inter",false],["Hopp Schwiiz","NFC","TM06","AFC","inter",true]]},{"w":4,"ty":"mixed","g":[["Saints of Anarchy","NFC","Hopp Schwiiz","NFC","intern",false],["Zurich City Ravens","AFC","TM06","AFC","intern",false],["Tackleberry Finn","NFC","Sherlock Mahomes","AFC","inter",true],["Buhaaner","NFC","Queen of Chaos","AFC","inter",false],["Apukalypse Now","NFC","Run CMC","AFC","inter",false]]},{"w":5,"ty":"mixed","g":[["Tackleberry Finn","NFC","Buhaaner","NFC","intern",false],["Zurich City Ravens","AFC","Run CMC","AFC","intern",false],["Saints of Anarchy","NFC","TM06","AFC","inter",false],["Hopp Schwiiz","NFC","Sherlock Mahomes","AFC","inter",false],["Apukalypse Now","NFC","Queen of Chaos","AFC","inter",true]]},{"w":6,"ty":"mixed","g":[["Tackleberry Finn","NFC","Hopp Schwiiz","NFC","intern",false],["Run CMC","AFC","Queen of Chaos","AFC","intern",false],["Saints of Anarchy","NFC","Zurich City Ravens","AFC","inter",true],["Buhaaner","NFC","Sherlock Mahomes","AFC","inter",true],["Apukalypse Now","NFC","TM06","AFC","inter",true]]},{"w":7,"ty":"mixed","g":[["Tackleberry Finn","NFC","Apukalypse Now","NFC","intern",false],["Sherlock Mahomes","AFC","TM06","AFC","intern",false],["Saints of Anarchy","NFC","Run CMC","AFC","inter",true],["Hopp Schwiiz","NFC","Queen of Chaos","AFC","inter",true],["Buhaaner","NFC","Zurich City Ravens","AFC","inter",true]]},{"w":8,"ty":"max","g":[["Saints of Anarchy","NFC","Buhaaner","NFC","intern",false],["Apukalypse Now","NFC","Hopp Schwiiz","NFC","intern",false],["Zurich City Ravens","AFC","TM06","AFC","intern",false],["Queen of Chaos","AFC","Sherlock Mahomes","AFC","intern",false],["Tackleberry Finn","NFC","Run CMC","AFC","inter",true]]},{"w":9,"ty":"mixed","g":[["Saints of Anarchy","NFC","Tackleberry Finn","NFC","intern",false],["Zurich City Ravens","AFC","Queen of Chaos","AFC","intern",false],["Hopp Schwiiz","NFC","Run CMC","AFC","inter",false],["Buhaaner","NFC","TM06","AFC","inter",false],["Apukalypse Now","NFC","Sherlock Mahomes","AFC","inter",false]]},{"w":10,"ty":"mixed","g":[["Hopp Schwiiz","NFC","Buhaaner","NFC","intern",false],["Run CMC","AFC","TM06","AFC","intern",false],["Saints of Anarchy","NFC","Sherlock Mahomes","AFC","inter",false],["Tackleberry Finn","NFC","Queen of Chaos","AFC","inter",false],["Apukalypse Now","NFC","Zurich City Ravens","AFC","inter",false]]},{"w":11,"ty":"mixed","g":[["Hopp Schwiiz","NFC","Apukalypse Now","NFC","intern",false],["TM06","AFC","Queen of Chaos","AFC","intern",false],["Saints of Anarchy","NFC","Run CMC","AFC","inter",true],["Tackleberry Finn","NFC","Sherlock Mahomes","AFC","inter",true],["Buhaaner","NFC","Zurich City Ravens","AFC","inter",true]]},{"w":12,"ty":"mixed","g":[["Saints of Anarchy","NFC","Buhaaner","NFC","intern",false],["Zurich City Ravens","AFC","Sherlock Mahomes","AFC","intern",false],["Tackleberry Finn","NFC","Run CMC","AFC","inter",true],["Hopp Schwiiz","NFC","Queen of Chaos","AFC","inter",true],["Apukalypse Now","NFC","TM06","AFC","inter",true]]},{"w":13,"ty":"max","g":[["Saints of Anarchy","NFC","Tackleberry Finn","NFC","intern",false],["Buhaaner","NFC","Apukalypse Now","NFC","intern",false],["Zurich City Ravens","AFC","Queen of Chaos","AFC","intern",false],["Run CMC","AFC","Sherlock Mahomes","AFC","intern",false],["Hopp Schwiiz","NFC","TM06","AFC","inter",true]]},{"w":14,"ty":"max","g":[["Saints of Anarchy","NFC","Apukalypse Now","NFC","intern",false],["Tackleberry Finn","NFC","Hopp Schwiiz","NFC","intern",false],["Zurich City Ravens","AFC","Run CMC","AFC","intern",false],["TM06","AFC","Queen of Chaos","AFC","intern",false],["Buhaaner","NFC","Sherlock Mahomes","AFC","inter",true]]},{"w":15,"ty":"max","g":[["Saints of Anarchy","NFC","Hopp Schwiiz","NFC","intern",false],["Buhaaner","NFC","Tackleberry Finn","NFC","intern",false],["Zurich City Ravens","AFC","Sherlock Mahomes","AFC","intern",false],["TM06","AFC","Run CMC","AFC","intern",false],["Apukalypse Now","NFC","Queen of Chaos","AFC","inter",true]]}];
+  /* Termine der angezeigten Saison, gepflegt in season-config.js */
+  var WEEK_DATES = CONFIG.season.weeks, SEASON_EVENTS = CONFIG.season.events;
+  /* Fester Spielplan der angezeigten Saison, falls es einen gibt (nur 2026), siehe schedule in season-config.js */
+  var SCHEDULE = CONFIG.season.schedule || [];
   /* Spiel aus scoreboard.json oder game-recaps.json so gedreht, dass home links und away rechts steht wie im Spielplan.
      Playoff-Spiele stehen nicht im festen Spielplan und behalten die Reihenfolge von ESPN. */
   function planGame(week, g){
@@ -848,15 +874,6 @@
     if(g.winner === 'HOME' || g.winner === 'AWAY') out.winner = g.winner === 'HOME' ? 'AWAY' : 'HOME';
     return out;
   }
-  /* Termine für den Countdown auf der Startseite, mit Zeitzone. Jede Saison ersetzen.
-     finalKickoff: erstes NFL-Spiel der Woche 17. offseasonFrom: ab dann zeigt die Startseite die Zwischensaison, eine Woche nach dem Sync mit
-     dem Finalresultat (nie vor dem Resultat). draft: null, solange der Termin nicht feststeht. */
-  var SEASON_EVENTS = {
-    finalKickoff: '2026-12-31T20:15:00-05:00',
-    offseasonFrom: '2027-01-12T00:00:00+01:00',
-    draftYear: 2027,
-    draft: null
-  };
   /* Ab diesem Tag (Mittwoch) gilt die Woche als aktuell, und ihre Vorschau wird sichtbar. */
   function weekRevealDate(w){
     var range = WEEK_DATES[w];
@@ -876,8 +893,8 @@
      Sucht das nächste offene Spiel des Teams: erst im Scoreboard (Liga-Phase, später auch die von
      ESPN angelegten Playoff-Wochen), sonst im Bracket. Live-Zwischenstand aus live-snapshots.json,
      solange die Woche läuft. Ohne offenes Spiel: das letzte Ergebnis. */
-  function getJsonSafe(url){
-    return fetch(url, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  function getJsonSafe(name){
+    return fetch(CONFIG.file(name), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
   }
   function escHtml(str){
     return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -893,7 +910,7 @@
      state wie bei loadMatchup ('open', 'live', 'final'). null, wenn der Spielplan nicht lädt. */
   function loadRivalry(team, rival){
     return Promise.all([
-      getJsonSafe('data/scoreboard.json'), getJsonSafe('data/live-snapshots.json'), getJsonSafe('data/playoff-bracket.json')
+      getJsonSafe('scoreboard'), getJsonSafe('live-snapshots'), getJsonSafe('playoff-bracket')
     ]).then(function(res){
       if(!res[0] || !res[0].data) return null;
       var live = res[1], bracket = res[2] || {};
@@ -923,7 +940,7 @@
   function loadMatchup(team){
     if(!team) return Promise.resolve(null);
     return Promise.all([
-      getJsonSafe('data/scoreboard.json'), getJsonSafe('data/live-snapshots.json'), getJsonSafe('data/playoff-bracket.json')
+      getJsonSafe('scoreboard'), getJsonSafe('live-snapshots'), getJsonSafe('playoff-bracket')
     ]).then(function(res){
       var weeks = ((res[0] && res[0].data) || []).slice().sort(function(a, b){ return a.week - b.week; });
       var live = res[1], bracket = res[2];
@@ -1009,7 +1026,7 @@
     '</a>';
   }
 
-  /* ESPN-Stat-IDs für die kona_player_info-Projektion (statSourceId=1, statSplitTypeId=0, Saison 2026 = id "102026").
+  /* ESPN-Stat-IDs für die kona_player_info-Projektion (statSourceId=1, statSplitTypeId=0, z. B. Saison 2026 = id "102026").
      Nur die Kern-Kategorien, die aus Saison-Totalen ableitbar sind – siehe Hinweis in projectedPoints(). */
   var STAT = {
     passAtt: 0, passCmp: 1, passYds: 3, passTD: 4, passInt: 20,
@@ -1138,6 +1155,15 @@
     });
   }
 
+  /* Alte Links in den Spielplan und zum Transfermarkt tragen kein Jahr. Gibt es das Ziel in der laufenden Saison
+     nicht, führt der Link ins jüngste Archiv. Aufrufen, wenn alles geladen ist. */
+  function findInArchive(){
+    var hash = global.location.hash;
+    if(CONFIG.archived || CONFIG.years.length < 2 || !/^#(game-recap|lineup|week-recap|week-preview|week-team|season-recap|tx-item|tx-col)-/.test(hash)) return;
+    if(document.getElementById(decodeURIComponent(hash.slice(1)))) return;
+    global.location.replace(CONFIG.withSeason(pageFile() + global.location.search + hash, CONFIG.years[1]));
+  }
+
   function initAnimatableDetails(root){
     if(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     (root || document).querySelectorAll('details.js-animatable').forEach(function(el){
@@ -1191,6 +1217,7 @@
 
   global.DraftRoomShared = {
     ADP_URL: ADP_URL,
+    ADP_YEAR: ADP_YEAR,
     SLOT_IDS: SLOT_IDS,
     TEAM_ABBR: TEAM_ABBR,
     TEAM_NAMES: TEAM_NAMES,
@@ -1238,6 +1265,8 @@
     loadMatchup: loadMatchup,
     matchupHtml: matchupHtml,
     initAnimatableDetails: initAnimatableDetails,
-    openHashTarget: openHashTarget
+    openHashTarget: openHashTarget,
+    findInArchive: findInArchive,
+    seasonPendingHtml: seasonPendingHtml
   };
 })(window);

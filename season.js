@@ -227,7 +227,7 @@
       add('🏆', 'Meistertitel', [(aWon ? f.teamA : f.teamB).name], 'Finale gegen ' + (aWon ? f.teamB : f.teamA).name + ' mit ' + num(aWon ? f.scoreA : f.scoreB) + ' – ' + num(aWon ? f.scoreB : f.scoreA) + ' gewonnen.');
     }
     var pf = topAll(d.standings || [], function(s){ return s.pointsFor; });
-    if(pf.length) add('🔥', 'Punktemaschine', pf.map(function(s){ return s.name; }), num(pf[0].pointsFor) + ' Punkte in der Liga-Phase.');
+    if(pf.length && pf[0].pointsFor > 0) add('🔥', 'Punktemaschine', pf.map(function(s){ return s.name; }), num(pf[0].pointsFor) + ' Punkte in der Liga-Phase.');
 
     var games = teamGames(d.scoreboard);
     var week = topAll(games, function(g){ return g.my; });

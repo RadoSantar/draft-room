@@ -39,7 +39,8 @@
       var teams = a.type === 'spiel' ? a.teams : a.team ? a.teams.concat(teamsIn(s).filter(function(t){ return t !== a.team; })) : teamsIn(s);
       return s.split(/(\[\[[^\]|]+\|[^\]]+\]\])/).map(function(chunk){
         var m = chunk.match(/^\[\[([^\]|]+)\|([^\]]+)\]\]$/);
-        if(m) return byId[m[1]] ? link(byId[m[1]], m[2]) : m[2];
+        /* Artikel einer früheren Saison sind hier nicht geladen, route() lädt sie beim Antippen */
+        if(m) return byId[m[1]] ? link(byId[m[1]], m[2]) : window.PlaybookConfig.years.indexOf(+m[1].slice(0, 4)) > 0 ? '<a href="#' + m[1] + '">' + m[2] + '</a>' : m[2];
         if(a.type === 'transfers') return chunk;
         return chunk.replace(/Woche (\d+)/g, function(all, n){
           var hits = [];
@@ -151,6 +152,9 @@
     }).catch(function(){ if(box.isConnected) box.innerHTML = '<p class="n-empty">Die Titelseite konnte nicht erstellt werden. Bitte später erneut versuchen.</p>'; });
   }
   function route(e){
+    /* Artikel einer anderen Saison: Seite mit deren Texten neu laden, season-config.js liest das Jahr aus der Adresse */
+    var year = Number((/^#(\d{4})-/.exec(location.hash) || [])[1]);
+    if(year && year !== SEASON && window.PlaybookConfig.years.indexOf(year) >= 0){ location.reload(); return; }
     var a = byId[decodeURIComponent(location.hash.slice(1))];
     var front = /^#\d{4}-w(\d+)-titelseite$/.exec(location.hash);
     if(front && paper.has(+front[1])){ showPaper(+front[1]); window.scrollTo(0, 0); if(e) root.querySelector('h1').focus({ preventScroll: true }); }
@@ -176,8 +180,12 @@
   });
   window.addEventListener('hashchange', route);
 
+  /* Das Jahr gehört auch ohne Artikel in die Adresse, sonst führt «Alle News» nach dem Neuladen zur falschen Saison */
+  var address = location.pathname + (window.PlaybookConfig.archived ? '?saison=' + SEASON : '');
+  if(address !== location.pathname + location.search) history.replaceState(null, '', address + location.hash);
+
   paper.load().then(function(){
-    if(!articles.length){ root.innerHTML = '<p class="n-empty">Die News konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
+    if(!articles.length){ root.innerHTML = shared.seasonPendingHtml('Zur Saison ' + SEASON + ' gibt es noch keine News.'); return; }
     route();
   });
   window.PlaybookNews = { articles: articles, bodyHtml: bodyHtml };

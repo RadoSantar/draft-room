@@ -4,6 +4,7 @@
 // Von Hand: node scripts/archive-season.mjs [--print]   (--print schreibt nichts)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { runInThisContext } from 'node:vm';
+import '../season-config.js';
 
 const root = new URL('../', import.meta.url);
 const FILE = new URL('data/season-archive.json', root);
@@ -17,7 +18,7 @@ const bracket = json('playoff-bracket');
 if (!S.isOver(bracket)) {
   console.log('Finale noch offen, nichts zu archivieren.');
 } else {
-  const year = Number(process.env.ESPN_SEASON || /SEASON = process\.env\.ESPN_SEASON \|\| '(\d{4})'/.exec(readFileSync(new URL('scripts/espn-client.mjs', root), 'utf8'))[1]);
+  const year = Number(process.env.ESPN_SEASON || globalThis.PlaybookConfig.current);
   const standings = json('standings').data, scoreboard = json('scoreboard').data, seasonStats = json('season-stats');
   const power = json('power-rankings').data;
   const lineups = { weeks: json('weekly-lineups').weeks, players: L.buildPlayers(power, json('roster').data, json('transactions').data) };
