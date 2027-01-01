@@ -36,7 +36,8 @@
     '.probe-bar p{max-width:720px;margin:0 auto 8px;}' +
     '.probe-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:720px;margin:0 auto;}' +
     '.probe-steps a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px;border:1px solid #B8962A;border-radius:8px;background:#fff;color:#3A2E00;text-decoration:none;text-align:center;font-size:14px;line-height:1.2;white-space:nowrap;}' +
-    '.probe-steps a[aria-current]{background:#3A2E00;border-color:#3A2E00;color:#fff;}';
+    '.probe-steps a[aria-current]{background:#3A2E00;border-color:#3A2E00;color:#fff;}' +
+    '.probe-exit{display:flex;align-items:center;justify-content:center;max-width:720px;min-height:44px;margin:4px auto -8px;color:#3A2E00;text-decoration:underline;}';
   function target(s){ return '../' + s.dir + '/' + (location.pathname.split('/').pop() || 'start.html') + location.search + location.hash; }
   document.addEventListener('DOMContentLoaded', function(){
     var header = document.querySelector('header.topbar');
@@ -60,7 +61,11 @@
       a.addEventListener('click', function(){ a.href = target(s); });
       list.appendChild(a);
     });
-    bar.append(text, list);
+    var exit = document.createElement('a');
+    exit.className = 'probe-exit';
+    exit.textContent = 'Generalprobe beenden';
+    exit.href = '../../start.html';
+    bar.append(text, list, exit);
     header.after(bar);
   });
 })();

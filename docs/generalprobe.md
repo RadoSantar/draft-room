@@ -9,4 +9,5 @@ Nur auf dem Testbranch, nie nach main. Vier vollständige Kopien der Seite in `g
 - Erfunden: Resultate und Zwischenstände (`resultate.mjs`), Texte der Woche 17 (`texte.mjs`), Draft-Termin und Wochen 2027 (`saison-2027.mjs`).
   Saisonreisen, Liga-Rückblick und Reise des Meisters sind die echten Texte mit eingesetzten Resultaten.
 - `leiste.js` täuscht das Datum im Browser vor. `draftroom-offseason` und das Konfetti merkt sich der Browser pro Schritt.
+- Einstieg: Knopf oben auf der Startseite der Test-App. `testseite/bauen.mjs` setzt ihn beim Deploy ein, solange es `generalprobe/` gibt. Zurück über «Generalprobe beenden» in der Leiste.
 - Abbauen: den Merge auf dem Testbranch mit `git revert -m 1` zurücknehmen. Der Rest der Testseite ist nicht berührt.
