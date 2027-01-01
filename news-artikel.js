@@ -96,6 +96,9 @@
         var pts = [];
         w.games.forEach(function(g){ pts.push([g.homeName, g.homeScore || 0], [g.awayName, g.awayScore || 0]); });
         best[w.week] = pts.sort(function(x, y){ return y[1] - x[1]; }).slice(0, 2).map(function(x){ return x[0]; });
+        /* Zum Finale gehören die Finalisten aufs Bild, auch wenn andere Teams mehr Punkte holten */
+        var final = w.week === 17 && w.games.filter(function(g){ return g.playoffTier === 'WINNERS_BRACKET'; })[0];
+        if(final) best[w.week] = [final.homeName, final.awayName];
         w.games.forEach(function(g){
         results[w.week + '-' + [String(g.homeId), String(g.awayId)].sort().join('-')] = g; /* gleiche Schlüssel wie in game-recaps.json */
         top[w.week] = Math.max(top[w.week] || 0, g.homeScore || 0, g.awayScore || 0);
