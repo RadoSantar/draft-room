@@ -1,0 +1,413 @@
+/* Test Playbook – Auswertungen über eine ganze Saison: Endplatzierung, «Was wäre wenn»-Tabelle,
+   Draft-Rückschau und Saison-Awards. Nur Rechnen, kein DOM; die Seiten holen die data/*.json selbst.
+   Eingebunden in hall-of-fame.html, power-rankings.html, schedule.html und team.html. */
+(function(global){
+  var REGULAR_WEEKS = 15;
+
+  function isOver(bracket){
+    var cb = bracket && bracket.champBracket;
+    return !!(cb && cb.final && cb.final.winner);
+  }
+
+  /* Endplatzierung pro Team-ID. Gleiche Regel wie finalPlacements() in scripts/season-recap.mjs. */
+  function placements(bracket){
+    var place = {};
+    ((bracket && bracket.seeds) || []).forEach(function(s){ place[s.id] = s.seed; });
+    function set(m, hi, lo){
+      if(!m || !m.winner || !m.teamA || !m.teamB) return;
+      place[(m.winner === 'A' ? m.teamA : m.teamB).id] = hi;
+      place[(m.winner === 'A' ? m.teamB : m.teamA).id] = lo;
+    }
+    var cb = (bracket && bracket.champBracket) || {}, cons = (bracket && bracket.consBracket) || {};
+    set(cb.final, 1, 2); set(cb.thirdPlace, 3, 4);
+    set(cons.place56, 5, 6); set(cons.place78, 7, 8); set(cons.place910, 9, 10);
+    return place;
+  }
+
+  /* Alle gewerteten Spiele, je einmal aus Sicht beider Teams. */
+  function teamGames(scoreboard){
+    var out = [];
+    (scoreboard || []).forEach(function(wk){
+      (wk.games || []).forEach(function(g){
+        if(g.winner !== 'HOME' && g.winner !== 'AWAY' && g.winner !== 'TIE') return;
+        out.push({ week: wk.week, team: g.homeName, opp: g.awayName, my: g.homeScore, them: g.awayScore });
+        out.push({ week: wk.week, team: g.awayName, opp: g.homeName, my: g.awayScore, them: g.homeScore });
+      });
+    });
+    return out;
+  }
+
+  /* «Was wäre wenn»: jede Woche der Liga-Phase gegen alle neun anderen Teams gewertet.
+     expected = Siege, die diese Punkte im Schnitt wert waren; luck = echte Siege minus expected. */
+  function allPlay(scoreboard){
+    var byWeek = {}, rows = {};
+    teamGames(scoreboard).forEach(function(g){
+      if(g.week <= REGULAR_WEEKS) (byWeek[g.week] = byWeek[g.week] || []).push(g);
+    });
+    Object.keys(byWeek).forEach(function(w){
+      byWeek[w].forEach(function(g){
+        var r = rows[g.team] = rows[g.team] || { team: g.team, wins: 0, losses: 0, ties: 0, realWins: 0, realLosses: 0, realTies: 0, expected: 0 };
+        var points = 0;
+        byWeek[w].forEach(function(o){
+          if(o.team === g.team) return;
+          if(g.my > o.my){ r.wins++; points++; } else if(g.my < o.my) r.losses++; else { r.ties++; points += 0.5; }
+        });
+        r.expected += points / (byWeek[w].length - 1);
+        if(g.my > g.them) r.realWins++; else if(g.my < g.them) r.realLosses++; else r.realTies++;
+      });
+    });
+    return Object.keys(rows).map(function(k){
+      var r = rows[k];
+      r.luck = Math.round((r.realWins + r.realTies / 2 - r.expected) * 10) / 10;
+      return r;
+    }).sort(function(a, b){ return b.expected - a.expected; });
+  }
+
+  /* Draft-Rückschau: Wer als zwölfter RB gedraftet wurde, muss so viele Punkte bringen wie der
+     zwölftbeste gedraftete RB der Saison. value = Punkte über oder unter dieser Erwartung.
+     Punkte zählen nur in Wochen, in denen der Spieler in unserer Liga in einem Kader stand. */
+  function draftReview(power, seasonStats){
+    var players = (seasonStats && seasonStats.players) || {}, byPos = {}, picks = [], totals = {};
+    (power || []).forEach(function(t){
+      (t.board || []).forEach(function(p){
+        var rec = players[p.id];
+        (byPos[p.pos] = byPos[p.pos] || []).push({ name: p.name, pos: p.pos, round: p.r, overall: p.ov, team: t.name, points: rec ? rec.totalPoints : 0 });
+      });
+    });
+    Object.keys(byPos).forEach(function(pos){
+      var drafted = byPos[pos].sort(function(a, b){ return a.overall - b.overall; });
+      var ranked = drafted.slice().sort(function(a, b){ return b.points - a.points; });
+      drafted.forEach(function(p, i){
+        p.draftRank = i + 1;
+        p.finishRank = ranked.filter(function(o){ return o.points > p.points; }).length + 1;
+        p.value = p.points - ranked[i].points;
+        picks.push(p);
+        if(pos !== 'K' && pos !== 'DST') totals[p.team] = (totals[p.team] || 0) + p.value;
+      });
+    });
+    return {
+      picks: picks,
+      teams: Object.keys(totals).map(function(n){ return { team: n, value: totals[n] }; }).sort(function(a, b){ return b.value - a.value; })
+    };
+  }
+
+  /* Was wäre im Draft möglich gewesen? Beste Startaufstellung (1 QB, 2 RB, 2 WR, 2 Flex, 2 TE, K, DEF) nach
+     Saisonpunkten aus den echten Draft-Plätzen eines Teams. Zu haben ist an jedem Platz nur, wer innert der
+     nächsten REACH Picks wirklich wegging, die anderen Teams picken wie gehabt. Ohne diese Grenze hätten fast alle
+     Teams denselben perfekten Draft. points = { Spieler-ID: Punkte }. Teams in der Reihenfolge des Drafts. */
+  var REACH = 10, DRAFT_POS = ['QB', 'RB', 'WR', 'TE', 'K', 'DST'], DRAFT_MIN = [1, 2, 2, 2, 1, 1], DRAFT_FLEX = 2;
+  function possibleDraft(power, points){
+    var all = [];
+    (power || []).forEach(function(t){
+      (t.board || []).forEach(function(p){
+        all.push({ id: p.id, name: p.name, pos: p.pos, round: p.r, overall: p.ov, team: t.name, points: points[p.id] || 0 });
+      });
+    });
+    all.sort(function(a, b){ return a.overall - b.overall; });
+    function flexUsed(c){ return Math.max(0, c[1] - DRAFT_MIN[1]) + Math.max(0, c[2] - DRAFT_MIN[2]); }
+    function full(c){ return flexUsed(c) === DRAFT_FLEX && c.every(function(n, i){ return n >= DRAFT_MIN[i]; }); }
+    /* Geht die Spieler in Draft-Reihenfolge durch. Zustand: letzter benutzter Platz und Anzahl je Position. Plätze, die
+       für spätere Spieler nicht mehr infrage kommen, zählen als gleich, sonst dauert es auf dem Handy zu lang. */
+    function best(picks, reach){
+      var states = new Map([['', { last: -1, slot: -1, count: [0, 0, 0, 0, 0, 0], code: 0, sum: 0, player: null, prev: null }]]), top = null;
+      all.forEach(function(p){
+        var pos = DRAFT_POS.indexOf(p.pos), open = [];
+        picks.forEach(function(own, i){ if(own.overall <= p.overall && p.overall < own.overall + reach) open.push(i); });
+        if(pos < 0 || !open.length) return;
+        var next = new Map();
+        function put(s){
+          var last = Math.max(s.last, open[0] - 1), key = last * 1e6 + s.code, old = next.get(key);
+          if(!old || old.sum < s.sum) next.set(key, last === s.last ? s : { last: last, slot: s.slot, count: s.count, code: s.code, sum: s.sum, player: s.player, prev: s.prev });
+        }
+        states.forEach(function(s){
+          put(s);
+          if(s.count[pos] >= DRAFT_MIN[pos] && ((pos !== 1 && pos !== 2) || flexUsed(s.count) >= DRAFT_FLEX)) return;
+          var count = s.count.slice();
+          count[pos]++;
+          open.forEach(function(i){
+            /* bei Gleichstand den echten Pick behalten */
+            if(i > s.last) put({ last: i, slot: i, count: count, code: s.code + Math.pow(8, pos), sum: s.sum + p.points + (picks[i].id === p.id ? 0.001 : 0), player: p, prev: s });
+          });
+        });
+        states = next;
+      });
+      states.forEach(function(s){ if(full(s.count) && (!top || s.sum > top.sum)) top = s; });
+      if(!top) return null;
+      var rows = [];
+      for(var s = top; s.player; s = s.prev) rows.unshift({ pick: picks[s.slot], player: s.player, same: picks[s.slot].id === s.player.id });
+      return { rows: rows, points: rows.reduce(function(sum, r){ return sum + r.player.points; }, 0) };
+    }
+    return (power || []).map(function(t){
+      var picks = all.filter(function(p){ return p.team === t.name; });
+      var real = best(picks, 1), possible = best(picks, REACH);
+      return real && possible ? { team: t.name, first: picks[0].overall, real: real.points, possible: possible.points, share: real.points / possible.points, rows: possible.rows } : null;
+    }).filter(Boolean).sort(function(a, b){ return a.first - b.first; });
+  }
+
+  /* Alle Einträge mit dem höchsten Wert, damit bei Gleichstand niemand fehlt. */
+  function topAll(list, value){
+    var best = null;
+    list.forEach(function(x){ var v = value(x); if(v != null && !isNaN(v) && (best === null || v > best)) best = v; });
+    return best === null ? [] : list.filter(function(x){ return value(x) === best; });
+  }
+  function joinNames(names){
+    return names.length < 2 ? (names[0] || '') : names.slice(0, -1).join(', ') + ' und ' + names[names.length - 1];
+  }
+
+  function num(n){ return (Math.round(n * 10) / 10).toFixed(1); }
+  function signed(n){ return (n > 0 ? '+' : (n < 0 ? '−' : '±')) + num(Math.abs(n)); }
+
+  /* Titel bewusst neutral formuliert, weil die Awards an Managerinnen und Manager gehen. */
+  /* Nominationen je Team im Team der Woche, nur gespielte Wochen, Bankspieler zählen mit (wie im Wrapped).
+     Braucht lineups.js und d.lineups (PlaybookLineups.load()), sonst leer. */
+  function weekTeamCounts(d){
+    var L = global.PlaybookLineups, count = {}, done = {};
+    if(!L || !d.lineups) return [];
+    teamGames(d.scoreboard).forEach(function(g){
+      if(done[g.week] || !d.lineups.weeks[g.week]) return;
+      done[g.week] = true;
+      L.weekTeam(d.lineups, g.week, d.scoreboard).rows.forEach(function(r){ if(r.team) count[r.team] = (count[r.team] || 0) + 1; });
+    });
+    return Object.keys(count).map(function(team){ return { team: team, count: count[team], weeks: Object.keys(done).length }; });
+  }
+
+  /* Wochen-Awards: jede gespielte Woche neu vergeben, sammeln sich pro Team. teams = { Name: [Wochen] }, bei Gleichstand
+     zählt die Woche für alle. Drei davon brauchen d.lineups. id nie ändern, das Archiv speichert sie. */
+  function weekAwards(d){
+    var L = global.PlaybookLineups, all = teamGames(d.scoreboard), names = {}, weeks = [];
+    (d.standings || []).forEach(function(s){ names[s.id] = s.name; });
+    all.forEach(function(g){ if(weeks.indexOf(g.week) < 0) weeks.push(g.week); });
+    function margin(g){ return g.my - g.them; }
+    function my(g){ return g.my; }
+    function won(w){ return w.games.filter(function(g){ return margin(g) > 0; }); }
+    function lost(w){ return w.games.filter(function(g){ return margin(g) < 0; }); }
+    function low(value){ return function(x){ return -value(x); }; }
+    var defs = [
+      ['week-win', '👑', 'Wochensieger', 'meiste Punkte der Liga', function(w){ return topAll(w.games, my); }],
+      ['week-player', '🌟', 'Spieler der Woche', 'bester aufgestellter Spieler', function(w){
+        return topAll((w.lineups ? L.weekRoster(d.lineups, w.week) : []).filter(function(p){ return p.started; }), function(p){ return p.points; }).map(function(p){ return { team: names[p.teamId] }; });
+      }],
+      ['week-eleven', '🏅', 'Elf der Woche', 'meiste Spieler im Team der Woche', function(w){
+        var count = {};
+        (w.lineups ? L.weekTeam(d.lineups, w.week, d.scoreboard).rows : []).forEach(function(r){ count[r.team] = (count[r.team] || 0) + 1; });
+        return topAll(Object.keys(count).map(function(t){ return { team: t, n: count[t] }; }), function(x){ return x.n; });
+      }],
+      ['week-blowout', '💥', 'Kantersieg', 'höchster Sieg', function(w){ return topAll(won(w), margin); }],
+      ['week-thriller', '😅', 'Krimi', 'knappster Sieg', function(w){ return topAll(won(w), low(margin)); }],
+      ['week-lineup', '🧠', 'Goldenes Händchen', 'am wenigsten auf der Bank verschenkt', function(w){
+        return topAll((w.lineups ? d.standings || [] : []).filter(function(s){ return w.games.some(function(g){ return g.team === s.name; }); }).map(function(s){
+          var used = L.weekRoster(d.lineups, w.week, s.id).reduce(function(sum, p){ return sum + (p.started ? p.points : 0); }, 0);
+          return { team: s.name, gap: Math.round((L.best(d.lineups, w.week, s.id).total - used) * 100) / 100 };
+        }), low(function(x){ return x.gap; }));
+      }],
+      ['week-last', '🏮', 'Rote Laterne', 'wenigste Punkte der Liga', function(w){ return topAll(w.games, low(my)); }],
+      ['week-unlucky', '💔', 'Pech der Woche', 'meiste Punkte und trotzdem verloren', function(w){ return topAll(lost(w), my); }],
+      ['week-lucky', '🤞', 'Duselsieg', 'wenigste Punkte und trotzdem gewonnen', function(w){ return topAll(won(w), low(my)); }]
+    ];
+    return defs.map(function(x){
+      var teams = {};
+      weeks.forEach(function(week){
+        x[4]({ week: week, games: all.filter(function(g){ return g.week === week; }), lineups: !!(L && d.lineups && d.lineups.weeks[week]) }).forEach(function(r){
+          var list = teams[r.team] = teams[r.team] || [];
+          if(list.indexOf(week) < 0) list.push(week);
+        });
+      });
+      return { id: x[0], icon: x[1], title: x[2], text: x[3], teams: teams };
+    }).filter(function(a){ return Object.keys(a.teams).length; });
+  }
+
+  function awards(d){
+    var out = [];
+    function add(icon, title, teams, text){ if(teams.length) out.push({ icon: icon, title: title, teams: teams, text: text }); }
+    var names = {};
+    (d.standings || []).forEach(function(s){ names[s.id] = s.name; });
+
+    if(isOver(d.bracket)){
+      var f = d.bracket.champBracket.final, aWon = f.winner === 'A';
+      add('🏆', 'Meistertitel', [(aWon ? f.teamA : f.teamB).name], 'Finale gegen ' + (aWon ? f.teamB : f.teamA).name + ' mit ' + num(aWon ? f.scoreA : f.scoreB) + ' – ' + num(aWon ? f.scoreB : f.scoreA) + ' gewonnen.');
+    }
+    var pf = topAll(d.standings || [], function(s){ return s.pointsFor; });
+    if(pf.length && pf[0].pointsFor > 0) add('🔥', 'Punktemaschine', pf.map(function(s){ return s.name; }), num(pf[0].pointsFor) + ' Punkte in der Liga-Phase.');
+
+    var games = teamGames(d.scoreboard);
+    var week = topAll(games, function(g){ return g.my; });
+    if(week.length) add('🚀', 'Beste Team-Woche', week.map(function(g){ return g.team; }), num(week[0].my) + ' Punkte in Woche ' + week.map(function(g){ return g.week; }).join(' und ') + '.');
+
+    var perf = topAll((((d.seasonStats || {}).records || {}).topWeeklyPerformances) || [], function(p){ return p.points; });
+    if(perf.length) add('⭐', 'Beste Spieler-Woche', perf.map(function(p){ return p.team; }), perf.map(function(p){ return p.name + ' (' + p.pos + ') in Woche ' + p.week; }).join(', ') + ' mit ' + num(perf[0].points) + ' Punkten.');
+
+    var elite = topAll(weekTeamCounts(d), function(t){ return t.count; });
+    if(elite.length) add('🏅', 'Dauergast im Team der Woche', elite.map(function(t){ return t.team; }), elite[0].count + ' Nominationen in ' + elite[0].weeks + ' Wochen.');
+
+    var trades = topAll(((d.analyses || {}).tradeBalance || []).filter(function(t){ return t.best && t.best.net > 0; }), function(t){ return t.best.net; });
+    if(trades.length) add('🤝', 'Bester Trade', trades.map(function(t){ return t.name; }), trades.map(function(t){ return t.best.title.replace(/^Trade: /, ''); }).join(', ') + ', ' + signed(trades[0].best.net) + ' Punkte.');
+    var waiver = topAll((d.analyses || {}).waiverBalance || [], function(t){ return t.moves ? t.net / t.moves : null; });
+    if(waiver.length) add('🧲', 'Bestes Händchen am Waiver Wire', waiver.map(function(t){ return t.name; }), signed(waiver[0].net / waiver[0].moves) + ' Punkte pro Transfer, bei ' + waiver.map(function(t){ return t.moves; }).join(' bzw. ') + ' Transfers.');
+
+    var draft = draftReview(d.power, d.seasonStats);
+    var skill = draft.picks.filter(function(p){ return p.pos !== 'K' && p.pos !== 'DST'; });
+    function pickText(p){ return p.name + ' in Runde ' + p.round + ': als ' + p.pos + ' Nummer ' + p.draftRank + ' gedraftet, auf Rang ' + p.finishRank + ' gelandet.'; }
+    if(Object.keys(((d.seasonStats || {}).players) || {}).length){
+      var hit = topAll(skill, function(p){ return p.value; }), miss = topAll(skill, function(p){ return -p.value; });
+      add('🎯', 'Draft-Volltreffer', hit.map(function(p){ return p.team; }), hit.map(pickText).join(' '));
+      add('💸', 'Draft-Fehlgriff', miss.map(function(p){ return p.team; }), miss.map(pickText).join(' '));
+    }
+
+    var ap = allPlay(d.scoreboard);
+    var bad = topAll(ap.filter(function(r){ return r.luck < 0; }), function(r){ return -r.luck; });
+    var good = topAll(ap.filter(function(r){ return r.luck > 0; }), function(r){ return r.luck; });
+    if(bad.length) add('😭', 'Pechvogel', bad.map(function(r){ return r.team; }), num(-bad[0].luck) + ' Siege weniger, als die Punkte wert waren.');
+    if(good.length) add('🍀', 'Glückskind', good.map(function(r){ return r.team; }), num(good[0].luck) + ' Siege mehr, als die Punkte wert waren.');
+
+    /* Gegenpunkte pro Woche in der Liga-Phase, gleich gerechnet wie «Gegner-Schnitt» auf der Team-Seite */
+    var hard = topAll((d.standings || []).filter(function(s){ return played(s) > 0 && s.pointsAgainst > 0; }), perWeekAgainst);
+    if(hard.length) add('🧗', 'Härtester Spielplan', hard.map(function(s){ return s.name; }), num(perWeekAgainst(hard[0])) + ' Punkte pro Woche von den Gegnern kassiert.');
+
+    var st = (d.seasonStats || {}).teams || {};
+    var bench = topAll(Object.keys(st).map(function(id){ return { name: names[id], v: st[id].benchGapTotal || 0, games: st[id].games }; }).filter(function(t){ return t.name && t.v > 0; }), function(t){ return t.v; });
+    if(bench.length) add('🪑', 'Bank-Krone', bench.map(function(t){ return t.name; }), num(bench[0].v) + ' Punkte in ' + bench[0].games + ' Wochen auf der Bank liegen gelassen.');
+    return out;
+  }
+
+  /* ---- Saison-Archiv: was über den Saisonwechsel hinaus bleiben soll ----
+     data/season-archive.json, geschrieben von scripts/archive-season.mjs im Dienstags-Sync, sobald das Finale entschieden ist:
+     { seasons: { 2026: { teams: { id: Name }, season, hallOfFame, awards, weekAwards, records } } }. season und hallOfFame haben das
+     Format von league-history.json. Ein Eintrag von Hand in league-history.json hat immer Vorrang. */
+
+  /* Rekorde, die es erst ab 2026 gibt. id nie ändern, danach werden die Jahre verglichen. low: der kleinste Wert gewinnt. */
+  var LOW_RECORDS = ['closest-win', 'cheapest-win', 'worst-week'];
+  function records(d){
+    var out = [], names = {}, games = teamGames(d.scoreboard), st = (d.seasonStats || {}).teams || {};
+    (d.standings || []).forEach(function(s){ names[s.id] = s.name; });
+    function add(id, title, list, value, display, team, text){
+      var low = LOW_RECORDS.indexOf(id) >= 0, best = topAll(list, function(x){ return low ? -value(x) : value(x); });
+      if(best.length) out.push({ id: id, title: title, value: Math.round(value(best[0]) * 100) / 100, display: display(value(best[0])), teams: best.map(team).filter(function(t, i, all){ return all.indexOf(t) === i; }), text: text ? best.map(text).join(', ') : '' });
+    }
+    function gameTeam(g){ return g.team; }
+    function against(g){ return 'Woche ' + g.week + ' gegen ' + g.opp; }
+    function margin(g){ return g.my - g.them; }
+    function my(g){ return g.my; }
+    var won = games.filter(function(g){ return margin(g) > 0; }), lost = games.filter(function(g){ return margin(g) < 0; });
+    add('biggest-win', 'Höchster Sieg', won, margin, function(v){ return '+' + num(v); }, gameTeam, against);
+    add('closest-win', 'Knappster Sieg', won, margin, function(v){ return '+' + num(v); }, gameTeam, against);
+    add('bitter-loss', 'Bitterste Niederlage', lost, my, num, gameTeam, against);
+    add('cheapest-win', 'Billigster Sieg', won, my, num, gameTeam, against);
+    add('worst-week', 'Schwächste Woche', games, my, num, gameTeam, against);
+    function teamField(id, title, field, display, text){
+      add(id, title, Object.keys(st).filter(function(k){ return names[k] && st[k][field] > 0; }), function(k){ return st[k][field]; }, display, function(k){ return names[k]; }, null);
+      if(text && out.length && out[out.length - 1].id === id) out[out.length - 1].text = text;
+    }
+    teamField('win-streak', 'Längste Siegesserie', 'longestWinStreak', function(v){ return v + (v === 1 ? ' Sieg' : ' Siege'); }, 'in Folge');
+    teamField('week-highs', 'Meiste Wochenbestwerte', 'weeksAsHighScorer', function(v){ return v + 'x'; }, 'meiste Punkte der Liga');
+    add('week-team', 'Meiste Spieler im Team der Woche', weekTeamCounts(d), function(t){ return t.count; }, String, function(t){ return t.team; }, null);
+    if(out.length && out[out.length - 1].id === 'week-team') out[out.length - 1].text = 'Nominationen in einer Saison';
+    add('most-moves', 'Fleissigster Transfermarkt', ((d.analyses || {}).waiverBalance || []).filter(function(t){ return t.moves > 0; }), function(t){ return t.moves; }, String, function(t){ return t.name; }, null);
+    if(out.length && out[out.length - 1].id === 'most-moves') out[out.length - 1].text = 'Transfers in einer Saison';
+    add('hardest-schedule', 'Härtester Spielplan', (d.standings || []).filter(function(s){ return played(s) > 0 && s.pointsAgainst > 0; }), perWeekAgainst, num, function(s){ return s.name; }, null);
+    if(out.length && out[out.length - 1].id === 'hardest-schedule') out[out.length - 1].text = 'Gegenpunkte pro Woche';
+    return out;
+  }
+  function played(s){ return s.wins + s.losses + (s.ties || 0); }
+  function perWeekAgainst(s){ return s.pointsAgainst / played(s); }
+
+  /* Bestwert pro Rekord über alle archivierten Jahre und die laufende Saison. live: records() der laufenden Saison. */
+  function bestRecords(archive, year, live){
+    var seasons = (archive && archive.seasons) || {}, all = {}, order = [];
+    function take(list, y, isLive){
+      (list || []).forEach(function(x){
+        if(!all[x.id]){ all[x.id] = []; order.push(x.id); }
+        all[x.id].push({ x: x, year: y, live: isLive });
+      });
+    }
+    /* Ist das Jahr schon archiviert, gilt das Archiv */
+    if(!seasons[year]) take(live, year, true);
+    Object.keys(seasons).forEach(function(y){ take(seasons[y].records, Number(y), false); });
+    return order.map(function(id){
+      var low = LOW_RECORDS.indexOf(id) >= 0, best = topAll(all[id], function(e){ return low ? -e.x.value : e.x.value; }), x = best[0].x;
+      return { id: id, title: x.title, display: x.display, years: best.map(function(e){ return e.year; }).sort(), live: best.some(function(e){ return e.live; }), text: best.length === 1 ? x.text : '',
+        teams: best.reduce(function(t, e){ return t.concat(e.x.teams); }, []).filter(function(t, i, list){ return list.indexOf(t) === i; }) };
+    });
+  }
+
+  /* Bestwerte der laufenden Saison, gleiche drei Kategorien wie hallOfFame in league-history.json. Nur entschiedene Spiele. */
+  function seasonSummary(year, scoreboard, standings, seasonStats){
+    var season = topAll(standings || [], function(s){ return s.pointsFor; })[0], week = topAll(teamGames(scoreboard), function(g){ return g.my; })[0];
+    var p = (((seasonStats || {}).records || {}).topWeeklyPerformances || [])[0];
+    return {
+      year: year,
+      bestTeamSeason: season ? { team: season.name, points: season.pointsFor } : null,
+      bestTeamWeek: week ? { team: week.team, week: week.week, points: week.my } : null,
+      bestPlayerWeek: p ? { player: p.name, pos: p.pos, team: p.team, week: p.week, points: p.points } : null
+    };
+  }
+
+  /* Nach dem Finale zählt die laufende Saison sofort als abgeschlossen (Meister, Endplatzierung, Rekorde),
+     auch wenn sie in league-history.json noch nicht von Hand eingetragen ist. Ein Eintrag dort hat Vorrang. */
+  function closeSeason(history, year, standings, summary, bracket){
+    if(!isOver(bracket)) return;
+    var place = placements(bracket), cb = bracket.champBracket;
+    var rows = (standings || []).map(function(s){
+      return { rank: place[s.id], name: s.name, wins: s.wins, losses: s.losses, ties: s.ties, pointsFor: s.pointsFor };
+    }).sort(function(a, b){ return a.rank - b.rank; });
+    function match(m){
+      return m && m.winner ? { week: m.week, team1: m.teamA.name, seed1: m.teamA.seed, score1: m.scoreA, team2: m.teamB.name, seed2: m.teamB.seed, score2: m.scoreB, winner: (m.winner === 'A' ? m.teamA : m.teamB).name } : null;
+    }
+    history.seasons = history.seasons || {};
+    if(!history.seasons[year]) history.seasons[year] = {
+      champion: rows[0].name, runnerUp: rows[1].name, thirdPlace: cb.thirdPlace && cb.thirdPlace.winner ? rows[2].name : null, finalStandings: rows,
+      playoffs: { winnersBracket: { semifinal: [match(cb.semiA), match(cb.semiB)].filter(Boolean), championship: match(cb.final), thirdPlaceGame: match(cb.thirdPlace) },
+        consolationBracket: { fifthPlaceGame: match((bracket.consBracket || {}).place56) } }
+    };
+    addToHall(history, 'champions', year, { team: history.seasons[year].champion });
+    addToHall(history, 'mostTeamPointsSeason', year, summary.bestTeamSeason);
+    addToHall(history, 'mostTeamPointsWeek', year, summary.bestTeamWeek);
+    addToHall(history, 'mostPlayerPointsWeek', year, summary.bestPlayerWeek);
+  }
+  function addToHall(history, key, year, entry){
+    var hof = history.hallOfFame = history.hallOfFame || {};
+    hof[key] = hof[key] || [];
+    if(entry && !hof[key].some(function(x){ return x.year === year; })) hof[key].push(Object.assign({ year: year }, entry));
+  }
+
+  /* league-history.json, ergänzt um archivierte Jahre, die dort noch fehlen */
+  function withArchive(history, archive){
+    history = history || {};
+    history.seasons = history.seasons || {};
+    var seasons = (archive && archive.seasons) || {};
+    Object.keys(seasons).forEach(function(y){
+      if(!history.seasons[y] && seasons[y].season) history.seasons[y] = seasons[y].season;
+      Object.keys(seasons[y].hallOfFame || {}).forEach(function(key){
+        seasons[y].hallOfFame[key].forEach(function(entry){ addToHall(history, key, Number(y), entry); });
+      });
+    });
+    return history;
+  }
+
+  /* Awards aus den Jahren vor dem Archiv: nur, was die Hall of Fame von ESPN hergibt */
+  function oldAwards(history, year){
+    var s = (history.seasons || {})[year] || {}, hof = history.hallOfFame || {}, out = [];
+    function entry(key){ return (hof[key] || []).filter(function(x){ return x.year === year; })[0]; }
+    var f = s.playoffs && s.playoffs.winnersBracket && s.playoffs.winnersBracket.championship, first = f && f.team1 === f.winner;
+    if(s.champion) out.push({ icon: '🏆', title: 'Meistertitel', teams: [s.champion], text: 'Finale gegen ' + s.runnerUp + (f ? ' mit ' + num(first ? f.score1 : f.score2) + ' – ' + num(first ? f.score2 : f.score1) : '') + ' gewonnen.' });
+    var pf = entry('mostTeamPointsSeason'), week = entry('mostTeamPointsWeek'), p = entry('mostPlayerPointsWeek');
+    if(pf) out.push({ icon: '🔥', title: 'Punktemaschine', teams: [pf.team], text: num(pf.points) + ' Punkte in der Saison.' });
+    if(week) out.push({ icon: '🚀', title: 'Beste Team-Woche', teams: [week.team], text: num(week.points) + ' Punkte in Woche ' + week.week + '.' });
+    if(p) out.push({ icon: '⭐', title: 'Beste Spieler-Woche', teams: [p.team], text: p.player + ' (' + p.pos + ') in Woche ' + p.week + ' mit ' + num(p.points) + ' Punkten.' });
+    return out;
+  }
+  /* [{ year, awards, weekly }], neuestes Jahr zuerst. live, liveWeekly: awards() und weekAwards() der laufenden Saison. */
+  function awardsByYear(history, archive, year, live, liveWeekly){
+    var seasons = (archive && archive.seasons) || {}, years = [year];
+    Object.keys((history && history.seasons) || {}).concat(Object.keys(seasons)).forEach(function(y){ if(years.indexOf(Number(y)) < 0) years.push(Number(y)); });
+    return years.sort(function(a, b){ return b - a; }).map(function(y){
+      return { year: y, awards: (seasons[y] && seasons[y].awards) || (y === year ? live : oldAwards(history, y)),
+        weekly: (seasons[y] && seasons[y].weekAwards) || (y === year && liveWeekly) || [] };
+    });
+  }
+
+  global.PlaybookSeason = {
+    records: records, bestRecords: bestRecords, seasonSummary: seasonSummary, closeSeason: closeSeason, withArchive: withArchive, awardsByYear: awardsByYear, weekAwards: weekAwards,
+    REGULAR_WEEKS: REGULAR_WEEKS, isOver: isOver, placements: placements, teamGames: teamGames, allPlay: allPlay,
+    draftReview: draftReview, possibleDraft: possibleDraft, topAll: topAll, joinNames: joinNames, awards: awards, num: num, signed: signed
+  };
+})(window);

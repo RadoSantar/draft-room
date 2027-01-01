@@ -1,0 +1,71 @@
+{
+  "lastUpdated": "2026-09-15T00:00:00.000Z",
+  "seasons": {
+    "2024": {
+      "champion": "Tackleberry Finn",
+      "runnerUp": "Saints of Anarchy",
+      "thirdPlace": "Lord of the Rings",
+      "finalStandings": [
+        { "rank": 1, "name": "Tackleberry Finn", "wins": 9, "losses": 6, "ties": 0, "pointsFor": null },
+        { "rank": 2, "name": "Saints of Anarchy", "wins": 8, "losses": 7, "ties": 0, "pointsFor": null },
+        { "rank": 3, "name": "Lord of the Rings", "wins": 9, "losses": 6, "ties": 0, "pointsFor": null },
+        { "rank": 4, "name": "Hopp Schwiiz", "wins": 8, "losses": 7, "ties": 0, "pointsFor": null },
+        { "rank": 5, "name": "Zurich City Ravens", "wins": 5, "losses": 10, "ties": 0, "pointsFor": null },
+        { "rank": 6, "name": "Sherlock Mahomes", "wins": 6, "losses": 9, "ties": 0, "pointsFor": null }
+      ]
+    },
+    "2025": {
+      "champion": "Zurich City Ravens",
+      "runnerUp": "Tackleberry Finn",
+      "thirdPlace": "Sherlock Mahomes",
+      "finalStandings": [
+        { "rank": 1, "name": "Zurich City Ravens", "wins": 11, "losses": 4, "ties": 0, "pointsFor": null },
+        { "rank": 2, "name": "Tackleberry Finn", "wins": 6, "losses": 9, "ties": 0, "pointsFor": null },
+        { "rank": 3, "name": "Sherlock Mahomes", "wins": 13, "losses": 2, "ties": 0, "pointsFor": null },
+        { "rank": 4, "name": "Hopp Schwiiz", "wins": 9, "losses": 6, "ties": 0, "pointsFor": null },
+        { "rank": 5, "name": "Saints of Anarchy", "wins": 6, "losses": 9, "ties": 0, "pointsFor": null },
+        { "rank": 6, "name": "Run CMC", "wins": 0, "losses": 15, "ties": 0, "pointsFor": null }
+      ],
+      "playoffs": {
+        "format": "4 Teams (Seeds 1-4 nach Regular-Season-Bilanz), Woche 16 Halbfinale + Woche 17 Finale/3.-Platz-Spiel im Sieger-Bracket; die übrigen 2 Teams (Seeds 5-6) spielen im Trost-Bracket um Platz 5 (Bye in Woche 16, Spiel in Woche 17). Gleiches Format wie die aktuelle 2026er-Liga (Woche 16+17, siehe schedule.html).",
+        "winnersBracket": {
+          "semifinal": [
+            { "week": 16, "team1": "Sherlock Mahomes", "seed1": 1, "score1": 151.44, "team2": "Tackleberry Finn", "seed2": 4, "score2": 158.70, "winner": "Tackleberry Finn" },
+            { "week": 16, "team1": "Zurich City Ravens", "seed1": 2, "score1": 149.10, "team2": "Hopp Schwiiz", "seed2": 3, "score2": 146.30, "winner": "Zurich City Ravens" }
+          ],
+          "championship": { "week": 17, "team1": "Tackleberry Finn", "seed1": 4, "score1": 153.70, "team2": "Zurich City Ravens", "seed2": 2, "score2": 177.48, "winner": "Zurich City Ravens" },
+          "thirdPlaceGame": { "week": 17, "team1": "Sherlock Mahomes", "seed1": 1, "score1": 144.48, "team2": "Hopp Schwiiz", "seed2": 3, "score2": 98.40, "winner": "Sherlock Mahomes" }
+        },
+        "consolationBracket": {
+          "byeWeek16": [
+            { "team": "Saints of Anarchy", "seed": 1, "score": 154.60 },
+            { "team": "Run CMC", "seed": 2, "score": 54.10 }
+          ],
+          "fifthPlaceGame": { "week": 17, "team1": "Saints of Anarchy", "seed1": 1, "score1": 111.44, "team2": "Run CMC", "seed2": 2, "score2": 49.00, "winner": "Saints of Anarchy" }
+        },
+        "note": "Grösste Überraschung: Seed 1 Sherlock Mahomes (13-2 Bilanz) verlor im Halbfinale gegen Seed 4 Tackleberry Finn (6-9) - deshalb stand ausgerechnet das Team mit der schlechteren Bilanz im Finale, verlor dort aber gegen Zurich City Ravens."
+      }
+    }
+  },
+  "leagueFounded": 2024,
+  "hallOfFame": {
+    "champions": [
+      { "year": 2025, "team": "Zurich City Ravens", "record": "11-4-0" },
+      { "year": 2024, "team": "Tackleberry Finn", "record": "9-6-0" }
+    ],
+    "mostTeamPointsSeason": [
+      { "year": 2025, "team": "Zurich City Ravens", "points": 2265.16 },
+      { "year": 2024, "team": "Tackleberry Finn", "points": 2088.30 }
+    ],
+    "mostTeamPointsWeek": [
+      { "year": 2025, "team": "Tackleberry Finn", "week": 15, "points": 199.00 },
+      { "year": 2024, "team": "Zurich City Ravens", "week": 14, "points": 188.38 }
+    ],
+    "mostPlayerPointsWeek": [
+      { "year": 2025, "player": "J. Allen", "pos": "QB", "proTeam": "BUF", "team": "Zurich City Ravens", "week": 11, "points": 57.18 },
+      { "year": 2024, "player": "J. Chase", "pos": "WR", "proTeam": "CIN", "team": "Tackleberry Finn", "week": 10, "points": 55.40 }
+    ],
+    "note": "Direkt aus der 'Ruhmeshalle' (Hall of Fame) der ESPN-App entnommen (Screenshots vom Nutzer). Jeweils der Rekordhalter pro Saison - noch keine echte 'All-Time'-Einzelspitze über beide Saisons hinweg errechnet (z.B. wäre die beste Team-Saison aller Zeiten 2025 Zurich City Ravens mit 2265.16, die beste Einzelwoche eines Spielers aller Zeiten J. Allen mit 57.18 - aus den beiden Jahreswerten oben ableitbar, aber bewusst nicht zusammengefasst gespeichert, um nicht zu interpretieren/geraten, falls doch noch ältere Daten auftauchen)."
+  },
+  "note": "Wird manuell befüllt, sobald weitere Screenshots/History-Daten aus der ESPN-App vorliegen - nicht automatisch synced, da die ESPN-League-History-Seite Login braucht und nicht per Sync-Skript abrufbar ist. Schema pro Saison: { champion, runnerUp, thirdPlace, finalStandings: [{ rank, name, wins, losses, ties, pointsFor }] }. WICHTIG: 'rank' ist die finale Platzierung nach Playoff-Ergebnis, nicht die nach Sieganzahl sortierte Regular-Season-Tabelle - beides kann stark auseinanderfallen (Playoffs sind ein K.-o.-Bracket, keine reine Bilanz-Fortsetzung). Nutzer hat bestätigt: 2024 war die Gründungssaison der Liga, keine älteren Daten zu erwarten."
+}
