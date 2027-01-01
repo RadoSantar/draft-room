@@ -1,0 +1,4 @@
+# Nur Testseite, siehe testseite/bauen.mjs
+[build]
+  command = "node testseite/bauen.mjs"
+  publish = ".testseite"

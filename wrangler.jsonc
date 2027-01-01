@@ -7,8 +7,10 @@
   // Nur die feste workers.dev-Adresse, keine eigenen Adressen pro Version.
   "workers_dev": true,
   "preview_urls": false,
+  // Macht aus der Seite die Testseite: «Test Playbook» und eigenes App-Icon.
+  "build": { "command": "node testseite/bauen.mjs" },
   "assets": {
-    "directory": ".",
+    "directory": "./.testseite",
     // Adressen behalten ihr .html wie auf GitHub Pages; shared.js erkennt die Seite am Dateinamen.
     "html_handling": "none"
   }
