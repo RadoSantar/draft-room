@@ -33,6 +33,7 @@ import { SEASON, fetchLeagueFiltered, readJsonSafe, writeJson, nowIso } from './
 import { callClaude } from './generate-recaps.mjs';
 import { MANAGER_GENDER, managerLabel, splitHeadline as split, verdictOf, decisiveWeeks } from './text-tools.mjs';
 import { loadArticles, refsForColumn } from './article-refs.mjs';
+import { lastSeasonTradeNote } from './last-season-trades.mjs';
 
 const CHECKPOINTS = [1, 3, 5, 10, 15];
 const EXCLUDED_POS = new Set(['K', 'DST']);
@@ -234,6 +235,11 @@ function beforeLine(info, stats, pid, w) {
   return `${playerLabel(info, pid)}: bis dahin ${b.games} Spiele, ${fmtPts(b.total)} Pkt total, Ø ${fmtPts(b.avg)} pro Spiel, letzte Wochen: ${b.last3.join(' / ')}.`;
 }
 
+// Beteiligte Teams je Trade als Paare, für die Vorgeschichte aus der letzten Saison
+function tradePairs(trades, teamNames) {
+  return trades.flatMap((m) => m.sides.flatMap((a, i) => m.sides.slice(i + 1).map((b) => [teamNames[a.teamId], teamNames[b.teamId]])));
+}
+
 function initialPrompt(move, teamNames, info, stats) {
   const lines = [`Art: ${kindLabel(move, teamNames)}`, `Zeitpunkt: Woche ${move.week} (${move.date})`, ''];
   move.sides.forEach((s) => {
@@ -251,7 +257,8 @@ function initialPrompt(move, teamNames, info, stats) {
   const task = move.kind === 'TRADE'
     ? 'Schreib 3-5 Sätze als Sofort-Analyse des Trades: wer hat auf dem Papier (Punkte bis jetzt) den besseren Deal gemacht, wer wurde womöglich über den Tisch gezogen? Klare Prognose, aber als Einschätzung formuliert - die echte Abrechnung folgt erst in den nächsten Wochen.'
     : 'Schreib 2-4 Sätze als Sofort-Analyse dieses Neuzugangs: cleverer Griff oder Verzweiflungstat? Vergleiche mit dem abgegebenen Spieler, falls einer abgegeben wurde. Klare Prognose, aber als Einschätzung formuliert.';
-  return lines.join('\n') + '\n\n' + task;
+  const history = move.kind === 'TRADE' ? lastSeasonTradeNote(tradePairs([move], teamNames)) : '';
+  return lines.join('\n') + history + '\n\n' + task;
 }
 
 function checkpointPrompt(move, teamNames, info, stats, label, endWeek, previousText, reason = '') {
@@ -519,6 +526,8 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
           lines.push('', 'Langzeit-Abrechnungen früherer Trades, die diese Woche fällig wurden:');
           tradeMilestones.forEach((x) => { lines.push(`* ${x.m.title} (Woche ${x.m.week}), nach ${x.n} Spieltagen: ${breakdown(x.win, teamNames[x.s.teamId])}.`); teams.add(teamNames[x.s.teamId]); });
         }
+        const history = lastSeasonTradeNote(tradePairs(weekTrades, teamNames));
+        if (history) lines.push(history.slice(1));
         lines.push('', 'AUFGABE: Schreib die Kolumne NUR über die Trades. Waiver-Claims und Pickups kommen nicht vor.');
       } else {
         focus = 'mixed';
