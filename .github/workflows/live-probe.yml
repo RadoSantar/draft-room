@@ -8,22 +8,7 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          L=https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026
-          O='Origin: https://radosantar.github.io'
-          echo "### Liga ohne Anmeldung"; curl -s -D- -H "$O" "$L/segments/0/leagues/686672943?view=mMatchupScore" | head -c 1500
-          echo; echo "### oeffentliche Spielerdaten W17"
-          F='{"players":{"filterIds":{"value":[3918298,4241389,3915511,4362628]},"filterStatsForExternalIds":{"value":[2026]}}}'
-          curl -s -D h -o p.json -H "$O" -H "x-fantasy-filter: $F" "$L/segments/0/leaguedefaults/3?view=kona_player_info&scoringPeriodId=17"; cat h
-          node -e '
-          const d=JSON.parse(require("fs").readFileSync("p.json"));
-          for(const p of d.players){const s=(p.player.stats||[]).filter(x=>x.scoringPeriodId>=16);console.log(p.player.fullName,JSON.stringify(s).slice(0,2500))}'
-          echo "### Preflight"; curl -s -D- -o /dev/null -X OPTIONS -H "$O" -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: x-fantasy-filter' "$L/segments/0/leaguedefaults/3?view=kona_player_info"
-          echo "### proTeamSchedules"; curl -s -D- -o /dev/null -H "$O" "$L?view=proTeamSchedules_wl"
-          echo "### NFL-Scoreboard"
-          curl -s -D h2 -o s.json -H "$O" "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"; cat h2
-          node -e '
-          const d=JSON.parse(require("fs").readFileSync("s.json"));
-          console.log(d.season,d.week);for(const e of d.events)console.log(e.id,e.date,e.shortName,JSON.stringify(e.status),e.competitions[0].competitors.map(c=>c.team.abbreviation+" "+c.score).join(" "),JSON.stringify(e.competitions[0].situation||null).slice(0,300))'
-          echo "### Wochen-Scoreboard 16"
-          curl -s "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=16" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{for(const e of JSON.parse(s).events)console.log(e.date,e.shortName,e.competitions[0].competitors.map(c=>c.team.abbreviation+" "+c.score).join(" "))})'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: node scripts/live-probe.mjs
