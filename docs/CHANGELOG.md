@@ -2125,3 +2125,7 @@ Vier Korrekturen vor dem Finale
 ## 2027-01-02 – `bacb2fd` Merge pull request #73 from RadoSantar/claude/project-thread-dywdxm
 
 Transfer-Wertung: verletzt verpasste Spiele gutschreiben
+
+## 2027-01-02 – `35cad08` Merge pull request #71 from RadoSantar/claude/project-thread-2rg7y6
+
+Saints-Fans heissen die Anarchisten
