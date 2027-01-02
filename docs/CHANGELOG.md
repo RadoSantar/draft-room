@@ -2113,3 +2113,11 @@ Schlussredaktion: Feinschliff für neue Texte
 ## 2027-01-01 – `0388d6b` Merge pull request #70 from RadoSantar/claude/project-thread-88336k
 
 Winterserie: Rubrik und erster Text
+
+## 2027-01-02 – `188ca8a` Merge pull request #72 from RadoSantar/claude/project-thread-dywdxm
+
+Verletzte Spieler: kein Draft-Fehlgriff mehr, nicht mehr in den Kadertipps
+
+## 2027-01-02 – `6d87a18` Merge pull request #67 from RadoSantar/claude/project-thread-gi3kzc
+
+Vier Korrekturen vor dem Finale
