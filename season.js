@@ -243,10 +243,12 @@
     var elite = topAll(weekTeamCounts(d), function(t){ return t.count; });
     if(elite.length) add('🏅', 'Dauergast im Team der Woche', elite.map(function(t){ return t.team; }), elite[0].count + ' Nominationen in ' + elite[0].weeks + ' Wochen.');
 
+    /* Verletzt verpasste Spiele zählen mit dem Schnitt des Spielers, siehe scripts/transaction-analyses.mjs */
+    function credited(x){ return x.credit ? ' (mit Gutschrift für Verletzte)' : ''; }
     var trades = topAll(((d.analyses || {}).tradeBalance || []).filter(function(t){ return t.best && t.best.net > 0; }), function(t){ return t.best.net; });
-    if(trades.length) add('🤝', 'Bester Trade', trades.map(function(t){ return t.name; }), trades.map(function(t){ return t.best.title.replace(/^Trade: /, ''); }).join(', ') + ', ' + signed(trades[0].best.net) + ' Punkte.');
+    if(trades.length) add('🤝', 'Bester Trade', trades.map(function(t){ return t.name; }), trades.map(function(t){ return t.best.title.replace(/^Trade: /, ''); }).join(', ') + ', ' + signed(trades[0].best.net) + ' Punkte' + credited(trades[0].best) + '.');
     var waiver = topAll((d.analyses || {}).waiverBalance || [], function(t){ return t.moves ? t.net / t.moves : null; });
-    if(waiver.length) add('🧲', 'Bestes Händchen am Waiver Wire', waiver.map(function(t){ return t.name; }), signed(waiver[0].net / waiver[0].moves) + ' Punkte pro Transfer, bei ' + waiver.map(function(t){ return t.moves; }).join(' bzw. ') + ' Transfers.');
+    if(waiver.length) add('🧲', 'Bestes Händchen am Waiver Wire', waiver.map(function(t){ return t.name; }), signed(waiver[0].net / waiver[0].moves) + ' Punkte pro Transfer' + credited(waiver[0]) + ', bei ' + waiver.map(function(t){ return t.moves; }).join(' bzw. ') + ' Transfers.');
 
     var draft = draftReview(d.power, d.seasonStats, d.lineups && d.lineups.injuries);
     var skill = draft.picks.filter(function(p){ return p.pos !== 'K' && p.pos !== 'DST'; });
