@@ -29,3 +29,11 @@ beruhen auf denselben Wochen, 2027 also nachprüfen.
 
 ## Fund
 ESPN zahlt Quarterbacks 1.5 Punkte pro 10 Rushing Yards. Guide, Punkterechner und Projektionen rechnen mit 1.0. Nicht geändert.
+
+## Test mit echten Daten (Woche 17, mit Andis Go vom 2.1.2027)
+- `scripts/live-aufstellungen.mjs` läuft über `.github/workflows/live-aufstellungen.yml`, sobald `live-daten/start.txt` auf diesem
+  Branch geändert wird («einmal» oder «bis <UTC-Zeit>»). Er prüft alle 2 Minuten, speichert `live-daten/woche.json` bei neuen
+  Aufstellungen sofort, sonst während der Spiele alle 10 Minuten, und vergleicht unsere Punkte mit den offiziellen (Log).
+- `live-echt.js`: liest die Datei über raw.githubusercontent.com (auf dem Testbranch in `_headers` erlaubt), Punkte und Spielstände
+  alle 30 Sekunden von ESPN. Antwortet ESPN nicht, steht der letzte gespeicherte Stand da.
+- Vor einem Livegang: Adresse der Datei, Auslöser (Zeitplan auf main) und die Commits des Laufs auf diesem Branch aufräumen.

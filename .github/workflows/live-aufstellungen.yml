@@ -17,6 +17,9 @@ jobs:
         with: { ref: '${{ github.ref_name }}' }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
+      - name: Darf die Testseite ESPN abrufen?
+        run: |
+          curl -s -D- -o /dev/null -H 'Origin: https://fantasy-playbook-test.andreas-waechter.workers.dev' 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leaguedefaults/3?view=kona_player_info' | grep -i 'allow-origin\|^HTTP'
       - name: Aufstellungen holen
         env:
           ESPN_S2: ${{ secrets.ESPN_S2 }}
