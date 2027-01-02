@@ -28,7 +28,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
 <script src="shared.js?v=20270101w"></script>
-<script src="season.js?v=20270102c"></script>
+<script src="season.js?v=20270102d"></script>
 <script src="lineups.js?v=20270102a"></script>
 <script src="share.js?v=20270101f"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -183,6 +183,8 @@
   .hof-award{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px;background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:12px 14px;margin-bottom:8px;}
   .hof-award.is-mine{border-color:var(--amber);}
   .hof-award-icon{font-size:24px;line-height:1.3;}
+  .hof-award.is-player .hof-award-team{font-family:'Anton', sans-serif;font-size:22px;font-weight:400;letter-spacing:.01em;}
+  .hof-award.is-player .hof-award-by{margin:4px 0;}
   .hof-weekly td{vertical-align:top;}
   .hof-weekly td.hof-award-icon{width:42px;padding-right:0;}
   @media(max-width:360px){.hof-weekly{font-size:13px;}.hof-weekly th{letter-spacing:0;padding:9px 4px;}.hof-weekly td{padding:8px 4px;}}
@@ -259,6 +261,12 @@
       <p class="copy" id="hofAwardsNote"></p>
       <div id="hofAwards"></div>
       <div id="hofAwardsShare"></div>
+
+      <div id="hofMvpRace" hidden>
+        <h2 class="section-head">MVP-Rennen</h2>
+        <p class="copy">Wer hilft seinem Team am meisten? Der MVP der Saison wird erst nach dem Finale gekürt, bis dahin ist alles offen.</p>
+        <div id="hofMvpRaceTable"></div>
+      </div>
 
       <h2 class="section-head">Wochen-Awards</h2>
       <p class="copy">Jede Woche neu vergeben, hier die fleissigsten Sammler. Alle Zähler eines Teams stehen auf seiner Team-Seite.</p>
@@ -653,17 +661,28 @@
       return '<tr><td class="hof-award-icon" aria-hidden="true">' + a.icon + '</td><td><strong>' + a.title + '</strong><small>' + a.text + '</small></td><td>' + top.map(function(t){ return t === myTeam ? '<strong>' + t + '</strong>' : t; }).join('<br>') + '</td><td class="num">' + a.teams[top[0]].length + 'x</td></tr>';
     }).join('') + '</tbody></table>' : '<p class="copy">Noch keine Woche gespielt.</p>';
   }
+  /* Die besten fünf der MVP-Wertung, darunter die Erklärung: nach dem Finale eingeklappt beim Award, vorher offen als MVP-Rennen */
+  function mvpFoldHtml(list){
+    return '<details class="fold-btn js-animatable" id="mvp"><summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">MVP-Rangliste</span><span class="sched-week-date">Top ' + list.length + ' und Berechnung</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary><div class="details-content">' + mvpTableHtml(list) + '</div></details>';
+  }
+  function mvpTableHtml(list){
+    return '<table class="fx-table hof-mvp"><thead><tr><th colspan="2">Spieler</th><th class="num">Gerettete Siege</th><th class="num">Vorsprung</th></tr></thead><tbody>' + list.map(function(r, i){
+        return '<tr' + (r.team === myTeam ? ' class="is-mine"' : '') + '><td>' + (i + 1) + '</td><td>' + r.name + '<small>' + r.pos + ', ' + r.team + '</small>' + (r.where ? '<small>' + r.where + '</small>' : '') + '</td><td class="num">' + (r.saves % 1 ? fmt(r.saves) : r.saves) + '</td><td class="num">' + S.signed(r.edge) + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<p class="fx-note">Ein Sieg ist gerettet, wenn das Team ihn mit einem durchschnittlichen Starter der Liga auf derselben Position verpasst hätte. Siege im Halbfinale und im Finale zählen doppelt. Bei Gleichstand entscheidet der Vorsprung: alle Punkte über dem Schnitt der Position. Es zählen nur Punkte aus der Startaufstellung.</p>';
+  }
   function renderAwards(list, over){
     document.getElementById('hofAwardsNote').textContent = over ? 'Die Auszeichnungen der Saison ' + CURRENT_SEASON_YEAR + '.' : 'Zwischenstand. Vergeben werden die Awards nach dem Finale.';
     awardsEl.innerHTML = list.length ? list.map(function(a){
-      return '<div class="hof-award' + (a.teams.indexOf(myTeam) >= 0 ? ' is-mine' : '') + '"><span class="hof-award-icon" aria-hidden="true">' + a.icon + '</span><div>' +
-        '<div class="hof-award-title">' + a.title + '</div><div class="hof-award-team">' + S.joinNames(a.teams.map(window.DraftRoomShared.teamLinkHtml)) + '</div><div class="hof-award-text">' + a.text + '</div></div></div>';
+      var teams = S.joinNames(a.teams.map(window.DraftRoomShared.teamLinkHtml));
+      return '<div class="hof-award' + (a.player ? ' is-player' : '') + (a.teams.indexOf(myTeam) >= 0 ? ' is-mine' : '') + '"><span class="hof-award-icon" aria-hidden="true">' + a.icon + '</span><div>' +
+        '<div class="hof-award-title">' + a.title + '</div><div class="hof-award-team">' + (a.player || teams) + '</div>' + (a.player ? '<div class="hof-award-by">' + teams + '</div>' : '') + '<div class="hof-award-text">' + (a.detail || a.text) + '</div></div></div>' + (a.ranking ? mvpFoldHtml(a.ranking) : '');
     }).join('') : '<p class="copy">Noch nicht genug Daten für Awards.</p>';
     if(!list.length) return;
     document.getElementById('hofAwardsShare').innerHTML = window.PlaybookShare.buttonHtml('awards', 'Saison-Awards', 'hall-of-fame.html', 'Awards als Bild teilen');
     window.PlaybookShare.register('awards', function(){
       return { title: over ? 'Die Awards der Saison ' + CURRENT_SEASON_YEAR : 'Wer holt die Awards?', kicker: over ? 'Saison ' + CURRENT_SEASON_YEAR : 'Zwischenstand',
-        items: list.map(function(a){ return { icon: a.icon, title: a.title, name: S.joinNames(a.teams), text: a.text }; }) };
+        items: list.map(function(a){ return { icon: a.icon, title: a.title, name: a.player || S.joinNames(a.teams), text: a.player ? S.joinNames(a.teams) + ', ' + a.detail : a.text }; }) };
     });
   }
 
@@ -756,6 +775,9 @@
     var seasonData = { power: power, standings: standings, seasonStats: seasonStats, scoreboard: scoreboard, bracket: bracket, analyses: results[6], lineups: results[8] };
     var awards = S.awards(seasonData);
     renderAwards(awards, over);
+    var race = S.mvpRace(seasonData);
+    document.getElementById('hofMvpRace').hidden = !race.length;
+    document.getElementById('hofMvpRaceTable').innerHTML = race.length ? mvpTableHtml(race) : '';
     renderWeekly(S.weekAwards(seasonData));
     var awardYears = S.awardsByYear(leagueHistory, archive, CURRENT_SEASON_YEAR, awards);
 
