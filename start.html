@@ -103,14 +103,14 @@ try {
   .champ-confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
   .champ-cup{padding:0 10px;font-size:64px;line-height:1.1;background:none;border:none;border-radius:12px;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));}
   .champ-cup:active{transform:scale(.94);}
-  .champ-cup:focus-visible,.champ-links a:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .champ-cup:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .champ-kicker{margin-top:4px;font-family:'IBM Plex Mono', monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);}
   .champ-name{font-size:clamp(32px,10vw,50px);line-height:1.15;color:var(--chalk);overflow-wrap:break-word;}
   .champ-result{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;max-width:320px;margin:14px auto 0;padding-top:12px;border-top:1px solid color-mix(in srgb, var(--chalk) 25%, transparent);text-align:left;}
   .champ-result b{font-family:'IBM Plex Mono', monospace;font-weight:600;text-align:right;}
   .champ-result .is-winner{font-weight:700;color:var(--amber);}
   .champ-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;}
-  .champ-links a{flex:1 1 130px;padding:11px 10px;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;line-height:1.3;text-decoration:none;color:var(--turf-2);background:var(--amber);border-radius:10px;}
+  .champ-links a{flex:1 1 130px;padding:6px 8px;}
   .has-champ-card .champ-trophy{display:none;}
 
   p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
@@ -666,7 +666,7 @@ try {
       '<div class="champ-kicker">' + (team === champ ? 'Du bist Meister ' : 'Meister ') + (draftYear - 1) + '</div>' +
       '<h2 class="champ-name">' + esc(champ) + '</h2>' +
       '<div class="champ-result">' + row(champ, aWon ? fin.scoreA : fin.scoreB, true) + row(loser, aWon ? fin.scoreB : fin.scoreA, false) + '</div>' +
-      '<div class="champ-links">' + (recap && recap.recap ? '<a href="news.html#' + recap.season + '-saison">Saison-Rückblick</a>' : '') + '<a href="draft.html#reihenfolge">Draft-Reihenfolge</a></div>' +
+      '<div class="champ-links">' + (recap && recap.recap ? '<a class="btn is-main" href="news.html#' + recap.season + '-saison">Saison-Rückblick</a>' : '') + '<a class="btn" href="draft.html#reihenfolge">Draft-Reihenfolge</a></div>' +
       '<canvas class="champ-confetti" aria-hidden="true"></canvas>';
     el.hidden = false;
     document.body.classList.add('has-champ-card');
