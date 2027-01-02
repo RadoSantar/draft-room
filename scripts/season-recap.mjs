@@ -189,7 +189,7 @@ export function buildSeasonFacts(d) {
   const tradeBal = Object.fromEntries((analyses?.tradeBalance || []).map((b) => [b.teamId ?? b.id, b]));
   const waiverBal = Object.fromEntries((analyses?.waiverBalance || []).map((b) => [b.teamId ?? b.id, b]));
   const signedPts = (x) => `${x >= 0 ? '+' : '−'}${f1(Math.abs(x))}`;
-  const balLine = (b) => `${b.name}: im Schnitt ${signedPts(b.net / b.moves)} Pkt pro Transfer (${b.moves} ${b.moves === 1 ? 'Transfer' : 'Transfers'}, total ${signedPts(b.net)} Pkt)`;
+  const balLine = (b) => `${b.name}: im Schnitt ${signedPts(b.net / b.moves)} Pkt pro Transfer (${b.moves} ${b.moves === 1 ? 'Transfer' : 'Transfers'}, total ${signedPts(b.net)} Pkt${b.credit ? `, davon ${signedPts(b.credit)} gutgeschrieben` : ''})`;
 
   // Chronik aus den Wochen-Schlagzeilen
   const chronicle = Object.values(weekRecaps || {}).sort((a, b) => a.week - b.week)
@@ -381,8 +381,8 @@ export function leaguePrompt(f) {
   if (f.benchDramas.length) lines.push('', 'BANK-DRAMEN (Bankspieler hätte das Spiel gedreht):', ...f.benchDramas);
   lines.push('', 'TRANSFERMARKT:');
   if (f.crown) lines.push(`Trade-Krone: ${f.crown.name} (${f.crown.title})`);
-  if (f.tradeBalance.length) lines.push('Trade-Wertung nach Schnitt pro Trade (Punkte der Neuzugänge minus Punkte der Abgänge): ' + f.tradeBalance.join(' | '));
-  if (f.waiverBalance.length) lines.push('Waiver-Wire-Wertung nach Schnitt pro Transfer, Spitze: ' + f.waiverBalance.join(' | '));
+  if (f.tradeBalance.length) lines.push('Trade-Wertung nach Schnitt pro Trade (Punkte der Neuzugänge minus Punkte der Abgänge, verletzt verpasste Spiele zählen mit dem Schnitt des Spielers, diese Gutschrift sind keine echten Punkte): ' + f.tradeBalance.join(' | '));
+  if (f.waiverBalance.length) lines.push('Waiver-Wire-Wertung nach Schnitt pro Transfer (mit derselben Gutschrift), Spitze: ' + f.waiverBalance.join(' | '));
   if (f.waiverWorst.length) lines.push('Waiver-Wire-Wertung, Schluss: ' + f.waiverWorst.join(' | '));
   if (f.chronicle.length) lines.push('', 'CHRONIK – die Schlagzeilen jeder Woche:', ...f.chronicle);
   lines.push('', 'Schreib jetzt den Saison-Rückblick im geforderten Format.');
