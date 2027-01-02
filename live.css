@@ -1,0 +1,85 @@
+/* Live-Stand am Spieltag (live.js) und Leiste für den nachgestellten Sonntag (live-demo.js) */
+.lv-card{display:block;overflow:hidden;color:var(--chalk);text-decoration:none;background:var(--turf);border-radius:14px;}
+.lv-card span{min-width:0;}
+.lv-mine,.lv-row{display:block;padding:14px 16px;}
+.lv-home .lv-row{padding:11px 16px;border-top:1px solid rgba(255,255,255,.14);}
+.lv-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px;font:600 13px/1.4 'IBM Plex Mono', monospace;color:var(--label-dark);}
+.lv-row .lv-top{margin-bottom:6px;}
+.lv-dot{color:var(--chalk);}
+.lv-dot::before{content:'';display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:#ff6b5a;animation:lvDot 1.6s ease-in-out infinite;}
+@keyframes lvDot{50%{opacity:.35;}}
+@media (prefers-reduced-motion:reduce){.lv-dot::before{animation:none;}}
+.lv-score{font-family:'IBM Plex Mono', monospace;font-weight:600;font-variant-numeric:tabular-nums;text-align:center;color:rgba(243,239,228,.78);background:#0B1A13;border:1px solid rgba(255,255,255,.22);border-radius:6px;box-shadow:inset 0 2px 5px rgba(0,0,0,.55);}
+.is-lead > .lv-score{color:var(--amber);}
+/* Eigenes Duell: zwei gleich breite Hälften */
+.lv-big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.lv-side{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;}
+.lv-side .team-logo{width:52px;height:auto;}
+.lv-side .lv-name{max-width:100%;font-size:16px;font-weight:600;line-height:1.25;}
+.lv-side .lv-score{width:100%;max-width:132px;font-size:27px;line-height:1.55;}
+.lv-left{font-size:14px;line-height:1.35;color:var(--label-dark);}
+.lv-chance{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-size:14px;}
+.lv-chance b{font:400 24px/1.2 'Anton', sans-serif;}
+.lv-chance b:first-child{color:var(--amber);}
+.lv-bar{display:block;height:9px;margin-top:4px;overflow:hidden;border-radius:5px;background:rgba(255,255,255,.28);}
+.lv-bar i{display:block;height:100%;background:var(--amber);border-right:2px solid var(--turf);transition:width .5s ease;}
+.lv-done{display:block;margin-top:12px;text-align:center;font:400 22px/1.3 'Anton', sans-serif;letter-spacing:.02em;color:var(--amber);}
+/* Die anderen Duelle: Logo, Name, Chance, Punkte in festen Spalten */
+.lv-team{display:grid;grid-template-columns:22px minmax(0,1fr) 46px 62px;align-items:center;gap:8px;min-height:30px;}
+.lv-team .team-logo{width:20px;height:auto;}
+.lv-team .lv-name{overflow:hidden;font-size:16px;line-height:1.3;text-overflow:ellipsis;white-space:nowrap;}
+.lv-team.is-lead .lv-name{font-weight:600;}
+.lv-pct{font:600 13px/1 'IBM Plex Mono', monospace;text-align:right;color:var(--label-dark);}
+.lv-pct.is-fav{color:var(--chalk);font-size:14px;}
+.lv-team .lv-score{font-size:14px;line-height:24px;}
+.lv-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;font-size:14px;color:var(--label-dark);border-top:1px solid rgba(255,255,255,.14);}
+.lv-more{padding:7px 14px;font-weight:600;color:var(--turf-2);background:var(--amber);border-radius:9px;}
+a.lv-card:focus-visible,.lv-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+/* Live-Seite */
+.lv-stand{margin-bottom:14px;font-size:15px;color:var(--ink-soft);}
+.lv-list{display:grid;gap:12px;}
+.lv-btn{display:block;width:calc(100% - 32px);min-height:44px;margin:0 16px 14px;font:600 15px/1.3 'Source Serif 4', Georgia, serif;color:var(--chalk);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);border-bottom-width:3px;border-radius:10px;cursor:pointer;}
+.lv-lineup{padding:4px 12px 12px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-top:none;}
+.lv-line{display:grid;grid-template-columns:minmax(0,1fr) 42px 38px 42px minmax(0,1fr);align-items:center;gap:4px;padding:7px 0;border-top:1px solid var(--card-border);}
+.lv-line:first-child{border-top:none;}
+.lv-line i{font:600 12px/1 'IBM Plex Mono', monospace;text-align:center;color:var(--label);}
+.lv-line b{font:600 14px/1.2 'IBM Plex Mono', monospace;text-align:right;font-variant-numeric:tabular-nums;}
+.lv-line i + b{text-align:left;}
+.lv-line b.is-on{color:var(--endzone);}
+.lv-line b.is-later{color:var(--ink-soft);}
+.lv-pl{font-size:14px;line-height:1.25;}
+.lv-pl:last-child{text-align:right;}
+.lv-pl span,.lv-pl small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lv-pl small{font-size:12px;color:var(--ink-soft);}
+.lv-pl.is-on small{color:var(--endzone);}
+.lv-curve{padding:10px 12px 14px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-top:none;border-radius:0 0 14px 14px;}
+.lv-curve p{margin-bottom:6px;font-size:14px;font-weight:600;color:var(--turf);}
+.lv-curve svg{display:block;width:100%;height:120px;background:var(--chalk);border-radius:6px;}
+.lv-curve line{stroke:var(--ink-soft);stroke-width:1;stroke-dasharray:4 4;opacity:.5;vector-effect:non-scaling-stroke;}
+.lv-curve polyline{fill:none;stroke:var(--turf);stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke;}
+.lv-c{display:block;margin:3px 0;font-size:13px;line-height:1.3;color:var(--ink-soft);}
+.lv-feed{list-style:none;background:var(--card);border:1px solid var(--card-border);border-radius:12px;}
+.lv-feed li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--card-border);}
+.lv-feed li:first-child{border-top:none;}
+.lv-feed time,.lv-feed b{font:600 14px/1.3 'IBM Plex Mono', monospace;}
+.lv-feed time{font-weight:500;color:var(--ink-soft);}
+.lv-feed b{color:var(--turf);}
+.lv-feed span{font-size:15px;line-height:1.3;}
+.lv-feed small{display:block;font-size:13px;color:var(--ink-soft);}
+.lv-feed .is-mine span{font-weight:600;}
+.lv-feed .is-mine small{font-weight:400;}
+@media (max-width:359px){.lv-mine,.lv-row,.lv-home .lv-row{padding-left:12px;padding-right:12px;}.lv-team{gap:6px;grid-template-columns:20px minmax(0,1fr) 40px 58px;}.lv-line{grid-template-columns:minmax(0,1fr) 38px 34px 38px minmax(0,1fr);gap:3px;}.lv-pl{font-size:13px;}.lv-pl small{white-space:normal;}.lv-team .lv-name{font-size:13.5px;}}
+
+/* Nur Entwurf: Leiste für den nachgestellten Sonntag */
+.demo{position:sticky;top:var(--demo-top,0);z-index:15;color:#3A2E00;background:#FFF3C4;border-bottom:1px solid #D9B93B;}
+.demo-in{max-width:640px;margin:0 auto;padding:8px 16px 10px;}
+.demo-head{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.4;}
+.demo-head b{white-space:nowrap;}
+.demo-ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:6px;}
+.demo button,.demo a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;font:600 14px/1.3 'Source Serif 4', Georgia, serif;color:#3A2E00;text-decoration:none;background:#fff;border:1px solid #B8962A;border-bottom-width:3px;border-radius:9px;cursor:pointer;}
+.demo #demoPlay{min-width:104px;color:#fff;background:#3A2E00;border-color:#3A2E00;}
+.demo input{width:100%;height:32px;accent-color:#3A2E00;}
+.demo-jumps{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none;}
+.demo-jumps::-webkit-scrollbar{display:none;}
+.demo-jumps > *{flex:1 0 auto;text-align:center;}
+.demo :focus-visible{outline:3px solid #3A2E00;outline-offset:2px;}
