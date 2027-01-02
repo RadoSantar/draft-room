@@ -5,6 +5,7 @@ Reiter, alles Aufklappbare, das Menü und die neuesten Artikel. Neue `.html`-Dat
 
 Gemeldet werden: Skriptfehler, fehlende Dateien, tote interne Links, kaputte Bilder, Texte wie «undefined» oder «konnte nicht
 geladen werden», leere Kästen, Überschriften ohne Inhalt, grosse Lücken, überlappende und abgeschnittene Texte.
+Dazu jede Seite ohne den Eintrag, der sie vor Google versteckt (`<meta name="robots" content="noindex">`).
 
 ## Wann sie läuft
 - Auf GitHub bei jedem Pull Request auf main und jedem Push auf den Testbranch (`.github/workflows/site-check.yml`).
