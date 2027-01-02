@@ -28,10 +28,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
 <script src="shared.js?v=20270102f"></script>
-<link rel="stylesheet" href="live.css?v=20270102a">
-<script src="live-punkte.js?v=20270102a"></script>
-<script src="live.js?v=20270102a"></script>
-<script src="live-demo.js?v=20270102a"></script>
+<link rel="stylesheet" href="live.css?v=20270102b">
+<script src="live-punkte.js?v=20270102b"></script>
+<script src="live.js?v=20270102b"></script>
+<script src="live-demo.js?v=20270102b"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -105,7 +105,7 @@
     return;
   }
   var team = shared.getMyTeam(), open = {}, stand = null;
-  function draw(s){ stand = s; el.innerHTML = window.PlaybookLive.pageHtml(s, team, open); }
+  function draw(s){ stand = s; window.PlaybookLive.paint(el, window.PlaybookLive.pageHtml(s, team, open)); }
   el.addEventListener('click', function(e){
     var b = e.target.closest('.lv-btn');
     if(!b) return;

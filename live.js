@@ -125,5 +125,12 @@
     return '<p class="lv-stand">Woche ' + stand.week + ' · Stand ' + clock(stand.at) + '</p>' + (mine ? card(mine, true) : '') + feedHtml(stand, team) +
       '<h2 class="section-head">' + (mine ? 'Die anderen Duelle' : 'Alle Duelle') + '</h2><div class="lv-list">' + list.map(function(d){ return card(d, false); }).join('') + '</div>';
   }
-  global.PlaybookLive = { homeHtml: homeHtml, pageHtml: pageHtml };
+  /* Neu zeichnen und die schon geladenen Logos weiterverwenden, sonst flackern sie bei jeder Aktualisierung */
+  function paint(el, html){
+    var old = {};
+    el.querySelectorAll('img').forEach(function(img){ (old[img.src] = old[img.src] || []).push(img); });
+    el.innerHTML = html;
+    el.querySelectorAll('img').forEach(function(img){ var keep = (old[img.src] || []).pop(); if(keep) img.replaceWith(keep); });
+  }
+  global.PlaybookLive = { homeHtml: homeHtml, pageHtml: pageHtml, paint: paint };
 })(window);
