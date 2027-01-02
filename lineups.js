@@ -1,6 +1,6 @@
 /* Fantasy Playbook – Aufstellungen beider Teams eines gespielten Duells, Position für Position.
    Dazu die beste Aufstellung einer Woche (perfekte Saison, Team der Woche).
-   Eingebunden in schedule.html, news.html, team.html, vergleich.html, hall-of-fame.html und wrapped.html,
+   Eingebunden in schedule.html, tabelle.html, news.html, team.html, vergleich.html, hall-of-fame.html und wrapped.html,
    dazu scripts/archive-season.mjs. Quelle ist data/weekly-lineups.json
    ({ weeks: { Woche: { Spieler-ID: [Team-ID, Starter 0/1, Punkte] } } }), der Slot ist dort nicht
    gespeichert: Pro Position belegen die punktbesten Starter die festen Plätze, der Rest steht im FLEX. */

@@ -28,6 +28,8 @@ const LATEST_ARTICLES = 12;
 const PARALLEL = 4;
 /* Dateien, die erst im Lauf der Saison entstehen und nach dem Saisonwechsel wieder fehlen. Die Seiten kommen ohne sie aus. */
 const MAY_BE_MISSING = ['season-recap', 'season-stories', 'draft-points', 'wrapped-story'].map(n => 'data/' + n + '.json');
+/* Alte Adressen, die nur weiterleiten. power-rankings.html zeigt mit ?view=transfers weiter den Transfermarkt. */
+const FORWARDS = ['my-team.html', 'draft-board.html', 'draft-reihenfolge.html', 'power-rankings.html'];
 /* Diese Meldungen sind richtig, wenn ESPN nicht antwortet */
 const NEEDS_ESPN = /Lade (alle Positionen|Live-Daten)|Live-Daten konnten nicht geladen werden|Free Agents konnten nicht geladen werden/;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ics': 'text/calendar' };
@@ -383,7 +385,7 @@ try {
   mkdirSync(opt.bericht, { recursive: true });
   const wanted = opt.seiten ? opt.seiten.split(',') : null;
   const want = p => !wanted || wanted.some(w => p.includes(w));
-  const pages = readdirSync(ROOT).filter(f => f.endsWith('.html') && f !== 'my-team.html');
+  const pages = readdirSync(ROOT).filter(f => f.endsWith('.html') && !FORWARDS.includes(f));
   /* Teams aus der Seite selbst lesen, damit es gleich ist, in welcher Datei sie stehen */
   const first = await newContext(widths[0]), start = await first.newPage();
   await start.goto(base + 'profil.html', { waitUntil: 'load', timeout: 30000 });
@@ -416,7 +418,7 @@ try {
   }
 
   /* Jede Seite sagt Suchmaschinen, dass sie wegbleiben sollen (Nummer 56) */
-  for(const path of pages.concat('my-team.html').filter(want)){
+  for(const path of pages.concat(FORWARDS).filter(want)){
     const html = await fetch(base + path).then(r => r.ok ? r.text() : '').catch(() => '');
     if(html && !/<meta name="robots" content="noindex">/.test(html)) findings.set('robots|' + path, { kind: 'Fehler', where: 'head', text: 'Google darf diese Seite aufnehmen: <meta name="robots" content="noindex"> fehlt', path, widths: new Set(), paths: new Set([path]), state: '' });
   }

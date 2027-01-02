@@ -9,7 +9,7 @@ try {
   var firstVisit = !sessionStorage.getItem('draftroom-entered');
   sessionStorage.setItem('draftroom-entered', '1');
   var startPage = localStorage.getItem('draftroom-start-page');
-  if (firstVisit && !location.hash && ['my-team.html', 'schedule.html', 'power-rankings.html?view=transfers', 'power-rankings.html'].indexOf(startPage) >= 0) location.replace(startPage === 'my-team.html' ? 'team.html?mein' : startPage);
+  if (firstVisit && !location.hash && ['my-team.html', 'schedule.html', 'power-rankings.html?view=transfers', 'power-rankings.html'].indexOf(startPage) >= 0) location.replace({ 'my-team.html': 'team.html?mein', 'power-rankings.html': 'tabelle.html' }[startPage] || startPage);
   /* Im Profil ausgeblendete Blöcke (HOME_LISTS in shared.js), schon vor dem Zeichnen bekannt */
   document.documentElement.setAttribute('data-hide', localStorage.getItem('draftroom-home-hidden') || '');
   /* Zwischensaison (siehe setOffseason unten) vom letzten Besuch, damit «Diese Woche» nicht kurz aufblitzt */
@@ -18,7 +18,7 @@ try {
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Start – Fantasy Playbook</title>
-<meta name="description" content="Dein Duell der Woche, Schlagzeilen und schnell zu Mein Team, Spielplan, Power Rankings, Übersicht, Hall of Fame oder Draft Board springen.">
+<meta name="description" content="Dein Duell der Woche, Schlagzeilen und schnell zu Mein Team, Spielplan, Tabelle, Hall of Fame oder Draft springen.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fantasy Playbook">
 <meta property="og:locale" content="de_CH">
@@ -41,7 +41,7 @@ try {
 <link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101w"></script>
+<script src="shared.js?v=20270102r"></script>
 <script src="calendar.js?v=20261231zi"></script>
 <script src="season.js?v=20270102m"></script>
 <script src="share.js?v=20270102m"></script>
@@ -543,7 +543,7 @@ try {
   bracketReady.then(renderRival);
   var tableData = null, draftYear = window.DraftRoomShared.SEASON_EVENTS.draftYear;
   /* Teams nach Endplatzierung, sobald alle Spiele der letzten Woche entschieden sind, sonst null.
-     Der Draft läuft umgekehrt: der Letzte zuerst, der Champion zuletzt (wie draft-reihenfolge.html). */
+     Der Draft läuft umgekehrt: der Letzte zuerst, der Champion zuletzt (wie draft.html). */
   function finalOrder(bracket){
     if(!Season.isOver(bracket)) return null;
     var cb = bracket.champBracket, cons = bracket.consBracket || {};
@@ -571,7 +571,7 @@ try {
     var order = isOffseason() ? finalOrder(bracket) : null;
     document.getElementById('tableHead').textContent = order ? 'Endstand' : 'Playoffs';
     if(order){
-      el.innerHTML = '<a class="ck-card ck-final" href="draft-reihenfolge.html"><div class="ck-kicker ck-head"><span>Saison ' + (draftYear - 1) + '</span><span>Pick ' + draftYear + '</span></div>' +
+      el.innerHTML = '<a class="ck-card ck-final" href="draft.html#reihenfolge"><div class="ck-kicker ck-head"><span>Saison ' + (draftYear - 1) + '</span><span>Pick ' + draftYear + '</span></div>' +
         order.map(function(t, i){
           return '<div class="ck-row' + (t.name === team ? ' is-mine' : '') + '"><span class="ck-seed">' + (i + 1) + '</span><span class="ck-name">' + window.DraftRoomShared.teamLogoHtml(t.name) + ' ' + esc(t.name) + '</span><span class="ck-rec">' + (order.length - i) + '</span></div>';
         }).join('') + '<span class="ck-link">Zur Draft-Reihenfolge →</span></a>';
@@ -579,7 +579,7 @@ try {
     }
     var regularDone = bracket && bracket.throughWeek >= 15 && cb && cb.semiA && cb.semiA.teamA;
     if(regularDone){
-      el.innerHTML = '<a class="ck-card" href="schedule.html#playoffs"><div class="ck-kicker">🏆 Playoffs</div>' +
+      el.innerHTML = '<a class="ck-card" href="tabelle.html#playoffs"><div class="ck-kicker">🏆 Playoffs</div>' +
         bracketLine(cb.semiA) + bracketLine(cb.semiB) + bracketLine(cb.final) + bracketLine(cb.thirdPlace) +
         '<span class="ck-link">Ganzes Bracket →</span></a>';
       return;
@@ -596,7 +596,7 @@ try {
         '<span class="ck-name">' + window.DraftRoomShared.teamLogoHtml(t.name) + ' ' + esc(t.name) + badge + '</span><span class="ck-tag">' + esc(tag) + '</span>' +
         '<span class="ck-rec">' + t.wins + '-' + t.losses + (t.ties ? '-' + t.ties : '') + '</span></div>';
     }
-    el.innerHTML = '<a class="ck-card" href="schedule.html#standings"><div class="ck-kicker">📊 Playoff-Rennen · nach Woche ' + picture.throughWeek + '</div>' +
+    el.innerHTML = '<a class="ck-card" href="tabelle.html#standings"><div class="ck-kicker">📊 Playoff-Rennen · nach Woche ' + picture.throughWeek + '</div>' +
       inTeams.map(function(t){ return row(t, false); }).join('') + chasers.map(function(t){ return row(t, true); }).join('') +
       '<span class="ck-link">Ganze Tabelle →</span></a>';
   }
@@ -675,7 +675,7 @@ try {
       '<div class="champ-kicker">' + (team === champ ? 'Du bist Meister ' : 'Meister ') + (draftYear - 1) + '</div>' +
       '<h2 class="champ-name">' + esc(champ) + '</h2>' +
       '<div class="champ-result">' + row(champ, aWon ? fin.scoreA : fin.scoreB, true) + row(loser, aWon ? fin.scoreB : fin.scoreA, false) + '</div>' +
-      '<div class="champ-links">' + (recap && recap.recap ? '<a href="news.html#' + recap.season + '-saison">Saison-Rückblick</a>' : '') + '<a href="draft-reihenfolge.html">Draft-Reihenfolge</a></div>' +
+      '<div class="champ-links">' + (recap && recap.recap ? '<a href="news.html#' + recap.season + '-saison">Saison-Rückblick</a>' : '') + '<a href="draft.html#reihenfolge">Draft-Reihenfolge</a></div>' +
       '<canvas class="champ-confetti" aria-hidden="true"></canvas>';
     el.hidden = false;
     document.body.classList.add('has-champ-card');

@@ -1,5 +1,5 @@
 /* Fantasy Playbook – Saisonverlauf als Kurve: Tabellenplatz aller Teams nach jeder Woche der Liga-Phase.
-   Eingebunden in schedule.html. places() rechnet nur, mount() zeichnet. */
+   Eingebunden in tabelle.html. places() rechnet nur, mount() zeichnet. */
 (function(global){
   var REGULAR_WEEKS = 15, ROW = 36, AXIS = 26, HEAD = 26;
 
