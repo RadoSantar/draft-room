@@ -10,6 +10,7 @@ import { SEASON, fetchLeague, readJsonSafe, writeJson, nowIso } from './espn-cli
 import { runTransactionAnalyses } from './transaction-analyses.mjs';
 import { INJURIES_FILE, isOut, recordWeek } from './injuries.mjs';
 import { runSeasonRecap } from './season-recap.mjs';
+import { runMonthAwards } from './month-awards.mjs';
 import { findLastSeasonTradeFact } from './last-season-trades.mjs';
 
 // Conference-Zuordnung – deckungsgleich mit TEAM_CONF in power-rankings.html/schedule.html.
@@ -3102,6 +3103,13 @@ async function main() {
     await runSeasonRecap({ scoreboard, standings, bracket: playoffBracket, teamNames, playerInfo });
   } catch (e) {
     console.error('Saison-Rückblick fehlgeschlagen (Sync läuft trotzdem weiter):', e);
+  }
+
+  // ---- Laudatio für den Manager des Monats (nach Woche 4, 8, 12 und 17) ----
+  try {
+    await runMonthAwards();
+  } catch (e) {
+    console.error('Manager des Monats fehlgeschlagen (Sync läuft trotzdem weiter):', e);
   }
 
   await runSanityChecks();

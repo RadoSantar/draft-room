@@ -23,11 +23,13 @@ if (!S.isOver(bracket)) {
   const lineups = { weeks: json('weekly-lineups').weeks, players: L.buildPlayers(power, json('roster').data, json('transactions').data) };
   lineups.injuries = json('injuries');
   const d = { bracket, standings, scoreboard, seasonStats, power, analyses: json('transaction-analyses'), lineups };
+  const monthFile = existsSync(new URL('data/month-awards.json', root)) ? json('month-awards') : {};
+  const monthAwards = S.monthSummary(d, monthFile, year);
   const own = {};
   S.closeSeason(own, year, standings, S.seasonSummary(year, scoreboard, standings, seasonStats), bracket);
   const entry = {
     teams: Object.fromEntries(standings.map((t) => [t.id, t.name])),
-    season: own.seasons[year], hallOfFame: own.hallOfFame, awards: S.awards(d), weekAwards: S.weekAwards(d), records: S.records(d),
+    season: own.seasons[year], hallOfFame: own.hallOfFame, awards: S.awards(d), weekAwards: S.weekAwards(d), monthAwards, records: S.records(d),
   };
   const archive = existsSync(FILE) ? json('season-archive') : { seasons: {} };
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

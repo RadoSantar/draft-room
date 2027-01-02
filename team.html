@@ -28,7 +28,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
 <script src="shared.js?v=20270101w"></script>
-<script src="season.js?v=20270102e"></script>
+<script src="season.js?v=20270102m"></script>
 <script src="lineups.js?v=20270102a"></script>
 <script src="team-tips.js?v=20270102a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -403,15 +403,17 @@
         return '<tr><td class="tm-award-icon" aria-hidden="true">' + x.a.icon + '</td><td><strong>' + esc(x.a.title) + '</strong><small>' + esc(x.a.text) + '</small><small>Woche ' + x.weeks.join(', ') + '</small></td><td class="num">' + x.weeks.length + 'x</td></tr>';
       }).join('') + '</tbody></table>' + (open.length ? '<p class="fx-note">Nicht geholt: ' + open.map(function(x){ return esc(x.a.title); }).join(', ') + '.</p>' : '');
     }
-    function awardsHtml(live, liveWeekly){
-      return S.awardsByYear(hist, r[9], CURRENT_YEAR, live, liveWeekly).map(function(y){
+    function awardsHtml(live, liveWeekly, liveMonthly){
+      return S.awardsByYear(hist, r[9], CURRENT_YEAR, live, liveWeekly, liveMonthly).map(function(y){
         var mine = y.awards.filter(function(a){ return a.teams.indexOf(team) >= 0; }), running = y.year === CURRENT_YEAR && !over && !((r[9] || {}).seasons || {})[y.year];
         /* Jahre, in denen es das Team unter diesem Namen noch nicht gab, fallen weg */
         if(!mine.length && y.year !== CURRENT_YEAR && !((hist.seasons[y.year] || {}).finalStandings || []).some(function(s){ return s.name === team; })) return '';
         return '<h3 class="fx-sub">Saison ' + y.year + (running ? ' (Zwischenstand)' : '') + '</h3>' + (mine.length ? mine.map(function(a){
           var others = a.teams.filter(function(t){ return t !== team; });
           return '<div class="tm-item tm-award"><span class="tm-award-icon" aria-hidden="true">' + a.icon + '</span><div><strong>' + esc(a.title) + '</strong><br>' + esc(a.text) + (others.length ? '<br><span class="tm-meta">geteilt mit ' + esc(S.joinNames(others)) + '</span>' : '') + '</div></div>';
-        }).join('') : '<p class="copy">Kein Saison-Award.</p>') + weeklyHtml(y.weekly);
+        }).join('') : '<p class="copy">Kein Saison-Award.</p>') + y.monthly.filter(function(m){ return m.teams.indexOf(team) >= 0; }).map(function(m){
+          return '<div class="tm-item tm-award"><span class="tm-award-icon" aria-hidden="true">🎖️</span><div><strong>Manager des Monats ' + m.month + '</strong><br>' + m.total + ' von ' + m.max + ' Punkten: ' + esc(m.text) + '</div></div>';
+        }).join('') + weeklyHtml(y.weekly);
       }).join('') + ([2024, 2025].some(function(y){ return ((hist.seasons[y] || {}).finalStandings || []).some(function(s){ return s.name === team; }); }) ? '<p class="fx-note">Für 2024 und 2025 sind nur vier Awards bekannt: Meistertitel, Punktemaschine, beste Team-Woche und beste Spieler-Woche.</p>' : '') + '<a class="tm-more" href="hall-of-fame.html">Alle Awards in der Hall of Fame</a>';
     }
     body.addEventListener('toggle', function(e){
@@ -420,7 +422,7 @@
         awardsLoaded = true;
         Promise.all([personal[0] || getJson('power-rankings'), getJson('transaction-analyses'), window.PlaybookLineups.load()]).then(function(x){
           var d = { power: (x[0] && x[0].data) || [], standings: standings, seasonStats: r[4] || {}, scoreboard: (r[2] && r[2].data) || [], bracket: bracket, analyses: x[1] || {}, lineups: x[2] };
-          document.getElementById('tmAwards').innerHTML = awardsHtml(S.awards(d), S.weekAwards(d));
+          document.getElementById('tmAwards').innerHTML = awardsHtml(S.awards(d), S.weekAwards(d), S.monthSummary(d));
         });
       }
       if(d.open && d.id === 'statistiken' && !playersLoaded && games.length){
