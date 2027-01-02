@@ -132,6 +132,7 @@ async function fetchByes() {
   return byes;
 }
 
+let injuries = null; // Inhalt von injuries.json, gesetzt vor den Texten
 // Hält fest, wer in der soeben fertigen Woche verletzt gefehlt hat (siehe injuries.mjs). Darf den Sync nie aufhalten.
 async function updateInjuries(week, keyMomentsByTeam, before, after) {
   const old = await readJsonSafe(INJURIES_FILE, null);
@@ -149,7 +150,7 @@ async function updateInjuries(week, keyMomentsByTeam, before, after) {
   } catch (e) {
     console.error('Verletzungen konnten nicht erfasst werden (Sync läuft weiter):', e.message);
   }
-  return store;
+  injuries = store;
 }
 
 // Grösster gleichpositioneller Bank-vs-Starter-Punktegewinn für ein Team – immer ein regelkonform
@@ -1797,7 +1798,7 @@ function findSeasonMilestoneFact(game, standingsById) {
 
 // D7: Saisonlange (statt nur diese-Woche) Draft-Value-Bilanz – braucht players[id].totalPoints/
 // starterWeeks aus season-stats.json plus draftRoundByPlayerId. Erst ab Woche 4 aussagekräftig.
-function findSeasonDraftValueFact(game, homePerf, awayPerf, seasonStats, draftRoundByPlayerId, week, injuries) {
+function findSeasonDraftValueFact(game, homePerf, awayPerf, seasonStats, draftRoundByPlayerId, week) {
   if (!seasonStats?.players || !draftRoundByPlayerId || week < 4) return null;
   const check = (teamId, teamName, perf) => {
     if (!perf) return null;
@@ -2057,7 +2058,7 @@ function findKeyMoments(game, homePerf, awayPerf, ctx) {
   }
 
   if (ctx?.draftRoundByPlayerId) {
-    const draftValue = findDraftValueFact(game, result, ctx.draftRoundByPlayerId, ctx.injuries?.weeks?.[game.week]);
+    const draftValue = findDraftValueFact(game, result, ctx.draftRoundByPlayerId, injuries?.weeks?.[game.week]);
     if (draftValue) result.draftValue = draftValue;
   }
 
@@ -2119,7 +2120,7 @@ function findKeyMoments(game, homePerf, awayPerf, ctx) {
     if (topWeeklyPerformance) result.topWeeklyPerformance = topWeeklyPerformance;
   }
   if (ctx?.draftRoundByPlayerId) {
-    const seasonDraftValue = findSeasonDraftValueFact(game, homePerf, awayPerf, ctx.seasonStats, ctx.draftRoundByPlayerId, game.week, ctx.injuries);
+    const seasonDraftValue = findSeasonDraftValueFact(game, homePerf, awayPerf, ctx.seasonStats, ctx.draftRoundByPlayerId, game.week);
     if (seasonDraftValue) result.seasonDraftValue = seasonDraftValue;
   }
   if (ctx?.transactions) {
@@ -2262,7 +2263,6 @@ export async function backfillRecaps({ scoreboard, standings, lastCompletedWeek,
   const powerRankingsHistory = await readJsonSafe('power-rankings-history.json', { snapshots: [] });
   const transactions = (await readJsonSafe('transactions.json', { data: [] })).data || [];
   const leagueHistory = await readJsonSafe('league-history.json', { seasons: {} });
-  const injuries = await readJsonSafe(INJURIES_FILE, null);
   let left = BACKFILL_MAX_GAMES;
   for (const { week, games, missing, noOverview } of gaps) {
     if (left <= 0) break;
@@ -2281,7 +2281,7 @@ export async function backfillRecaps({ scoreboard, standings, lastCompletedWeek,
       confStandings: conf ? Object.fromEntries(conf.map((t) => [t.id, t])) : null,
       prevConfRankById: Object.fromEntries((confTeams(week - 1) || []).map((t) => [t.id, t.rank])),
       scoreboard: past, weekGames: games, transactions: transactions.filter((t) => t.week <= week),
-      draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, leagueHistory, injuries
+      draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, leagueHistory
     });
     if (todo.length) {
       const wanted = new Set(todo.map((g) => recapKey(week, g)));
@@ -2871,7 +2871,7 @@ async function main() {
     const starterTotalById = Object.fromEntries(teamsComputed.map((t) => [t.id, t.starterTotal]));
     const weekGames = scoreboard.find((w) => w.week === lastCompletedWeek)?.games || [];
     const keyMomentsByTeam = await fetchWeeklyKeyMomentsByTeam(lastCompletedWeek);
-    const injuries = await updateInjuries(lastCompletedWeek, keyMomentsByTeam, prevRoster, Object.values(rosterByTeam));
+    await updateInjuries(lastCompletedWeek, keyMomentsByTeam, prevRoster, Object.values(rosterByTeam));
     const standingsById = standingsByIdForTexts(standings, scoreboard);
     const existingTransactions = (await readJsonSafe('transactions.json', { data: [] })).data || [];
     const liveSnapshotData = await readJsonSafe('live-snapshots.json', { week: null, snapshots: [] });
@@ -2880,7 +2880,7 @@ async function main() {
     const powerRankingsHistory = await readJsonSafe('power-rankings-history.json', { snapshots: [] });
     const seasonStats = await readJsonSafe('season-stats.json', { weeksArchived: [], teams: {}, players: {} });
     const leagueHistory = await readJsonSafe('league-history.json', { seasons: {} });
-    const ctx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, weekGames, transactions: existingTransactions, liveSnapshots, seasonPersonality, draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, seasonStats, leagueHistory, playoffOdds, injuries };
+    const ctx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, weekGames, transactions: existingTransactions, liveSnapshots, seasonPersonality, draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, seasonStats, leagueHistory, playoffOdds };
     const enrichedGames = enrichGames(weekGames, lastCompletedWeek, starterTotalById, ctx);
 
     const oldRecaps = await readJsonSafe('game-recaps.json', { data: {} });

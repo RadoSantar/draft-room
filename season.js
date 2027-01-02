@@ -308,7 +308,7 @@
     var waiver = topAll((d.analyses || {}).waiverBalance || [], function(t){ return t.moves ? t.net / t.moves : null; });
     if(waiver.length) add('🧲', 'Bestes Händchen am Waiver Wire', waiver.map(function(t){ return t.name; }), signed(waiver[0].net / waiver[0].moves) + ' Punkte pro Transfer, bei ' + waiver.map(function(t){ return t.moves; }).join(' bzw. ') + ' Transfers.');
 
-    var draft = draftReview(d.power, d.seasonStats, d.injuries);
+    var draft = draftReview(d.power, d.seasonStats, d.lineups && d.lineups.injuries);
     var skill = draft.picks.filter(function(p){ return p.pos !== 'K' && p.pos !== 'DST'; });
     function pickText(p){ return p.name + ' in Runde ' + p.round + ': als ' + p.pos + ' Nummer ' + p.draftRank + ' gedraftet, auf Rang ' + p.finishRank + ' gelandet.'; }
     if(Object.keys(((d.seasonStats || {}).players) || {}).length){
