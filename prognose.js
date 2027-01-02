@@ -1,5 +1,5 @@
 /* Fantasy Playbook – Prognose gegen Wirklichkeit: Was die Redaktion vor der Saison sagte und was daraus wurde.
-   Eingebunden in power-rankings.html. Thesen und Kommentare stehen in data/forecast-review.json (von Hand geschrieben,
+   Eingebunden in tabelle.html und draft.html. Thesen und Kommentare stehen in data/forecast-review.json (von Hand geschrieben,
    Zahlen aus der Liga-Phase), die Plätze und die Trefferquote werden hier gerechnet. Ohne Datei oder mit einer Datei aus
    einer anderen Saison bleibt das Kapitel weg. */
 (function(global){

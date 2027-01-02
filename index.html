@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex">
 <script>
+/* Die beliebtesten Picks stehen seit Januar 2027 auf der Draft-Seite. */
+if(location.hash === '#beliebte-picks') location.replace('draft.html#beliebte-picks');
+</script>
+<script>
 (function(){
   try {
     var isHome = /\/(index\.html)?$/.test(location.pathname);
@@ -38,7 +42,7 @@
 <link rel="stylesheet" href="theme.css?v=20270102n">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102p"></script>
+<script src="shared.js?v=20270102r"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -857,45 +861,6 @@
     color:var(--turf);
     font-weight:600;
   }
-  .picks-row{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:10px 18px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:13px;
-    border-bottom:1px solid rgba(255,255,255,0.08);
-  }
-  .picks-row:last-child{border-bottom:none;}
-  .picks-rank{
-    color:var(--label-dark);
-    min-width:22px;
-  }
-  .picks-name{
-    font-family:'Source Serif 4', serif;
-    font-size:14px;
-    flex:1;
-  }
-  .picks-team{color:var(--label-dark);margin-left:6px;}
-  .picks-adp{color:var(--amber);min-width:80px;text-align:right;}
-  .picks-own{color:var(--chalk);opacity:.75;min-width:70px;text-align:right;}
-  .picks-more-btn{
-    display:none;
-    margin-top:10px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:.05em;
-    background:none;
-    color:var(--turf);
-    border:1px solid var(--card-border);
-    border-radius:20px;
-    padding:7px 16px;
-    cursor:pointer;
-  }
-  .picks-more-btn:hover{border-color:var(--amber);color:var(--amber);}
-  .picks-more-btn.is-visible{display:inline-block;}
-
   /* Trade fairness calculator */
   .trade-calc{
     display:grid;
@@ -1073,10 +1038,6 @@
     .glossary{grid-template-columns:1fr;}
     .tip-card p{margin-left:0;}
 
-    .picks-row{padding:10px 12px;gap:6px;font-size:12px;}
-    .picks-name{font-size:13px;}
-    .picks-adp{min-width:auto;}
-    .picks-own{min-width:auto;}
     .calc-controls{gap:10px;}
     .calc-field select{min-width:0;width:100%;}
     .calc-total-value{font-size:32px;}
@@ -1177,7 +1138,6 @@
     <li><a href="#glossar">Glossar</a></li>
     <li><a href="#draft-ablauf">Draft-Ablauf</a></li>
     <li><a href="#draft-tipps">Draft-Tipps</a></li>
-    <li><a href="#beliebte-picks">Beliebte Picks</a></li>
     <li><a href="#strategie">Strategie</a></li>
     <li><a href="#advanced">Advanced</a></li>
   </ul>
@@ -1830,7 +1790,7 @@
       <div class="kicker">Stand 2026 · an unser Format angepasst</div>
       <div class="tip-box">
         <span class="flag">Tool</span>
-        <span>Bereite dir ein eigenes <a class="gloss-link" href="draft-board.html">Draft Board</a> vor: Live-ADP als Startpunkt, per Klick in deine eigene Reihenfolge gebracht – am Draft-Tag hakst du Spieler einfach ab, sobald sie weg sind.</span>
+        <span>Bereite dir ein eigenes <a class="gloss-link" href="draft.html#board">Draft Board</a> vor: Live-ADP als Startpunkt, per Klick in deine eigene Reihenfolge gebracht – am Draft-Tag hakst du Spieler einfach ab, sobald sie weg sind.</span>
       </div>
       <details class="tip-card">
         <summary>
@@ -1872,30 +1832,6 @@
         </summary>
         <p>Beide machen verhältnismässig am wenigsten Punkte – brauchbare Optionen sind meist bis zum Schluss des Drafts noch verfügbar.</p>
       </details>
-      </div>
-      </details>
-    </section>
-
-    <section class="guide-chapter" id="beliebte-picks" data-yard="72" data-label="Picks">
-      <details class="fold-btn guide-fold">
-      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Beliebteste Picks nach Position</h2><span class="guide-desc">Live-ADP und Ownership-Werte aus allen ESPN-Ligen.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
-      <div class="guide-body">
-      <div class="kicker">Live-Daten · ESPN Fantasy</div>
-      <p class="copy">Live-Rangliste nach <a class="gloss-link" href="#term-adp">Average Draft Position (ADP)</a> und Ownership-Quote über alle ESPN-Fantasy-Ligen – ein guter Anhaltspunkt, wer aktuell wo eingeordnet wird. Lädt bei jedem Seitenaufruf automatisch die aktuellen Werte.</p>
-
-      <div class="pos-tabs" id="picksTabs">
-        <button class="pos-tab active" data-pos="QB" type="button">QB</button>
-        <button class="pos-tab" data-pos="RB" type="button">RB</button>
-        <button class="pos-tab" data-pos="WR" type="button">WR</button>
-        <button class="pos-tab" data-pos="TE" type="button">TE</button>
-        <button class="pos-tab" data-pos="K" type="button">K</button>
-        <button class="pos-tab" data-pos="DST" type="button">DEF</button>
-      </div>
-
-      <div class="calc-status" id="picksStatus" aria-live="polite">Lade Live-Daten…</div>
-      <div class="scoreboard" id="picksList" style="display:none"></div>
-      <button class="picks-more-btn" id="picksMoreBtn" type="button">Mehr anzeigen (Top 50)</button>
-      <p class="note-text">ADP = durchschnittliche Draft-Position, Own% = Anteil der ESPN-Ligen, in denen der Spieler aktuell gerostert ist. Beide Werte verschieben sich täglich bis zum Saisonstart.</p>
       </div>
       </details>
     </section>
@@ -2731,140 +2667,6 @@
   }
 
   calcBtn.addEventListener('click', calculate);
-})();
-</script>
-
-<script>
-(function(){
-  var shared = window.DraftRoomShared;
-  var ADP_URL = shared.ADP_URL;
-  var TEAM_ABBR = shared.TEAM_ABBR;
-  var SLOT_IDS = shared.SLOT_IDS;
-  var FETCH_LIMIT = { QB: 50, RB: 50, WR: 50, TE: 50, K: 32, DST: 32 };
-  var DEFAULT_SHOW = { QB: 12, RB: 12, WR: 12, TE: 12, K: 12, DST: 12 };
-
-  var tabsEl = document.getElementById('picksTabs');
-  var statusEl = document.getElementById('picksStatus');
-  var listEl = document.getElementById('picksList');
-  var moreBtn = document.getElementById('picksMoreBtn');
-  if(!tabsEl) return;
-
-  var cache = {};
-  var activePos = 'QB';
-  var expanded = {};
-  var DURATION = 260;
-  var EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
-  var listAnimation = null;
-
-  function render(pos, animate){
-    var data = cache[pos];
-    var showCount = expanded[pos] ? data.length : DEFAULT_SHOW[pos];
-    var startHeight = null;
-    if(animate){
-      if(listAnimation) listAnimation.cancel();
-      startHeight = listEl.offsetHeight;
-    }
-    listEl.innerHTML = '';
-    data.slice(0, showCount).forEach(function(p, i){
-      var row = document.createElement('div');
-      row.className = 'picks-row';
-      row.innerHTML =
-        '<span class="picks-rank mono">' + (i + 1) + '</span>' +
-        '<span class="picks-name">' + p.name + '<span class="picks-team mono">' + p.team + '</span></span>' +
-        '<span class="picks-adp mono">ADP ' + p.adp.toFixed(1) + '</span>' +
-        '<span class="picks-own mono">' + p.pct.toFixed(0) + '% own</span>';
-      listEl.appendChild(row);
-    });
-    listEl.style.display = '';
-    statusEl.textContent = '';
-    if(!animate){
-      listEl.classList.remove('fade-in');
-      void listEl.offsetWidth;
-      listEl.classList.add('fade-in');
-    }
-    if(data.length > DEFAULT_SHOW[pos]){
-      moreBtn.classList.add('is-visible');
-      moreBtn.textContent = expanded[pos] ? 'Weniger anzeigen' : 'Mehr anzeigen (Top ' + FETCH_LIMIT[pos] + ')';
-    } else {
-      moreBtn.classList.remove('is-visible');
-    }
-    if(animate && startHeight !== null){
-      var endHeight = listEl.offsetHeight;
-      listEl.style.overflow = 'hidden';
-      listEl.style.height = startHeight + 'px';
-      listAnimation = listEl.animate(
-        { height: [startHeight + 'px', endHeight + 'px'] },
-        { duration: DURATION, easing: EASING }
-      );
-      listAnimation.onfinish = function(){
-        listEl.style.height = '';
-        listEl.style.overflow = '';
-        listAnimation = null;
-      };
-      listAnimation.oncancel = function(){
-        listEl.style.height = '';
-        listEl.style.overflow = '';
-      };
-    }
-  }
-
-  async function loadPosition(pos){
-    activePos = pos;
-    if(cache[pos]){ render(pos); return; }
-    statusEl.textContent = 'Lade Live-Daten…';
-    statusEl.classList.remove('error');
-    listEl.style.display = 'none';
-    moreBtn.classList.remove('is-visible');
-    try {
-      var filter = JSON.stringify({
-        players: {
-          filterSlotIds: { value: [SLOT_IDS[pos]] },
-          sortDraftRanks: { sortPriority: 1, sortAsc: true, value: 'PPR' },
-          limit: FETCH_LIMIT[pos],
-          offset: 0,
-          filterStatsForTopScoringPeriodIds: { value: 2, additionalValue: ['002026', '102026', '002025'] }
-        }
-      });
-      var res = await fetch(ADP_URL, {
-        headers: { 'x-fantasy-filter': filter },
-        cache: 'no-store'
-      });
-      if(!res.ok) throw new Error('fetch-failed');
-      var data = await res.json();
-      var list = (data.players || []).map(function(p){
-        var pl = p.player;
-        var own = pl.ownership || {};
-        return {
-          name: pl.fullName,
-          team: TEAM_ABBR[pl.proTeamId] || '',
-          adp: own.averageDraftPosition || 999,
-          pct: own.percentOwned || 0
-        };
-      }).sort(function(a, b){ return a.adp - b.adp; });
-      cache[pos] = list;
-      if(activePos === pos) render(pos);
-    } catch(err){
-      if(activePos === pos){
-        statusEl.textContent = 'Live-Daten konnten nicht geladen werden. Bitte später erneut versuchen.';
-        statusEl.classList.add('error');
-      }
-    }
-  }
-
-  tabsEl.addEventListener('click', function(e){
-    var btn = e.target.closest('.pos-tab');
-    if(!btn) return;
-    tabsEl.querySelectorAll('.pos-tab').forEach(function(t){ t.classList.remove('active'); });
-    btn.classList.add('active');
-    loadPosition(btn.dataset.pos);
-  });
-
-  moreBtn.addEventListener('click', function(){
-    expanded[activePos] = !expanded[activePos];
-    render(activePos, true);
-  });
-
-  loadPosition('QB');
 })();
 </script>
 

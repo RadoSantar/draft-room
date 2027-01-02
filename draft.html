@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Draft – Fantasy Playbook</title>
+<meta name="description" content="Wer wann pickt, das eigene Draft Board und die Rückschau auf den letzten Draft der Swiss League.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Draft · Fantasy Playbook">
+<meta property="og:description" content="Reihenfolge, eigenes Board und Rückschau.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/draft.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4638">
+<link rel="apple-touch-icon" href="icons/wappen-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20270102n">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js"></script>
+<script src="shared.js?v=20270102r"></script>
+<script src="season.js?v=20270102m"></script>
+<script src="prognose.js?v=20270102n"></script>
+<script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.65;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--turf);
+    text-wrap:balance;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+
+  header.topbar{
+    background:var(--turf);
+    color:var(--chalk);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:3px solid var(--amber);
+  }
+  .title-group{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
+
+  main{max-width:860px;margin:0 auto;padding:32px 24px 96px;}
+  .kicker{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--label);}
+  h1{font-size:clamp(30px,5vw,42px);margin-bottom:14px;}
+  h2.section-head{font-size:22px;margin:24px 0 6px;}
+  p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
+  p.copy a{color:var(--turf);text-decoration:underline;text-decoration-color:var(--hash);text-decoration-thickness:1px;text-underline-offset:2px;}
+  p.copy a:hover{text-decoration-color:var(--amber);}
+
+  /* Reiter */
+  .draft-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .draft-tabs button{min-height:46px;padding:0 4px;font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;}
+  .draft-tabs button[aria-selected="true"]{color:var(--chalk);background:var(--turf);border-color:var(--turf);}
+  .draft-tabs button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+  /* Reihenfolge */
+  .do-list{display:flex;flex-direction:column;gap:8px;margin-top:16px;list-style:none;}
+  .do-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 14px;background:var(--card);border:1px solid var(--card-border);border-left:4px solid transparent;border-radius:12px;}
+  .do-row.is-mine{border-left-color:var(--amber);}
+  .do-pick{font-family:'Anton', sans-serif;font-size:26px;line-height:1.2;color:var(--turf);text-align:center;white-space:nowrap;}
+  .do-team{min-width:0;font-weight:700;color:var(--turf);line-height:1.3;overflow-wrap:break-word;}
+  .do-team small{display:block;font-weight:400;font-size:13px;color:var(--ink-soft);}
+  .do-more{font-family:'IBM Plex Mono', monospace;font-size:12px;line-height:1.5;color:var(--ink-soft);text-align:right;}
+  /* Paarung noch offen: beide Teams teilen sich zwei Picks */
+  .do-row.is-open{grid-template-columns:64px minmax(0,1fr);}
+  .do-row.is-open .do-pick{font-size:20px;}
+  .do-note{margin-top:18px;padding:12px 16px;font-size:14px;color:var(--ink-soft);background:var(--card);border:1px dashed var(--card-border);border-radius:12px;}
+
+  /* Board */
+  .db-layout{display:flex;flex-direction:column;}
+  .db-main-col{min-width:0;}
+
+  .db-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 4px;}
+  .pos-tabs{display:flex;flex-wrap:wrap;gap:8px;}
+  .pos-tab{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    background:var(--card);
+    color:var(--turf);
+    border:1px solid var(--card-border);
+    border-radius:20px;
+    padding:7px 16px;
+    cursor:pointer;
+    transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .pos-tab.active{background:var(--amber);border-color:var(--amber);color:var(--turf);font-weight:600;}
+  .db-search{
+    font-family:'Source Serif 4', serif;
+    font-size:14px;
+    padding:8px 14px;
+    border:1px solid var(--card-border);
+    border-radius:20px;
+    background:var(--card);
+    color:var(--ink);
+    flex:1;
+    min-width:160px;
+  }
+  .db-search:focus{outline:2px solid var(--amber);outline-offset:1px;}
+
+  .calc-status{font-family:'IBM Plex Mono', monospace;font-size:13px;color:var(--ink-soft);margin:14px 0;}
+  .calc-status.error{color:var(--endzone);}
+
+  .roster-panel{background:var(--turf);border-radius:10px;overflow:hidden;color:var(--chalk);margin:20px 0;}
+  .roster-panel-head{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:rgba(0,0,0,0.2);}
+  .roster-panel-title{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--amber);}
+  .roster-panel-count{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--chalk);opacity:.85;}
+  .roster-panel-empty{padding:8px 18px;font-size:13px;color:var(--chalk);opacity:.8;font-style:italic;}
+  .roster-targets{padding:10px 18px;font-size:12px;color:var(--chalk);opacity:.75;border-bottom:1px solid rgba(255,255,255,0.08);}
+  .roster-section-label{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);text-transform:uppercase;letter-spacing:.05em;padding:10px 18px 4px;}
+  .roster-slot-row{display:flex;align-items:baseline;gap:10px;padding:4px 18px;}
+  .roster-slot-row .slot-label{min-width:44px;color:var(--label-dark);font-size:12px;}
+  .roster-slot-row .slot-player{font-family:'Source Serif 4', serif;font-size:14px;opacity:.7;}
+  .roster-slot-row.filled .slot-player{opacity:1;}
+  .roster-slot-row .slot-player .team{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
+  .roster-player-row{display:flex;justify-content:space-between;gap:8px;padding:4px 18px;}
+  .roster-player-row .name{font-family:'Source Serif 4', serif;font-size:14px;}
+  .roster-player-row .name .team{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
+  .roster-player-row .team{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
+
+  .db-list{background:var(--turf);border-radius:10px;overflow:hidden;color:var(--chalk);margin-top:10px;}
+  .db-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+    transition:background-color .2s ease, opacity .2s ease;
+  }
+  .db-row:last-child{border-bottom:none;}
+  .db-drag-handle{
+    background:none;
+    border:none;
+    color:var(--chalk);
+    opacity:.45;
+    cursor:grab;
+    touch-action:none;
+    padding:4px 6px;
+    font-size:14px;
+    letter-spacing:2px;
+    line-height:1;
+    flex:0 0 auto;
+  }
+  .db-drag-handle:hover{opacity:.9;}
+  .db-row.is-dragging{
+    background:rgba(233,167,59,0.16);
+    box-shadow:0 6px 18px rgba(0,0,0,0.35);
+    border-radius:8px;
+    position:relative;
+    z-index:10;
+    transition:none;
+  }
+  .db-row.is-dragging .db-drag-handle{cursor:grabbing;opacity:1;}
+  .db-row.is-shiftable{transition:transform .15s ease;}
+  .db-rank{color:var(--label-dark);min-width:24px;}
+  .db-name{font-family:'Source Serif 4', serif;font-size:14px;flex:1;}
+  .db-team{color:var(--label-dark);margin-left:6px;}
+  .db-pos-tag{
+    background:rgba(233,167,59,0.2);
+    color:var(--amber);
+    font-size:12px;
+    letter-spacing:.03em;
+    border-radius:4px;
+    padding:1px 5px;
+    margin-left:6px;
+  }
+  .db-adp{color:var(--amber);min-width:70px;text-align:right;}
+  .db-proj{color:var(--chalk);opacity:.85;min-width:64px;text-align:right;}
+  .db-sort-toggle{display:flex;gap:6px;}
+  .db-sort-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    background:var(--card);
+    color:var(--turf);
+    border:1px solid var(--card-border);
+    border-radius:20px;
+    padding:6px 12px;
+    cursor:pointer;
+    transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .db-sort-btn.active{background:var(--amber);border-color:var(--amber);color:var(--turf);font-weight:600;}
+  .db-status-group{display:flex;gap:6px;flex:0 0 auto;}
+  .db-status-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    border:1px solid rgba(255,255,255,0.25);
+    background:none;
+    color:var(--chalk);
+    opacity:.7;
+    border-radius:14px;
+    padding:5px 10px;
+    cursor:pointer;
+    transition:opacity .15s ease,background-color .15s ease,border-color .15s ease;
+  }
+  .db-status-btn:hover{opacity:1;}
+  .db-status-btn.db-status-draft.active{background:var(--amber);color:var(--turf);border-color:var(--amber);opacity:1;font-weight:600;}
+  .db-status-btn.db-status-taken.active{background:var(--endzone-soft);color:var(--turf);border-color:var(--endzone-soft);opacity:1;font-weight:600;}
+  .db-row.is-me{background:rgba(233,167,59,0.16);}
+  .db-row.is-other{opacity:.45;}
+  .db-row.is-other .db-name{text-decoration:line-through;}
+  .db-row.is-filtered-out{display:none;}
+
+  .db-legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .db-legend span{display:inline-flex;align-items:center;gap:6px;}
+  .db-legend .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .db-legend .dot.available{background:var(--hash);}
+  .db-legend .dot.me{background:var(--amber);}
+  .db-legend .dot.other{background:var(--endzone-soft);}
+
+  .db-reset-row{display:flex;justify-content:flex-end;margin-top:16px;}
+  .db-reset-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    background:none;
+    color:var(--endzone);
+    border:1px solid rgba(184,64,47,0.4);
+    border-radius:20px;
+    padding:7px 16px;
+    cursor:pointer;
+  }
+  .db-reset-btn:hover{background:rgba(184,64,47,0.08);}
+
+  .note-text{font-size:13px;color:var(--ink-soft);font-style:italic;margin-top:16px;max-width:64ch;}
+  .note-text a, .gloss-link{color:var(--turf);text-decoration:underline;text-decoration-color:var(--hash);text-decoration-thickness:1px;text-underline-offset:2px;}
+  .note-text a:hover, .gloss-link:hover{text-decoration-color:var(--amber);}
+
+  .picks-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 18px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .picks-row:last-child{border-bottom:none;}
+  .picks-rank{
+    color:var(--label-dark);
+    min-width:22px;
+  }
+  .picks-name{
+    font-family:'Source Serif 4', serif;
+    font-size:14px;
+    flex:1;
+  }
+  .picks-team{color:var(--label-dark);margin-left:6px;}
+  .picks-adp{color:var(--amber);min-width:80px;text-align:right;}
+  .picks-own{color:var(--chalk);opacity:.75;min-width:70px;text-align:right;}
+  .picks-more-btn{
+    display:none;
+    margin-top:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    background:none;
+    color:var(--turf);
+    border:1px solid var(--card-border);
+    border-radius:20px;
+    padding:7px 16px;
+    cursor:pointer;
+  }
+  .picks-more-btn:hover{border-color:var(--amber);color:var(--amber);}
+  .picks-more-btn.is-visible{display:inline-block;}
+
+  @media (min-width:960px){
+    main.is-board{max-width:1100px;}
+    .db-layout{flex-direction:row-reverse;align-items:flex-start;gap:28px;}
+    .db-main-col{flex:1;}
+    .db-side-col{flex:0 0 320px;position:sticky;top:80px;}
+  }
+
+  /* Team cards */
+  .team-card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+    padding:22px 22px 18px;
+    margin:40px 0;
+    scroll-margin-top:80px;
+  }
+  .team-card > summary{cursor:pointer;list-style:none;}
+  .team-card > summary::-webkit-details-marker{display:none;}
+  .team-card-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px;}
+  .team-card-arrow{margin-left:auto;font-size:16px;color:var(--label);transition:transform .15s ease;flex:0 0 auto;}
+  .team-card[open] .team-card-arrow{transform:rotate(90deg);}
+  .team-card-body{margin-top:14px;}
+  .team-rank-badge{
+    font-family:'Anton', sans-serif;
+    font-size:32px;
+    color:var(--turf);
+    flex:0 0 auto;
+  }
+  .team-card h2{font-size:26px;margin:0;}
+  .team-tagline{font-size:14px;color:var(--ink-soft);font-style:italic;margin-bottom:14px;max-width:64ch;}
+
+  .team-links{margin-bottom:16px;}
+  .team-links a{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-decoration:none;
+    color:var(--turf);
+    border:1px solid var(--card-border);
+    border-radius:20px;
+    padding:6px 14px;
+  }
+  .team-links a:hover{border-color:var(--amber);color:var(--amber);}
+
+  .team-stats{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    background:var(--turf);
+    border-radius:10px;
+    padding:14px 18px;
+    margin-bottom:16px;
+  }
+  .team-stat{flex:1;min-width:120px;}
+  .team-stat-label{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--label-dark);}
+  .team-stat-value{font-family:'Anton', sans-serif;font-size:24px;color:var(--chalk);}
+  .team-stat-value.amber{color:var(--amber);}
+
+  .pos-table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px;}
+  .pos-table th{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--label);
+    text-align:right;
+    padding:4px 6px;
+    border-bottom:1px solid var(--card-border);
+  }
+  .pos-table th:first-child{text-align:left;}
+  .pos-table td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--card-border);}
+  .pos-table td:first-child{text-align:left;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);}
+  .pos-table td.delta.pos{color:var(--turf);font-weight:600;}
+  .pos-table td.delta.neg{color:var(--endzone);font-weight:600;}
+  .pos-table tr:last-child td{border-bottom:none;}
+
+  .recap-details{margin-top:16px;}
+  .recap-details summary{
+    cursor:pointer;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--label);
+    padding:8px 0;
+    list-style:none;
+  }
+  .recap-details summary::-webkit-details-marker{display:none;}
+  .recap-details summary::before{content:'+ ';color:var(--amber);font-weight:700;}
+  .recap-details[open] summary::before{content:'\2212 ';}
+  .team-analysis{margin-top:6px;}
+  .team-analysis p{font-size:14.5px;color:var(--ink-soft);margin-bottom:10px;max-width:68ch;}
+  .team-analysis strong{color:var(--ink);}
+
+  .trade-update{
+    background:rgba(233,167,59,0.08);
+    border-left:3px solid var(--amber);
+    border-radius:0 6px 6px 0;
+    margin:16px 0;
+    padding:2px 12px;
+  }
+  .trade-update summary{
+    cursor:pointer;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:#8a5f10;
+    padding:8px 0;
+    list-style:none;
+  }
+  .trade-update summary::-webkit-details-marker{display:none;}
+  .trade-update summary::before{content:'\26A1 ';}
+  .trade-update p{font-size:14.5px;color:var(--ink-soft);margin:0 0 10px;max-width:68ch;font-style:italic;}
+  .trade-update strong{color:var(--ink);}
+
+  .hype-box{
+    background:linear-gradient(135deg, var(--turf) 0%, var(--turf-2) 100%);
+    color:var(--chalk);
+    border-radius:10px;
+    padding:18px 20px;
+    margin:16px 0 18px;
+    position:relative;
+  }
+  .hype-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--amber);
+    margin-bottom:8px;
+  }
+  .hype-text{
+    font-family:'Source Serif 4', serif;
+    font-style:italic;
+    font-size:16px;
+    line-height:1.6;
+  }
+
+  .hype-after{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);}
+  .hype-after .hype-text{font-style:normal;}
+
+  .board-details{margin-top:16px;}
+  @media (max-width:359px){.board-table th:nth-child(2),.board-table td:nth-child(2){display:none;}}
+  .board-details summary{
+    cursor:pointer;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--turf);
+    padding:8px 0;
+    list-style:none;
+  }
+  .board-details summary::-webkit-details-marker{display:none;}
+  .board-details summary::before{content:'+ ';color:var(--amber);font-weight:700;}
+  .board-details[open] summary::before{content:'\2212 ';}
+  .board-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px;}
+  .board-table th{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    color:var(--label);
+    text-align:left;
+    padding:5px 6px;
+    border-bottom:1px solid var(--card-border);
+  }
+  .board-table td{padding:5px 6px;border-bottom:1px solid rgba(30,70,56,0.08);}
+  .board-table tr:last-child td{border-bottom:none;}
+  .board-table td.num, .board-table th.num{text-align:right;font-family:'IBM Plex Mono', monospace;}
+  .board-table .pos-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    background:rgba(233,167,59,0.15);
+    color:var(--turf);
+    border-radius:4px;
+    padding:1px 5px;
+  }
+
+  /* Was wäre möglich gewesen? */
+  .pd-pick{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:14px;color:var(--ink-soft);}
+  .pd-pick select{flex:1;min-width:0;height:46px;padding:0 10px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .pd-pick select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .pd-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px;font-size:14px;color:var(--ink-soft);}
+  .pd-sum b{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:24px;color:var(--turf);}
+  .pd-table{table-layout:fixed;}
+  .pd-table th:first-child{width:42px;}
+  @media (max-width:640px){
+    header.topbar{padding:12px 16px;flex-wrap:wrap;}
+    main{padding:24px 16px 80px;}
+    /* Zwei Zeilen: oben der Name, darunter Werte und Knöpfe. In einer Zeile wäre «Vergeben» abgeschnitten */
+    .db-row{flex-wrap:wrap;padding:9px 10px;gap:6px 8px;font-size:12px;}
+    .db-name{flex:1 1 calc(100% - 76px);}
+    .db-adp,.db-proj{min-width:0;white-space:nowrap;}
+    .db-status-group{margin-left:auto;}
+    .db-status-btn{padding:5px 8px;}
+    .picks-row{padding:10px 12px;gap:6px;font-size:12px;}
+    .picks-name{font-size:13px;}
+    .picks-adp{min-width:auto;}
+    .picks-own{min-width:auto;}
+    .team-card{padding:16px 14px 14px;}
+    .team-card h2{font-size:21px;}
+    .pos-table{font-size:12px;}
+    .board-table{font-size:12px;}
+    .board-table th{letter-spacing:0;}
+    .board-table th,.board-table td{padding-left:3px;padding-right:3px;}
+    .hype-text{font-size:15px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="title-group" href="start.html">
+    <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
+    <span class="title">Fantasy Playbook</span>
+  </a>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
+</header>
+
+<main>
+
+  <h1>Draft</h1>
+  <div class="draft-tabs" id="draftTabs" role="tablist" aria-label="Draft">
+    <button type="button" role="tab" id="tab-reihenfolge" aria-controls="panel-reihenfolge" data-tab="reihenfolge">Reihenfolge</button>
+    <button type="button" role="tab" id="tab-board" aria-controls="panel-board" data-tab="board">Board</button>
+    <button type="button" role="tab" id="tab-rueckschau" aria-controls="panel-rueckschau" data-tab="rueckschau">Rückschau</button>
+  </div>
+
+  <div id="panel-reihenfolge" role="tabpanel" aria-labelledby="tab-reihenfolge" hidden>
+  <h2 class="section-head" id="doHead">Reihenfolge</h2>
+  <p class="copy" id="doIntro">Wird geladen…</p>
+  <ol class="do-list" id="doList"></ol>
+  </div>
+
+  <div id="panel-board" role="tabpanel" aria-labelledby="tab-board" hidden>
+  <h2 class="section-head">Dein Draft Board</h2>
+  <p class="copy">Bereite deine persönliche Draft-Rangliste vor: Start ist die Live-ADP von ESPN, am Griff-Symbol links kannst du Spieler per Maus oder Touch in deine eigene Reihenfolge ziehen. Unter "Alle" sortierst du positionsübergreifend (z.B. 1. ein QB, 2. ein RB, 3. noch ein RB …), die einzelnen Positions-Tabs geben dir zusätzlich eine reine Positions-Liste. Am Draft-Tag markierst du Spieler einfach mit "Draft" bzw. "Vergeben", um zu tracken, wer schon weg ist.</p>
+  <p class="copy">Ohne Team im <a href="profil.html">Profil</a> wird alles nur auf diesem Gerät im Browser gespeichert. Wählst du auf mehreren Geräten dasselbe Team, synct sich deine Reihenfolge und dein Draft-Status automatisch zwischen ihnen. <span class="mono" id="syncStatus" style="font-size:12px;"></span></p>
+
+  <div class="db-layout">
+    <aside class="db-side-col">
+      <div class="roster-panel">
+        <div class="roster-panel-head">
+          <span class="roster-panel-title mono">Mein Kader</span>
+          <span class="roster-panel-count mono" id="rosterCount">0 / 20</span>
+        </div>
+        <div class="roster-panel-body" id="rosterBody"><div class="roster-panel-empty">Noch keine Spieler markiert.</div></div>
+      </div>
+    </aside>
+
+    <div class="db-main-col">
+      <div class="db-controls">
+        <div class="pos-tabs" id="posTabs">
+          <button class="pos-tab active" data-pos="ALL" type="button">Alle</button>
+          <button class="pos-tab" data-pos="QB" type="button">QB</button>
+          <button class="pos-tab" data-pos="RB" type="button">RB</button>
+          <button class="pos-tab" data-pos="WR" type="button">WR</button>
+          <button class="pos-tab" data-pos="TE" type="button">TE</button>
+          <button class="pos-tab" data-pos="K" type="button">K</button>
+          <button class="pos-tab" data-pos="DST" type="button">DEF</button>
+        </div>
+        <input class="db-search" id="dbSearch" type="text" placeholder="Spieler suchen…" aria-label="Spieler suchen">
+        <div class="db-sort-toggle" id="dbSortToggle">
+          <button class="db-sort-btn active" data-sort="custom" type="button">Eigene Reihenfolge</button>
+          <button class="db-sort-btn" data-sort="proj" type="button">Nach Projektion</button>
+        </div>
+      </div>
+
+      <div class="calc-status" id="dbStatus" aria-live="polite">Lade Live-Daten…</div>
+      <div class="db-list" id="dbList" style="display:none"></div>
+
+      <div class="db-legend">
+        <span><span class="dot available"></span> Verfügbar</span>
+        <span><span class="dot me"></span> Von mir gedraftet</span>
+        <span><span class="dot other"></span> Vergeben</span>
+      </div>
+
+      <div class="db-reset-row">
+        <button class="db-reset-btn" id="dbResetBtn" type="button">Draft-Status zurücksetzen</button>
+      </div>
+
+      <details class="fold-btn js-animatable" id="beliebte-picks" style="margin-top:18px">
+        <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Beliebteste Picks</span><span class="sched-week-date">ADP und Ownership bei ESPN</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+        <div class="details-content">
+          <p class="copy">Live-Rangliste nach <a class="gloss-link" href="index.html#term-adp">Average Draft Position (ADP)</a> und Ownership-Quote über alle ESPN-Fantasy-Ligen – ein guter Anhaltspunkt, wer aktuell wo eingeordnet wird. Lädt bei jedem Seitenaufruf automatisch die aktuellen Werte.</p>
+
+          <div class="pos-tabs" id="picksTabs">
+            <button class="pos-tab active" data-pos="QB" type="button">QB</button>
+            <button class="pos-tab" data-pos="RB" type="button">RB</button>
+            <button class="pos-tab" data-pos="WR" type="button">WR</button>
+            <button class="pos-tab" data-pos="TE" type="button">TE</button>
+            <button class="pos-tab" data-pos="K" type="button">K</button>
+            <button class="pos-tab" data-pos="DST" type="button">DEF</button>
+          </div>
+
+          <div class="calc-status" id="picksStatus" aria-live="polite">Lade Live-Daten…</div>
+          <div class="db-list" id="picksList" style="display:none"></div>
+          <button class="picks-more-btn" id="picksMoreBtn" type="button">Mehr anzeigen (Top 50)</button>
+          <p class="note-text">ADP = durchschnittliche Draft-Position, Own% = Anteil der ESPN-Ligen, in denen der Spieler aktuell gerostert ist. Beide Werte verschieben sich täglich bis zum Saisonstart.</p>
+        </div>
+      </details>
+
+      <p class="note-text">ADP = durchschnittliche Draft-Position über alle ESPN-Fantasy-Ligen. Deine eigene Reihenfolge und der Draft-Status werden getrennt gespeichert – "Zurücksetzen" löscht nur die Verfügbar/Vergeben-Markierungen, nicht deine Sortierung.</p>
+      <p class="note-text">"Starter"/"Bank" im Kader nebenan sind eine automatische Einordnung nach ADP innerhalb jeder Position – keine echte Slot-Zuweisung, nur zur Orientierung. Fragen wie "brauche ich einen Backup-QB?" oder "was gehört auf die Bank?" beantwortet <a class="gloss-link" href="index.html#roster-tipps">dieses Kapitel</a>.</p>
+      <p class="note-text">"Proj." ist eine Näherung der Saison-Punkte nach eurem individuellen Scoring, berechnet aus ESPNs Saison-Projektion – keine exakte Reproduktion des Punkterechners. Bei QB/RB/WR/TE fehlen wochenbasierte Boni (z.B. 300+-Yard-Spiele, 50+-Yard-TD-Bonus, 2pt-Conversions), da eine Saison-Projektion keine einzelnen Spiele ausweist. Bei K werden 50–59 und 60+ Yards beide als "50+" mit +5 genähert. Bei DEF fliessen nur Punkte/Yards erlaubt (auf Basis des Saison-Schnitts) und Sacks ein – Interceptions, Fumble-Recoveries und Defensive-TDs fehlen. Zum genauen Punktestand einzelner vergangener Wochen siehe den <a class="gloss-link" href="index.html#rechner">Punkterechner</a>.</p>
+    </div>
+  </div>
+  </div>
+
+  <div id="panel-rueckschau" role="tabpanel" aria-labelledby="tab-rueckschau" hidden>
+  <h2 class="section-head" id="reviewHead">Rückschau</h2>
+  <p class="copy">Welche Picks sich gelohnt haben: Wer als zwölfter RB gedraftet wurde, müsste so viele Punkte bringen wie der zwölftbeste gedraftete RB. Die Zahl zeigt, wie weit ein Spieler darüber oder darunter liegt.</p>
+  <div id="draftReview"></div>
+
+  <details class="fold-btn js-animatable" id="draft-recap">
+    <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Draft Recap</span><span class="sched-week-date">Alle Teams mit Board und Analyse</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+    <div class="details-content">
+      <p class="copy">Den kompletten offiziellen Draft Recap gibt's dazu direkt bei ESPN: <a href="https://fantasy.espn.com/football/league/draftrecap?leagueId=686672943" target="_blank" rel="noopener">Draft Recap auf ESPN ansehen →</a></p>
+      <div id="teamCards"></div>
+    </div>
+  </details>
+  </div>
+</main>
+
+<button id="backToTop" class="back-to-top is-hidden" aria-label="Nach oben scrollen" title="Nach oben">
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<script>
+(function(){
+  window.DraftRoomShared.initHeaderNav();
+
+  window.DraftRoomShared.initSettings({
+    statusEl: document.getElementById('syncStatus'),
+    onPull: function(row){
+      if(row.draft_board && window.__applyRemoteDraftBoard) window.__applyRemoteDraftBoard(row.draft_board);
+    }
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var backToTop = document.getElementById('backToTop');
+  function update(){
+    backToTop.classList.toggle('is-hidden', window.scrollY < window.innerHeight * 0.6);
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+  backToTop.addEventListener('click', function(){
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>
+
+<script>
+/* Drei Reiter. Die Adresse merkt sich den offenen (#reihenfolge, #board, #rueckschau), Links auf einzelne Abschnitte
+   (#draft-…, #team-…, #beliebte-picks) öffnen den passenden. Ohne Angabe zählt die Zeit im Jahr: während der Saison die
+   Rückschau, ab der Zwischensaison die Reihenfolge, am Draft-Tag das Board. Jeder Reiter lädt erst beim ersten Öffnen. */
+window.DraftTabs = (function(){
+  var TABS = ['reihenfolge', 'board', 'rueckschau'], starters = {}, started = {}, current = null;
+  function byHash(){
+    var hash = location.hash.slice(1);
+    if(TABS.indexOf(hash) >= 0) return hash;
+    if(hash === 'beliebte-picks') return 'board';
+    return /^(draft|team)-/.test(hash) ? 'rueckschau' : null;
+  }
+  function byDate(){
+    var ev = window.DraftRoomShared.SEASON_EVENTS, now = new Date(), draft = ev.draft && new Date(ev.draft);
+    if(draft && now.toDateString() === draft.toDateString()) return 'board';
+    return now >= new Date(ev.offseasonFrom) && !(draft && now > draft) ? 'reihenfolge' : 'rueckschau';
+  }
+  function start(){
+    if(!starters[current] || started[current]) return;
+    started[current] = true;
+    starters[current]();
+  }
+  function open(name){
+    current = name;
+    TABS.forEach(function(t){
+      document.getElementById('panel-' + t).hidden = t !== name;
+      var tab = document.getElementById('tab-' + t);
+      tab.setAttribute('aria-selected', String(t === name));
+      tab.tabIndex = t === name ? 0 : -1;
+    });
+    document.querySelector('main').classList.toggle('is-board', name === 'board');
+    start();
+  }
+  var tabsEl = document.getElementById('draftTabs');
+  function pick(name){ history.replaceState(null, '', '#' + name); open(name); }
+  tabsEl.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-tab]');
+    if(btn) pick(btn.dataset.tab);
+  });
+  tabsEl.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if(!step) return;
+    pick(TABS[(TABS.indexOf(current) + step + TABS.length) % TABS.length]);
+    document.getElementById('tab-' + current).focus();
+  });
+  window.addEventListener('hashchange', function(){ if(byHash()){ open(byHash()); window.DraftRoomShared.openHashTarget(); } });
+  open(byHash() || byDate());
+  return { onOpen: function(name, fn){ starters[name] = fn; if(name === current) start(); } };
+})();
+</script>
+
+<script>
+/* Reihenfolge = umgekehrte Endplatzierung: der Letzte zuerst, der Champion zuletzt. Solange ein
+   Platzierungsspiel offen ist, teilen sich beide Teams die zwei Picks. Snake-Draft wie 2026. */
+(function(){
+  var shared = window.DraftRoomShared, TEAMS = 10;
+  var year = shared.SEASON_EVENTS.draftYear, mine = shared.getMyTeam();
+  var intro = document.getElementById('doIntro');
+  document.getElementById('doHead').textContent = 'Reihenfolge ' + year;
+  function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function row(team, place){
+    var pick = TEAMS + 1 - place;
+    var sub = place === 1 ? 'Meister' : (place === TEAMS ? 'Letzter Platz' : 'Platz ' + place);
+    return '<li class="do-row' + (team.name === mine ? ' is-mine' : '') + '"><span class="do-pick">' + pick + '</span>' +
+      '<span class="do-team">' + esc(team.name) + '<small>' + sub + '</small></span>' +
+      '<span class="do-more">Runde 2: ' + (2 * TEAMS + 1 - pick) + '<br>Runde 3: ' + (2 * TEAMS + pick) + '</span></li>';
+  }
+  function openRow(game, place){
+    var names = [game.teamA, game.teamB].map(function(t){ return t.name; });
+    var first = TEAMS - place;
+    return '<li class="do-row is-open' + (names.indexOf(mine) >= 0 ? ' is-mine' : '') + '"><span class="do-pick">' + first + ' / ' + (first + 1) + '</span>' +
+      '<span class="do-team">' + names.map(esc).join('<br>') + '<small>' + (place === 1 ? 'Finale' : 'Spiel um Platz ' + place) + '</small></span></li>';
+  }
+  window.DraftTabs.onOpen('reihenfolge', function(){
+  fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(b){
+    if(!b){ intro.textContent = 'Die Daten laden gerade nicht. Versuche es später nochmals.'; return; }
+    var cb = b.champBracket || {}, cons = b.consBracket || {};
+    var games = [[cons.place910, 9], [cons.place78, 7], [cons.place56, 5], [cb.thirdPlace, 3], [cb.final, 1]];
+    if(games.some(function(x){ return !x[0] || !x[0].teamA || !x[0].teamB; })){
+      intro.textContent = 'Der Letzte pickt zuerst, der Champion zuletzt. Die Reihenfolge erscheint hier, sobald die Spiele der letzten Woche feststehen.';
+      return;
+    }
+    var done = games.every(function(x){ return x[0].winner; });
+    intro.textContent = done ? 'Der Letzte pickt zuerst, der Champion zuletzt.' : 'Der Letzte pickt zuerst, der Champion zuletzt. In der letzten Woche geht es noch um diese Picks, wer verliert, ist früher dran:';
+    document.getElementById('doList').innerHTML = games.map(function(x){
+      var g = x[0], place = x[1];
+      if(!g.winner) return openRow(g, place);
+      var aWon = g.winner === 'A';
+      return row(aWon ? g.teamB : g.teamA, place + 1) + row(aWon ? g.teamA : g.teamB, place);
+    }).join('');
+    document.getElementById('doList').insertAdjacentHTML('afterend', '<p class="do-note">Nach jeder Runde dreht die Reihenfolge. Wer in Runde 1 zuletzt pickt, ist in Runde 2 zuerst dran.</p>');
+  });
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var shared = window.DraftRoomShared;
+  var ADP_URL = shared.ADP_URL;
+  var SLOT_IDS = shared.SLOT_IDS;
+  var TEAM_ABBR = shared.TEAM_ABBR;
+  var FETCH_LIMIT = { QB: 50, RB: 50, WR: 50, TE: 50, K: 32, DST: 32 };
+
+  var ORDER_KEY_PREFIX = 'draftboard-order-';
+  var STATUS_KEY = 'draftboard-status';
+  var DURATION = 260;
+  var EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
+
+  var tabsEl = document.getElementById('posTabs');
+  var statusEl = document.getElementById('dbStatus');
+  var listEl = document.getElementById('dbList');
+  var searchEl = document.getElementById('dbSearch');
+  var resetBtn = document.getElementById('dbResetBtn');
+  var sortToggleEl = document.getElementById('dbSortToggle');
+  var rosterCountEl = document.getElementById('rosterCount');
+  var rosterBodyEl = document.getElementById('rosterBody');
+  if(!tabsEl) return;
+
+  var cache = {};
+  var rawCache = {};
+  var activePos = 'ALL';
+  var sortMode = 'custom';
+  var listAnimation = null;
+  var draftStatus = loadStatus();
+
+  function loadStatus(){
+    try {
+      var raw = localStorage.getItem(STATUS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch(e){ return {}; }
+  }
+  function saveStatus(){
+    try { localStorage.setItem(STATUS_KEY, JSON.stringify(draftStatus)); } catch(e){}
+  }
+  function loadOrder(pos){
+    try {
+      var raw = localStorage.getItem(ORDER_KEY_PREFIX + pos);
+      return raw ? JSON.parse(raw) : null;
+    } catch(e){ return null; }
+  }
+  function saveOrder(pos){
+    try {
+      var ids = cache[pos].map(function(p){ return p.id; });
+      localStorage.setItem(ORDER_KEY_PREFIX + pos, JSON.stringify(ids));
+    } catch(e){}
+  }
+
+  function applyStoredOrder(pos, list){
+    var savedIds = loadOrder(pos);
+    if(!savedIds || !savedIds.length) return list;
+    var byId = {};
+    list.forEach(function(p){ byId[p.id] = p; });
+    var ordered = [];
+    savedIds.forEach(function(id){
+      if(byId[id]){ ordered.push(byId[id]); delete byId[id]; }
+    });
+    list.forEach(function(p){
+      if(byId[p.id]) ordered.push(p);
+    });
+    return ordered;
+  }
+
+  var POSITIONS = ['QB', 'RB', 'WR', 'TE', 'K', 'DST'];
+  var POS_LABEL_FULL = { QB: 'QB', RB: 'RB', WR: 'WR', TE: 'TE', K: 'K', DST: 'DEF' };
+  var ROSTER_TOTAL = 20;
+  var DRAFT_TARGETS = { QB: 1, RB: 6, WR: 6, TE: 3, K: 1, DST: 1 };
+  var STARTER_SLOTS = [
+    { label: 'QB', positions: ['QB'], count: 1 },
+    { label: 'RB', positions: ['RB'], count: 2 },
+    { label: 'WR', positions: ['WR'], count: 2 },
+    { label: 'FLEX', positions: ['RB', 'WR'], count: 2 },
+    { label: 'TE', positions: ['TE'], count: 2 },
+    { label: 'K', positions: ['K'], count: 1 },
+    { label: 'DEF', positions: ['DST'], count: 1 }
+  ];
+
+  function renderRosterPanel(){
+    if(!rosterBodyEl) return;
+    var pools = {};
+    POSITIONS.forEach(function(pos){ pools[pos] = []; });
+    var total = 0;
+    Object.keys(draftStatus).forEach(function(id){
+      if(draftStatus[id] !== 'me') return;
+      for(var i = 0; i < POSITIONS.length; i++){
+        var pos = POSITIONS[i];
+        if(!cache[pos]) continue;
+        var found = cache[pos].filter(function(p){ return p.id === id; })[0];
+        if(found){ pools[pos].push(found); total++; break; }
+      }
+    });
+    POSITIONS.forEach(function(pos){ pools[pos].sort(function(a, b){ return a.adp - b.adp; }); });
+
+    if(rosterCountEl) rosterCountEl.textContent = total + ' / ' + ROSTER_TOTAL;
+
+    var targetsHtml = POSITIONS.map(function(pos){
+      return POS_LABEL_FULL[pos] + ' ' + pools[pos].length + '/' + DRAFT_TARGETS[pos];
+    }).join(' · ');
+
+    var starterRows = [];
+    STARTER_SLOTS.forEach(function(slot){
+      for(var i = 0; i < slot.count; i++){
+        var player = null;
+        for(var j = 0; j < slot.positions.length; j++){
+          var pos = slot.positions[j];
+          if(pools[pos].length){ player = pools[pos].shift(); break; }
+        }
+        starterRows.push({ label: slot.label, player: player });
+      }
+    });
+    var starterFilled = starterRows.filter(function(r){ return r.player; }).length;
+
+    var bench = [];
+    POSITIONS.forEach(function(pos){
+      pools[pos].forEach(function(p){ bench.push({ name: p.name, team: p.team, posLabel: POS_LABEL_FULL[pos] }); });
+    });
+
+    var starterHtml = starterRows.map(function(r){
+      return '<div class="roster-slot-row' + (r.player ? ' filled' : '') + '">' +
+        '<span class="slot-label mono">' + r.label + '</span>' +
+        '<span class="slot-player">' + (r.player ? r.player.name + ' <span class="team mono">' + r.player.team + '</span>' : '–') + '</span>' +
+      '</div>';
+    }).join('');
+
+    var benchHtml = bench.length ? bench.map(function(p){
+      return '<div class="roster-player-row"><span class="name">' + p.name + ' <span class="team mono">' + p.posLabel + '</span></span><span class="team">' + p.team + '</span></div>';
+    }).join('') : '<div class="roster-panel-empty">Keine Bankspieler.</div>';
+
+    rosterBodyEl.innerHTML =
+      '<div class="roster-targets mono">' + targetsHtml + '</div>' +
+      '<div class="roster-section"><div class="roster-section-label mono">Starter (' + starterFilled + '/11)</div>' + starterHtml + '</div>' +
+      '<div class="roster-section"><div class="roster-section-label mono">Bank (' + bench.length + '/9)</div>' + benchHtml + '</div>';
+  }
+
+  function pushDraftBoard(){
+    if(!window.__draftRoomSync) return;
+    var orders = {};
+    POSITIONS.concat(['ALL']).forEach(function(pos){
+      var saved = loadOrder(pos);
+      if(saved) orders[pos] = saved;
+    });
+    window.__draftRoomSync.push({ draft_board: { orders: orders, status: draftStatus } });
+  }
+
+  window.__applyRemoteDraftBoard = function(remote){
+    if(!remote) return;
+    if(remote.orders){
+      Object.keys(remote.orders).forEach(function(pos){
+        try { localStorage.setItem(ORDER_KEY_PREFIX + pos, JSON.stringify(remote.orders[pos])); } catch(e){}
+        if(cache[pos]) cache[pos] = applyStoredOrder(pos, cache[pos]);
+      });
+    }
+    if(remote.status){
+      draftStatus = remote.status;
+      saveStatus();
+    }
+    // cache[activePos] kann hier noch leer sein, wenn der Sync-Pull schneller war als der ESPN-Fetch
+    // (loadPosition rendert danach von selbst, sobald die Live-Daten da sind – siehe loadPosition()).
+    if(cache[activePos]) render(activePos);
+    renderRosterPanel();
+  };
+
+  function rowHtml(p, i, showReorder, showPos){
+    var status = draftStatus[p.id] || 'available';
+    var rowCls = 'db-row' + (status === 'me' ? ' is-me' : status === 'other' ? ' is-other' : '');
+    var projText = (p.proj === null || p.proj === undefined) ? '–' : p.proj.toFixed(1);
+    return '<div class="' + rowCls + '" data-id="' + p.id + '" data-name="' + p.name.toLowerCase() + '">' +
+      (showReorder ?
+        '<button class="db-drag-handle" type="button" aria-label="Zum Sortieren ziehen">⠿</button>' : '') +
+      '<span class="db-rank mono">' + (i + 1) + '</span>' +
+      '<span class="db-name">' + p.name + (showPos ? '<span class="db-pos-tag mono">' + POS_LABEL_FULL[p.pos] + '</span>' : '') + '<span class="db-team mono">' + p.team + '</span></span>' +
+      '<span class="db-proj mono" title="Projizierte Saison-Punkte (Näherung)">' + projText + ' Pkt.</span>' +
+      '<span class="db-adp mono">ADP ' + p.adp.toFixed(1) + '</span>' +
+      '<div class="db-status-group">' +
+        '<button class="db-status-btn db-status-draft' + (status === 'me' ? ' active' : '') + '" type="button" aria-pressed="' + (status === 'me') + '">Draft</button>' +
+        '<button class="db-status-btn db-status-taken' + (status === 'other' ? ' active' : '') + '" type="button" aria-pressed="' + (status === 'other') + '">Vergeben</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function render(pos, animate){
+    var showReorder = sortMode === 'custom';
+    var showPos = pos === 'ALL';
+    var data = showReorder ? cache[pos] : cache[pos].slice().sort(function(a, b){
+      var ap = a.proj === null || a.proj === undefined ? -Infinity : a.proj;
+      var bp = b.proj === null || b.proj === undefined ? -Infinity : b.proj;
+      return bp - ap;
+    });
+    var startHeight = null;
+    if(animate){
+      if(listAnimation) listAnimation.cancel();
+      startHeight = listEl.offsetHeight;
+    }
+    listEl.innerHTML = data.map(function(p, i){ return rowHtml(p, i, showReorder, showPos); }).join('');
+    listEl.style.display = '';
+    statusEl.textContent = '';
+    applyFilter();
+    if(!animate){
+      listEl.classList.remove('fade-in');
+      void listEl.offsetWidth;
+      listEl.classList.add('fade-in');
+    }
+    if(animate && startHeight !== null){
+      var endHeight = listEl.offsetHeight;
+      listEl.style.overflow = 'hidden';
+      listEl.style.height = startHeight + 'px';
+      listAnimation = listEl.animate(
+        { height: [startHeight + 'px', endHeight + 'px'] },
+        { duration: DURATION, easing: EASING }
+      );
+      listAnimation.onfinish = function(){ listEl.style.height = ''; listEl.style.overflow = ''; listAnimation = null; };
+      listAnimation.oncancel = function(){ listEl.style.height = ''; listEl.style.overflow = ''; };
+    }
+  }
+
+  function applyFilter(){
+    var q = searchEl.value.trim().toLowerCase();
+    listEl.querySelectorAll('.db-row').forEach(function(row){
+      var match = !q || row.dataset.name.indexOf(q) !== -1;
+      row.classList.toggle('is-filtered-out', !match);
+    });
+  }
+
+  async function fetchAndCachePosition(pos){
+    if(cache[pos]) return cache[pos];
+    var filter = JSON.stringify({
+      players: {
+        filterSlotIds: { value: [SLOT_IDS[pos]] },
+        filterStatsForSourceIds: { value: [1] },
+        filterStatsForSplitTypeIds: { value: [0] },
+        sortDraftRanks: { sortPriority: 1, sortAsc: true, value: 'PPR' },
+        limit: FETCH_LIMIT[pos],
+        offset: 0
+      }
+    });
+    var res = await fetch(ADP_URL, { headers: { 'x-fantasy-filter': filter }, cache: 'no-store' });
+    if(!res.ok) throw new Error('fetch-failed');
+    var data = await res.json();
+    var list = (data.players || []).map(function(p){
+      var pl = p.player;
+      var own = pl.ownership || {};
+      var projStats = shared.findSeasonProjection(pl.stats);
+      return {
+        id: String(pl.id),
+        name: pl.fullName,
+        team: TEAM_ABBR[pl.proTeamId] || '',
+        adp: own.averageDraftPosition || 999,
+        proj: shared.projectedPoints(pos, projStats),
+        pos: pos
+      };
+    }).sort(function(a, b){ return a.adp - b.adp; });
+    rawCache[pos] = list;
+    cache[pos] = applyStoredOrder(pos, list);
+    return cache[pos];
+  }
+
+  async function fetchAndCacheAll(){
+    if(cache.ALL) return cache.ALL;
+    await Promise.all(POSITIONS.map(function(pos){ return fetchAndCachePosition(pos); }));
+    var merged = [];
+    POSITIONS.forEach(function(pos){
+      rawCache[pos].forEach(function(p){ merged.push(p); });
+    });
+    merged.sort(function(a, b){ return a.adp - b.adp; });
+    cache.ALL = applyStoredOrder('ALL', merged);
+    return cache.ALL;
+  }
+
+  async function loadPosition(pos){
+    activePos = pos;
+    if(cache[pos]){ render(pos); return; }
+    statusEl.textContent = pos === 'ALL' ? 'Lade alle Positionen…' : 'Lade Live-Daten…';
+    statusEl.classList.remove('error');
+    listEl.style.display = 'none';
+    try {
+      if(pos === 'ALL') await fetchAndCacheAll();
+      else await fetchAndCachePosition(pos);
+      if(activePos === pos) render(pos);
+      renderRosterPanel();
+    } catch(err){
+      if(activePos === pos){
+        statusEl.textContent = 'Live-Daten konnten nicht geladen werden. Bitte später erneut versuchen.';
+        statusEl.classList.add('error');
+      }
+    }
+  }
+
+  tabsEl.addEventListener('click', function(e){
+    var btn = e.target.closest('.pos-tab');
+    if(!btn) return;
+    tabsEl.querySelectorAll('.pos-tab').forEach(function(t){ t.classList.remove('active'); });
+    btn.classList.add('active');
+    loadPosition(btn.dataset.pos);
+  });
+
+  searchEl.addEventListener('input', applyFilter);
+
+  sortToggleEl.addEventListener('click', function(e){
+    var btn = e.target.closest('.db-sort-btn');
+    if(!btn || btn.dataset.sort === sortMode) return;
+    sortMode = btn.dataset.sort;
+    sortToggleEl.querySelectorAll('.db-sort-btn').forEach(function(t){ t.classList.remove('active'); });
+    btn.classList.add('active');
+    render(activePos, true);
+  });
+
+  listEl.addEventListener('click', function(e){
+    var row = e.target.closest('.db-row');
+    if(!row) return;
+    var id = row.dataset.id;
+
+    var draftBtn = e.target.closest('.db-status-draft');
+    var takenBtn = e.target.closest('.db-status-taken');
+    if(draftBtn || takenBtn){
+      var current = draftStatus[id] || 'available';
+      var wanted = draftBtn ? 'me' : 'other';
+      var next = current === wanted ? 'available' : wanted;
+      if(next === 'available') delete draftStatus[id];
+      else draftStatus[id] = next;
+      saveStatus();
+      render(activePos);
+      renderRosterPanel();
+      pushDraftBoard();
+    }
+  });
+
+  // ---- Reihenfolge per Ziehen (Maus + Touch, über den Griff-Handle) ----
+  (function initDrag(){
+    var drag = null;
+
+    listEl.addEventListener('pointerdown', function(e){
+      if(sortMode !== 'custom') return;
+      var handle = e.target.closest('.db-drag-handle');
+      if(!handle) return;
+      var row = handle.closest('.db-row');
+      if(!row) return;
+      var rows = Array.prototype.slice.call(listEl.querySelectorAll('.db-row'));
+      var startIdx = rows.indexOf(row);
+      if(startIdx === -1) return;
+      e.preventDefault();
+      drag = {
+        pointerId: e.pointerId,
+        handle: handle,
+        row: row,
+        rows: rows,
+        startIdx: startIdx,
+        currentIdx: startIdx,
+        startY: e.clientY,
+        rowH: row.getBoundingClientRect().height
+      };
+      row.classList.add('is-dragging');
+      rows.forEach(function(r){ if(r !== row) r.classList.add('is-shiftable'); });
+      try { handle.setPointerCapture(e.pointerId); } catch(err){}
+    });
+
+    listEl.addEventListener('pointermove', function(e){
+      if(!drag || e.pointerId !== drag.pointerId) return;
+      var dy = e.clientY - drag.startY;
+      drag.row.style.transform = 'translateY(' + dy + 'px)';
+
+      var rawIdx = drag.startIdx + Math.round(dy / drag.rowH);
+      var newIdx = Math.max(0, Math.min(drag.rows.length - 1, rawIdx));
+      if(newIdx !== drag.currentIdx){
+        drag.currentIdx = newIdx;
+        drag.rows.forEach(function(r, i){
+          if(r === drag.row) return;
+          var shift = 0;
+          if(drag.startIdx < drag.currentIdx && i > drag.startIdx && i <= drag.currentIdx) shift = -1;
+          else if(drag.startIdx > drag.currentIdx && i < drag.startIdx && i >= drag.currentIdx) shift = 1;
+          r.style.transform = shift ? 'translateY(' + (shift * drag.rowH) + 'px)' : '';
+        });
+      }
+    });
+
+    function endDrag(e){
+      if(!drag || (e.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
+      var startIdx = drag.startIdx;
+      var finalIdx = drag.currentIdx;
+
+      drag.row.classList.remove('is-dragging');
+      drag.row.style.transform = '';
+      drag.rows.forEach(function(r){ r.classList.remove('is-shiftable'); r.style.transform = ''; });
+
+      if(finalIdx !== startIdx){
+        var list = cache[activePos];
+        var item = list.splice(startIdx, 1)[0];
+        list.splice(finalIdx, 0, item);
+        saveOrder(activePos);
+        pushDraftBoard();
+      }
+      render(activePos);
+      drag = null;
+    }
+
+    listEl.addEventListener('pointerup', endDrag);
+    listEl.addEventListener('pointercancel', endDrag);
+  })();
+
+  resetBtn.addEventListener('click', function(){
+    if(!confirm('Draft-Status wirklich zurücksetzen? Deine eigene Reihenfolge bleibt erhalten.')) return;
+    draftStatus = {};
+    saveStatus();
+    render(activePos);
+    renderRosterPanel();
+    pushDraftBoard();
+  });
+
+  window.DraftTabs.onOpen('board', function(){ loadPosition('ALL'); renderRosterPanel(); });
+})();
+</script>
+
+<script>
+(function(){
+  var shared = window.DraftRoomShared;
+  var ADP_URL = shared.ADP_URL;
+  var TEAM_ABBR = shared.TEAM_ABBR;
+  var SLOT_IDS = shared.SLOT_IDS;
+  var FETCH_LIMIT = { QB: 50, RB: 50, WR: 50, TE: 50, K: 32, DST: 32 };
+  var DEFAULT_SHOW = { QB: 12, RB: 12, WR: 12, TE: 12, K: 12, DST: 12 };
+
+  var tabsEl = document.getElementById('picksTabs');
+  var statusEl = document.getElementById('picksStatus');
+  var listEl = document.getElementById('picksList');
+  var moreBtn = document.getElementById('picksMoreBtn');
+  if(!tabsEl) return;
+
+  var cache = {};
+  var activePos = 'QB';
+  var expanded = {};
+  var DURATION = 260;
+  var EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
+  var listAnimation = null;
+
+  function render(pos, animate){
+    var data = cache[pos];
+    var showCount = expanded[pos] ? data.length : DEFAULT_SHOW[pos];
+    var startHeight = null;
+    if(animate){
+      if(listAnimation) listAnimation.cancel();
+      startHeight = listEl.offsetHeight;
+    }
+    listEl.innerHTML = '';
+    data.slice(0, showCount).forEach(function(p, i){
+      var row = document.createElement('div');
+      row.className = 'picks-row';
+      row.innerHTML =
+        '<span class="picks-rank mono">' + (i + 1) + '</span>' +
+        '<span class="picks-name">' + p.name + '<span class="picks-team mono">' + p.team + '</span></span>' +
+        '<span class="picks-adp mono">ADP ' + p.adp.toFixed(1) + '</span>' +
+        '<span class="picks-own mono">' + p.pct.toFixed(0) + '% own</span>';
+      listEl.appendChild(row);
+    });
+    listEl.style.display = '';
+    statusEl.textContent = '';
+    if(!animate){
+      listEl.classList.remove('fade-in');
+      void listEl.offsetWidth;
+      listEl.classList.add('fade-in');
+    }
+    if(data.length > DEFAULT_SHOW[pos]){
+      moreBtn.classList.add('is-visible');
+      moreBtn.textContent = expanded[pos] ? 'Weniger anzeigen' : 'Mehr anzeigen (Top ' + FETCH_LIMIT[pos] + ')';
+    } else {
+      moreBtn.classList.remove('is-visible');
+    }
+    if(animate && startHeight !== null){
+      var endHeight = listEl.offsetHeight;
+      listEl.style.overflow = 'hidden';
+      listEl.style.height = startHeight + 'px';
+      listAnimation = listEl.animate(
+        { height: [startHeight + 'px', endHeight + 'px'] },
+        { duration: DURATION, easing: EASING }
+      );
+      listAnimation.onfinish = function(){
+        listEl.style.height = '';
+        listEl.style.overflow = '';
+        listAnimation = null;
+      };
+      listAnimation.oncancel = function(){
+        listEl.style.height = '';
+        listEl.style.overflow = '';
+      };
+    }
+  }
+
+  async function loadPosition(pos){
+    activePos = pos;
+    if(cache[pos]){ render(pos); return; }
+    statusEl.textContent = 'Lade Live-Daten…';
+    statusEl.classList.remove('error');
+    listEl.style.display = 'none';
+    moreBtn.classList.remove('is-visible');
+    try {
+      var filter = JSON.stringify({
+        players: {
+          filterSlotIds: { value: [SLOT_IDS[pos]] },
+          sortDraftRanks: { sortPriority: 1, sortAsc: true, value: 'PPR' },
+          limit: FETCH_LIMIT[pos],
+          offset: 0,
+          filterStatsForTopScoringPeriodIds: { value: 2, additionalValue: ['002026', '102026', '002025'] }
+        }
+      });
+      var res = await fetch(ADP_URL, {
+        headers: { 'x-fantasy-filter': filter },
+        cache: 'no-store'
+      });
+      if(!res.ok) throw new Error('fetch-failed');
+      var data = await res.json();
+      var list = (data.players || []).map(function(p){
+        var pl = p.player;
+        var own = pl.ownership || {};
+        return {
+          name: pl.fullName,
+          team: TEAM_ABBR[pl.proTeamId] || '',
+          adp: own.averageDraftPosition || 999,
+          pct: own.percentOwned || 0
+        };
+      }).sort(function(a, b){ return a.adp - b.adp; });
+      cache[pos] = list;
+      if(activePos === pos) render(pos);
+    } catch(err){
+      if(activePos === pos){
+        statusEl.textContent = 'Live-Daten konnten nicht geladen werden. Bitte später erneut versuchen.';
+        statusEl.classList.add('error');
+      }
+    }
+  }
+
+  tabsEl.addEventListener('click', function(e){
+    var btn = e.target.closest('.pos-tab');
+    if(!btn) return;
+    tabsEl.querySelectorAll('.pos-tab').forEach(function(t){ t.classList.remove('active'); });
+    btn.classList.add('active');
+    loadPosition(btn.dataset.pos);
+  });
+
+  moreBtn.addEventListener('click', function(){
+    expanded[activePos] = !expanded[activePos];
+    render(activePos, true);
+  });
+
+  /* Lädt erst beim Aufklappen */
+  var started = false;
+  document.getElementById('beliebte-picks').addEventListener('toggle', function(){
+    if(!this.open || started) return;
+    started = true;
+    loadPosition('QB');
+  });
+})();
+</script>
+
+<script>
+/* Rückschau: was sich gelohnt hat, dazu der Draft Recap aller Teams */
+(function(){
+  var LEAGUE_AVG = {"RB":845.6,"WR":815.3,"QB":1085.5,"TE":278.7,"K":253.3,"DST":69.9};
+  var POS_ORDER = ["QB","RB","WR","TE","K","DST"];
+  var POS_LABEL = {QB:"QB",RB:"RB",WR:"WR",TE:"TE",K:"K",DST:"DEF"};
+
+  function fmt(n){ return (Math.round(n*10)/10).toFixed(1); }
+  function fmtSigned(n){
+    var r = Math.round(n*10)/10;
+    return (r > 0 ? '+' : '') + r.toFixed(1);
+  }
+  function posTableHtml(t){
+    var rows = POS_ORDER.map(function(pos){
+      var val = t.posTotals[pos] || 0;
+      var avg = LEAGUE_AVG[pos];
+      var delta = val - avg;
+      var cls = delta > 0 ? 'pos' : (delta < 0 ? 'neg' : '');
+      return '<tr><td>' + POS_LABEL[pos] + '</td><td>' + fmt(val) + '</td><td>' + fmt(avg) + '</td><td class="delta ' + cls + '">' + fmtSigned(delta) + '</td></tr>';
+    }).join('');
+    return '<table class="pos-table"><thead><tr><th>Position</th><th>Team</th><th>Liga-Ø</th><th>Diff.</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  function boardTableHtml(t){
+    var rows = t.board.map(function(p){
+      return '<tr><td class="num">' + p.r + '.' + p.rp + '</td><td class="num">#' + p.ov + '</td>' +
+        '<td><span class="pos-tag">' + POS_LABEL[p.pos] + '</span></td>' +
+        '<td>' + p.name + ' <span class="mono" style="color:var(--label);font-size:12px;">' + p.team + '</span></td>' +
+        '<td class="num">' + (p.proj !== null ? fmt(p.proj) : '–') + '</td>' +
+        '<td class="num">' + fmt(p.adp) + '</td></tr>';
+    }).join('');
+    return '<table class="board-table details-content"><thead><tr><th class="num">Pick</th><th class="num">Overall</th><th>Pos</th><th>Spieler</th><th class="num">Proj.</th><th class="num">ADP</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  /* Draft-Rückschau: bester und schlechtester Pick je Position, Teamwertung, Picks des eigenen Teams */
+  function drawDraftReview(teams, injuries){
+    var S = window.PlaybookSeason, el = document.getElementById('draftReview'), myTeam = window.DraftRoomShared.getMyTeam();
+    Promise.all([
+      fetch('data/season-stats.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
+      fetch('data/draft-points.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+    ]).then(function(res){
+      var stats = res[0], fullPoints = res[1];
+      if(!stats.players || !Object.keys(stats.players).length){ el.innerHTML = '<p class="fx-note">Startet nach dem ersten Spieltag.</p>'; return; }
+      var review = S.draftReview(teams, stats, injuries);
+      function val(v){ return '<td class="num ' + (v > 0 ? 'fx-pos' : (v < 0 ? 'fx-neg' : '')) + '">' + S.signed(v) + '</td>'; }
+      function ranks(p){ return POS_LABEL[p.pos] + p.draftRank + ' → ' + POS_LABEL[p.pos] + p.finishRank; }
+      function pickTable(list, withTeam){
+        return '<table class="fx-table"><thead><tr><th class="num">Rd</th><th>Spieler</th><th class="num">Gedraftet → Ende</th><th class="num">Punkte ±</th></tr></thead><tbody>' + list.map(function(p){
+          return '<tr' + (withTeam && p.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + p.round + '</td><td>' + p.name + (withTeam || p.missed ? '<small>' + [withTeam ? p.team : '', p.missed ? p.missed + (p.missed === 1 ? ' Spiel' : ' Spiele') + ' verletzt' : ''].filter(Boolean).join(', ') + '</small>' : '') + '</td><td class="num">' + ranks(p) + '</td>' + val(p.value) + '</tr>';
+        }).join('') + '</tbody></table>';
+      }
+      function fold(id, title, sub, body){
+        return '<details class="fold-btn js-animatable" id="' + id + '"><summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">' + title + '</span><span class="sched-week-date">' + sub + '</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary><div class="details-content">' + body + '</div></details>';
+      }
+      var best = [], worst = [];
+      ['QB', 'RB', 'WR', 'TE'].forEach(function(pos){
+        var list = review.picks.filter(function(p){ return p.pos === pos; }).sort(function(a, b){ return b.value - a.value; });
+        best = best.concat(list.slice(0, 2));
+        worst = worst.concat(list.filter(function(p){ return !p.hurt; }).slice(-2).reverse());
+      });
+      var hurt = review.picks.filter(function(p){ return p.hurt && p.value < 0 && p.pos !== 'K' && p.pos !== 'DST'; }).sort(function(a, b){ return a.overall - b.overall; });
+      var teamTable = '<table class="fx-table"><thead><tr><th class="num">#</th><th>Team</th><th class="num">Punkte ±</th></tr></thead><tbody>' + review.teams.map(function(t, i){
+        return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + t.team + '</td>' + val(t.value) + '</tr>';
+      }).join('') + '</tbody></table>';
+      var mine = review.picks.filter(function(p){ return p.team === myTeam; }).sort(function(a, b){ return a.round - b.round; });
+      /* Was wäre möglich gewesen? Bis zum ersten Lauf von draft-points.mjs nur mit den Punkten aus Wochen im Kader. */
+      var points = {};
+      Object.keys(stats.players).forEach(function(id){ points[id] = stats.players[id].totalPoints; });
+      if(fullPoints) points = fullPoints.points;
+      var possible = S.possibleDraft(teams, points);
+      function possibleHtml(name){
+        var t = possible.filter(function(x){ return x.team === name; })[0];
+        function cell(p, extra){ return '<td>' + p.name + '<small>' + (p.pos === 'DST' ? 'DEF' : p.pos) + ', ' + S.num(p.points) + ' Pkt.' + extra + '</small></td>'; }
+        return '<p class="pd-sum"><span>Gepickt <b>' + S.num(t.real) + '</b></span><span>Möglich <b>' + S.num(t.possible) + '</b></span></p>' +
+          '<table class="fx-table pd-table"><thead><tr><th class="num">Rd</th><th>Gepickt</th><th>Möglich gewesen</th></tr></thead><tbody>' + t.rows.map(function(r){
+            return '<tr><td class="num">' + r.pick.round + '</td>' + cell(r.pick, '') + (r.same ? '<td>✓ Richtig gepickt</td>' : cell(r.player, ', Pick ' + r.player.overall)) + '</tr>';
+          }).join('') + '</tbody></table>';
+      }
+      var possibleNote = '<p class="fx-note">' + (fullPoints
+        ? 'Hier zählen alle Punkte bis Woche ' + fullPoints.throughWeek + ', auch aus Wochen ohne Kader.' + (fullPoints.incomplete.length ? ' Bei ' + fullPoints.incomplete.length + ' Spielern fehlen einzelne Wochen.' : '')
+        : 'Vorläufig: Punkte zählen erst aus Wochen, in denen ein Spieler bei uns in einem Kader stand.') + '</p>';
+      var shares = possible.slice().sort(function(a, b){ return b.share - a.share; });
+      var possibleFolds = !possible.length ? '' :
+        fold('draft-moeglich', 'Was wäre möglich gewesen?', 'Pro Team, mit den echten Draft-Plätzen',
+          '<label class="pd-pick"><span>Team</span><select id="pdTeam">' + possible.map(function(t){
+            return '<option value="' + t.team + '"' + (t.team === myTeam ? ' selected' : '') + '>' + t.first + '. ' + t.team + '</option>';
+          }).join('') + '</select></label><div id="pdBody"></div>' +
+          '<p class="fx-note">Die beste Startelf, wenn an jedem Platz nur zu haben war, wer in den nächsten zehn Picks wegging. «Pick» zeigt, wann der Spieler wirklich gezogen wurde. Die anderen Teams picken wie im echten Draft. Runden, die nicht in der Startelf landen, fehlen.</p>' + possibleNote) +
+        fold('draft-ausbeute', 'Wer am meisten herausgeholt hat', 'Startelf im Vergleich zum Möglichen',
+          '<table class="fx-table"><thead><tr><th class="num">#</th><th>Team</th><th class="num">Gepickt</th><th class="num">Möglich</th><th class="num">Anteil</th></tr></thead><tbody>' + shares.map(function(t, i){
+            return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + t.team + '</td><td class="num">' + Math.round(t.real) + '</td><td class="num">' + Math.round(t.possible) + '</td><td class="num">' + Math.round(t.share * 100) + ' %</td></tr>';
+          }).join('') + '</tbody></table>' + possibleNote);
+      el.innerHTML = fold('draft-volltreffer', 'Volltreffer', 'Die zwei besten je Position', pickTable(best, true)) +
+        fold('draft-fehlgriffe', 'Fehlgriffe', 'Ohne Langzeitverletzte', pickTable(worst, true)) +
+        (hurt.length ? fold('draft-verletzt', 'Verletzungspech', 'Ab ' + S.HURT_GAMES + ' verpassten Spielen', pickTable(hurt, true)) : '') +
+        fold('draft-teams', 'Wer am besten gedraftet hat', 'Alle Picks ohne K und DEF', teamTable) +
+        (mine.length ? fold('draft-meine', 'Deine Picks', myTeam, pickTable(mine, false)) : '') +
+        possibleFolds +
+        '<p class="fx-note">Volltreffer, Fehlgriffe und Teamwertung: Punkte zählen nur in Wochen, in denen ein Spieler in unserer Liga in einem Kader stand. Wer mindestens ' + S.HURT_GAMES + ' Spiele verletzt verpasst hat, gilt nicht als Fehlgriff. In der Teamwertung zählen auch diese Picks mit. Verletzungen kennen wir ab Woche 2.</p>';
+      var pdTeam = document.getElementById('pdTeam');
+      if(pdTeam){
+        var showPossible = function(){ document.getElementById('pdBody').innerHTML = possibleHtml(pdTeam.value); };
+        pdTeam.addEventListener('change', showPossible);
+        showPossible();
+      }
+      window.DraftRoomShared.initAnimatableDetails(el);
+      window.DraftRoomShared.openHashTarget();
+    }).catch(function(){ el.innerHTML = '<p class="fx-note">Die Draft-Rückschau konnte nicht geladen werden.</p>'; });
+  }
+
+  function renderDraftReview(teams){
+    fetch(window.PlaybookConfig ? window.PlaybookConfig.file('injuries') : 'data/injuries.json', { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+      .then(function(injuries){ drawDraftReview(teams, injuries); });
+  }
+
+  document.getElementById('reviewHead').textContent = 'Rückschau ' + (window.DraftRoomShared.SEASON_EVENTS.draftYear - 1);
+
+  function firstPick(t){ return Math.min.apply(null, t.board.map(function(p){ return p.ov; })); }
+  window.DraftTabs.onOpen('rueckschau', function(){
+  Promise.all([
+    fetch('data/power-rankings.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
+    fetch('data/team-content.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
+    fetch('data/forecast-review.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+    fetch('data/power-rankings-history.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+    fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+  ]).then(function(results){
+    var contentById = {};
+    results[1].forEach(function(c){ contentById[c.id] = c; });
+    /* In der Reihenfolge des Drafts, wie in «Was wäre möglich gewesen?» */
+    var TEAMS = results[0].data.map(function(p){ return Object.assign({}, p, contentById[p.id] || {}); }).sort(function(a, b){ return firstPick(a) - firstPick(b); });
+    var strength = window.DraftRoomShared.scheduleStrength(TEAMS);
+    var review = results[2], forecast = review && window.PlaybookForecast.compare(review, results[3], results[4] && results[4].seeds);
+    function forecastNoteHtml(t){
+      var r = forecast && forecast.filter(function(x){ return x.id === t.id; })[0];
+      return r ? '<div class="hype-after"><div class="hype-label mono">Und so kam es: Tipp ' + r.tip + ', Platz ' + r.place + '</div><div class="hype-text">' + review.teams[t.id].comment + '</div></div>' : '';
+    }
+
+    document.getElementById('teamCards').innerHTML = TEAMS.map(function(t){
+      return '<details class="team-card js-animatable" id="team-' + t.id + '">' +
+        '<summary><div class="team-card-head">' +
+          '<span class="team-rank-badge mono">' + firstPick(t) + '.</span>' +
+          '<h2>' + t.name + '</h2>' +
+          '<span class="team-card-arrow">▸</span>' +
+        '</div></summary>' +
+        '<div class="team-card-body details-content">' +
+          '<p class="team-tagline">' + (t.tagline || '') + '</p>' +
+          '<div class="team-links"><a href="https://fantasy.espn.com/football/league/draftrecap?leagueId=686672943" target="_blank" rel="noopener">Draft Recap auf ESPN →</a></div>' +
+          '<div class="team-stats">' +
+            '<div class="team-stat"><div class="team-stat-label mono">Start-Projektion</div><div class="team-stat-value amber">' + fmt(t.starterTotal) + '</div></div>' +
+            '<div class="team-stat"><div class="team-stat-label mono">Bank-Projektion</div><div class="team-stat-value">' + fmt(t.benchTotal) + '</div></div>' +
+            '<div class="team-stat"><div class="team-stat-label mono">Gesamt</div><div class="team-stat-value">' + fmt(t.starterTotal + t.benchTotal) + '</div></div>' +
+            '<div class="team-stat"><div class="team-stat-label mono">SOS (Ø Gegner)</div><div class="team-stat-value">' + fmt(strength[t.name]) + '</div></div>' +
+          '</div>' +
+          posTableHtml(t) +
+          (t.hype ? '<div class="hype-box"><div class="hype-label mono">⚡ Saison-Ausblick' + (forecast ? ' vor Woche 1' : '') + '</div><div class="hype-text">' + t.hype + '</div>' + forecastNoteHtml(t) + '</div>' : '') +
+          (t.p3 ? '<details class="trade-update js-animatable"' + ' open><summary>Update</summary><p class="details-content">' + t.p3 + '</p></details>' : '') +
+          '<details class="recap-details js-animatable"><summary class="mono">📋 Draft Recap</summary>' +
+            '<div class="team-analysis details-content"><p>' + (t.p1||'') + '</p><p>' + (t.p2||'') + '</p></div>' +
+          '</details>' +
+          '<details class="board-details js-animatable"><summary>Komplettes Draft Board (20 Picks)</summary>' + boardTableHtml(t) + '</details>' +
+        '</div>' +
+      '</details>';
+    }).join('');
+
+    renderDraftReview(TEAMS);
+    window.DraftRoomShared.initAnimatableDetails();
+    window.DraftRoomShared.openHashTarget();
+  }).catch(function(err){
+    document.getElementById('draftReview').innerHTML = '<p class="fx-note">Die Draft-Rückschau konnte nicht geladen werden.</p>';
+    console.error(err);
+  });
+  });
+})();
+</script>
+
+</body>
+</html>

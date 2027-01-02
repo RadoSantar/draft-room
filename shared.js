@@ -1,4 +1,4 @@
-/* Fantasy Playbook – gemeinsame Konstanten/Helfer für alle Seiten (index.html, draft-board.html, schedule.html).
+/* Fantasy Playbook – gemeinsame Konstanten/Helfer für alle Seiten (index.html, draft.html, schedule.html).
    Cache-Busting: wird überall als "shared.js?v=DATUM" eingebunden - bei Änderungen hier das v= in
    ALLEN Seiten hochzählen, siehe Hinweis in theme.css. */
 (function(global){
@@ -305,7 +305,7 @@
     { href: 'my-team.html', label: 'Mein Team' }, // gespeicherter Wert von früher, start.html öffnet team.html?mein
     { href: 'schedule.html', label: 'Spielplan' },
     { href: 'power-rankings.html?view=transfers', label: 'Transfers' },
-    { href: 'power-rankings.html', label: 'Power Rankings' }
+    { href: 'power-rankings.html', label: 'Tabelle' } // gespeicherter Wert von früher, start.html öffnet tabelle.html
   ];
   function getStartPage(){ try { return localStorage.getItem(START_PAGE_KEY) || ''; } catch(e){ return ''; } }
   function setStartPage(href){
@@ -342,7 +342,7 @@
       { id: 'profile', label: 'Profil', href: 'profil.html', icon: 'sliders' },
       { id: 'transfers', label: 'Transfermarkt', href: 'power-rankings.html?view=transfers', icon: 'swap' },
       { id: 'news', label: 'News', href: 'news.html', icon: 'news', off: true },
-      { id: 'rankings', label: 'Power Rankings', href: 'power-rankings.html', icon: 'rank', off: true },
+      { id: 'rankings', label: 'Tabelle', href: 'tabelle.html', icon: 'rank', off: true },
       { id: 'teams', label: 'Teams', href: 'team.html', icon: 'teams', off: true },
       { id: 'search', label: 'Suche', href: 'suche.html', icon: 'search', off: true }
     ] }
@@ -412,7 +412,7 @@
   var NAV_GROUPS = [{ id: 'liga', label: 'Liga' }, { id: 'tools', label: 'Tools' }];
   var MORE_LINKS = [
     { id: 'news', href: 'news.html', label: 'News', desc: 'Alle Berichte, Kolumnen und Vorschauen' },
-    { id: 'rankings', href: 'power-rankings.html', label: 'Power Rankings', desc: 'Ranking, Verlauf und Strength of Schedule' },
+    { id: 'rankings', href: 'tabelle.html', label: 'Tabelle', desc: 'Standings, Playoffs, Power Rankings und Strength of Schedule' },
     { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
     { id: 'playoffcalc', href: 'playoff-rechner.html', label: 'Playoff-Rechner', desc: 'Resultate antippen und sehen, wer weiterkommt', group: 'tools' },
     { id: 'guide', href: 'index.html#guide', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
@@ -422,8 +422,7 @@
     { id: 'calendar', href: 'kalender.html', label: 'Kalender', desc: 'Termine eintragen oder abonnieren' },
     { id: 'wrapped', href: 'wrapped.html', label: 'Saison-Wrapped', desc: 'Die Saison jedes Teams als Story', afterSeason: true },
     { id: 'search', href: 'suche.html', label: 'Suche', desc: 'Spieler, Teams, Transfers und Recaps', icon: 'search', pinned: true },
-    { id: 'draftorder', href: 'draft-reihenfolge.html', label: 'Draft-Reihenfolge', desc: 'Wer beim nächsten Draft wann pickt', group: 'tools' },
-    { id: 'draft', href: 'draft-board.html', label: 'Draft Board', desc: 'Erst zum nächsten Draft wieder wichtig', group: 'tools' },
+    { id: 'draft', href: 'draft.html', label: 'Draft', desc: 'Reihenfolge, eigenes Board und Rückschau', group: 'tools' },
     { id: 'profile', href: 'profil.html', label: 'Profil', desc: 'Mein Team, Design und Einstellungen', icon: 'team', pinned: true }
   ];
   function currentPageId(){
@@ -431,10 +430,10 @@
     if(file === 'start.html') return 'start';
     if(file === 'news.html') return 'news';
     if(file === 'schedule.html') return 'schedule';
-    if(file === 'power-rankings.html') return isTransfersView() ? 'transfers' : 'rankings';
+    if(file === 'power-rankings.html') return 'transfers';
+    if(file === 'tabelle.html') return 'rankings';
     if(file === 'hall-of-fame.html') return 'hof';
-    if(file === 'draft-board.html') return 'draft';
-    if(file === 'draft-reihenfolge.html') return 'draftorder';
+    if(file === 'draft.html') return 'draft';
     if(file === 'profil.html') return 'profile';
     if(file === 'suche.html') return 'search';
     if(file === 'tippspiel.html') return 'tips';
@@ -450,12 +449,6 @@
     if(file === 'index.html') return 'guide';
     return '';
   }
-  /* Transfermarkt und Power Rankings teilen sich power-rankings.html; ?view=transfers oder ein
-     Deep-Link auf eine Transfer-Kolumne (#tx-...) schaltet auf die Transfer-Ansicht. */
-  function isTransfersView(){
-    return /[?&]view=transfers\b/.test(global.location.search) || /^#tx-/.test(global.location.hash);
-  }
-
   /* Navigationsvariante: 'play' = schwebender Spielzug-Button (live seit 18.12.2026),
      'board' = Anzeigetafel im Header mit Ticker-Reitern, 'tabs' = feste Tab-Leiste unten.
      Zum Wechseln nur diesen Wert ändern. */
@@ -766,10 +759,10 @@
     if(!header) return;
     var cur = currentPageId();
     var items = TABS.concat([
-      { id: 'rankings', href: 'power-rankings.html', label: 'Rankings' },
+      { id: 'rankings', href: 'tabelle.html', label: 'Tabelle' },
       { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame' },
       { id: 'guide', href: 'index.html#guide', label: 'Regeln' },
-      { id: 'draft', href: 'draft-board.html', label: 'Draft' },
+      { id: 'draft', href: 'draft.html', label: 'Draft' },
       { id: 'search', href: 'suche.html', label: 'Suche' },
       { id: 'profile', href: 'profil.html', label: 'Profil' }
     ]);
@@ -842,6 +835,15 @@
   /* Spielplan der Liga-Phase 2026: [links, Conference, rechts, Conference, Art, Doppel-Duell]. Er bestimmt auf der ganzen
      Seite, welches Team links steht. ESPN führt bei rund der Hälfte der Spiele Heim und Auswärts umgekehrt. Jede Saison ersetzen. */
   var SCHEDULE = [{"w":1,"ty":"max","g":[["Tackleberry Finn","NFC","Apukalypse Now","NFC","intern",false],["Hopp Schwiiz","NFC","Buhaaner","NFC","intern",false],["Run CMC","AFC","Queen of Chaos","AFC","intern",false],["Sherlock Mahomes","AFC","TM06","AFC","intern",false],["Saints of Anarchy","NFC","Zurich City Ravens","AFC","inter",true]]},{"w":2,"ty":"mixed","g":[["Saints of Anarchy","NFC","Apukalypse Now","NFC","intern",false],["Sherlock Mahomes","AFC","Queen of Chaos","AFC","intern",false],["Tackleberry Finn","NFC","TM06","AFC","inter",false],["Hopp Schwiiz","NFC","Zurich City Ravens","AFC","inter",false],["Buhaaner","NFC","Run CMC","AFC","inter",false]]},{"w":3,"ty":"mixed","g":[["Buhaaner","NFC","Apukalypse Now","NFC","intern",false],["Run CMC","AFC","Sherlock Mahomes","AFC","intern",false],["Saints of Anarchy","NFC","Queen of Chaos","AFC","inter",false],["Tackleberry Finn","NFC","Zurich City Ravens","AFC","inter",false],["Hopp Schwiiz","NFC","TM06","AFC","inter",true]]},{"w":4,"ty":"mixed","g":[["Saints of Anarchy","NFC","Hopp Schwiiz","NFC","intern",false],["Zurich City Ravens","AFC","TM06","AFC","intern",false],["Tackleberry Finn","NFC","Sherlock Mahomes","AFC","inter",true],["Buhaaner","NFC","Queen of Chaos","AFC","inter",false],["Apukalypse Now","NFC","Run CMC","AFC","inter",false]]},{"w":5,"ty":"mixed","g":[["Tackleberry Finn","NFC","Buhaaner","NFC","intern",false],["Zurich City Ravens","AFC","Run CMC","AFC","intern",false],["Saints of Anarchy","NFC","TM06","AFC","inter",false],["Hopp Schwiiz","NFC","Sherlock Mahomes","AFC","inter",false],["Apukalypse Now","NFC","Queen of Chaos","AFC","inter",true]]},{"w":6,"ty":"mixed","g":[["Tackleberry Finn","NFC","Hopp Schwiiz","NFC","intern",false],["Run CMC","AFC","Queen of Chaos","AFC","intern",false],["Saints of Anarchy","NFC","Zurich City Ravens","AFC","inter",true],["Buhaaner","NFC","Sherlock Mahomes","AFC","inter",true],["Apukalypse Now","NFC","TM06","AFC","inter",true]]},{"w":7,"ty":"mixed","g":[["Tackleberry Finn","NFC","Apukalypse Now","NFC","intern",false],["Sherlock Mahomes","AFC","TM06","AFC","intern",false],["Saints of Anarchy","NFC","Run CMC","AFC","inter",true],["Hopp Schwiiz","NFC","Queen of Chaos","AFC","inter",true],["Buhaaner","NFC","Zurich City Ravens","AFC","inter",true]]},{"w":8,"ty":"max","g":[["Saints of Anarchy","NFC","Buhaaner","NFC","intern",false],["Apukalypse Now","NFC","Hopp Schwiiz","NFC","intern",false],["Zurich City Ravens","AFC","TM06","AFC","intern",false],["Queen of Chaos","AFC","Sherlock Mahomes","AFC","intern",false],["Tackleberry Finn","NFC","Run CMC","AFC","inter",true]]},{"w":9,"ty":"mixed","g":[["Saints of Anarchy","NFC","Tackleberry Finn","NFC","intern",false],["Zurich City Ravens","AFC","Queen of Chaos","AFC","intern",false],["Hopp Schwiiz","NFC","Run CMC","AFC","inter",false],["Buhaaner","NFC","TM06","AFC","inter",false],["Apukalypse Now","NFC","Sherlock Mahomes","AFC","inter",false]]},{"w":10,"ty":"mixed","g":[["Hopp Schwiiz","NFC","Buhaaner","NFC","intern",false],["Run CMC","AFC","TM06","AFC","intern",false],["Saints of Anarchy","NFC","Sherlock Mahomes","AFC","inter",false],["Tackleberry Finn","NFC","Queen of Chaos","AFC","inter",false],["Apukalypse Now","NFC","Zurich City Ravens","AFC","inter",false]]},{"w":11,"ty":"mixed","g":[["Hopp Schwiiz","NFC","Apukalypse Now","NFC","intern",false],["TM06","AFC","Queen of Chaos","AFC","intern",false],["Saints of Anarchy","NFC","Run CMC","AFC","inter",true],["Tackleberry Finn","NFC","Sherlock Mahomes","AFC","inter",true],["Buhaaner","NFC","Zurich City Ravens","AFC","inter",true]]},{"w":12,"ty":"mixed","g":[["Saints of Anarchy","NFC","Buhaaner","NFC","intern",false],["Zurich City Ravens","AFC","Sherlock Mahomes","AFC","intern",false],["Tackleberry Finn","NFC","Run CMC","AFC","inter",true],["Hopp Schwiiz","NFC","Queen of Chaos","AFC","inter",true],["Apukalypse Now","NFC","TM06","AFC","inter",true]]},{"w":13,"ty":"max","g":[["Saints of Anarchy","NFC","Tackleberry Finn","NFC","intern",false],["Buhaaner","NFC","Apukalypse Now","NFC","intern",false],["Zurich City Ravens","AFC","Queen of Chaos","AFC","intern",false],["Run CMC","AFC","Sherlock Mahomes","AFC","intern",false],["Hopp Schwiiz","NFC","TM06","AFC","inter",true]]},{"w":14,"ty":"max","g":[["Saints of Anarchy","NFC","Apukalypse Now","NFC","intern",false],["Tackleberry Finn","NFC","Hopp Schwiiz","NFC","intern",false],["Zurich City Ravens","AFC","Run CMC","AFC","intern",false],["TM06","AFC","Queen of Chaos","AFC","intern",false],["Buhaaner","NFC","Sherlock Mahomes","AFC","inter",true]]},{"w":15,"ty":"max","g":[["Saints of Anarchy","NFC","Hopp Schwiiz","NFC","intern",false],["Buhaaner","NFC","Tackleberry Finn","NFC","intern",false],["Zurich City Ravens","AFC","Sherlock Mahomes","AFC","intern",false],["TM06","AFC","Run CMC","AFC","intern",false],["Apukalypse Now","NFC","Queen of Chaos","AFC","inter",true]]}];
+  /* Strength of Schedule: durchschnittliche Stärke (starterTotal) aller Gegner der Liga-Phase, als { Teamname: Wert } */
+  function scheduleStrength(teams){
+    var total = {}, sum = {}, games = {}, out = {};
+    teams.forEach(function(t){ total[t.name] = t.starterTotal; });
+    function meet(a, b){ sum[a] = (sum[a] || 0) + (total[b] || 0); games[a] = (games[a] || 0) + 1; }
+    SCHEDULE.forEach(function(wk){ wk.g.forEach(function(g){ meet(g[0], g[2]); meet(g[2], g[0]); }); });
+    teams.forEach(function(t){ out[t.name] = games[t.name] ? sum[t.name] / games[t.name] : 0; });
+    return out;
+  }
   /* Spiel aus scoreboard.json oder game-recaps.json so gedreht, dass home links und away rechts steht wie im Spielplan.
      Playoff-Spiele stehen nicht im festen Spielplan und behalten die Reihenfolge von ESPN. */
   function planGame(week, g){
@@ -1125,7 +1127,7 @@
      Neu-Rendern eines Teilbereichs) - ohne Argument wird das ganze Dokument durchsucht. Bereits
      verdrahtete <details> werden übersprungen (data-anim-ready), also beliebig oft aufrufbar. */
   /* Öffnet das per URL-Hash (#id) adressierte Element samt umschliessender <details> und scrollt
-     hin – für Deep-Links von der Startseite (Schlagzeilen) auf Spielplan/Power Rankings. */
+     hin – für Deep-Links von der Startseite (Schlagzeilen) auf Spielplan, Tabelle und Draft. */
   var hashScrolled = false;
   function openHashTarget(){
     var id = (global.location.hash || '').slice(1);
@@ -1228,10 +1230,10 @@
     setRival: setRival,
     loadRivalry: loadRivalry,
     initHeaderNav: initHeaderNav,
-    isTransfersView: isTransfersView,
     getMyTeam: getMyTeam,
     WEEK_DATES: WEEK_DATES,
     SCHEDULE: SCHEDULE,
+    scheduleStrength: scheduleStrength,
     planGame: planGame,
     SEASON_EVENTS: SEASON_EVENTS,
     shareButtonHtml: shareButtonHtml,

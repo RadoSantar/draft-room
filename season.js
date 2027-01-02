@@ -1,6 +1,6 @@
 /* Fantasy Playbook – Auswertungen über eine ganze Saison: Endplatzierung, «Was wäre wenn»-Tabelle,
    Draft-Rückschau und Saison-Awards. Nur Rechnen, kein DOM; die Seiten holen die data/*.json selbst.
-   Eingebunden in hall-of-fame.html, power-rankings.html, schedule.html und team.html. */
+   Eingebunden in hall-of-fame.html, tabelle.html, draft.html und team.html. */
 (function(global){
   var REGULAR_WEEKS = 15;
 

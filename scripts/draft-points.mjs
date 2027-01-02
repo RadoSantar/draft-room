@@ -1,5 +1,5 @@
 // Volle Saisonpunkte aller gedrafteten Spieler für «Was wäre möglich gewesen?» (Draft-Rückschau auf
-// power-rankings.html). season-stats.json zählt nur Wochen, in denen ein Spieler bei uns in einem Kader stand.
+// draft.html). season-stats.json zählt nur Wochen, in denen ein Spieler bei uns in einem Kader stand.
 // Hier kommen die übrigen Wochen dazu, nach UNSEREM Liga-Scoring (gleicher Abruf wie in transaction-analyses.mjs).
 // Läuft nach beiden Syncs mit und macht nichts, solange keine neue Woche fertig ist. Schreibt data/draft-points.json:
 // { throughWeek, points: { Spieler-ID: Punkte }, incomplete: [IDs, zu denen ESPN nichts lieferte] }

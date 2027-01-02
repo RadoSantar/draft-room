@@ -13,7 +13,7 @@ import { runSeasonRecap } from './season-recap.mjs';
 import { runMonthAwards } from './month-awards.mjs';
 import { findLastSeasonTradeFact } from './last-season-trades.mjs';
 
-// Conference-Zuordnung – deckungsgleich mit TEAM_CONF in power-rankings.html/schedule.html.
+// Conference-Zuordnung – deckungsgleich mit SCHEDULE in shared.js.
 // ESPNs API liefert für diese Liga keine nutzbare Conference/Division-Info, daher von Hand gepflegt.
 const TEAM_CONF = {
   'Tackleberry Finn': 'NFC', 'Apukalypse Now': 'NFC', 'Hopp Schwiiz': 'NFC', 'Buhaaner': 'NFC',
@@ -577,7 +577,7 @@ export function computePlayoffOdds(standings, confStandings, scoreboard, through
   };
 }
 
-// Playoff- und Consolation-Bracket (Wochen 16+17) für schedule.html. Seeds 1-4 kommen aus
+// Playoff- und Consolation-Bracket (Wochen 16+17) für tabelle.html. Seeds 1-4 kommen aus
 // computePlayoffPicture() (Top 2 je Conference, geseedet nach Gesamt-Bilanz), Seeds 5-10 sind die
 // übrigen Teams (Platz 3-5 je Conference) in derselben Sortierung (Bilanz, dann H2H, dann Punkte). Solange die echten Playoff-Wochen noch nicht gespielt sind, ist das
 // eine reine Projektion nach aktuellem Tabellenstand (wird über die Saison präziser); sobald ESPNs
@@ -2823,7 +2823,7 @@ async function main() {
     console.error('Playoff-Chancen konnten nicht berechnet werden (Sync läuft weiter):', e);
   }
 
-  // ---- Playoff- und Consolation-Bracket (für schedule.html) ----
+  // ---- Playoff- und Consolation-Bracket (für tabelle.html) ----
   const playoffBracket = buildPlayoffBracket(standings, confStandings, scoreboard);
   await writeJson('playoff-bracket.json', {
     lastUpdated: nowIso(),

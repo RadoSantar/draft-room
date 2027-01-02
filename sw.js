@@ -12,8 +12,8 @@ var SLOW_MS = 5000; // antwortet das Netz so lange nicht, gilt es als weg (Funkl
 var SAVED = 'X-Playbook-Saved';     // Zeitpunkt der Kopie (ms)
 var VERSION = 'X-Playbook-Version'; // ?v= der Kopie
 var FILES = [
-  'start.html', 'my-team.html', 'schedule.html', 'power-rankings.html', 'team.html', 'suche.html',
-  'hall-of-fame.html', 'draft-board.html', 'index.html', 'profil.html',
+  'start.html', 'my-team.html', 'schedule.html', 'tabelle.html', 'power-rankings.html', 'team.html', 'suche.html',
+  'hall-of-fame.html', 'draft.html', 'draft-board.html', 'index.html', 'profil.html',
   'news.html', 'wrapped.html', 'vergleich.html', 'kalender.html', 'playoff-rechner.html', 'draft-reihenfolge.html', 'tippspiel.html', 'live.html',
   'theme.css', 'shared.js', 'sync.js', 'season.js', 'share.js', 'lineups.js', 'tips-calc.js', 'team-tips.js', 'calendar.js', 'wrapped.js', 'playoff-calc.js', 'news.js', 'news-artikel.js', 'news-bilder.js', 'news-motive.js', 'prognose.js', 'titelseite.js',
   'vendor/hyphen.js', 'vendor/hyphen-de.js', 'saisonverlauf.js', 'live.js', 'live-punkte.js', 'live-demo.js', 'live-echt.js', 'live.css', 'live-demo/woche-16.json',
