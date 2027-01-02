@@ -2137,3 +2137,7 @@ Roster heisst Kader, Bench heisst Bank
 ## 2027-01-02 – `679c779` Merge pull request #74 from RadoSantar/claude/project-thread-dywdxm
 
 Winterserie: «394 Spiele im Lazarett» ab 26. Januar
+
+## 2027-01-02 – `6c2306e` Merge pull request #68 from RadoSantar/claude/project-thread-b22cz5
+
+MVP der Saison und Finals-MVP
