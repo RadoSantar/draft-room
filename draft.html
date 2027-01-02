@@ -1329,7 +1329,7 @@ window.DraftTabs = (function(){
           '<p class="fx-note">Die beste Startelf, wenn an jedem Platz nur zu haben war, wer in den nächsten zehn Picks wegging. «Pick» zeigt, wann der Spieler wirklich gezogen wurde. Die anderen Teams picken wie im echten Draft. Runden, die nicht in der Startelf landen, fehlen.</p>' + possibleNote) +
         fold('draft-ausbeute', 'Wer am meisten herausgeholt hat', 'Startelf im Vergleich zum Möglichen',
           '<table class="fx-table"><thead><tr><th class="num">#</th><th>Team</th><th class="num">Gepickt</th><th class="num">Möglich</th><th class="num">Anteil</th></tr></thead><tbody>' + shares.map(function(t, i){
-            return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td style="white-space:nowrap">' + t.team + '</td><td class="num">' + Math.round(t.real) + '</td><td class="num">' + Math.round(t.possible) + '</td><td class="num">' + Math.round(t.share * 100) + ' %</td></tr>';
+            return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td class="is-team">' + t.team + '</td><td class="num">' + Math.round(t.real) + '</td><td class="num">' + Math.round(t.possible) + '</td><td class="num">' + Math.round(t.share * 100) + ' %</td></tr>';
           }).join('') + '</tbody></table>' + possibleNote);
       el.innerHTML = fold('draft-volltreffer', 'Volltreffer', 'Die zwei besten je Position', pickTable(best, true)) +
         fold('draft-fehlgriffe', 'Fehlgriffe', 'Ohne Langzeitverletzte', pickTable(worst, true)) +
