@@ -10,8 +10,9 @@
   /* Wer so markiert ist, fällt aus: nie in der besten Aufstellung, in Trade-Ideen oder unter den Free Agents (wie isOut in scripts/injuries.mjs) */
   var OUT = /^(OUT|INJURY_RESERVE|SUSPENSION)$/;
   var BENCH_SIZE = 9, IR_SLOTS = 3, LIGA_WEEKS = 15, SKILL = ['QB', 'RB', 'WR', 'TE'];
-  /* Ab so vielen Punkten pro Woche ist ein Tipp einer, kleinere Unterschiede sind Zufall */
-  var MIN_GAIN = 1;
+  /* Ab so vielen erwarteten Punkten pro Woche ist etwas ein Tipp. Free Agents brauchen mehr: 2026 war unter 3 Punkten
+     Vorsprung jede geprüfte Regel schlechter als nichts zu tun. */
+  var MIN_TRADE = 1, MIN_FREE = 3;
   /* Bis zum ersten Sync mit der korrigierten Projektion (roster.json: catches) fehlen dort die Receptions. So viele Punkte
      pro Spiel waren es 2026 im Schnitt. */
   var MISSING_CATCHES = { RB: 1.5, WR: 3.5, TE: 3 };
@@ -156,13 +157,13 @@
     Promise.all(need.map(fetchFreeAgents)).then(function(lists){
       if(token !== faToken) return;
       var free = lists.reduce(function(l, x){ return l.concat(x); }, []), starters = calc.lineup(mine.players).starters.map(function(s){ return s.p; });
-      var tips = calc.upgrades(mine.players, free.filter(function(p){ return SKILL.indexOf(p.pos) >= 0; }), MIN_GAIN).slice(0, 3);
+      var tips = calc.upgrades(mine.players, free.filter(function(p){ return SKILL.indexOf(p.pos) >= 0; }), MIN_FREE).slice(0, 3);
       if(open.length) renderGaps(mine, free);
-      fill('tipp-free-agents', tips.length ? tips[0].p.name + ' ' + signed(tips[0].gain) + ' pro Woche' : 'keiner macht dich besser',
-        (tips.length ? '<p class="copy">Diese freien Spieler machen deine Aufstellung besser, gerechnet in erwarteten Punkten pro Woche.</p>' + tips.map(function(t){
+      fill('tipp-free-agents', tips.length ? tips[0].p.name + ' ' + signed(tips[0].gain) + ' pro Woche' : 'Kader behalten',
+        (tips.length ? '<p class="copy">Diese freien Spieler lassen deutlich mehr Punkte pro Woche erwarten als dein schwächster Starter. Sicher ist das nicht.</p>' + tips.map(function(t){
           return '<div class="tm-item"><div class="tt-trade-head">' + esc(t.p.name) + injury(t.p) + ' ' + signed(t.gain) + '</div><div class="tm-meta">' + POS_LABEL[t.p.pos] + ' · ' + esc(t.p.proTeam) + ' · erwartet ' + fmt(t.p.e) + '</div>' +
             (t.swap ? 'Rückt für <strong>' + esc(t.swap.name) + '</strong> (' + fmt(t.swap.e) + ') in die Aufstellung. ' : '') + dropText(mine, t.p) + '</div>';
-        }).join('') : '<p class="copy">Gerade bringt dir kein freier Spieler mindestens ' + MIN_GAIN + ' Punkt pro Woche mehr. Behalte deinen Kader.</p>') +
+        }).join('') : '<p class="copy">Gerade lässt kein freier Spieler mindestens ' + MIN_FREE + ' Punkte pro Woche mehr erwarten. Behalte deinen Kader: Kleinere Vorsprünge waren 2026 meist Zufall.</p>') +
         '<h3 class="fx-sub">Die besten Freien pro Position</h3><table class="fx-table"><thead><tr><th>Pos.</th><th>Frei</th><th class="num">Erw.</th><th class="num">Dein Starter</th></tr></thead><tbody>' + SKILL.map(function(pos, i){
           var mineLow = starters.filter(function(p){ return p.pos === pos; }).sort(best).pop();
           return lists[i].slice(0, 2).map(function(p){
@@ -183,7 +184,7 @@
     (function next(){
       var team = others.shift();
       if(!team) return showTrades(mine, ideas.sort(function(a, b){ return b.score - a.score; }).slice(0, 3));
-      ideas = ideas.concat(calc.trades(mine.players, [team], level, { min: MIN_GAIN, maxGap: 0.25 }));
+      ideas = ideas.concat(calc.trades(mine.players, [team], level, { min: MIN_TRADE, maxGap: 0.25 }));
       setTimeout(next, 0);
     })();
   }

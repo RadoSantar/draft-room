@@ -16,7 +16,11 @@ Entwurf, live erst mit Andis OK. Nachgerechnet an den Kadern nach Woche 2 bis 15
 - Defenses gelten alle gleich viel (Schnitt und Projektion hatten Korrelation 0). Kicker und Defenses werden nur vorgeschlagen, wenn nächste Woche einer fehlt.
 - Beste Aufstellung ohne Bye und Ausfälle: 135.5 statt 128.1 Punkte pro Woche. Die Manager selbst kamen auf 146.0, weil sie die Meldungen bis Sonntag kennen.
 - Trades: beide Aufstellungen mindestens 1 Punkt pro Woche besser, Wert über Ersatz höchstens 25 % auseinander. Real bis Saisonende: eigenes Team +1.3 (± 0.6), beide zusammen +2.2 (± 0.7) pro Woche, vorher +0.6 und +0.6. Die Gewichte stammen aus derselben Saison, 2027 kann es schlechter sein.
-- Free Agents sind nicht nachgerechnet: Im Repo stehen nur Punkte aus Wochen in einem unserer Kader.
+- Free Agents, nachgerechnet am 2.1.2027 mit den Wochenpunkten aller 582 bekanntesten Spieler (einmaliger ESPN-Abruf über GitHub, von Andi freigegeben, Skript wieder gelöscht). Massstab: Wer dem Tipp gefolgt wäre und den schwächsten Starter ersetzt hätte, Punkte pro Woche in den folgenden drei Wochen.
+  - Alte Tipps (109 aus den Wochen 3 bis 14): im Schnitt 5.3 Punkte schlechter als nichts tun, 31 besser, 73 schlechter.
+  - Neue Regeln nach Schnitt, Form oder Einsatz (Targets, Carries): unter 3 Punkten erwartetem Vorsprung ebenfalls schlechter als nichts tun, ab 3 Punkten um null herum (15 bis 22 Fälle). Keine Regel brachte einen gesicherten Gewinn.
+  - Darum `MIN_FREE = 3`: Tipps nur noch bei deutlichem Vorsprung, sonst «Kader behalten». Alte Projektionen für Free Agents liefert ESPN nicht, deren Nutzen zeigt erst 2027.
+  - In der echten Antwort steht keine einzige Projektion mit Nummer 41, aber 292 mit Nummer 53.
 - Umschalter Punkteschnitt/Projektion und die Einstellung «Bewertung» im Profil sind weg.
 
 ## Noch offen
