@@ -259,6 +259,12 @@
     return (normal.length ? ['Woche ' + joinNames(normal)] : []).concat(r.weeks.filter(function(w){ return w.stage; }).map(function(w){ return w.stage + ' doppelt'; })).join(', ');
   }
 
+  function topFive(ranking){
+    return ranking.slice(0, 5).map(function(r){ return { name: r.name, pos: r.pos, team: r.team, saves: r.saves, edge: r.edge, where: savedWeeks(r) }; });
+  }
+  /* Zwischenstand der MVP-Wertung während der Saison, nach dem Finale leer */
+  function mvpRace(d){ return isOver(d.bracket) ? [] : topFive(mvpRanking(d)); }
+
   /* Bester Starter des Siegers im Finale, nach Punkten. Bei Gleichstand mehrere. */
   function finalsMvp(d){
     var L = global.PlaybookLineups;
@@ -285,9 +291,10 @@
       var f = d.bracket.champBracket.final, aWon = f.winner === 'A';
       add('🏆', 'Meistertitel', [(aWon ? f.teamA : f.teamB).name], 'Finale gegen ' + (aWon ? f.teamB : f.teamA).name + ' mit ' + num(aWon ? f.scoreA : f.scoreB) + ' – ' + num(aWon ? f.scoreB : f.scoreA) + ' gewonnen.');
     }
-    var ranking = mvpRanking(d), best = ranking.filter(function(r){ return r.edge > 0 && r.saves === ranking[0].saves && r.edge === ranking[0].edge; });
+    /* Der MVP wird erst nach dem Finale gekürt, vorher gibt es nur das MVP-Rennen, siehe mvpRace() */
+    var ranking = isOver(d.bracket) ? mvpRanking(d) : [], best = ranking.filter(function(r){ return r.edge > 0 && r.saves === ranking[0].saves && r.edge === ranking[0].edge; });
     if(best.length) addPlayers('💎', 'MVP der Saison', best, (best[0].saves ? savesText(best[0].saves) + (best.length === 1 ? ' (' + savedWeeks(best[0]) + ')' : '') + ' und ' : '') + num(best[0].edge) + ' Punkte mehr als ein durchschnittlicher Starter seiner Position.',
-      { ranking: ranking.slice(0, 5).map(function(r){ return { name: r.name, pos: r.pos, team: r.team, saves: r.saves, edge: r.edge, where: savedWeeks(r) }; }) });
+      { ranking: topFive(ranking) });
     var star = finalsMvp(d);
     if(star.length) addPlayers('🏈', 'Finals-MVP', star, num(star[0].points) + ' Punkte im Finale, der beste Starter des Meisters.');
     var pf = topAll(d.standings || [], function(s){ return s.pointsFor; });
@@ -472,6 +479,6 @@
   global.PlaybookSeason = {
     records: records, bestRecords: bestRecords, seasonSummary: seasonSummary, closeSeason: closeSeason, withArchive: withArchive, awardsByYear: awardsByYear, weekAwards: weekAwards,
     REGULAR_WEEKS: REGULAR_WEEKS, isOver: isOver, placements: placements, teamGames: teamGames, allPlay: allPlay,
-    HURT_GAMES: HURT_GAMES, draftReview: draftReview, possibleDraft: possibleDraft, topAll: topAll, joinNames: joinNames, awards: awards, mvpRanking: mvpRanking, finalsMvp: finalsMvp, num: num, signed: signed
+    HURT_GAMES: HURT_GAMES, draftReview: draftReview, possibleDraft: possibleDraft, topAll: topAll, joinNames: joinNames, awards: awards, mvpRace: mvpRace, num: num, signed: signed
   };
 })(window);
