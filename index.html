@@ -38,7 +38,7 @@
 <link rel="stylesheet" href="theme.css?v=20270102n">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102n"></script>
+<script src="shared.js?v=20270102p"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -1384,7 +1384,7 @@
       <h3 class="sub-head">Rushing – Quarterback (angepasst)</h3>
       <div class="scoreboard">
         <div class="row head"><span>Kategorie</span><span>Punkte</span></div>
-        <div class="row"><span>Pro 10 Rushing Yards</span><span class="val pos">+1.0</span></div>
+        <div class="row"><span>Pro 10 Rushing Yards</span><span class="val pos">+1.5</span></div>
         <div class="row"><span>Rushing TD</span><span class="val pos">+6</span></div>
         <div class="row"><span>50+ Yard TD Bonus</span><span class="val pos">+5</span></div>
         <div class="row"><span>Rushing First Down</span><span class="val pos">+0.5</span></div>
@@ -2407,7 +2407,7 @@
     var passYardPts = passYds / 25, compPts = comp * 0.5, passTdPts = passTD * 6,
         intPts = ints * -2, sackPts = sacks * -1,
         passGameBonus = passYds >= 400 ? 4 : (passYds >= 300 ? 2 : 0);
-    var rushYardPts = rushYds / 10, rushTdPts = rushTD * 6,
+    var rushYardPts = rushYds * 0.15, rushTdPts = rushTD * 6,
         rushGameBonus = rushYds >= 200 ? 4 : (rushYds >= 100 ? 1 : 0);
     var fumblePts = fumblesLost * -2;
 

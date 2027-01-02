@@ -66,7 +66,7 @@ export function projectedPoints(pos, stats) {
     pts += s(STAT.passCmp) * 0.5;
     pts += s(STAT.passTD) * 6;
     pts += s(STAT.passInt) * -2;
-    pts += s(STAT.rushYds) / 10;
+    pts += s(STAT.rushYds) * 0.15; // QB: 1.5 Punkte pro 10 Yards
     pts += s(STAT.rushTD) * 6;
     pts += s(STAT.fumLost) * -2;
   } else if (pos === 'RB' || pos === 'WR' || pos === 'TE') {

@@ -28,3 +28,8 @@ Entwurf, live erst mit Andis OK. Nachgerechnet an den Kadern nach Woche 2 bis 15
 - Der Dienstags-Sync speichert und bewertet Tipps (`suggestion-history.json`) weiter nach alter Regel. Zudem vergleicht er einen Spieler mit der SUMME aller Starter der Position und nennt ein Team mit Minuspunkten «etwa gleich».
 - `MISSING_CATCHES` in `team-tips.js` überbrückt die alten Projektionen in `roster.json`, bis der erste Sync mit der Korrektur `catches: true` schreibt. Danach löschen.
 - Die Korrektur ändert auch Ranglisten und Texte, die auf Projektionen beruhen. Darum erst nach dem Finale-Sync vom 5.1.2027 live nehmen.
+
+## Rushing Yards der Quarterbacks (mit Andis Go vom 2.1.2027)
+
+- ESPN zahlt Quarterbacks 1.5 Punkte pro 10 Rushing Yards, Guide, Punkterechner und Projektionen rechneten mit 1.0. Korrigiert in `index.html`, `shared.js` und `scripts/scoring.mjs`. Beleg: Alle 140 QB-Spiele 2026 mit mindestens 10 Rushing Yards gehen mit 1.5 genau auf, mit 1.0 keines. Für RB, WR und TE bleibt es bei 1.0.
+- Nicht geändert: ESPN zählt Yards nur in ganzen Schritten (je 25 Passing, je 10 Rushing und Receiving Yards), der Punkterechner zählt jedes Yard. Er kann darum um Bruchteile abweichen.
