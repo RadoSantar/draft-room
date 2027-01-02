@@ -9,7 +9,9 @@
   var STARTER_SLOTS = [['QB', ['QB'], 1], ['RB', ['RB'], 2], ['WR', ['WR'], 2], ['FLEX', ['RB', 'WR'], 2], ['TE', ['TE'], 2], ['K', ['K'], 1], ['DEF', ['DST'], 1]];
   /* 'ACTIVE' und unbekannte Werte zeigen absichtlich nichts */
   var INJURY = { QUESTIONABLE: ['Q', 'fraglich'], DOUBTFUL: ['D', 'eher nicht dabei'], OUT: ['O', 'fällt aus'], INJURY_RESERVE: ['IR', 'Verletztenliste'], SUSPENSION: ['SUSP', 'gesperrt'], DAY_TO_DAY: ['DTD', 'von Tag zu Tag'] };
-  var TOTAL_SEASON_WEEKS = 15, BENCH_SIZE = 9;
+  /* Wer so markiert ist, fällt aus: nie in der besten Aufstellung, in Trade-Ideen oder unter den Free Agents (wie isOut in scripts/injuries.mjs) */
+  var OUT = /^(OUT|INJURY_RESERVE|SUSPENSION)$/;
+  var TOTAL_SEASON_WEEKS = 15, BENCH_SIZE = 9, IR_SLOTS = 3;
   /* [Spieler von dir, Spieler vom anderen Team] */
   var TRADE_SHAPES = [[1, 1], [2, 1], [3, 1], [1, 2], [1, 3], [3, 2], [2, 3]];
 
@@ -36,21 +38,23 @@
   function total(players){ return sum(players, worth); }
   function valueText(p){ var x = value(p); return x.ppg == null ? 'Projektion ' + fmt(x.v) : 'Schnitt ' + fmt(x.ppg); }
   function best(a, b){ return worth(b) - worth(a); }
+  function isOut(p){ return OUT.test(p.injuryStatus || ''); }
+  function fit(p){ return !isOut(p); }
   function injury(p){
     var i = INJURY[p.injuryStatus];
-    return i ? ' <span class="tt-inj' + (/^(OUT|INJURY_RESERVE|SUSPENSION)$/.test(p.injuryStatus) ? ' is-out' : '') + '">' + i[0] + '</span>' : '';
+    return i ? ' <span class="tt-inj' + (isOut(p) ? ' is-out' : '') + '">' + i[0] + '</span>' : '';
   }
 
   function lineup(team){
-    var pools = {}, starters = [];
-    POS_ORDER.forEach(function(pos){ pools[pos] = team.starters.concat(team.bench).filter(function(p){ return p.pos === pos; }).sort(best); });
+    var pools = {}, starters = [], all = team.starters.concat(team.bench), healthy = all.filter(fit);
+    POS_ORDER.forEach(function(pos){ pools[pos] = healthy.filter(function(p){ return p.pos === pos; }).sort(best); });
     STARTER_SLOTS.forEach(function(s){
       for(var i = 0; i < s[2]; i++){
         var pos = s[1].filter(function(x){ return pools[x].length; }).sort(function(a, b){ return best(pools[a][0], pools[b][0]); })[0];
         if(pos) starters.push({ slot: s[0], p: pools[pos].shift() });
       }
     });
-    return { id: team.id, name: team.name, starters: starters, bench: POS_ORDER.reduce(function(all, pos){ return all.concat(pools[pos]); }, []) };
+    return { id: team.id, name: team.name, starters: starters, bench: POS_ORDER.reduce(function(all, pos){ return all.concat(pools[pos]); }, []), out: all.filter(isOut) };
   }
 
   /* --- Kader mit bester Aufstellung --- */
@@ -70,7 +74,8 @@
     function group(label){ return '<tr class="tt-group"><th colspan="4" scope="rowgroup">' + label + '</th></tr>'; }
     byId('ttKader').innerHTML = '<table class="fx-table tt-kader"><thead><tr><th>Pos.</th><th>Spieler</th><th class="num">' + (mode === 'proj' ? 'Proj.' : 'Schnitt') + '</th><th class="num">Punkte</th></tr></thead><tbody>' +
       group('Beste Aufstellung') + mine.starters.map(function(s){ return row(s.slot, s.p); }).join('') +
-      group('Bank') + mine.bench.slice().sort(best).map(function(p){ return row(POS_LABEL[p.pos], p); }).join('') + '</tbody></table>' +
+      group('Bank') + mine.bench.slice().sort(best).map(function(p){ return row(POS_LABEL[p.pos], p); }).join('') +
+      (mine.out.length ? group('Fällt aus') + mine.out.slice().sort(best).map(function(p){ return row(POS_LABEL[p.pos], p); }).join('') : '') + '</tbody></table>' +
       '<p class="fx-note">Punkte sind alle Punkte der Saison, auch aus Wochen bei einem anderen Team unserer Liga.' +
       (Object.keys(seen).length ? ' ' + Object.keys(seen).map(function(k){ return INJURY[k][0] + ' heisst ' + INJURY[k][1]; }).join(', ') + '.' : '') + '</p>';
   }
@@ -91,9 +96,7 @@
   /* Rangliste nach prozentualer Abweichung: In absoluten Punkten wäre fast immer QB die schwächste Position,
      weil Quarterbacks bei uns viel mehr Punkte machen als zum Beispiel Kicker. */
   function analyse(){
-    var teams = mode === 'live'
-      ? D.roster.map(function(t){ var o = {}; t.starters.concat(t.bench).forEach(function(p){ o[p.pos] = (o[p.pos] || 0) + worth(p); }); return { id: t.id, tot: o }; })
-      : D.power.data.map(function(t){ return { id: t.id, tot: t.posTotals || {} }; });
+    var teams = D.roster.map(function(t){ var o = {}; t.starters.concat(t.bench).filter(fit).forEach(function(p){ o[p.pos] = (o[p.pos] || 0) + worth(p); }); return { id: t.id, tot: o }; });
     var mine = teams.filter(function(t){ return t.id === D.id; })[0] || { tot: {} };
     return POS_ORDER.map(function(pos){
       var my = mine.tot[pos] || 0, avg = sum(teams, function(t){ return t.tot[pos] || 0; }) / teams.length;
@@ -103,7 +106,7 @@
   function renderAnalyse(rows, sorted){
     var weak = sorted.filter(function(d){ return d.pct < 0; }), strong = sorted.filter(function(d){ return d.pct > 0; }).pop();
     fill('tipp-analyse', [strong ? POS_LABEL[strong.pos] + ' stark' : '', weak.length ? POS_LABEL[weak[0].pos] + ' schwach' : ''].filter(Boolean).join(', '),
-      '<p class="copy">Dein ganzer Kader im Vergleich zum Liga-Schnitt. Die schwächsten Positionen bestimmen, welche Free Agents und Trades hier vorgeschlagen werden.</p>' +
+      '<p class="copy">Dein ganzer Kader im Vergleich zum Liga-Schnitt, ohne Spieler, die gerade ausfallen. Die schwächsten Positionen bestimmen, welche Free Agents und Trades hier vorgeschlagen werden.</p>' +
       '<table class="fx-table"><thead><tr><th>Pos.</th><th class="num">Dein Team</th><th class="num">Liga</th><th class="num">Diff.</th></tr></thead><tbody>' + rows.map(function(d){
         return '<tr><td>' + POS_LABEL[d.pos] + '</td><td class="num">' + fmt(d.my) + '</td><td class="num">' + fmt(d.avg) + '</td><td class="num ' + (d.pct > 0 ? 'fx-pos' : d.pct < 0 ? 'fx-neg' : '') + '">' + pct(d.pct) + '</td></tr>';
       }).join('') + '</tbody></table>');
@@ -120,12 +123,14 @@
         return (data.players || []).map(function(x){
           var pl = x.player;
           return { id: String(pl.id), name: pl.fullName, pos: pos, proTeam: shared.TEAM_ABBR[pl.proTeamId] || '', proj: shared.projectedPoints(pos, shared.findSeasonProjection(pl.stats)), injuryStatus: pl.injuryStatus || null };
-        }).filter(function(p){ return !D.rostered.has(p.id); }).sort(best).slice(0, 5);
+        }).filter(function(p){ return !D.rostered.has(p.id) && fit(p); }).sort(best).slice(0, 5);
       });
   }
   /* Wer müsste gehen? Immer jemand auf derselben Position, zuerst von der Bank, sonst wird ein Starter ersetzt. */
   function dropText(mine, pos){
-    if(mine.bench.length < BENCH_SIZE) return 'Deine Bank hat noch Platz (' + mine.bench.length + ' von ' + BENCH_SIZE + ').';
+    /* IR hat eigene Plätze. Wer sonst ausfällt, sitzt auf der Bank. */
+    var used = mine.bench.length + mine.out.length - Math.min(IR_SLOTS, mine.out.filter(function(p){ return p.injuryStatus === 'INJURY_RESERVE'; }).length);
+    if(used < BENCH_SIZE) return 'Deine Bank hat noch Platz (' + used + ' von ' + BENCH_SIZE + ').';
     var bench = mine.bench.filter(function(p){ return p.pos === pos; }).sort(best).pop();
     if(bench) return 'Dafür könnte gehen: <strong>' + esc(bench.name) + '</strong>' + injury(bench) + ' (' + valueText(bench) + '), dein schwächster Bankspieler auf dieser Position.';
     var starter = mine.starters.map(function(s){ return s.p; }).filter(function(p){ return p.pos === pos; }).sort(best).pop();
@@ -157,7 +162,7 @@
     return out;
   }
   function gap(i){ var a = total(i.give), b = total(i.get), m = Math.max(a, b); return m > 0 ? Math.abs(a - b) / m : 0; }
-  /* Bankspieler gegen Bankspieler, möglichst gleich viel wert, höchstens eine Idee pro Team und Position */
+  /* Bankspieler gegen Bankspieler (ohne Verletzte), möglichst gleich viel wert, höchstens eine Idee pro Team und Position */
   function tradeIdeas(mine, targets){
     var ideas = [], seen = {}, combos = {};
     [1, 2, 3].forEach(function(k){ combos[k] = combinations(mine.bench, k).map(function(c){ return { c: c, v: total(c) }; }); });

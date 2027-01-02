@@ -28,9 +28,9 @@
     return out;
   }
   function load(){
-    loading = loading || Promise.all(['weekly-lineups', 'power-rankings', 'roster', 'transactions'].map(getJson)).then(function(r){
+    loading = loading || Promise.all(['weekly-lineups', 'power-rankings', 'roster', 'transactions', 'injuries'].map(getJson)).then(function(r){
       if(!r[0] || !r[0].weeks){ loading = null; return null; }
-      return { weeks: r[0].weeks, players: buildPlayers(r[1] && r[1].data, r[2] && r[2].data, r[3] && r[3].data) };
+      return { weeks: r[0].weeks, players: buildPlayers(r[1] && r[1].data, r[2] && r[2].data, r[3] && r[3].data), injuries: r[4] };
     });
     return loading;
   }
