@@ -2141,3 +2141,7 @@ Winterserie: «394 Spiele im Lazarett» ab 26. Januar
 ## 2027-01-02 – `6c2306e` Merge pull request #68 from RadoSantar/claude/project-thread-b22cz5
 
 MVP der Saison und Finals-MVP
+
+## 2027-01-02 – `61bc9d0` Merge pull request #75 from RadoSantar/claude/project-thread-gi3kzc
+
+Zwei Korrekturen für den Saisonstart 2027
