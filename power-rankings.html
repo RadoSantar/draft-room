@@ -24,12 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270101g">
+<link rel="stylesheet" href="theme.css?v=20270102f">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101w"></script>
+<script src="shared.js?v=20270102f"></script>
 <script src="share.js?v=20270101f"></script>
 <script src="season.js?v=20270102e"></script>
+<script src="prognose.js?v=20270102f"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -422,6 +423,35 @@
     line-height:1.6;
   }
 
+  .hype-after{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);}
+  .hype-after .hype-text{font-style:normal;}
+
+  /* Prognose gegen Wirklichkeit (prognose.js) */
+  .pw-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px;}
+  .pw-tile{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:12px;}
+  .pw-tile b{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:22px;line-height:1.2;color:var(--turf);}
+  .pw-tile span{font-size:13.5px;line-height:1.35;color:var(--ink-soft);}
+  .pw-row{display:grid;grid-template-columns:minmax(0,1fr) 42px 42px 32px;gap:8px;align-items:center;width:100%;}
+  .pw-row > b{font-family:'Anton', sans-serif;font-weight:400;font-size:20px;text-align:center;color:var(--turf);}
+  .pw-head{padding:0 15px 6px;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label);}
+  .pw-head span:not(:first-child){text-align:center;}
+  .pw-name{display:flex;align-items:center;gap:8px;min-width:0;font-size:15.5px;font-weight:600;line-height:1.3;color:var(--ink);}
+  .pw-name small{display:block;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:400;color:var(--label);}
+  .pw-name small.is-exact{font-weight:600;color:var(--turf);}
+  details.pw-team[open] > summary .pw-name,details.pw-team[open] > summary .pw-row > b{color:var(--chalk);}
+  details.pw-team[open] > summary small{color:var(--label-dark);}
+  .pw-body{padding-left:4px;padding-right:4px;}
+  .pw-claims{list-style:none;margin:0;padding:0;}
+  .pw-claims li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--card-border);}
+  .pw-claims p{margin:0;max-width:68ch;}
+  .pw-mark{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;background:var(--turf);}
+  .is-half .pw-mark{background:var(--amber);color:var(--turf);}
+  .is-miss .pw-mark{background:var(--endzone);}
+  .pw-said{font-family:'Source Serif 4', serif;font-style:italic;font-size:15.5px;line-height:1.45;color:var(--ink);}
+  .pw-claims .pw-was{font-size:14.5px;line-height:1.45;margin-top:3px;color:var(--ink-soft);}
+  .pw-comment{font-family:'Source Serif 4', serif;font-size:16.5px;line-height:1.55;margin:14px 0 6px;max-width:68ch;color:var(--ink);}
+  @media (max-width:640px){.pw-tiles{grid-template-columns:1fr 1fr;}}
+
   .board-details{margin-top:16px;}
   @media (max-width:359px){.board-table th:nth-child(2),.board-table td:nth-child(2){display:none;}}
   .board-details summary{
@@ -577,6 +607,12 @@
 
   <h2 class="section-head">Strength-of-Schedule-Verlauf</h2>
   <div class="history-scroll"><div id="sosHistoryTable"></div></div>
+
+  <div id="forecastSection" hidden>
+    <h2 class="section-head" id="prognose">Prognose gegen Wirklichkeit</h2>
+    <p class="copy">So hat die Redaktion die Teams vor Woche 1 eingeschätzt, und das ist nach 15 Wochen Liga-Phase daraus geworden. Antippen zeigt, welche Thesen hielten.</p>
+    <div id="forecast"></div>
+  </div>
 
   <h2 class="section-head" id="draft-rueckschau">Draft-Rückschau</h2>
   <p class="copy">Welche Picks sich gelohnt haben: Wer als zwölfter RB gedraftet wurde, müsste so viele Punkte bringen wie der zwölftbeste gedraftete RB. Die Zahl zeigt, wie weit ein Spieler darüber oder darunter liegt.</p>
@@ -883,7 +919,9 @@
     fetch('data/team-content.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
     fetch('data/transactions.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
     fetch('data/power-rankings-history.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return { snapshots: [] }; }),
-    fetch('data/transaction-analyses.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+    fetch('data/transaction-analyses.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+    fetch('data/forecast-review.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+    fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
   ]).then(function(results){
     var powerWrap = results[0], contentList = results[1], txWrap = results[2], historyWrap = results[3];
     var analyses = results[4] || { moves: {}, weeks: {}, balance: [], crown: null };
@@ -914,6 +952,12 @@
     document.getElementById('sosList').innerHTML = sosSorted.map(function(t, i){ return sosItemHtml(t, i + 1); }).join('');
     document.getElementById('sosStatus').textContent = '';
 
+    var review = results[5], forecast = window.PlaybookForecast.mount(document.getElementById('forecastSection'), document.getElementById('forecast'), review, historyWrap, results[6], window.DraftRoomShared.teamLogoHtml);
+    function forecastNoteHtml(t){
+      var r = forecast && forecast[t.id];
+      return r ? '<div class="hype-after"><div class="hype-label mono">Und so kam es: Tipp ' + r.tip + ', Platz ' + r.place + '</div><div class="hype-text">' + review.teams[t.id].comment + '</div></div>' : '';
+    }
+
     teamCardsEl.innerHTML = TEAMS.map(function(t){
       return '<details class="team-card js-animatable" id="team-' + t.id + '">' +
         '<summary><div class="team-card-head">' +
@@ -932,7 +976,7 @@
             '<div class="team-stat"><div class="team-stat-label mono">SOS (Ø Gegner)</div><div class="team-stat-value">' + fmt(t.sos) + '</div></div>' +
           '</div>' +
           posTableHtml(t) +
-          (t.hype ? '<div class="hype-box"><div class="hype-label mono">⚡ Saison-Ausblick</div><div class="hype-text">' + t.hype + '</div></div>' : '') +
+          (t.hype ? '<div class="hype-box"><div class="hype-label mono">⚡ Saison-Ausblick' + (forecast ? ' vor Woche 1' : '') + '</div><div class="hype-text">' + t.hype + '</div>' + forecastNoteHtml(t) + '</div>' : '') +
           (t.p3 ? '<details class="trade-update js-animatable"' + ' open><summary>Update</summary><p class="details-content">' + t.p3 + '</p></details>' : '') +
           '<details class="recap-details js-animatable"><summary class="mono">📋 Draft Recap</summary>' +
             '<div class="team-analysis details-content"><p>' + (t.p1||'') + '</p><p>' + (t.p2||'') + '</p></div>' +

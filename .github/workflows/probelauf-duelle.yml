@@ -8,6 +8,10 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        woche: [17, 13]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,6 +21,4 @@ jobs:
           ESPN_S2: x
           ESPN_SWID: x
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          node scripts/matchup-previews.mjs --print
-          node scripts/matchup-previews.mjs --print --woche 13
+        run: node scripts/matchup-previews.mjs --print --woche ${{ matrix.woche }}

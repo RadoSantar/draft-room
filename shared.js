@@ -933,10 +933,15 @@
       return duels.sort(function(a, b){ return b.week - a.week; });
     });
   }
+  /* Vorschau pro Duell ({ Team-ID: Text }) aus matchup-previews.json, wie die Wochen-Vorschau erst ab Mittwoch. */
+  function matchupPreviews(file, week){
+    var wk = file && file.data && file.data[week], from = weekRevealDate(week);
+    return wk && wk.teams && !(from && new Date() < from) ? wk.teams : null;
+  }
   function loadMatchup(team){
     if(!team) return Promise.resolve(null);
     return Promise.all([
-      getJsonSafe('data/scoreboard.json'), getJsonSafe('data/live-snapshots.json'), getJsonSafe('data/playoff-bracket.json')
+      getJsonSafe('data/scoreboard.json'), getJsonSafe('data/live-snapshots.json'), getJsonSafe('data/playoff-bracket.json'), getJsonSafe('data/matchup-previews.json')
     ]).then(function(res){
       var weeks = ((res[0] && res[0].data) || []).slice().sort(function(a, b){ return a.week - b.week; });
       var live = res[1], bracket = res[2];
@@ -952,7 +957,7 @@
       var m = null;
       if(found){
         var g = found.g, home = g.homeName === team;
-        m = { week: found.week, opp: home ? g.awayName : g.homeName, my: home ? g.homeScore : g.awayScore, them: home ? g.awayScore : g.homeScore, state: 'open' };
+        m = { week: found.week, teamId: home ? g.homeId : g.awayId, opp: home ? g.awayName : g.homeName, my: home ? g.homeScore : g.awayScore, them: home ? g.awayScore : g.homeScore, state: 'open' };
         var ls = liveScore(live, found.week, g);
         if(ls){ m.my = home ? ls.home : ls.away; m.them = home ? ls.away : ls.home; m.state = 'live'; m.at = ls.at; }
       }
@@ -967,7 +972,7 @@
           if(pg.teamA.name !== team && pg.teamB.name !== team) return;
           var isA = pg.teamA.name === team;
           var w = Array.isArray(pg.week) ? pg.week[0] : pg.week;
-          m = { week: w, opp: isA ? pg.teamB.name : pg.teamA.name, my: isA ? pg.scoreA : pg.scoreB, them: isA ? pg.scoreB : pg.scoreA, state: 'open', label: pg.label };
+          m = { week: w, teamId: isA ? pg.teamA.id : pg.teamB.id, opp: isA ? pg.teamB.name : pg.teamA.name, my: isA ? pg.scoreA : pg.scoreB, them: isA ? pg.scoreB : pg.scoreA, state: 'open', label: pg.label };
         });
       }
       if(!m && last){
@@ -976,6 +981,7 @@
       }
       if(!m) return null;
       m.team = team;
+      m.preview = m.state === 'final' ? '' : (matchupPreviews(res[3], m.week) || {})[m.teamId] || '';
       if(!m.label && bracket && m.week >= 16){
         var all = [];
         var cb2 = bracket.champBracket || {}, cons2 = bracket.consBracket || {};
@@ -1017,6 +1023,7 @@
       '<div class="mu-top"><span class="mu-kicker">🏈 ' + escHtml(title) + '</span><span class="mu-state">' + stateLabel + '</span></div>' +
       '<div class="mu-row"><span class="mu-name is-mine">' + escHtml(m.team) + '</span><span class="mu-score">' + (showScore ? fmtScore(m.my) : '–') + '</span></div>' +
       '<div class="mu-row"><span class="mu-name">' + escHtml(m.opp) + '</span><span class="mu-score">' + (showScore ? fmtScore(m.them) : '–') + '</span></div>' +
+      (m.preview ? '<p class="mu-preview">' + escHtml(m.preview) + '</p>' : '') +
       (m.state !== 'final' ? '<div class="mu-duels">⚔️ ' + escHtml(duelsText(m)) + '</div>' : '') +
       '<div class="mu-link">Zum Spielplan →</div>' +
     '</a>';
@@ -1250,6 +1257,7 @@
     recapHtml: recapHtml,
     weekRevealDate: weekRevealDate,
     loadMatchup: loadMatchup,
+    matchupPreviews: matchupPreviews,
     matchupHtml: matchupHtml,
     initAnimatableDetails: initAnimatableDetails,
     openHashTarget: openHashTarget

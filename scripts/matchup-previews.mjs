@@ -12,6 +12,9 @@ import { callClaude } from './generate-recaps.mjs';
 import { computeLastCompletedWeek } from './sync-espn.mjs';
 
 const REGULAR_WEEKS = 15;
+const MAX_TOKENS = 6000; // 2500 war im Probelauf vom 2.1.2027 zu knapp, Claude denkt vor dem Schreiben länger nach
+// Ersetzt die Erzählideen der langen Texte: Themenwelten wirkten in drei Sätzen verkrampft
+const ANGLE = 'Kein durchgehendes Bild, keine Themenwelt. Schreib die beiden Absätze mit unterschiedlichem Einstieg, zum Beispiel einmal mit einem Spieler und einmal mit dem letzten Duell oder mit dem, was auf dem Spiel steht.';
 const OUT = { OUT: 'fällt aus', INJURY_RESERVE: 'fällt verletzt aus', SUSPENSION: 'ist gesperrt', DOUBTFUL: 'fällt wohl aus', QUESTIONABLE: 'ist fraglich' };
 const POS = { DST: 'Defense', K: 'Kicker' };
 const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
@@ -28,7 +31,14 @@ INHALT:
 - Ein Ausfall oder ein Spieler in Form ist oft spannender als die Bilanz.
 - Kein Siegertipp und keine Prognose des Resultats.
 - Erfinde nichts über den Spielverlauf, das Spiel hat noch nicht stattgefunden. Bei "fraglich" ist offen, ob der Spieler spielt.
-- Frech und mit einer Pointe, aber auf der Seite des eigenen Teams: lieber anfeuern und warnen als auslachen.`;
+- Nenne frühere Spiele immer mit ihrer Woche ("in Woche 9"), nie "letzte Woche" oder "Vorwoche", wenn es nicht wirklich das letzte Spiel war. Revanche kann nur wollen, wer das frühere Duell verloren hat.
+- Spieler beim ersten Mal mit Vor- und Nachnamen. "Mahomes" allein ist verwirrend, weil auch ein Team so heisst.
+
+TON: Sprich wie ein frecher Kumpel aus der Liga, der sich auskennt. Man liest den Text in zehn Sekunden am Handy und muss jeden Satz sofort verstehen. Kurze, klare Sätze. HÖCHSTENS EIN Bild oder Vergleich pro Absatz, und nur eines, das wirklich passt. Keine Themenwelt (kein Wetter, keine Küche, kein Gericht, kein Theater) durch den Text ziehen, das wirkt hier verkrampft. Der Witz kommt aus der Lage des Teams. Steh auf der Seite des eigenen Teams: lieber anfeuern und warnen als auslachen.
+
+BEISPIEL mit erfundenen Teams, nur für den Ton:
+Gut: Team Alpha hat Team Beta in Woche 4 schon einmal geschlagen, mit mageren drei Punkten. Seither ist Beta nicht schlechter geworden, und Max Muster fällt auch noch aus. Wer jetzt seinen besten Ersatzmann auf der Bank vergisst, erklärt das am Montag der ganzen Liga.
+Schlecht: Team Alpha zieht als Sturmtief über die Liga, doch am Horizont droht das Tiefdruckgebiet Max Muster.`;
 
 /* ---- Fakten ---- */
 
@@ -166,8 +176,8 @@ async function main() {
   for (const g of games) {
     if (entry.teams[g.homeId] && entry.teams[g.awayId]) continue;
     try {
-      const raw = await callClaude(buildMatchupPrompt(d, week, g), MATCHUP_PREVIEW_PROMPT, 2500, {
-        recent, polish: false,
+      const raw = await callClaude(buildMatchupPrompt(d, week, g), MATCHUP_PREVIEW_PROMPT, MAX_TOKENS, {
+        recent, polish: false, angle: ANGLE,
         checks: { words: [70, 110], records: { [g.homeName]: [recordOf(gamesBefore(d, week, g.homeId))], [g.awayName]: [recordOf(gamesBefore(d, week, g.awayId))] } }
       });
       const texts = splitPreview(raw, g);
