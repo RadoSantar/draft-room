@@ -1,6 +1,6 @@
 # Winterserie (Nummer 42), 1. Januar 2027
 
-Von Januar bis August erscheint einmal im Monat ein Text aus den Daten der Saison 2026. Text 1: «26 Spiele und ein leerer Stuhl», ab 12. Januar 2027.
+Von Januar bis August erscheint einmal im Monat ein Text aus den Daten der Saison 2026. Text 1: «26 Spiele und ein leerer Stuhl», ab 12. Januar 2027. Dazu als Zusatztext «394 Spiele im Lazarett», ab 26. Januar 2027 (Andis OK, 2.1.2027).
 
 ## So funktioniert es
 - Texte stehen in `data/winter-series.json`: `id` (Teil der Adresse), `season`, `from` (ab dann sichtbar), `title`, `text`, `motif` (Bild aus `news-bilder.js`), `pair` (zwei Teams für Helme und Farben). Zwischentitel mit `### `, Verweise als `[[2026-w09-spiel-3-6|Linktext]]`.
