@@ -1390,11 +1390,11 @@ function findTradeImpactFact(game, homePerf, awayPerf, transactions) {
   if (!trades.length) return null;
   const check = (teamId, teamName, perf) => {
     if (!perf) return null;
-    const allPlayers = [...perf.starters, ...perf.bench];
     for (const trade of trades) {
       const leg = trade.legs.find((l) => l.teamId === teamId);
       if (!leg) continue;
-      const gained = allPlayers.find((p) => leg.gainedIds.includes(p.playerId) && p.points >= 15);
+      // Nur Starter: Punkte auf der Bank haben dem Team nichts gebracht.
+      const gained = perf.starters.find((p) => leg.gainedIds.includes(p.playerId) && p.points >= 15);
       if (gained) return { team: teamName, name: gained.name, pos: gained.pos, points: gained.points };
     }
     return null;
@@ -2641,6 +2641,11 @@ async function main() {
   const oldPower = await readJsonSafe('power-rankings.json', { data: [] });
   const oldRankById = {};
   (oldPower.data || []).forEach((t) => { oldRankById[t.id] = t.rank; });
+  // Der Sync läuft dienstags mehrmals. Verglichen wird deshalb mit der Rangliste der Vorwoche, nicht mit
+  // dem letzten Lauf, sonst verschwinden die Pfeile beim zweiten Lauf.
+  const { snapshots: rankSnapshots } = await readJsonSafe('power-rankings-history.json', { snapshots: [] });
+  const weekBefore = rankSnapshots.filter((s) => s.key !== `week-${lastCompletedWeek}`).at(-1);
+  if (lastCompletedWeek && weekBefore) weekBefore.teams.forEach((t) => { oldRankById[t.id] = t.rank; });
 
   const rosterByTeam = {};
   const teamsComputed = teamData.teams.map((t) => {
