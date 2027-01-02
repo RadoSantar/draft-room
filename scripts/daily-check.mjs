@@ -12,7 +12,7 @@ const { computeLastCompletedWeek } = await import('./sync-espn.mjs');
 const { extractMoves } = await import('./transaction-analyses.mjs');
 
 const HOUR = 3600e3, DAY = 24 * HOUR;
-const FILES = ['scoreboard', 'standings', 'playoff-bracket', 'game-recaps', 'week-recaps', 'week-previews', 'transactions',
+const FILES = ['scoreboard', 'standings', 'playoff-bracket', 'game-recaps', 'week-recaps', 'week-previews', 'matchup-previews', 'transactions',
   'transaction-analyses', 'season-recap', 'season-stories', 'season-archive', 'month-awards'];
 const time = (iso) => Date.parse(iso || '') || 0;
 const day = (iso) => (time(iso) ? new Date(iso).toLocaleDateString('de-CH', { timeZone: 'Europe/Zurich' }) : 'unbekannt');
@@ -64,6 +64,11 @@ export function findMissing(d, now, season) {
   const next = scoreboard.find((w) => w.week === done + 1);
   if (next?.games.length && next.games.every((g) => g.winner === 'UNDECIDED') && !d['week-previews']?.data?.[next.week]) {
     out.push(`Vorschau auf Woche ${next.week}`);
+  }
+  // Nur, wenn die Woche noch ganz offen ist, danach werden keine Duell-Vorschauen mehr geschrieben
+  if (d['matchup-previews'] && next?.games.length && next.games.every((g) => g.winner === 'UNDECIDED')) {
+    const teams = d['matchup-previews'].data?.[next.week]?.teams || {};
+    next.games.filter((g) => !teams[g.homeId] || !teams[g.awayId]).forEach((g) => out.push(`Duell-Vorschau Woche ${next.week}: ${g.homeName} gegen ${g.awayName}`));
   }
 
   const analyses = d['transaction-analyses'] || {};

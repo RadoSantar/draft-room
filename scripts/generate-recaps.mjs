@@ -165,7 +165,7 @@ const lastWeekTexts = (byWeek, field) => Object.values(byWeek || {})
 // darf sie nicht als fertiger Text gecacht werden, sonst bliebe das Bruchstück für immer stehen.
 // Statt dann aufzugeben (so fiel am 1.12.2026 der komplette Wochenüberblick für Woche 12 aus),
 // wird mit demselben Limit neu angefragt - mit der ausdrücklichen Bitte, kürzer zu schreiben.
-async function requestComplete(userPrompt, systemPrompt, maxTokens) {
+export async function requestComplete(userPrompt, systemPrompt, maxTokens) {
   for (let attempt = 0; attempt <= SHORTER_RETRY_HINTS.length; attempt++) {
     const prompt = attempt === 0 ? userPrompt : userPrompt + '\n\n' + SHORTER_RETRY_HINTS[attempt - 1];
     const { text, stopReason } = await requestClaude(prompt, systemPrompt, maxTokens);

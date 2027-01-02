@@ -27,7 +27,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LATEST_ARTICLES = 12;
 const PARALLEL = 4;
 /* Dateien, die erst im Lauf der Saison entstehen und nach dem Saisonwechsel wieder fehlen. Die Seiten kommen ohne sie aus. */
-const MAY_BE_MISSING = ['season-recap', 'season-stories', 'draft-points', 'wrapped-story'].map(n => 'data/' + n + '.json');
+const MAY_BE_MISSING = ['season-recap', 'season-stories', 'draft-points', 'wrapped-story', 'matchup-previews', 'forecast-review'].map(n => 'data/' + n + '.json');
 /* Diese Meldungen sind richtig, wenn ESPN nicht antwortet */
 const NEEDS_ESPN = /Lade (alle Positionen|Live-Daten)|Live-Daten konnten nicht geladen werden|Free Agents konnten nicht geladen werden/;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ics': 'text/calendar' };
