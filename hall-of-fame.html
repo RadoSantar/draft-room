@@ -29,9 +29,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
 <script src="shared.js?v=20270101w"></script>
-<script src="season.js?v=20270102e"></script>
+<script src="season.js?v=20270102m"></script>
 <script src="lineups.js?v=20270102a"></script>
-<script src="share.js?v=20270101f"></script>
+<script src="share.js?v=20270102m"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -190,6 +190,11 @@
   .hof-weekly td.hof-award-icon{width:42px;padding-right:0;}
   @media(max-width:360px){.hof-weekly{font-size:13px;}.hof-weekly th{letter-spacing:0;padding:9px 4px;}.hof-weekly td{padding:8px 4px;}}
   .hof-weekly strong{color:var(--turf);}
+  .hof-month .hof-month-team{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;text-align:right;font-weight:700;line-height:1.25;color:var(--turf);}
+  .hof-month-team small{display:block;font-weight:400;font-size:12px;color:var(--ink-soft);}
+  .hof-month[open] .hof-month-team,.hof-month[open] .hof-month-team small{color:var(--chalk);}
+  .hof-month.is-mine > summary{border-color:var(--amber);}
+  .hof-month .article{margin-bottom:16px;}
   .hof-award-title{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--label);line-height:1.4;}
   .hof-award-team{font-size:17px;font-weight:700;line-height:1.3;color:var(--turf);}
   .hof-award-text{font-size:14px;line-height:1.45;color:var(--ink-soft);}
@@ -267,6 +272,12 @@
         <h2 class="section-head">MVP-Rennen</h2>
         <p class="copy">Wer hilft seinem Team am meisten? Der MVP der Saison wird erst nach dem Finale gekürt, bis dahin ist alles offen.</p>
         <div id="hofMvpRaceTable"></div>
+      </div>
+
+      <div id="hofMonthly" hidden>
+        <h2 class="section-head">Manager des Monats</h2>
+        <p class="copy">Wer hat den Monat am besten gemanagt? Gewertet werden Siege, Punkteschnitt, Aufstellung und Steigerung. Antippen zeigt die Laudatio und die Rangliste.</p>
+        <div id="hofMonthlyList"></div>
       </div>
 
       <h2 class="section-head">Wochen-Awards</h2>
@@ -656,6 +667,24 @@
     highlightsEl.innerHTML = cards.length ? cards.join('') : '<p class="copy">Noch nicht genug Daten für Saison-Highlights.</p>';
   }
 
+  /* Ein Knopf pro Monat: Sieger, aufgeklappt Laudatio und Rangliste. Der laufende Monat zeigt den Zwischenstand. */
+  function renderMonthly(list, texts){
+    document.getElementById('hofMonthly').hidden = !list.length;
+    document.getElementById('hofMonthlyList').innerHTML = list.map(function(m){
+      var l = S.monthLaudatio(texts, CURRENT_SEASON_YEAR, m), names = S.joinNames(m.teams), place = {};
+      m.rows.forEach(function(r, i){ place[r.team] = i && r.total === m.rows[i - 1].total && r.avg === m.rows[i - 1].avg ? place[m.rows[i - 1].team] : i + 1; });
+      var rows = m.rows.filter(function(r, i){ return i < 5 || r.team === myTeam; });
+      return '<details class="fold-btn js-animatable hof-month' + (m.teams.indexOf(myTeam) >= 0 ? ' is-mine' : '') + '" id="' + m.id + '"><summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">' + m.month + '</span><span class="sched-week-date">' + (m.done ? 'Woche ' + m.from + ' bis ' + m.to : 'Zwischenstand') + '</span></span>' +
+        '<span class="hof-month-team">' + window.DraftRoomShared.teamLogoHtml(m.teams[0]) + '<span>' + names + (m.done ? '' : '<small>' + (m.teams.length > 1 ? 'führen' : 'führt') + ' nach Woche ' + m.weeks[m.weeks.length - 1] + '</small>') + '</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary><div class="details-content">' +
+        (l ? window.DraftRoomShared.articleHtml(l.text, { title: l.headline }) : m.done ? '' : '<p class="copy no-share">Vergeben wird der Award nach Woche ' + m.to + '.</p>') +
+        '<table class="fx-table hof-mvp no-share"><thead><tr><th colspan="2">Team</th><th class="num">Punkte</th></tr></thead><tbody>' + rows.map(function(r){
+          return '<tr' + (r.team === myTeam ? ' class="is-mine"' : '') + '><td>' + place[r.team] + '</td><td>' + r.team + '<small>' + S.monthText(m, r) + '</small></td><td class="num">' + r.total + '</td></tr>';
+        }).join('') + '</tbody></table>' +
+        '<p class="fx-note no-share">In jeder Wertung bekommt das beste Team ' + m.rows.length + ' Punkte, das letzte 1, möglich sind ' + m.max + '. Aufstellung: so viel holte das Team von dem, was sein Kader hergab. ' + (m.rows[0].gain === null ? 'Die Steigerung zählt ab Oktober, weil sie mit den Wochen davor vergleicht. ' : 'Steigerung: Punkteschnitt gegenüber den eigenen Wochen davor. ') + 'Bei Gleichstand entscheidet der höhere Punkteschnitt.</p>' +
+        (l ? window.DraftRoomShared.shareButtonHtml(l.headline, 'news.html#' + S.monthArticleId(CURRENT_SEASON_YEAR, m), 'Manager des Monats · ' + m.month) : '') + '</div></details>';
+    }).join('');
+  }
+
   function renderWeekly(list){
     document.getElementById('hofWeekly').innerHTML = list.length ? '<table class="fx-table hof-weekly"><thead><tr><th colspan="2">Award</th><th>Am meisten</th><th class="num">Anzahl</th></tr></thead><tbody>' + list.map(function(a){
       var top = S.topAll(Object.keys(a.teams), function(t){ return a.teams[t].length; });
@@ -758,7 +787,8 @@
     fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
     fetch('data/transaction-analyses.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return {}; }),
     fetch('data/season-archive.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
-    window.PlaybookLineups.load()
+    window.PlaybookLineups.load(),
+    fetch('data/month-awards.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; })
   ]).then(function(results){
     var archive = results[7], leagueHistory = S.withArchive(results[0], archive);
     var scoreboard = results[1].data || [];
@@ -779,6 +809,7 @@
     var race = S.mvpRace(seasonData);
     document.getElementById('hofMvpRace').hidden = !race.length;
     document.getElementById('hofMvpRaceTable').innerHTML = race.length ? mvpTableHtml(race) : '';
+    renderMonthly(S.monthAwards(seasonData), results[9]);
     renderWeekly(S.weekAwards(seasonData));
     var awardYears = S.awardsByYear(leagueHistory, archive, CURRENT_SEASON_YEAR, awards);
 
@@ -794,6 +825,7 @@
     statusKickerEl.textContent = 'Vorjahre von Hand aus ESPN gepflegt · laufende Saison live berechnet';
     contentEl.hidden = false;
     showTab(location.hash === '#ewig' ? 'ewig' : 'saison');
+    if(location.hash === '#manager') document.getElementById('hofMonthly').scrollIntoView();
   }).catch(function(err){
     statusKickerEl.textContent = 'Fehler beim Laden der Daten';
     mainStatusEl.textContent = 'Daten konnten nicht geladen werden. Bitte später erneut versuchen.';

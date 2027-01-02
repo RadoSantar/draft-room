@@ -28,6 +28,7 @@
     if(a.motif && bilder.scenes.indexOf(a.motif) >= 0) return [a.motif];
     if(a.type === 'saison') return !a.team || a.place === 1 ? ['pokal'] : ['fans', 'lauf', 'kabine', 'jubel', 'zeitung', 'sofa', 'wurf', 'linie'];
     if(a.type === 'elf') return ['elf'];
+    if(a.type === 'manager') return ['jubel'];
     if(a.type === 'winter') return ['bank', 'zeitung', 'sofa', 'tafel'];
     if(a.type === 'transfers') return ['karton', 'waage', 'wagen', 'vertrag', 'tausch'];
     if(a.type !== 'spiel' && a.week === 17) return ['pokal'];
@@ -45,7 +46,7 @@
       var list = motifs(a), seed = 0, k;
       for(k = 0; k < a.id.length; k++) seed = (seed * 31 + a.id.charCodeAt(k)) % 9973;
       var pick = list.map(function(m, n){ return { m: m, at: last[m] || 0, tie: (n + seed) % list.length }; }).sort(function(x, y){ return x.at - y.at || x.tie - y.tie; })[0].m;
-      last[pick] = i + 1;
+      if(a.type !== 'manager') last[pick] = i + 1; /* sonst bekämen ältere Artikel ein anderes Bild */
       /* Beim Spieltag trägt das Bild die Farben der besten Teams der Woche, ausser auf der Bank. */
       var t = a.type === 'spieltag' && pick !== 'bank' && best[a.week] ? best[a.week] : a.picTeams, win = a.hs == null ? t[0] : a.hs >= a.as ? a.home : a.away;
       var lose = a.hs == null ? t[1] : win === a.home ? a.away : a.home;
@@ -57,7 +58,7 @@
   function add(a){
     a.id = SEASON + (a.week >= AFTER ? '-' : '-w' + String(a.week).padStart(2, '0') + '-') + a.slug;
     a.text = a.type === 'saison' || a.type === 'winter' ? String(a.text || '').trim() : clean(a.text); a.title = clean(a.title);
-    a.teams = a.elf ? a.elf.rows.map(function(r){ return r.team; }).filter(function(t, i, l){ return l.indexOf(t) === i; }) : a.team ? [a.team] : a.home ? [a.home, a.away] : teamsIn(a.title + ' ' + a.text);
+    a.teams = a.elf ? a.elf.rows.map(function(r){ return r.team; }).filter(function(t, i, l){ return l.indexOf(t) === i; }) : a.winner ? [a.winner] : a.team ? [a.team] : a.home ? [a.home, a.away] : teamsIn(a.title + ' ' + a.text);
     var inTitle = teamsIn(a.title);
     a.picTeams = a.pair || (a.home ? a.teams : inTitle.concat(a.teams.filter(function(t){ return inTitle.indexOf(t) < 0; })));
     articles.push(a); byId[a.id] = a;
@@ -92,7 +93,7 @@
     add({ type: 'elf', slug: 'team-der-woche', week: t.week, title: title, text: text, elf: t, pair: [top.team, most[0] === top.team ? most[1] : most[0]] });
   }
   function load(){
-    loading = loading || Promise.all(['week-recaps', 'transaction-analyses', 'game-recaps', 'week-previews', 'scoreboard', 'season-recap'].map(getJson).concat(lineups ? lineups.load() : null)).then(function(res){
+    loading = loading || Promise.all(['week-recaps', 'transaction-analyses', 'game-recaps', 'week-previews', 'scoreboard', 'season-recap'].map(getJson).concat(lineups ? lineups.load() : null, getJson('month-awards'))).then(function(res){
       var recaps = (res[0] && res[0].data) || {}, cols = (res[1] && res[1].weeks) || {}, games = (res[2] && res[2].data) || {}, previews = (res[3] && res[3].data) || {}, results = {}, top = {}, best = {};
       ((res[4] && res[4].data) || []).forEach(function(w){
         var pts = [];
@@ -124,6 +125,12 @@
         var t = lineups.weekTeam(res[6], w.week, res[4].data);
         if(t.rows.length === 11) elfArticle(t);
       });
+      /* Laudatio auf den Manager des Monats, steht in der letzten Woche des Monats (monthArticleId() in season.js) */
+      var laudatios = res[7] && +res[7].season === SEASON ? res[7].texts || {} : {};
+      [['month-1', 'September', 4], ['month-2', 'Oktober', 8], ['month-3', 'November', 12], ['month-4', 'Dezember', 17]].forEach(function(m){
+        var t = laudatios[m[0]];
+        if(t && t.text) add({ type: 'manager', slug: 'manager-des-monats', week: m[2], title: t.headline, text: t.text, label: 'Manager des Monats ' + m[1], month: m[1], winner: t.team, pair: [t.team, teamsIn(t.text).filter(function(x){ return x !== t.team; })[0] || t.team] });
+      });
       var sr = res[5];
       if(sr && +sr.season === SEASON){
         var teams = Object.keys(sr.teams || {}).map(function(id){ return sr.teams[id]; }).filter(function(t){ return t && t.headline && t.recap; }).sort(function(x, y){ return (x.place || 99) - (y.place || 99); });
@@ -132,7 +139,7 @@
         if(cs && cs.recap) add({ type: 'saison', slug: 'saison-meister', week: AFTER, title: cs.headline, text: cs.recap, team: cs.name, label: 'Die Reise des Meisters', motif: cs.motif, pair: [cs.name, (teams[1] || {}).name] });
         teams.forEach(function(t, i){ add({ type: 'saison', slug: 'saison-team-' + t.id, week: AFTER, title: t.headline, text: t.recap, team: t.name, place: t.place, path: teamPath(t.name, (res[4] && res[4].data) || []), motif: t.motif, pair: [t.name, (teams[i ? i - 1 : 1] || {}).name] }); });
       }
-      var order = ['spieltag', 'elf', 'transfers', 'spiel', 'vorschau'];
+      var order = ['spieltag', 'elf', 'manager', 'transfers', 'spiel', 'vorschau'];
       articles.sort(function(a, b){ return b.week - a.week || order.indexOf(a.type) - order.indexOf(b.type); });
       return shared.loadWinterSeries().then(function(list){
         list.forEach(function(t, i){

@@ -1,16 +1,16 @@
 /* Fantasy Playbook – News-Seite. Zeigt die Artikel aus news-artikel.js unter fester Adresse:
    news.html#2026-w16-spieltag, #2026-w16-spiel-8-9, #2026-w16-transfers,
-   #2026-w16-vorschau, #2026-w16-team-der-woche, #2026-w16-titelseite, #2026-winter-26-spiele (Winterserie). Nach dem Finale kommen #2026-saison, #2026-saison-meister und #2026-saison-team-7 dazu. Die Saison steckt in der Adresse, damit alte Links nach dem Jahreswechsel stimmen. */
+   #2026-w16-vorschau, #2026-w16-team-der-woche, #2026-w12-manager-des-monats, #2026-w16-titelseite, #2026-winter-26-spiele (Winterserie). Nach dem Finale kommen #2026-saison, #2026-saison-meister und #2026-saison-team-7 dazu. Die Saison steckt in der Adresse, damit alte Links nach dem Jahreswechsel stimmen. */
 (function(){
   var source = window.PlaybookArtikel, SEASON = source.SEASON, AFTER = source.AFTER, NAMES = source.NAMES, teamsIn = source.teamsIn, articles = source.articles, byId = source.byId, FIRST_WEEKS = 3;
   var shared = window.DraftRoomShared, root = document.getElementById('news'), bilder = window.PlaybookBilder, lineups = window.PlaybookLineups, paper = window.PlaybookTitelseite;
   if(shared.initHeaderNav) shared.initHeaderNav();
   if(shared.initSettings) shared.initSettings();
 
-  var RUBRIK = { spieltag: 'Spieltag', transfers: 'Transfers', spiel: 'Spielbericht', vorschau: 'Vorschau', saison: 'Saison-Rückblick', elf: 'Team der Woche', winter: 'Winterserie' };
+  var RUBRIK = { spieltag: 'Spieltag', transfers: 'Transfers', spiel: 'Spielbericht', vorschau: 'Vorschau', saison: 'Saison-Rückblick', elf: 'Team der Woche', manager: 'Manager des Monats', winter: 'Winterserie' };
   var TABS = [['', 'Alle'], ['spieltag', 'Spieltag'], ['spiel', 'Spiele'], ['transfers', 'Transfers'], ['vorschau', 'Vorschau'], ['saison', 'Saison'], ['winter', 'Winter']];
   /* Zeitangabe unter dem Titel: Die Winterserie hat einen Monat statt einer Woche. */
-  function when(a){ return a.type === 'winter' ? a.label : period(a.week); }
+  function when(a){ return a.type === 'winter' ? a.label : a.month || period(a.week); }
   function period(w){ return w === source.WINTER ? 'Winterserie' : w === AFTER ? 'Saison ' + SEASON : 'Woche ' + w; }
   var state = { rubrik: '', team: '', week: '', weeks: FIRST_WEEKS }, frontScroll = 0;
 
@@ -87,7 +87,7 @@
     document.title = 'News – Fantasy Playbook';
     var weeks = articles.map(function(a){ return a.week; }).filter(function(w, i, l){ return l.indexOf(w) === i; }).sort(function(a, b){ return b - a; });
     var hits = articles.filter(function(a){
-      return (!state.rubrik || a.type === state.rubrik || (a.type === 'elf' && state.rubrik === 'spieltag')) && (!state.team || a.teams.indexOf(state.team) >= 0) && (!state.week || a.week === +state.week);
+      return (!state.rubrik || a.type === state.rubrik || ((a.type === 'elf' || a.type === 'manager') && state.rubrik === 'spieltag')) && (!state.team || a.teams.indexOf(state.team) >= 0) && (!state.week || a.week === +state.week);
     });
     var shownWeeks = weeks.filter(function(w){ return hits.some(function(a){ return a.week === w; }); });
     var html = shownWeeks.slice(0, state.weeks).map(function(w){
@@ -129,7 +129,7 @@
     root.innerHTML = '<article class="n-article"><a class="n-back" href="#">Alle News</a>' + picture(a, true) + '<p class="n-cap">Illustration: Fantasy Playbook</p>' +
       '<span class="n-kick">' + (a.team ? detail(a) : RUBRIK[a.type]) + ' · ' + when(a) + '</span><h1 tabindex="-1">' + esc(a.title) + '</h1>' +
       (a.home && a.hs != null ? '<div class="n-result"><span>' + esc(a.home) + '</span><b' + (a.hs > a.as ? ' class="win"' : '') + '>' + a.hs.toFixed(1) + '</b><i>:</i><b' + (a.as > a.hs ? ' class="win"' : '') + '>' + a.as.toFixed(1) + '</b><span>' + esc(a.away) + '</span></div>' : '') +
-      '<div class="n-body details-content">' + body + (a.elf ? lineups.weekTeamHtml(a.elf) : '') + (a.path && a.path.length ? pathHtml(a) : '') + (a.elf ? window.PlaybookShare.buttonHtml('week-team', a.title, 'news.html#' + a.id, 'Teilen') : shared.shareButtonHtml(a.title, 'news.html#' + a.id, (a.team || RUBRIK[a.type]) + ' · ' + when(a))) + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml((a.type === 'saison' || a.type === 'winter' ? 'Mehr zur ' : 'Mehr aus ') + period(a.week), same) + '</article>';
+      '<div class="n-body details-content">' + body + (a.elf ? lineups.weekTeamHtml(a.elf) : '') + (a.path && a.path.length ? pathHtml(a) : '') + (a.elf ? window.PlaybookShare.buttonHtml('week-team', a.title, 'news.html#' + a.id, 'Teilen') : shared.shareButtonHtml(a.title, 'news.html#' + a.id, (a.team || RUBRIK[a.type]) + ' · ' + when(a))) + (a.type === 'manager' ? '<div class="no-share"><a class="n-back n-rank" href="hall-of-fame.html#manager">Zur Rangliste</a></div>' : '') + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml((a.type === 'saison' || a.type === 'winter' ? 'Mehr zur ' : 'Mehr aus ') + period(a.week), same) + '</article>';
   }
   /* Titelseite der Woche als Bild, gezeichnet in titelseite.js */
   function paperId(week){ return SEASON + '-w' + String(week).padStart(2, '0') + '-titelseite'; }
