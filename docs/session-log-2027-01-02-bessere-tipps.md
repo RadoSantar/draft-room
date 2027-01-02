@@ -4,7 +4,7 @@ Entwurf, live erst mit Andis OK. Nachgerechnet an den Kadern nach Woche 2 bis 15
 
 ## Was falsch war
 
-- **Receptions fehlten in jeder Projektion.** Gelesen wurde die alte ESPN-Nummer 41, in den Projektionen steht 53. Folge: WR rund 3.5, TE rund 3, RB rund 1.5 Punkte pro Spiel zu tief, auch im Draft Board und im Trade-Rechner. Behoben in `shared.js` und `scripts/scoring.mjs` (41 bleibt als Reserve). Belegt ist das über die Zahlen und zwei öffentliche Listen der ESPN-Nummern, eine echte ESPN-Antwort wurde nicht angeschaut.
+- **Receptions fehlten in jeder Projektion.** Gelesen wurde die alte ESPN-Nummer 41, in den Projektionen steht 53. Folge: WR rund 3.5, TE rund 3, RB rund 1.5 Punkte pro Spiel zu tief, auch im Draft Board und im Trade-Rechner. Behoben in `shared.js` und `scripts/scoring.mjs` (41 bleibt als Reserve). Nummer 53 ist auch in der Formel von Nummer 40 (`live-punkte.js`) drin, die dort an 3219 echten Spielerwerten geprüft wurde.
 - Projektionen gelten bei ESPN für den Rest der Saison, wurden aber mit ganzen Saisonsummen verglichen. Free Agents ohne Punkte bei uns standen darum immer hinten.
 - Schwächen zählten den ganzen Kader in Prozent: 83 von 137 Free-Agent-Tipps waren Defenses oder Kicker.
 - Die beste Aufstellung kannte keine Bye-Wochen (104 spielfreie Starter in 140 Team-Wochen).
