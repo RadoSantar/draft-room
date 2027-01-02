@@ -1591,8 +1591,12 @@ export function buildWeekPreviewPrompt(games, playoffOdds = null) {
   });
   const unbeaten = allTeamRecords.filter((t) => t.losses === 0 && (t.ties || 0) === 0 && t.wins > 0);
 
+  const seasonStarted = allTeamRecords.some((t) => t.wins || t.losses || t.ties);
+
   let context = `Woche ${week}: Hier sind alle ${games.length} Spiele der KOMMENDEN Woche (noch nicht gespielt) mit Bilanz und Kontext.\n`;
-  if (unbeaten.length === 1) {
+  if (!seasonStarted) {
+    context += 'Fakt: SAISONSTART. In dieser Saison ist noch kein Spiel gespielt, alle Teams stehen bei 0-0. Es gibt noch keine Tabellenplätze, keine Serien und keine Form dieser Saison.\n';
+  } else if (unbeaten.length === 1) {
     context += `Fakt: ${unbeaten[0].name} ist aktuell das EINZIGE noch ungeschlagene Team der Liga - das darfst du so hervorheben.\n`;
   } else if (unbeaten.length > 1) {
     context += `Fakt: Aktuell sind ${unbeaten.length} Teams noch ungeschlagen: ${unbeaten.map((t) => t.name).join(', ')}. KEINES davon ist "das einzige ungeschlagene Team" - behaupte das nicht, auch nicht implizit.\n`;

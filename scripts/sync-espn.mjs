@@ -224,7 +224,8 @@ function findOptimalLineupGap(perf, teamName, minGap = 3) {
 function findConferenceStandingFact(game, confStandings, prevConfRankById) {
   const info = (id, name) => {
     const cur = confStandings[id];
-    if (!cur) return null;
+    // Vor dem ersten Spiel (0-0) gibt es noch keinen Tabellenplatz
+    if (!cur || !(cur.wins + cur.losses + cur.ties)) return null;
     const prevRank = prevConfRankById[id];
     return { team: name, conf: cur.conf, rank: cur.rank, wins: cur.wins, losses: cur.losses, ties: cur.ties, prevRank: prevRank != null ? prevRank : null };
   };

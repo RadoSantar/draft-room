@@ -2129,3 +2129,11 @@ Transfer-Wertung: verletzt verpasste Spiele gutschreiben
 ## 2027-01-02 – `35cad08` Merge pull request #71 from RadoSantar/claude/project-thread-2rg7y6
 
 Saints-Fans heissen die Anarchisten
+
+## 2027-01-02 – `ff7ec9f` Merge pull request #65 from RadoSantar/claude/project-thread-bcj69i
+
+Roster heisst Kader, Bench heisst Bank
+
+## 2027-01-02 – `679c779` Merge pull request #74 from RadoSantar/claude/project-thread-dywdxm
+
+Winterserie: «394 Spiele im Lazarett» ab 26. Januar
