@@ -29,7 +29,7 @@
 <script src="sync.js"></script>
 <script src="shared.js?v=20270101w"></script>
 <script src="season.js?v=20270102a"></script>
-<script src="lineups.js?v=20261231zi"></script>
+<script src="lineups.js?v=20270102a"></script>
 <script src="share.js?v=20270101f"></script>
 <script src="wrapped.js?v=20270102a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -280,7 +280,7 @@
     return { title: team + ': ' + (current ? c.kicker + ' ' + c.big : 'Saison-Wrapped ' + YEAR), canvas: W.draw(document.createElement('canvas'), c, current, cards.length, team, YEAR, 1) };
   });
 
-  Promise.all([Promise.all(['standings', 'scoreboard', 'season-stats', 'playoff-bracket', 'power-rankings', 'transaction-analyses', 'wrapped-story', 'league-history', 'season-recap', 'injuries'].map(getJson)), window.PlaybookLineups.load(), window.PlaybookShare.ready(), W.loadLogos()]).then(function(res){
+  Promise.all([Promise.all(['standings', 'scoreboard', 'season-stats', 'playoff-bracket', 'power-rankings', 'transaction-analyses', 'wrapped-story', 'league-history', 'season-recap'].map(getJson)), window.PlaybookLineups.load(), window.PlaybookShare.ready(), W.loadLogos()]).then(function(res){
     var r = res[0];
     if(!r[0]){ body.innerHTML = '<p class="copy">Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.</p>'; return; }
     if(!window.PlaybookSeason.isOver(r[3])){
@@ -289,7 +289,7 @@
       return;
     }
     story = r[6];
-    D = { standings: r[0].data, scoreboard: (r[1] && r[1].data) || [], seasonStats: r[2], bracket: r[3], power: r[4] && r[4].data, analyses: r[5], history: r[7], recap: r[8], injuries: r[9], lineups: res[1] };
+    D = { standings: r[0].data, scoreboard: (r[1] && r[1].data) || [], seasonStats: r[2], bracket: r[3], power: r[4] && r[4].data, analyses: r[5], history: r[7], recap: r[8], lineups: res[1] };
     render();
   });
 })();

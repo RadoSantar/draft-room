@@ -21,7 +21,8 @@ if (!S.isOver(bracket)) {
   const standings = json('standings').data, scoreboard = json('scoreboard').data, seasonStats = json('season-stats');
   const power = json('power-rankings').data;
   const lineups = { weeks: json('weekly-lineups').weeks, players: L.buildPlayers(power, json('roster').data, json('transactions').data) };
-  const d = { bracket, standings, scoreboard, seasonStats, power, analyses: json('transaction-analyses'), lineups, injuries: json('injuries') };
+  lineups.injuries = json('injuries');
+  const d = { bracket, standings, scoreboard, seasonStats, power, analyses: json('transaction-analyses'), lineups };
   const own = {};
   S.closeSeason(own, year, standings, S.seasonSummary(year, scoreboard, standings, seasonStats), bracket);
   const entry = {

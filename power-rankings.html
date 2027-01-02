@@ -750,14 +750,13 @@
   }
 
   /* Draft-Rückschau: bester und schlechtester Pick je Position, Teamwertung, Picks des eigenen Teams */
-  function renderDraftReview(teams){
+  function drawDraftReview(teams, injuries){
     var S = window.PlaybookSeason, el = document.getElementById('draftReview'), myTeam = window.DraftRoomShared.getMyTeam();
     Promise.all([
       fetch('data/season-stats.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
-      fetch('data/draft-points.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
-      fetch('data/injuries.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+      fetch('data/draft-points.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
     ]).then(function(res){
-      var stats = res[0], fullPoints = res[1], injuries = res[2];
+      var stats = res[0], fullPoints = res[1];
       if(!stats.players || !Object.keys(stats.players).length){ el.innerHTML = '<p class="fx-note">Startet nach dem ersten Spieltag.</p>'; return; }
       var review = S.draftReview(teams, stats, injuries);
       function val(v){ return '<td class="num ' + (v > 0 ? 'fx-pos' : (v < 0 ? 'fx-neg' : '')) + '">' + S.signed(v) + '</td>'; }
@@ -824,6 +823,12 @@
       window.DraftRoomShared.initAnimatableDetails(el);
       window.DraftRoomShared.openHashTarget();
     }).catch(function(){ el.innerHTML = '<p class="fx-note">Die Draft-Rückschau konnte nicht geladen werden.</p>'; });
+  }
+
+  function renderDraftReview(teams){
+    fetch(window.PlaybookConfig ? window.PlaybookConfig.file('injuries') : 'data/injuries.json', { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+      .then(function(injuries){ drawDraftReview(teams, injuries); });
   }
 
   function sosRankByIdForSnapshot(snapTeams){

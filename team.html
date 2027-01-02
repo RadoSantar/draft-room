@@ -29,7 +29,7 @@
 <script src="sync.js"></script>
 <script src="shared.js?v=20270101w"></script>
 <script src="season.js?v=20270102a"></script>
-<script src="lineups.js?v=20261231zi"></script>
+<script src="lineups.js?v=20270102a"></script>
 <script src="team-tips.js?v=20270102a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
@@ -418,8 +418,8 @@
       var d = e.target;
       if(d.open && d.id === 'awards' && !awardsLoaded){
         awardsLoaded = true;
-        Promise.all([personal[0] || getJson('power-rankings'), getJson('transaction-analyses'), window.PlaybookLineups.load(), getJson('injuries')]).then(function(x){
-          var d = { power: (x[0] && x[0].data) || [], standings: standings, seasonStats: r[4] || {}, scoreboard: (r[2] && r[2].data) || [], bracket: bracket, analyses: x[1] || {}, lineups: x[2], injuries: x[3] };
+        Promise.all([personal[0] || getJson('power-rankings'), getJson('transaction-analyses'), window.PlaybookLineups.load()]).then(function(x){
+          var d = { power: (x[0] && x[0].data) || [], standings: standings, seasonStats: r[4] || {}, scoreboard: (r[2] && r[2].data) || [], bracket: bracket, analyses: x[1] || {}, lineups: x[2] };
           document.getElementById('tmAwards').innerHTML = awardsHtml(S.awards(d), S.weekAwards(d));
         });
       }
