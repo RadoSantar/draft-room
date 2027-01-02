@@ -16,7 +16,7 @@ var FILES = [
   'hall-of-fame.html', 'draft-board.html', 'index.html', 'profil.html',
   'news.html', 'wrapped.html', 'vergleich.html', 'kalender.html', 'playoff-rechner.html', 'draft-reihenfolge.html', 'live.html',
   'theme.css', 'shared.js', 'sync.js', 'season.js', 'share.js', 'lineups.js', 'team-tips.js', 'calendar.js', 'wrapped.js', 'playoff-calc.js', 'news.js', 'news-artikel.js', 'news-bilder.js', 'news-motive.js', 'titelseite.js',
-  'vendor/hyphen.js', 'vendor/hyphen-de.js', 'saisonverlauf.js', 'live.js', 'live-punkte.js', 'live-demo.js', 'live.css', 'live-demo/woche-16.json',
+  'vendor/hyphen.js', 'vendor/hyphen-de.js', 'saisonverlauf.js', 'live.js', 'live-punkte.js', 'live-demo.js', 'live-echt.js', 'live.css', 'live-demo/woche-16.json',
   'manifest.json', 'icons/wappen-192.png', 'icons/wappen-apple-180.png', 'icons/favicon.svg'
 ].concat([
   'apukalypse-now', 'buhaaner', 'hopp-schwiiz', 'queen-of-chaos', 'run-cmc', 'saints-of-anarchy', 'sherlock-mahomes',

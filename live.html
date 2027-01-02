@@ -29,10 +29,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
 <script src="shared.js?v=20270101w"></script>
-<link rel="stylesheet" href="live.css?v=20270102b">
-<script src="live-punkte.js?v=20270102b"></script>
-<script src="live.js?v=20270102b"></script>
-<script src="live-demo.js?v=20270102b"></script>
+<link rel="stylesheet" href="live.css?v=20270102c">
+<script src="live-punkte.js?v=20270102c"></script>
+<script src="live.js?v=20270102c"></script>
+<script src="live-echt.js?v=20270102c"></script>
+<script src="live-demo.js?v=20270102c"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -101,10 +102,6 @@
   var shared = window.DraftRoomShared, demo = window.PlaybookLiveDemo, el = document.getElementById('live');
   shared.initHeaderNav();
   shared.initSettings();
-  if(!demo.on){
-    el.innerHTML = '<p class="copy">Im Moment läuft kein Spieltag. Der Entwurf zeigt den Sonntag der Halbfinals, den 27. Dezember 2026, mit den echten Punkten zu jeder Uhrzeit.</p><a class="live-start" href="live.html?sonntag">Sonntag nachspielen</a>';
-    return;
-  }
   var team = shared.getMyTeam(), open = {}, stand = null;
   function draw(s){ stand = s; window.PlaybookLive.paint(el, window.PlaybookLive.pageHtml(s, team, open)); }
   el.addEventListener('click', function(e){
@@ -115,6 +112,12 @@
     draw(stand);
     el.querySelector('[data-duel="' + id + '"]').focus({ preventScroll: true });
   });
+  if(!demo.on){
+    window.PlaybookLiveEcht.start(draw).catch(function(){
+      el.innerHTML = '<p class="copy">Im Moment gibt es keinen Live-Stand. Solange kannst du den Sonntag der Halbfinals nachspielen, mit den echten Punkten zu jeder Uhrzeit.</p><a class="live-start" href="live.html?sonntag">Sonntag nachspielen</a>';
+    });
+    return;
+  }
   demo.start(draw, { href: 'start.html?sonntag', label: 'Zur Startseite' }).catch(function(){ el.innerHTML = '<p class="copy">Der nachgestellte Sonntag konnte nicht geladen werden.</p>'; });
 })();
 </script>
