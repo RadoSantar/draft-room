@@ -5,9 +5,9 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); W=${1:-$(mktemp -d)}; P="$ROOT/scripts/generalprobe"
 # Grundlage: der Testbranch mit allen Entwürfen, aber ohne das Tippspiel (eigener Entwurf für 2027). PROBE_BASIS=BRANCH nimmt etwas anderes.
 testbranch() { local T=origin/claude/project-thread-4gud58 f
-  export GIT_INDEX_FILE="$W/index"; rm -f "$W/index"; mkdir -p "$W"; cd "$ROOT"; git read-tree $T; git rm -rq --cached --ignore-unmatch tippspiel.html generalprobe
+  export GIT_INDEX_FILE="$W/index"; rm -f "$W/index"; mkdir -p "$W"; cd "$ROOT"; git read-tree $T; git ls-files tippspiel.html generalprobe | git update-index --force-remove --stdin
   for f in sw.js shared.js; do git update-index --cacheinfo "100644,$(git show $T:$f | sed "/{ id: 'tips', href: 'tippspiel.html'/d; /file === 'tippspiel.html'/d; s/, 'tippspiel.html'//" | git hash-object -w --stdin),$f"; done
-  ! git grep -q --cached 'tippspiel\.html' -- '*.js' '*.html' || { echo 'Tippspiel ist noch irgendwo verlinkt' >&2; exit 1; }
+  [ -z "$(git ls-files tippspiel.html)" ] && ! git grep -q --cached 'tippspiel\.html' -- '*.js' '*.html' || { echo 'Tippspiel ist noch in der Grundlage' >&2; exit 1; }
   git commit-tree "$(git write-tree)" -p $T -m 'Grundlage der Generalprobe'; }
 BASIS=${PROBE_BASIS:-$(testbranch)}
 MAIN=$BASIS; ARCHIV=$(git -C "$ROOT" merge-tree --write-tree --no-messages --name-only origin/claude/project-thread-ki0w0l "$MAIN" | head -1) || true
