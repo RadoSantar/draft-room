@@ -31,7 +31,7 @@
 <script src="season-config.js?v=20270101g"></script>
 <script src="shared.js?v=20270101w"></script>
 <script src="share.js?v=20270101g"></script>
-<script src="season.js?v=20270102b"></script>
+<script src="season.js?v=20270102c"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
   html{scroll-behavior:smooth;}
@@ -549,6 +549,7 @@
     <p>Jeder Transfer wird gleich bewertet: <strong>Punkte, die die geholten Spieler seit dem Wechsel für dein Team gemacht haben</strong>, minus <strong>Punkte, die die abgegebenen Spieler im selben Zeitraum gemacht haben</strong> – egal wo.</p>
     <p><em>Beispiel:</em> Du holst A und wirfst dafür B ab. In den 3 Wochen danach macht A bei dir 30 Punkte, B bei einem anderen Team 45. Ergebnis nach 3 Spieltagen: 30 − 45 = <strong>−15</strong>.</p>
     <p>Bank-Punkte zählen mit (gemessen wird der Wert der Spieler, nicht die Aufstellung), und ein abgeworfener Spieler zählt auch, wenn ihn niemand holt – das ist, was du hättest haben können. Bei einem Trade wird jede Seite so gerechnet. Kicker und D/ST werden bei Claims und Pickups nicht ausgewertet.</p>
+    <p><em>Verletzungen:</em> Verpasst ein Spieler verletzt ein Spiel, zählt dafür sein Schnitt aus den gespielten Wochen. Bei Neuzugängen gilt das, solange sie in deinem Kader sind, bei Abgängen nur in Trades. Ältere Zwischenabrechnungen behalten ihre damalige Zahl ohne Gutschrift.</p>
   </div></div></details>
   </div>
 
@@ -991,13 +992,19 @@
         var e = a.entries[key];
         if (!e) return;
         var nets = (e.sides || []).map(function(sd){
-          return (e.sides.length > 1 ? esc(teamNameById[sd.teamId] || '') + ' ' : '') + netHtml(sd.net);
+          return (e.sides.length > 1 ? esc(teamNameById[sd.teamId] || '') + ' ' : '') + netHtml(sd.net) + (sd.credit ? ' mit Gutschrift' : '');
         }).join(' · ');
         html += '<details class="tx-an-check js-animatable"><summary>' + checkLabel(key) + (nets ? ' · ' + nets : '') + '</summary>' +
           '<div class="tx-an-text details-content">' + article(e.text) + '</div></details>';
       });
       html += window.DraftRoomShared.shareButtonHtml(t.title, 'power-rankings.html?view=transfers#tx-item-' + encodeURIComponent(t.id), 'Transfermarkt · Woche ' + t.week);
       return '<details class="tx-analysis js-animatable"><summary>Analyse lesen</summary><div class="tx-an-body details-content">' + html + '</div></details>';
+    }
+    /* Verletzt verpasste Spiele beim neuen Team, zählen in den Wertungen mit dem Schnitt des Spielers */
+    function hurtHtml(t){
+      var list = ((analyses.moves || {})[t.id] || {}).hurt || [];
+      if (!list.length) return '';
+      return '<div class="tx-note">🩹 Verletzt gefehlt: ' + list.map(function(h){ return esc(h.name) + ' ' + h.games + (h.games === 1 ? ' Spiel' : ' Spiele'); }).join(', ') + '</div>';
     }
     function weekColumnHtml(wk){
       var c = (analyses.weeks || {})[wk];
@@ -1019,7 +1026,7 @@
         return '<tr><td>' + (i + 1) + '</td><td>' + esc(b.name) + '</td><td class="num">' + signedHtml(b.net / b.moves) + '</td><td class="num">' + signedHtml(b.net) + '</td><td class="num">' + b.moves + '</td></tr>';
       }).join('');
       return '<table class="tx-balance-table"><thead><tr><th>#</th><th>Team</th><th class="num">Schnitt</th><th class="num">Total</th><th class="num">Anz.</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-        '<p class="tx-balance-note">' + note + '</p>';
+        '<p class="tx-balance-note">' + note + (bal.some(function(b){ return b.credit; }) ? ' Verpasst ein Spieler verletzt ein Spiel, zählt dafür sein Schnitt.' : '') + '</p>';
     }
     /* Knopf und Inhalt fürs Raster (.tx-grid), sub ist eine zweite Zeile im Knopf (nur das Siegerteam nach der Krönung) */
     function pickHtml(id, label, sub, content){
@@ -1123,6 +1130,7 @@
             '<div class="tx-title">' + t.title + '</div>' +
             '<div class="tx-detail">' + t.detail + '</div>' +
             (t.note ? '<div class="tx-note">' + t.note + '</div>' : '') +
+            hurtHtml(t) +
             analysisHtml(t) +
           '</div>' +
         '</div>';

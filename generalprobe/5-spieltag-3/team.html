@@ -30,7 +30,7 @@
 <script src="sync.js"></script>
 <script src="season-config.js?v=20270101g"></script>
 <script src="shared.js?v=saison2027"></script>
-<script src="season.js?v=20270102b"></script>
+<script src="season.js?v=20270102c"></script>
 <script src="lineups.js?v=20270102a"></script>
 <script src="team-tips.js?v=20270102a"></script>
 <style>
@@ -260,7 +260,7 @@
     if(bestWeek) out += tile('Beste Einzelwoche', esc(names[bestWeek.pid]), bestWeek.pts.toFixed(1) + ' Punkte in W' + bestWeek.week);
     var w = ((analyses && analyses.waiverBalance) || []).filter(function(t){ return t.teamId === id; })[0];
     var pickup = w && w.best && w.best.net > 0 && /(?:sichert sich| holt) (.+)$/.exec(w.best.title);
-    if(pickup) out += tile('Bester Pickup', esc(pickup[1]), S.signed(w.best.net) + ' Punkte');
+    if(pickup) out += tile('Bester Pickup', esc(pickup[1]), S.signed(w.best.net) + ' Punkte' + (w.best.credit ? ', mit Gutschrift für verletzte Wochen' : ''));
     /* Stärkste Position: Punkte pro Woche im Verhältnis zum Liga-Schnitt */
     var teams = (stats && stats.teams) || {}, all = Object.keys(teams).map(function(k){ return teams[k].positions || {}; }), mine = (teams[id] || {}).positions || {};
     function avg(p){ return p && p.games ? p.total / p.games : 0; }

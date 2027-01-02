@@ -3005,6 +3005,8 @@
   var TEAM_ABBR = shared.TEAM_ABBR;
   var POS_LABELS = { QB: 'QB', RB: 'RB', WR: 'WR', TE: 'TE', K: 'K', DST: 'DEF' };
 
+  var INJURY = { QUESTIONABLE: 'fraglich', DOUBTFUL: 'eher nicht dabei', OUT: 'fällt aus', INJURY_RESERVE: 'Verletztenliste', SUSPENSION: 'gesperrt' };
+
   var sideAEl = document.getElementById('tradeSideA');
   var sideBEl = document.getElementById('tradeSideB');
   var calcBtn = document.getElementById('tradeCalcBtn');
@@ -3038,7 +3040,7 @@
     var list = (data.players || []).map(function(p){
       var pl = p.player;
       var projStats = shared.findSeasonProjection(pl.stats);
-      return { id: String(pl.id), name: pl.fullName, team: TEAM_ABBR[pl.proTeamId] || '', proj: shared.projectedPoints(pos, projStats) };
+      return { id: String(pl.id), name: pl.fullName, team: TEAM_ABBR[pl.proTeamId] || '', proj: shared.projectedPoints(pos, projStats), injury: INJURY[pl.injuryStatus] || '' };
     }).sort(function(a, b){ return (b.proj || -999) - (a.proj || -999); });
     playerCache[pos] = list;
     return list;
@@ -3076,9 +3078,10 @@
         list.forEach(function(p){
           var opt = document.createElement('option');
           opt.value = p.id;
-          opt.textContent = p.name + ' (' + p.team + ')';
+          opt.textContent = p.name + ' (' + p.team + ')' + (p.injury ? ', ' + p.injury : '');
           opt.dataset.proj = p.proj || 0;
           opt.dataset.name = p.name;
+          opt.dataset.injury = p.injury;
           playerSelect.appendChild(opt);
         });
       } catch(err){
@@ -3114,7 +3117,7 @@
       var opt = sel.options[sel.selectedIndex];
       if(!opt || !opt.value) return;
       var value = parseFloat(opt.dataset.proj) || 0;
-      players.push({ name: opt.dataset.name, value: value });
+      players.push({ name: opt.dataset.name, value: value, injury: opt.dataset.injury });
     });
     return players;
   }
@@ -3125,7 +3128,7 @@
       var row = document.createElement('div');
       row.className = 'trade-breakdown-row';
       var l = document.createElement('span');
-      l.textContent = p.name;
+      l.textContent = p.name + (p.injury ? ', ' + p.injury : '');
       var v = document.createElement('span');
       v.textContent = Math.round(p.value);
       row.appendChild(l);
@@ -3144,7 +3147,7 @@
       resultEl.hidden = true;
       return;
     }
-    statusEl.textContent = '';
+    statusEl.textContent = playersA.concat(playersB).some(function(p){ return p.injury; }) ? 'Verletzte oder gesperrte Spieler dabei. Ihre Ausfälle sind hier nicht abgezogen.' : '';
     statusEl.classList.remove('error');
 
     var totalA = playersA.reduce(function(s, p){ return s + p.value; }, 0);
