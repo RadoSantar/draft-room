@@ -7,3 +7,4 @@
 - Anzeige: Hall of Fame (ein Knopf pro Monat, Adresse hall-of-fame.html#manager), Team-Seite unter Awards, News (`2026-w12-manager-des-monats`, Rubrik Spieltag) mit Bild zum Teilen. Das Saison-Archiv speichert `monthAwards` samt Laudatio.
 - Der neue Artikel ändert die Bildwahl der älteren Artikel nicht (`choosePictures()` in news-artikel.js).
 - Geprüft: Sync-Skript mit Attrappe statt Claude und den Daten der Generalprobe (Finale gespielt), Archiv mit denselben Daten. Ungeprüft: der erste echte Text von Claude, darum die Laudatio Dezember nach dem 5.1.2027 gegenlesen.
+- Nachtrag (Andis Wunsch): Der Artikel steht auf der Titelseite der Wochen 4, 8, 12 und 17 als eigener Streifen vor den Resultaten, mit Bild, Schlagzeile und den ersten Sätzen der Laudatio (`draw()` in titelseite.js). Die übrigen Wochen bleiben gleich. Woche 17 mit den Daten der Generalprobe und einem Platzhaltertext geprüft.
