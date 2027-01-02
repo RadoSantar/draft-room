@@ -8,7 +8,7 @@
   var BODY = '400 27px "Source Serif 4", Georgia, serif', LINE = 37, PARA = 14;
   var FLEX = 0.04; /* so viel darf die Schrift einer Zeile breiter laufen, damit die Wortabstände klein bleiben */
   var MONO = '600 22px "IBM Plex Mono", monospace';
-  var FONTS = ['80px Anton', '700 84px "Source Serif 4"', BODY, MONO];
+  var FONTS = ['80px Anton', '700 84px "Source Serif 4"', '600 30px "IBM Plex Sans"', '700 30px "IBM Plex Sans"', BODY, MONO];
 
   function articleText(btn){
     var box = btn.closest('.details-content');

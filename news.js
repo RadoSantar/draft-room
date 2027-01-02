@@ -56,7 +56,7 @@
   }
 
   /* In Listen steht das Resultat des Siegers zuerst, passend zum Titel. */
-  function score(a){ return a.hs == null ? '' : Math.max(a.hs, a.as).toFixed(1) + ':' + Math.min(a.hs, a.as).toFixed(1); }
+  function score(a){ return a.hs == null ? '' : Math.max(a.hs, a.as).toFixed(1) + ' – ' + Math.min(a.hs, a.as).toFixed(1); }
   function detail(a){ return score(a) || a.label || (a.team ? (a.place ? 'Platz ' + a.place + ' · ' : '') + a.team : RUBRIK[a.type]); }
   function row(a){
     return '<article class="n-art n-row"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><h3>' + esc(a.title) + '</h3><span class="n-score">' + detail(a) + (score(a) || a.team ? '' : ' · ' + period(a.week)) + '</span></div></a></article>';
@@ -68,15 +68,13 @@
      bekommen den Hinweis auf die erfundene Fankurve. */
   function pathHtml(a){
     return '<div class="no-share"><h3 class="n-path-title">Alle Stationen</h3><ol class="n-path">' + a.path.map(function(p){
-      var g = meeting(p.week, a.team, p.opp), result = p.my.toFixed(1) + ':' + p.them.toFixed(1), word = p.won ? 'Sieg' : p.tie ? 'Remis' : 'Verloren';
+      var g = meeting(p.week, a.team, p.opp), result = p.my.toFixed(1) + ' – ' + p.them.toFixed(1), word = p.won ? 'Sieg' : p.tie ? 'Remis' : 'Verloren';
       var inner = '<small>Woche ' + p.week + '</small><b>' + word + '</b><span>' + result + '</span>';
       return '<li' + (p.won ? ' class="won"' : '') + '>' + (g ? '<a href="#' + g.id + '" aria-label="Woche ' + p.week + ' gegen ' + esc(p.opp) + ', ' + word + ' ' + result + '">' + inner + '</a>' : '<div>' + inner + '</div>') + '</li>';
     }).join('') + '</ol>' + (a.motif ? '<p class="n-cap">Spiele, Punkte und Transfers stimmen. Die Fankurve und alles, was sie erlebt, ist erfunden.</p>' : '') + '</div>';
   }
   function dates(week){
-    var r = shared.WEEK_DATES && shared.WEEK_DATES[week];
-    /* «31.12.2026–04.01.2027» wird «31.12. – 4.1.2027» */
-    return r ? '<small>' + esc(r.replace(/\d{4}(?=–)/, '').replace(/\b0(?=\d\.)/g, '').replace('–', ' – ')) + '</small>' : '';
+    return shared.WEEK_DATES[week] ? '<small>' + esc(shared.weekDates(week)) + '</small>' : '';
   }
 
   function selectHtml(id, label, all, options, value){
@@ -122,6 +120,11 @@
     return '<article class="n-art n-row"><a href="#' + a.id + '">' + picture(a) + '<div class="n-txt"><h3>' + esc(a.title) + '</h3><span class="n-score">' + (a.team ? '' : period(a.week) + ' · ') + detail(a) + '</span></div></a></article>';
   }
   function relHtml(title, list){ return list.length ? '<section class="n-rel"><h2 class="week">' + title + '</h2><div class="n-games">' + list.map(relRow).join('') + '</div></section>' : ''; }
+  /* Am Ende weiter zum nächsten Artikel, in der Reihenfolge der News-Seite */
+  function endHtml(a){
+    var next = articles[articles.indexOf(a) + 1];
+    return '<nav class="n-end" aria-label="Weiterlesen"><a class="btn" href="#">Alle News</a>' + (next ? '<a class="btn is-main" href="#' + next.id + '">Nächster Artikel</a>' : '') + '</nav>';
+  }
   function showArticle(a){
     document.title = a.title + ' – Fantasy Playbook';
     var body = bodyHtml(a), older = related(a);
@@ -129,8 +132,8 @@
     var same = articles.filter(function(x){ return x.week === a.week && x !== a && older.indexOf(x) < 0; }).slice(0, a.type === 'saison' ? 11 : 4);
     root.innerHTML = '<article class="n-article"><a class="btn n-back" href="#">Alle News</a>' + picture(a, true) + '<p class="n-cap">Illustration: Fantasy Playbook</p>' +
       '<span class="n-kick">' + (a.team ? detail(a) : RUBRIK[a.type]) + ' · ' + when(a) + '</span><h1 tabindex="-1">' + esc(a.title) + '</h1>' +
-      (a.home && a.hs != null ? '<div class="n-result"><span>' + esc(a.home) + '</span><b' + (a.hs > a.as ? ' class="win"' : '') + '>' + a.hs.toFixed(1) + '</b><i>:</i><b' + (a.as > a.hs ? ' class="win"' : '') + '>' + a.as.toFixed(1) + '</b><span>' + esc(a.away) + '</span></div>' : '') +
-      '<div class="n-body details-content">' + body + (a.elf ? lineups.weekTeamHtml(a.elf) : '') + (a.path && a.path.length ? pathHtml(a) : '') + (a.elf ? window.PlaybookShare.buttonHtml('week-team', a.title, 'news.html#' + a.id, 'Teilen') : shared.shareButtonHtml(a.title, 'news.html#' + a.id, (a.team || RUBRIK[a.type]) + ' · ' + when(a))) + (a.type === 'manager' ? '<div class="no-share"><a class="btn n-back n-rank" href="hall-of-fame.html#manager">Zur Rangliste</a></div>' : '') + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml((a.type === 'saison' || a.type === 'winter' ? 'Mehr zur ' : 'Mehr aus ') + period(a.week), same) + '</article>';
+      (a.home && a.hs != null ? '<div class="n-result"><span>' + esc(a.home) + '</span><b' + (a.hs > a.as ? ' class="win"' : '') + '>' + a.hs.toFixed(1) + '</b><i>–</i><b' + (a.as > a.hs ? ' class="win"' : '') + '>' + a.as.toFixed(1) + '</b><span>' + esc(a.away) + '</span></div>' : '') +
+      '<div class="n-body details-content">' + body + (a.elf ? lineups.weekTeamHtml(a.elf) : '') + (a.path && a.path.length ? pathHtml(a) : '') + (a.elf ? window.PlaybookShare.buttonHtml('week-team', a.title, 'news.html#' + a.id, 'Teilen') : shared.shareButtonHtml(a.title, 'news.html#' + a.id, (a.team || RUBRIK[a.type]) + ' · ' + when(a))) + (a.type === 'manager' ? '<div class="no-share"><a class="btn n-back n-rank" href="hall-of-fame.html#manager">Zur Rangliste</a></div>' : '') + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml((a.type === 'saison' || a.type === 'winter' ? 'Mehr zur ' : 'Mehr aus ') + period(a.week), same) + endHtml(a) + '</article>';
   }
   /* Titelseite der Woche als Bild, gezeichnet in titelseite.js */
   function paperId(week){ return SEASON + '-w' + String(week).padStart(2, '0') + '-titelseite'; }

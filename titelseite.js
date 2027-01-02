@@ -129,8 +129,7 @@
     ].filter(function(g){ return g.games.length; });
   }
   function dateLine(week){
-    var r = shared.WEEK_DATES && shared.WEEK_DATES[week];
-    return r ? r.replace(/\b0(\d)/g, '$1').replace('–', ' – ') : 'Saison ' + source.SEASON;
+    return shared.weekDates(week) || 'Saison ' + source.SEASON;
   }
 
   function image(src){

@@ -37,14 +37,14 @@ try {
 <meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270102t">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20270102v">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102t"></script>
+<script src="shared.js?v=20270102v"></script>
 <script src="calendar.js?v=20270102t"></script>
-<script src="season.js?v=20270102m"></script>
-<script src="share.js?v=20270102t"></script>
+<script src="season.js?v=20270102v"></script>
+<script src="share.js?v=20270102v"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -52,7 +52,7 @@ try {
   body{
     background:var(--chalk);
     color:var(--ink);
-    font-family:'Source Serif 4', Georgia, serif;
+    font-family:var(--font-text);
     line-height:1.65;
   }
   h1,h2,h3,.display{
@@ -91,7 +91,7 @@ try {
     color:var(--label);
     margin-bottom:6px;
   }
-  h2.section-head{font-size:20px;margin:36px 0 4px;}
+  h2.section-head{font-size:22px;margin:36px 0 4px;}
   h1.is-champ{display:flex;flex-direction:column;align-items:center;margin-bottom:18px;}
   .champ-arc{display:block;width:100%;max-width:460px;height:auto;overflow:visible;}
   .champ-arc text{font-family:'Anton', sans-serif;font-size:40px;letter-spacing:.03em;text-transform:uppercase;fill:var(--turf);}
@@ -138,9 +138,7 @@ try {
     margin-bottom:4px;
   }
   .start-news-head{display:flex;align-items:flex-start;gap:10px;}
-  .start-news-headline{flex:1;font-family:'Anton', sans-serif;font-size:18px;line-height:1.25;letter-spacing:.01em;color:var(--turf);}
-  .start-news-arrow{flex-shrink:0;color:var(--label);font-size:16px;line-height:1.4;transition:transform .15s ease;}
-  .start-news-item[open] .start-news-arrow{transform:rotate(90deg);}
+  .start-news-headline{flex:1;color:var(--turf);}
   .start-news-body{padding:0 16px 14px;font-size:15px;line-height:1.6;}
   #headlinesSection > .start-news-link{width:100%;margin-top:12px;}
   .ck-link{width:100%;margin-top:12px;}
@@ -247,7 +245,6 @@ try {
   .start-card:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .start-card:active{transform:translateY(1px);}
   .start-card:last-child:nth-child(odd){grid-column:1 / -1;}
-  .start-more{margin-top:12px;font-size:14px;line-height:1.5;color:var(--ink-soft);}
   @media (max-width:345px){.start-card{gap:8px;padding:10px;font-size:15px;}}
 
   @media (max-width:640px){
@@ -291,7 +288,7 @@ try {
 
   <div class="start-section" data-block="matchup" id="matchupSection">
     <h2 class="section-head" id="matchupHead">Diese Woche</h2>
-    <div class="start-cockpit" id="cockpitMatchup"><div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann siehst du hier dein Duell der Woche.</div></div>
+    <div class="start-cockpit" id="cockpitMatchup"><div class="start-news-empty">Wähle dein Team, dann siehst du hier dein Duell der Woche.<a class="btn is-main" href="profil.html" style="width:100%;margin-top:10px">Team wählen</a></div></div>
   </div>
 
   <div class="start-section" data-block="table" id="tableSection">
@@ -313,7 +310,6 @@ try {
   <div class="start-section" data-block="areas" id="areasSection">
     <h2 class="section-head">Direkt zu</h2>
     <div class="start-grid" id="tiles"></div>
-    <p class="start-more">Alles andere findest du über den Football unten rechts.</p>
   </div>
   </div>
 
@@ -399,7 +395,7 @@ try {
   function itemHtml(tag, headline, body, href, linkLabel){
     return '<details class="start-news-item js-animatable"><summary>' +
         '<span class="start-news-tag">' + tag + '</span>' +
-        '<span class="start-news-head"><span class="start-news-headline">' + esc(headline) + '</span><span class="start-news-arrow" aria-hidden="true">▸</span></span>' +
+        '<span class="start-news-head"><span class="start-news-headline news-head">' + esc(headline) + '</span></span>' +
       '</summary><div class="details-content"><div class="start-news-body">' + body +
         (href ? '<div class="start-news-actions"><a class="btn start-news-link" href="' + href + '">' + linkLabel + '</a>' + window.DraftRoomShared.shareButtonHtml(headline, href, tag) + '</div>' : '') +
       '</div></div></details>';
@@ -493,7 +489,7 @@ try {
   /* ---------- Cockpit: Duell der Woche + Playoff-Rennen bzw. Bracket ---------- */
   function renderMatchup(){
     var el = document.getElementById('cockpitMatchup');
-    if(!team){ el.innerHTML = '<div class="start-news-empty">Wähle im <a href="profil.html">Profil</a> dein Team, dann siehst du hier dein Duell der Woche.</div>'; return; }
+    if(!team){ el.innerHTML = '<div class="start-news-empty">Wähle dein Team, dann siehst du hier dein Duell der Woche.<a class="btn is-main" href="profil.html" style="width:100%;margin-top:10px">Team wählen</a></div>'; return; }
     window.DraftRoomShared.loadMatchup(team).then(function(m){
       el.innerHTML = m ? window.DraftRoomShared.matchupHtml(m) : '';
     });
@@ -582,7 +578,7 @@ try {
     var chasers = picture.teams.filter(function(t){ return t.status === 'chasing'; }).slice(0, 2);
     function row(t, chase){
       var badge = t.clinched ? ' ✓' : '';
-      var tag = chase ? (t.winsBehind ? t.winsBehind + ' Sieg' + (t.winsBehind === 1 ? '' : 'e') + ' zurück' : 'in Lauerstellung') : (tagById[t.id] || '');
+      var tag = chase ? (t.winsBehind ? t.winsBehind + ' Sieg' + (t.winsBehind === 1 ? '' : 'e') + ' zurück' : 'lauert') : (tagById[t.id] || '');
       return '<div class="ck-row' + (t.name === team ? ' is-mine' : '') + (chase ? ' ck-chase' : '') + '"><span class="ck-seed">' + (chase ? '–' : '#' + t.seed) + '</span>' +
         '<span class="ck-name">' + window.DraftRoomShared.teamLogoHtml(t.name) + ' ' + esc(t.name) + badge + '</span><span class="ck-tag">' + esc(tag) + '</span>' +
         '<span class="ck-rec">' + t.wins + '-' + t.losses + (t.ties ? '-' + t.ties : '') + '</span></div>';

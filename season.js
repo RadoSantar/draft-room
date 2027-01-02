@@ -353,10 +353,10 @@
     }
     /* Der MVP wird erst nach dem Finale gekürt, vorher gibt es nur das MVP-Rennen, siehe mvpRace() */
     var ranking = isOver(d.bracket) ? mvpRanking(d) : [], best = ranking.filter(function(r){ return r.edge > 0 && r.saves === ranking[0].saves && r.edge === ranking[0].edge; });
-    if(best.length) addPlayers('💎', 'MVP der Saison', best, (best[0].saves ? savesText(best[0].saves) + (best.length === 1 ? ' (' + savedWeeks(best[0]) + ')' : '') + ' und ' : '') + num(best[0].edge) + ' Punkte mehr als ein durchschnittlicher Starter seiner Position.',
+    if(best.length) addPlayers('💎', 'MVP der Saison', best, (best[0].saves ? savesText(best[0].saves) + (best.length === 1 ? ' (' + savedWeeks(best[0]) + ')' : '') + ' und ' : '') + num(best[0].edge) + ' Punkte über dem Schnitt seiner Position.',
       { ranking: topFive(ranking) });
     var star = finalsMvp(d);
-    if(star.length) addPlayers('🏈', 'Finals-MVP', star, num(star[0].points) + ' Punkte im Finale, der beste Starter des Meisters.');
+    if(star.length) addPlayers('🏈', 'Finals-MVP', star, num(star[0].points) + ' Punkte im Finale, bester Starter des Meisters.');
     var pf = topAll(d.standings || [], function(s){ return s.pointsFor; });
     if(pf.length) add('🔥', 'Punktemaschine', pf.map(function(s){ return s.name; }), num(pf[0].pointsFor) + ' Punkte in der Liga-Phase.');
 
@@ -379,7 +379,7 @@
 
     var draft = draftReview(d.power, d.seasonStats, d.lineups && d.lineups.injuries);
     var skill = draft.picks.filter(function(p){ return p.pos !== 'K' && p.pos !== 'DST'; });
-    function pickText(p){ return p.name + ' in Runde ' + p.round + ': als ' + p.pos + ' Nummer ' + p.draftRank + ' gedraftet, auf Rang ' + p.finishRank + ' gelandet.'; }
+    function pickText(p){ return p.name + ', Runde ' + p.round + ': als ' + p.pos + p.draftRank + ' gezogen, am Ende ' + p.pos + p.finishRank + '.'; }
     if(Object.keys(((d.seasonStats || {}).players) || {}).length){
       var hit = topAll(skill, function(p){ return p.value; }), miss = topAll(skill.filter(function(p){ return !p.hurt; }), function(p){ return -p.value; });
       add('🎯', 'Draft-Volltreffer', hit.map(function(p){ return p.team; }), hit.map(pickText).join(' '));
@@ -394,7 +394,7 @@
 
     /* Gegenpunkte pro Woche in der Liga-Phase, gleich gerechnet wie «Gegner-Schnitt» auf der Team-Seite */
     var hard = topAll((d.standings || []).filter(function(s){ return played(s) > 0 && s.pointsAgainst > 0; }), perWeekAgainst);
-    if(hard.length) add('🧗', 'Härtester Spielplan', hard.map(function(s){ return s.name; }), num(perWeekAgainst(hard[0])) + ' Punkte pro Woche von den Gegnern kassiert.');
+    if(hard.length) add('🧗', 'Härtester Spielplan', hard.map(function(s){ return s.name; }), num(perWeekAgainst(hard[0])) + ' Punkte pro Woche kassiert.');
 
     var st = (d.seasonStats || {}).teams || {};
     var bench = topAll(Object.keys(st).map(function(id){ return { name: names[id], v: st[id].benchGapTotal || 0, games: st[id].games }; }).filter(function(t){ return t.name && t.v > 0; }), function(t){ return t.v; });

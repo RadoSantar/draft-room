@@ -291,8 +291,8 @@
     var top = list ? 250 : 430, end = top + size + (lines.length - 1) * size * 1.14, text = 54, fact, body, room = H - 150;
     do {
       text -= 2;
-      ctx.font = '600 ' + (text - 6) + 'px "Source Serif 4", Georgia, serif'; fact = card.fact ? P.wrap(ctx, card.fact, inner) : [];
-      ctx.font = '600 ' + text + 'px "Source Serif 4", Georgia, serif'; body = card.text ? P.wrap(ctx, card.text, inner) : [];
+      ctx.font = '600 ' + (text - 6) + 'px "IBM Plex Sans", sans-serif'; fact = card.fact ? P.wrap(ctx, card.fact, inner) : [];
+      ctx.font = '600 ' + text + 'px "IBM Plex Sans", sans-serif'; body = card.text ? P.wrap(ctx, card.text, inner) : [];
     } while(text > 32 && end + 96 + fact.length * (text - 6) * 1.3 + (fact.length && body.length ? 34 : 0) + (body.length - 1) * text * 1.32 > room);
     return card.plan = { size: size, lines: lines, top: top, end: end, text: text, fact: fact, body: body };
   }
@@ -454,16 +454,16 @@
       else {
         var at = p.end + 96;
         p.fact.forEach(function(l, i){
-          reveal(0.42 + i * 0.03, function(){ ctx.globalAlpha *= 0.82; ctx.fillStyle = look.ink; ctx.font = '600 ' + (p.text - 6) + 'px "Source Serif 4", Georgia, serif'; ctx.fillText(l.join(' '), PAD, at + i * (p.text - 6) * 1.3); }, null, 'text', i);
+          reveal(0.42 + i * 0.03, function(){ ctx.globalAlpha *= 0.82; ctx.fillStyle = look.ink; ctx.font = '600 ' + (p.text - 6) + 'px "IBM Plex Sans", sans-serif'; ctx.fillText(l.join(' '), PAD, at + i * (p.text - 6) * 1.3); }, null, 'text', i);
         });
         if(p.fact.length) at += p.fact.length * (p.text - 6) * 1.3 + 34;
         var bodyDone = 0;
         p.body.forEach(function(l, i){
           var done = bodyDone; bodyDone += l.join(' ').length;
-          reveal(style === 'type' ? 0.46 : 0.52 + i * 0.03, function(){ ctx.fillStyle = look.ink; ctx.font = '600 ' + p.text + 'px "Source Serif 4", Georgia, serif'; ctx.fillText(typed(l.join(' '), 0.5, done, card.text.length, 0.46), PAD, at + i * p.text * 1.32); }, null, 'text', i + 1);
+          reveal(style === 'type' ? 0.46 : 0.52 + i * 0.03, function(){ ctx.fillStyle = look.ink; ctx.font = '600 ' + p.text + 'px "IBM Plex Sans", sans-serif'; ctx.fillText(typed(l.join(' '), 0.5, done, card.text.length, 0.46), PAD, at + i * p.text * 1.32); }, null, 'text', i + 1);
         });
       }
-      ctx.fillStyle = look.ink; ctx.font = '700 40px "Source Serif 4", Georgia, serif'; ctx.fillText('Fantasy Playbook', PAD, H - 74);
+      ctx.fillStyle = look.ink; ctx.font = '700 40px "IBM Plex Sans", sans-serif'; ctx.fillText('Fantasy Playbook', PAD, H - 74);
       ctx.textAlign = 'right'; ctx.font = '600 32px "IBM Plex Mono", monospace'; ctx.fillText('Saison ' + year, W - PAD, H - 76);
       if(move[2] || (card.id === 'end' && card.icon === TITLE_ICON)) confetti(ctx, t);
       ctx.restore();
@@ -477,7 +477,7 @@
       reveal(0.4 + i * 0.05, function(){
         var at = y + 66 + i * 66;
         ctx.fillStyle = look.big; ctx.font = '600 34px "IBM Plex Mono", monospace'; ctx.fillText(String(i + 1), PAD, at);
-        ctx.fillStyle = look.ink; P.fitText(ctx, s[0], PAD + 54, at, inner - 230, 46, '700 $px "Source Serif 4", Georgia, serif', 28);
+        ctx.fillStyle = look.ink; P.fitText(ctx, s[0], PAD + 54, at, inner - 230, 46, '700 $px "IBM Plex Sans", sans-serif', 28);
         ctx.textAlign = 'right'; ctx.font = '600 38px "IBM Plex Mono", monospace'; ctx.fillText(s[1], W - PAD, at); ctx.textAlign = 'left';
       }, null, 'text', i);
     });
@@ -498,9 +498,9 @@
         var y = first + i * step;
         ctx.textAlign = 'right'; ctx.fillStyle = look.big; ctx.font = '66px Anton, sans-serif'; ctx.fillText(String(r[1]), W - PAD, y + 8);
         var room = inner - ctx.measureText(String(r[1])).width - 30;
-        ctx.textAlign = 'left'; ctx.fillStyle = look.ink; P.fitText(ctx, r[0], PAD, y, room, 52, '700 $px "Source Serif 4", Georgia, serif', 28);
+        ctx.textAlign = 'left'; ctx.fillStyle = look.ink; P.fitText(ctx, r[0], PAD, y, room, 52, '700 $px "IBM Plex Sans", sans-serif', 28);
         ctx.globalAlpha *= 0.86;
-        r.slice(2).forEach(function(t, k){ P.fitText(ctx, t, PAD, y + 50 + k * 48, k ? inner : room, 39, '600 $px "Source Serif 4", Georgia, serif', 24); });
+        r.slice(2).forEach(function(t, k){ P.fitText(ctx, t, PAD, y + 50 + k * 48, k ? inner : room, 39, '600 $px "IBM Plex Sans", sans-serif', 24); });
       }, null, 'text', i);
     });
   }
