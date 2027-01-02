@@ -15,3 +15,5 @@
 - Menü: «Tabelle» ersetzt «Power Rankings» (id bleibt `rankings`), «Draft» ersetzt Draft-Reihenfolge und Draft Board.
 - **PR 56 (Saison-Archiv)** ändert Code, der umgezogen ist: `PlaybookConfig.file()` in tabelle.html und draft.html nachziehen, `isTransfersView()`
   gibt es nicht mehr, `byDate()` in draft.html auf `beforeDraft`/`drafted` umstellen.
+- **Positionstabelle im Draft Recap korrigiert**: Der Liga-Schnitt war fest eingetragen (ganze Saison, Stand Draft), die Teamwerte sinken aber jede
+  Woche, weil ESPN nur den Rest der Saison projiziert. `leagueAverage()` rechnet den Schnitt jetzt aus denselben Daten.
