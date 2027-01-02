@@ -193,7 +193,7 @@
     }
     fill('tipp-trades', ideas.length ? count(ideas.length, 'Idee, die', 'Ideen, die') + (ideas.length === 1 ? ' beiden hilft' : ' beiden helfen') : 'gerade keine',
       (lastWeek >= LIGA_WEEKS ? '<p class="copy">In den Playoffs sind keine Trades mehr möglich. So sähen die Ideen jetzt aus.</p>' : '') +
-      (ideas.length ? '<p class="copy">Auf dem Papier macht jeder Trade beide Aufstellungen besser: Du gibst ab, was du übrig hast. Die Zahlen sind erwartete Punkte pro Woche. Eigene Ideen prüfst du mit dem <a href="index.html#trades">Trade-Rechner</a>.</p>' + ideas.map(function(i){
+      (ideas.length ? '<p class="copy">Auf dem Papier macht jeder Trade beide Aufstellungen besser. Die Zahlen sind erwartete Punkte pro Woche. Eigene Ideen prüfst du mit dem <a href="index.html#trades">Trade-Rechner</a>.</p>' + ideas.map(function(i){
         return '<div class="tm-item"><div class="tt-trade-head">Mit ' + esc(i.team.name) + '</div><div class="tt-trade">' + side('Du gibst', i.give) + side('Du bekommst', i.get) + '</div><div class="tm-meta">Du ' + signed(i.mine) + ', ' + esc(i.team.name) + ' ' + signed(i.theirs) + ' pro Woche</div></div>';
       }).join('') : '<p class="copy">Gerade gibt es keinen Trade, der dir und dem anderen Team hilft.</p>'));
   }
