@@ -29,7 +29,7 @@
 <script src="sync.js"></script>
 <script src="shared.js?v=20270101w"></script>
 <script src="share.js?v=20270101f"></script>
-<script src="season.js?v=20270101c"></script>
+<script src="season.js?v=20270102a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -754,16 +754,17 @@
     var S = window.PlaybookSeason, el = document.getElementById('draftReview'), myTeam = window.DraftRoomShared.getMyTeam();
     Promise.all([
       fetch('data/season-stats.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
-      fetch('data/draft-points.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+      fetch('data/draft-points.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+      fetch('data/injuries.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
     ]).then(function(res){
-      var stats = res[0], fullPoints = res[1];
+      var stats = res[0], fullPoints = res[1], injuries = res[2];
       if(!stats.players || !Object.keys(stats.players).length){ el.innerHTML = '<p class="fx-note">Startet nach dem ersten Spieltag.</p>'; return; }
-      var review = S.draftReview(teams, stats);
+      var review = S.draftReview(teams, stats, injuries);
       function val(v){ return '<td class="num ' + (v > 0 ? 'fx-pos' : (v < 0 ? 'fx-neg' : '')) + '">' + S.signed(v) + '</td>'; }
       function ranks(p){ return POS_LABEL[p.pos] + p.draftRank + ' → ' + POS_LABEL[p.pos] + p.finishRank; }
       function pickTable(list, withTeam){
         return '<table class="fx-table"><thead><tr><th class="num">Rd</th><th>Spieler</th><th class="num">Gedraftet → Ende</th><th class="num">Punkte ±</th></tr></thead><tbody>' + list.map(function(p){
-          return '<tr' + (withTeam && p.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + p.round + '</td><td>' + p.name + (withTeam ? '<small>' + p.team + '</small>' : '') + '</td><td class="num">' + ranks(p) + '</td>' + val(p.value) + '</tr>';
+          return '<tr' + (withTeam && p.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + p.round + '</td><td>' + p.name + (withTeam || p.missed ? '<small>' + [withTeam ? p.team : '', p.missed ? p.missed + (p.missed === 1 ? ' Spiel' : ' Spiele') + ' verletzt' : ''].filter(Boolean).join(', ') + '</small>' : '') + '</td><td class="num">' + ranks(p) + '</td>' + val(p.value) + '</tr>';
         }).join('') + '</tbody></table>';
       }
       function fold(id, title, sub, body){
@@ -773,8 +774,9 @@
       ['QB', 'RB', 'WR', 'TE'].forEach(function(pos){
         var list = review.picks.filter(function(p){ return p.pos === pos; }).sort(function(a, b){ return b.value - a.value; });
         best = best.concat(list.slice(0, 2));
-        worst = worst.concat(list.slice(-2).reverse());
+        worst = worst.concat(list.filter(function(p){ return !p.hurt; }).slice(-2).reverse());
       });
+      var hurt = review.picks.filter(function(p){ return p.hurt && p.value < 0 && p.pos !== 'K' && p.pos !== 'DST'; }).sort(function(a, b){ return a.overall - b.overall; });
       var teamTable = '<table class="fx-table"><thead><tr><th class="num">#</th><th>Team</th><th class="num">Punkte ±</th></tr></thead><tbody>' + review.teams.map(function(t, i){
         return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + t.team + '</td>' + val(t.value) + '</tr>';
       }).join('') + '</tbody></table>';
@@ -807,11 +809,12 @@
             return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + t.team + '</td><td class="num">' + Math.round(t.real) + '</td><td class="num">' + Math.round(t.possible) + '</td><td class="num">' + Math.round(t.share * 100) + ' %</td></tr>';
           }).join('') + '</tbody></table>' + possibleNote);
       el.innerHTML = fold('draft-volltreffer', 'Volltreffer', 'Die zwei besten je Position', pickTable(best, true)) +
-        fold('draft-fehlgriffe', 'Fehlgriffe', 'Die zwei schwächsten je Position', pickTable(worst, true)) +
+        fold('draft-fehlgriffe', 'Fehlgriffe', 'Ohne Langzeitverletzte', pickTable(worst, true)) +
+        (hurt.length ? fold('draft-verletzt', 'Verletzungspech', 'Ab ' + S.HURT_GAMES + ' verpassten Spielen', pickTable(hurt, true)) : '') +
         fold('draft-teams', 'Wer am besten gedraftet hat', 'Alle Picks ohne K und DEF', teamTable) +
         (mine.length ? fold('draft-meine', 'Deine Picks', myTeam, pickTable(mine, false)) : '') +
         possibleFolds +
-        '<p class="fx-note">Volltreffer, Fehlgriffe und Teamwertung: Punkte zählen nur in Wochen, in denen ein Spieler in unserer Liga in einem Kader stand. Verletzungen sind nicht herausgerechnet.</p>';
+        '<p class="fx-note">Volltreffer, Fehlgriffe und Teamwertung: Punkte zählen nur in Wochen, in denen ein Spieler in unserer Liga in einem Kader stand. Wer mindestens ' + S.HURT_GAMES + ' Spiele verletzt verpasst hat, gilt nicht als Fehlgriff. In der Teamwertung zählen auch diese Picks mit. Verletzungen kennen wir ab Woche 2.</p>';
       var pdTeam = document.getElementById('pdTeam');
       if(pdTeam){
         var showPossible = function(){ document.getElementById('pdBody').innerHTML = possibleHtml(pdTeam.value); };

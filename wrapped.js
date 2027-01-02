@@ -189,9 +189,9 @@
     }
 
     var mine = d.seasonStats && d.seasonStats.teams && d.seasonStats.teams[me.id], hands = [];
-    var picks = S.draftReview(d.power, d.seasonStats).picks.filter(function(p){ return p.team === name && p.pos !== 'K' && p.pos !== 'DST'; }).sort(function(a, b){ return b.value - a.value; });
+    var picks = S.draftReview(d.power, d.seasonStats, d.injuries).picks.filter(function(p){ return p.team === name && p.pos !== 'K' && p.pos !== 'DST'; }).sort(function(a, b){ return b.value - a.value; });
     function drafted(p){ return p.name + ', Runde ' + p.round + ', ' + p.pos + '-Rang ' + p.finishRank; }
-    var hit = picks[0], miss = picks.filter(function(p){ return p.round <= 8 && p.value < 0; }).pop();
+    var hit = picks[0], miss = picks.filter(function(p){ return p.round <= 8 && p.value < 0 && !p.hurt; }).pop();
     if(hit && hit.value > 0) hands.push(['🎯 Bester Pick', S.signed(hit.value), drafted(hit)]);
 
     var waiver = ((d.analyses && d.analyses.waiverBalance) || []).filter(function(t){ return t.teamId === me.id; })[0];
