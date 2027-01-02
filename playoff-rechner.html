@@ -24,11 +24,11 @@
 <meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270102t">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20270102v">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102t"></script>
+<script src="shared.js?v=20270102v"></script>
 <script src="playoff-calc.js?v=20261231zi"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
@@ -37,7 +37,7 @@
   body{
     background:var(--chalk);
     color:var(--ink);
-    font-family:'Source Serif 4', Georgia, serif;
+    font-family:var(--font-text);
     line-height:1.65;
   }
   h1,h2,h3,.display{
@@ -69,16 +69,17 @@
 
   main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
   p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
-  h2.section-head{font-size:20px;margin:28px 0 10px;}
+  h2.section-head{font-size:22px;margin:28px 0 10px;}
 
   .pr-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:end;margin:16px 0 10px;}
   .pr-controls label{grid-column:1 / -1;font-size:14px;color:var(--ink-soft);}
-  .pr-controls select{min-width:0;height:46px;padding:0 10px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .pr-controls select{min-width:0;height:46px;padding:0 10px;font-family:var(--font-text);font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
   .pr-controls select:focus-visible,.pr-pick:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
 
   /* Tabellen: feste Spalten und feste Zeilenhöhe, beim Antippen verschiebt sich nichts */
   .pr-table{table-layout:fixed;}
   .pr-table .c-rank{width:34px;}
+  .pr-table td:first-child{font-family:'IBM Plex Mono', monospace;font-size:13px;}
   .pr-table .c-rec{width:62px;}
   .pr-table .c-stat{width:104px;}
   .pr-table td{height:54px;padding-top:4px;padding-bottom:4px;}
@@ -105,7 +106,7 @@
   .pr-mine span:last-child{flex:0 0 auto;font-family:'IBM Plex Mono', monospace;}
 
   .pr-game{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:0 4px;align-items:center;margin-bottom:6px;}
-  .pr-pick{display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:0 4px;align-items:center;min-height:50px;width:100%;padding:5px 8px 5px 12px;font-family:'Source Serif 4', serif;font-size:14.5px;line-height:1.2;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+  .pr-pick{display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:0 4px;align-items:center;min-height:50px;width:100%;padding:5px 8px 5px 12px;font-family:var(--font-text);font-size:14.5px;line-height:1.2;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
   .pr-pick:hover{border-color:var(--amber);}
   .pr-pick span{white-space:nowrap;}
   .pr-pick::after{content:'';font-size:14px;}

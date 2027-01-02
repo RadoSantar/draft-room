@@ -84,11 +84,11 @@
   --card-border:rgba(0,41,94,0.15);
 }
 :root[data-team-theme="car"]{
-  --turf:#045A87;
+  --turf:#044E75;
   --turf-2:#023d5c;
   --hash:#8fb8cc;
   --chalk:#EFF6F9;
-  --amber:#D9B45C;
+  --amber:#DEBB66;
   --ink:#0d1f28;
   --ink-soft:#3d5560;
   --card-border:rgba(4,90,135,0.15);
@@ -98,7 +98,7 @@
   --turf-2:#060d1a;
   --hash:#d68a5c;
   --chalk:#F2EEE9;
-  --amber:#C83803;
+  --amber:#F26A33;
   --ink:#14100c;
   --ink-soft:#4a3a30;
   --card-border:rgba(11,22,42,0.15);
@@ -174,11 +174,11 @@
   --card-border:rgba(0,44,95,0.15);
 }
 :root[data-team-theme="jax"]{
-  --turf:#006778;
+  --turf:#00525F;
   --turf-2:#003d47;
   --hash:#8fc4cc;
   --chalk:#EAF4F5;
-  --amber:#D7A22A;
+  --amber:#E3B23C;
   --ink:#0a1f22;
   --ink-soft:#3a5458;
   --card-border:rgba(0,103,120,0.15);
@@ -224,11 +224,11 @@
   --card-border:rgba(0,53,148,0.15);
 }
 :root[data-team-theme="mia"]{
-  --turf:#005778;
+  --turf:#004E6B;
   --turf-2:#003850;
   --hash:#7fc4cc;
   --chalk:#EAF6F7;
-  --amber:#FC4C02;
+  --amber:#FF8F5C;
   --ink:#0a2a33;
   --ink-soft:#3a5d63;
   --card-border:rgba(0,87,120,0.15);
@@ -363,7 +363,7 @@
 }
 .theme-preview-ball,.theme-preview-logo{width:22px;height:22px;object-fit:contain;flex:0 0 auto;}
 .theme-select{
-  font-family:'Source Serif 4', serif;
+  font-family:var(--font-text);
   font-size:14px;
   color:var(--ink);
   background:none;
@@ -437,7 +437,7 @@ body.has-app-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px));}
 }
 .app-sheet-link.is-active{border-color:var(--amber);box-shadow:inset 3px 0 0 var(--amber);}
 .app-sheet-title{display:block;font-family:'Anton', sans-serif;font-size:16px;letter-spacing:.03em;color:var(--turf);text-transform:uppercase;}
-.app-sheet-desc{display:block;font-family:'Source Serif 4', serif;font-size:13px;color:var(--ink-soft);margin-top:2px;}
+.app-sheet-desc{display:block;font-family:var(--font-text);font-size:13px;color:var(--ink-soft);margin-top:2px;}
 
 /* Duell-der-Woche-Karte (Startseite, Mein Team) – aus shared.js matchupHtml() */
 .mu-card{
@@ -451,12 +451,12 @@ body.has-app-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px));}
 .mu-state{font-family:'IBM Plex Mono', monospace;font-size:12px;opacity:.8;white-space:nowrap;}
 .mu-live{color:#ff8f7a;font-weight:600;}
 .mu-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;}
-.mu-name{font-family:'Source Serif 4', serif;font-size:17px;}
+.mu-name{font-family:var(--font-text);font-size:17px;}
 .mu-name.is-mine{font-weight:700;color:var(--amber);}
 .mu-score{font-family:'IBM Plex Mono', monospace;font-size:18px;font-weight:600;}
-.mu-preview{font-family:'Source Serif 4', serif;font-size:16px;line-height:1.5;margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.16);}
+.mu-preview{font-family:var(--font-text);font-size:16px;line-height:1.5;margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.16);}
 .btn.mu-link{width:100%;margin-top:12px;}
-.mu-duels{font-family:'Source Serif 4', serif;font-size:13.5px;opacity:.9;margin-top:10px;line-height:1.4;}
+.mu-duels{font-family:var(--font-text);font-size:13.5px;opacity:.9;margin-top:10px;line-height:1.4;}
 
 /* Back-to-Top-Button */
 .back-to-top{
@@ -711,6 +711,40 @@ details.fold-btn[open] .sched-week-arrow{background:var(--amber);}
 details.fold-btn[open] .sched-week-arrow::before{border-color:var(--turf);transform:translateY(2px) rotate(225deg);}
 details.fold-btn > .details-content{padding-top:10px;}
 
+/* Derselbe runde Pfeil in klein für alles andere, was sich öffnet, ohne eigenes Element. */
+:is(.tx-analysis,.tx-an-check,.game-recap,.recap-details,.board-details,.trade-update,.lu-bench,.hof-playoff-details,.how-fold,.term-card,.tip-card,.faq-item,.tm-game,.tt-row,.hof-rivalry-card) > summary::after,:is(.team-card-head,.start-news-head,.week-recap-head,.tx-col-head)::after{
+  content:'';flex:0 0 auto;width:24px;height:24px;border-radius:50%;transition:transform .15s ease;
+  --arr:var(--amber);background:
+    linear-gradient(45deg,transparent 41%,var(--arr) 41% 59%,transparent 59%) 7px 9.5px/6px 6px no-repeat,
+    linear-gradient(-45deg,transparent 41%,var(--arr) 41% 59%,transparent 59%) 11px 9.5px/6px 6px no-repeat,
+    var(--turf);
+}
+:is(.week-recap-head,.tx-col-head)::after,.game-recap > summary::after{background-color:rgba(243,239,228,.16);}
+:is(.tx-analysis,.tx-an-check,.game-recap,.recap-details,.board-details,.trade-update,.lu-bench,.hof-playoff-details,.how-fold,.term-card,.tip-card,.faq-item,.tm-game,.tt-row,.hof-rivalry-card)[open] > summary::after,[open] > summary :is(.team-card-head,.start-news-head,.week-recap-head,.tx-col-head)::after{--arr:var(--turf);background-color:var(--amber);transform:rotate(180deg);}
+/* Kleiner Aufklapp-Knopf innerhalb von Karten */
+:is(.tx-analysis,.tx-an-check,.game-recap,.recap-details,.board-details,.trade-update,.lu-bench,.hof-playoff-details,.how-fold) > summary{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 10px 6px 14px;cursor:pointer;list-style:none;
+  font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;line-height:1.3;color:var(--turf);
+  background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;
+}
+:is(.tx-analysis,.tx-an-check,.game-recap,.recap-details,.board-details,.trade-update,.lu-bench,.hof-playoff-details,.how-fold) > summary::-webkit-details-marker{display:none;}
+:is(.tx-analysis,.tx-an-check,.game-recap,.recap-details,.board-details,.trade-update,.lu-bench,.hof-playoff-details,.how-fold) > summary:hover{border-color:var(--amber);}
+:is(.tx-analysis,.tx-an-check,.game-recap,.recap-details,.board-details,.trade-update,.lu-bench,.hof-playoff-details,.how-fold) > summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+.how-fold{margin:10px 0 14px;}
+.how-fold > .details-content{padding:10px 2px 0;font-size:14px;line-height:1.5;color:var(--ink-soft);}
+.how-fold p{margin:0 0 8px;max-width:66ch;}
+.how-fold .standings + p{margin-top:12px;}
+/* Sprungknöpfe oben auf langen Seiten */
+.jump-row{display:flex;gap:8px;margin:10px 0 0;}
+.jump-row .btn{flex:1;min-width:0;padding:6px 4px;white-space:nowrap;}
+/* Zeile oder Karte mit einem Team: ganz antippbar, das Team steht ohne eigenes Kästchen da */
+.tap{position:relative;}
+.tap .team-link{padding:0;background:none;border:none;transform:none !important;}
+.tap br + .team-link{margin-top:3px;}
+.tap.is-one .team-link::after{content:'';position:absolute;inset:0;}
+.tap:has(.team-link:focus-visible){outline:2px solid var(--amber);outline-offset:-2px;}
+
 /* ---- Seitentitel: auf allen Seiten gleich gross, mit gleichem Abstand ---- */
 h1{font-size:clamp(38px,7vw,56px);line-height:1.15;margin:0 0 14px;overflow-wrap:break-word;}
 
@@ -732,7 +766,7 @@ h1{font-size:clamp(38px,7vw,56px);line-height:1.15;margin:0 0 14px;overflow-wrap
 /* Grosser Knopf mit Untertitel, führt auf eine andere Seite */
 .calc-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin-top:14px;padding:8px 12px 8px 14px;background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;color:var(--turf);font-family:'Anton', sans-serif;font-size:16px;letter-spacing:.02em;text-transform:uppercase;text-decoration:none;line-height:1.35;}
 .calc-link[hidden]{display:none;}
-.calc-link small{display:block;font-family:'Source Serif 4', serif;font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink-soft);}
+.calc-link small{display:block;font-family:var(--font-text);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink-soft);}
 .calc-link .sched-week-arrow::before{transform:translateX(-2px) rotate(-45deg);}
 .calc-link:hover,.calc-link:focus-visible{border-color:var(--amber);outline:none;}
 
@@ -810,12 +844,7 @@ h1{font-size:clamp(38px,7vw,56px);line-height:1.15;margin:0 0 14px;overflow-wrap
 .lu-head{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);font-weight:700;color:var(--turf);}
 .lu-total{font-weight:700;color:var(--turf);border-top:2px solid var(--turf);}
 .lu-row.win-a .lu-pts:nth-child(2),.lu-row.win-b .lu-pts:nth-child(4){font-weight:700;color:var(--turf);}
-.lu-bench > summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;cursor:pointer;list-style:none;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;color:var(--turf);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:10px;}
 .lu-bench{margin-top:6px;}
-.lu-bench > summary::-webkit-details-marker{display:none;}
-.lu-bench > summary::after{content:'▾';color:var(--label);}
-.lu-bench[open] > summary::after{content:'▴';}
-.lu-bench > summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
 /* Team der Woche (Spielplan und News) */
 .wt-row{display:grid;grid-template-columns:44px minmax(0,1fr) 52px;gap:0 8px;align-items:center;min-height:42px;padding:5px 0;border-top:1px solid var(--card-border);font-size:14.5px;line-height:1.25;}
 .wt-row:first-child{border-top:none;}
@@ -845,12 +874,20 @@ h1{font-size:clamp(38px,7vw,56px);line-height:1.15;margin:0 0 14px;overflow-wrap
 /* Erst nach dem Finale sichtbar, siehe showAfterSeason() in shared.js */
 [data-after-season][hidden]{display:none !important;}
 
+/* ---- Schriften: News (Artikel und Schlagzeilen, auch auf anderen Seiten) in der Zeitungsschrift --font-news,
+   alle übrigen Texte in --font-text. Titel Anton, Zahlen und Beschriftungen IBM Plex Mono. ---- */
+p,small{text-wrap:pretty;}
+.fx-note,.hof-award-text,.hof-stat-sub,.start-news-empty{text-wrap:balance;}
+:root{--font-text:'IBM Plex Sans', system-ui, sans-serif;--font-news:'Source Serif 4', Georgia, serif;}
+
 /* ---- Texte von Claude (Recaps, Kolumnen, Vorschauen): articleHtml() in shared.js ---- */
-.article{font-family:'Source Serif 4', Georgia, serif;font-size:16px;line-height:1.55;max-width:64ch;overflow-wrap:break-word;}
+.article{font-family:var(--font-news);font-size:16px;line-height:1.55;max-width:64ch;overflow-wrap:break-word;}
 .article::after{content:'';display:block;clear:both;}
 .article p{margin:0 0 12px;font-size:inherit;line-height:inherit;opacity:1;}
 .article .article-lead{font-weight:700;font-size:17px;line-height:1.45;}
-.article .article-title{font-family:'Anton', sans-serif;font-weight:400;font-size:22px;line-height:1.25;letter-spacing:.01em;margin:4px 0 10px;}
+.article .article-title{font-family:var(--font-news);font-weight:700;font-size:23px;line-height:1.2;letter-spacing:-.005em;text-transform:none;text-wrap:balance;margin:4px 0 10px;}
+/* Schlagzeile eines Artikels ausserhalb der News (Startseite, Spielplan, Transfermarkt, Suche) */
+.news-head{font-family:var(--font-news);font-weight:700;font-size:19px;line-height:1.25;letter-spacing:0;text-transform:none;}
 .article .article-score{font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;}
 .article .article-score[hidden]{display:none;}
 .article .article-ref{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:3px;}
@@ -871,4 +908,4 @@ h1{font-size:clamp(38px,7vw,56px);line-height:1.15;margin:0 0 14px;overflow-wrap
 .season-card-kicker{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--label);}
 .is-wrapped .season-card-kicker{color:#E9A73B;}
 .season-card strong{font-family:'Anton', sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:.01em;overflow-wrap:break-word;}
-.is-journey strong{color:var(--turf);}
+.is-journey strong{color:var(--turf);font-family:var(--font-news);font-weight:700;font-size:19px;letter-spacing:0;}

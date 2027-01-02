@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270102t">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20270102v">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102t"></script>
+<script src="shared.js?v=20270102v"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -27,7 +27,7 @@
   body{
     background:var(--chalk);
     color:var(--ink);
-    font-family:'Source Serif 4', Georgia, serif;
+    font-family:var(--font-text);
     line-height:1.65;
   }
   h1,h2,h3,.display{
@@ -88,7 +88,7 @@
   .tp-result.is-miss{color:var(--endzone);}
   .tp-sides{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:0 6px;align-items:stretch;}
   .tp-vs{align-self:center;text-align:center;font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--ink-soft);}
-  .tp-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:68px;padding:8px 6px;text-align:center;font-family:'Source Serif 4', serif;color:var(--ink);background:var(--chalk);border:2px solid var(--card-border);border-radius:10px;}
+  .tp-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:68px;padding:8px 6px;text-align:center;font-family:var(--font-text);color:var(--ink);background:var(--chalk);border:2px solid var(--card-border);border-radius:10px;}
   button.tp-pick{cursor:pointer;-webkit-tap-highlight-color:transparent;}
   button.tp-pick:hover{border-color:var(--hash);}
   .tp-name{max-width:100%;font-size:15.5px;font-weight:700;line-height:1.2;overflow-wrap:break-word;}

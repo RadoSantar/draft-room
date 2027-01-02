@@ -304,7 +304,7 @@
     { href: '', label: 'Start' },
     { href: 'my-team.html', label: 'Mein Team' }, // gespeicherter Wert von früher, start.html öffnet team.html?mein
     { href: 'schedule.html', label: 'Spielplan' },
-    { href: 'power-rankings.html?view=transfers', label: 'Transfers' },
+    { href: 'power-rankings.html?view=transfers', label: 'Transfermarkt' },
     { href: 'power-rankings.html', label: 'Tabelle' } // gespeicherter Wert von früher, start.html öffnet tabelle.html
   ];
   function getStartPage(){ try { return localStorage.getItem(START_PAGE_KEY) || ''; } catch(e){ return ''; } }
@@ -405,7 +405,7 @@
     { id: 'start', href: 'start.html', label: 'Start', icon: 'home' },
     { id: 'team', href: 'team.html?mein', label: 'Mein Team', icon: 'team' },
     { id: 'schedule', href: 'schedule.html', label: 'Spielplan', icon: 'cal' },
-    { id: 'transfers', href: 'power-rankings.html?view=transfers', label: 'Transfers', icon: 'swap' }
+    { id: 'transfers', href: 'power-rankings.html?view=transfers', label: 'Transfermarkt', icon: 'swap' }
   ];
   /* group: Knopf im Spielzug-Menü, unter dem die Seite steckt (NAV_GROUPS), ohne Angabe 'liga'.
      pinned: eigener Knopf unter den Gruppen, immer direkt sichtbar. */
@@ -826,6 +826,10 @@
      Unsere Liga-Woche N = NFL-Woche N, 1:1 – daher hier direkt übernommen statt berechnet
      (die NFL-Wochen sind nicht immer exakt Do–Mo, z.B. Woche 1 startet 2026 an einem Mittwoch,
      Woche 12 wegen Thanksgiving ebenfalls). */
+  /* «24.12. – 28.12.2026» für die Anzeige, WEEK_DATES selbst bleibt maschinenlesbar */
+  function weekDates(w){ return WEEK_DATES[w] ? WEEK_DATES[w].replace(/\d{4}(?=–)/, '').replace(/\b0(?=\d\.)/g, '').replace('–', ' – ') : ''; }
+  /* «Stand 2.1.2027, 17:05», überall gleich geschrieben */
+  function standText(iso){ var d = new Date(iso); return 'Stand ' + d.toLocaleDateString('de-CH') + ', ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }); }
   var WEEK_DATES = {
     1: '09.09.–14.09.2026', 2: '17.09.–21.09.2026', 3: '24.09.–28.09.2026',
     4: '01.10.–05.10.2026', 5: '08.10.–12.10.2026', 6: '15.10.–19.10.2026',
@@ -1233,7 +1237,7 @@
     loadRivalry: loadRivalry,
     initHeaderNav: initHeaderNav,
     getMyTeam: getMyTeam,
-    WEEK_DATES: WEEK_DATES,
+    WEEK_DATES: WEEK_DATES, weekDates: weekDates, standText: standText,
     SCHEDULE: SCHEDULE,
     scheduleStrength: scheduleStrength,
     planGame: planGame,

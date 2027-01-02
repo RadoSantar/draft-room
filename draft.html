@@ -24,12 +24,12 @@
 <meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270102t">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20270102v">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102t"></script>
-<script src="season.js?v=20270102m"></script>
+<script src="shared.js?v=20270102v"></script>
+<script src="season.js?v=20270102v"></script>
 <script src="prognose.js?v=20270102n"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
@@ -38,7 +38,7 @@
   body{
     background:var(--chalk);
     color:var(--ink);
-    font-family:'Source Serif 4', Georgia, serif;
+    font-family:var(--font-text);
     line-height:1.65;
   }
   h1,h2,h3,.display{
@@ -96,7 +96,7 @@
 
   .db-controls{display:grid;gap:10px;margin:20px 0 4px;}
   .db-search{
-    font-family:'Source Serif 4', serif;
+    font-family:var(--font-text);
     font-size:14px;
     padding:8px 14px;
     border:1px solid var(--card-border);
@@ -111,20 +111,18 @@
   .calc-status{font-family:'IBM Plex Mono', monospace;font-size:13px;color:var(--ink-soft);margin:14px 0;}
   .calc-status.error{color:var(--endzone);}
 
-  .roster-panel{background:var(--turf);border-radius:10px;overflow:hidden;color:var(--chalk);margin:20px 0;}
-  .roster-panel-head{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:rgba(0,0,0,0.2);}
-  .roster-panel-title{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--amber);}
-  .roster-panel-count{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--chalk);opacity:.85;}
+  .roster-panel{background:var(--turf);border-radius:10px;overflow:hidden;color:var(--chalk);}
+  .db-sync:not(:has(#syncStatus:not(:empty))){display:none;}
   .roster-panel-empty{padding:8px 18px;font-size:13px;color:var(--chalk);opacity:.8;font-style:italic;}
   .roster-targets{padding:10px 18px;font-size:12px;color:var(--chalk);opacity:.75;border-bottom:1px solid rgba(255,255,255,0.08);}
   .roster-section-label{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);text-transform:uppercase;letter-spacing:.05em;padding:10px 18px 4px;}
   .roster-slot-row{display:flex;align-items:baseline;gap:10px;padding:4px 18px;}
   .roster-slot-row .slot-label{min-width:44px;color:var(--label-dark);font-size:12px;}
-  .roster-slot-row .slot-player{font-family:'Source Serif 4', serif;font-size:14px;opacity:.7;}
+  .roster-slot-row .slot-player{font-family:var(--font-text);font-size:14px;opacity:.7;}
   .roster-slot-row.filled .slot-player{opacity:1;}
   .roster-slot-row .slot-player .team{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
   .roster-player-row{display:flex;justify-content:space-between;gap:8px;padding:4px 18px;}
-  .roster-player-row .name{font-family:'Source Serif 4', serif;font-size:14px;}
+  .roster-player-row .name{font-family:var(--font-text);font-size:14px;}
   .roster-player-row .name .team{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
   .roster-player-row .team{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
 
@@ -165,7 +163,7 @@
   .db-row.is-dragging .db-drag-handle{cursor:grabbing;opacity:1;}
   .db-row.is-shiftable{transition:transform .15s ease;}
   .db-rank{color:var(--label-dark);min-width:24px;}
-  .db-name{font-family:'Source Serif 4', serif;font-size:14px;flex:1;}
+  .db-name{font-family:var(--font-text);font-size:14px;flex:1;}
   .db-team{color:var(--label-dark);margin-left:6px;}
   .db-pos-tag{
     background:rgba(233,167,59,0.2);
@@ -229,7 +227,7 @@
     min-width:22px;
   }
   .picks-name{
-    font-family:'Source Serif 4', serif;
+    font-family:var(--font-text);
     font-size:14px;
     flex:1;
   }
@@ -239,9 +237,7 @@
 
   @media (min-width:960px){
     main.is-board{max-width:1100px;}
-    .db-layout{flex-direction:row-reverse;align-items:flex-start;gap:28px;}
     .db-main-col{flex:1;}
-    .db-side-col{flex:0 0 320px;position:sticky;top:80px;}
   }
 
   /* Team cards */
@@ -255,17 +251,16 @@
   }
   .team-card > summary{cursor:pointer;list-style:none;}
   .team-card > summary::-webkit-details-marker{display:none;}
-  .team-card-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px;}
-  .team-card-arrow{margin-left:auto;font-size:16px;color:var(--label);transition:transform .15s ease;flex:0 0 auto;}
-  .team-card[open] .team-card-arrow{transform:rotate(90deg);}
+  .team-card-head{display:flex;align-items:center;gap:12px;}
   .team-card-body{margin-top:14px;}
   .team-rank-badge{
     font-family:'Anton', sans-serif;
-    font-size:32px;
+    font-size:24px;
+    min-width:34px;
     color:var(--turf);
     flex:0 0 auto;
   }
-  .team-card h2{font-size:26px;margin:0;}
+  .team-card h2{flex:1;min-width:0;font-size:22px;margin:0;}
   .team-tagline{font-size:14px;color:var(--ink-soft);font-style:italic;margin-bottom:14px;max-width:64ch;}
 
   .picks-more-btn{display:none;width:100%;margin-top:10px;}
@@ -301,48 +296,17 @@
   }
   .pos-table th:first-child{text-align:left;}
   .pos-table td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--card-border);}
-  .pos-table td:first-child{text-align:left;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);}
+  .pos-table td{font-family:'IBM Plex Mono', monospace;font-size:12.5px;}
+  .pos-table td:first-child{text-align:left;font-size:12px;color:var(--ink-soft);}
   .pos-table td.delta.pos{color:var(--turf);font-weight:600;}
   .pos-table td.delta.neg{color:var(--endzone);font-weight:600;}
   .pos-table tr:last-child td{border-bottom:none;}
 
-  .recap-details{margin-top:16px;}
-  .recap-details summary{
-    cursor:pointer;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:.08em;
-    color:var(--label);
-    padding:8px 0;
-    list-style:none;
-  }
-  .recap-details summary::-webkit-details-marker{display:none;}
-  .recap-details summary::before{content:'+ ';color:var(--amber);font-weight:700;}
-  .recap-details[open] summary::before{content:'\2212 ';}
-  .team-analysis{margin-top:6px;}
+  .recap-details,.board-details,.trade-update{margin-top:8px;}
+  .team-analysis,.trade-update p{padding-top:10px;}
   .team-analysis p{font-size:14.5px;color:var(--ink-soft);margin-bottom:10px;max-width:68ch;}
   .team-analysis strong{color:var(--ink);}
 
-  .trade-update{
-    background:rgba(233,167,59,0.08);
-    border-left:3px solid var(--amber);
-    border-radius:0 6px 6px 0;
-    margin:16px 0;
-    padding:2px 12px;
-  }
-  .trade-update summary{
-    cursor:pointer;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:.05em;
-    color:#8a5f10;
-    padding:8px 0;
-    list-style:none;
-  }
-  .trade-update summary::-webkit-details-marker{display:none;}
-  .trade-update summary::before{content:'\26A1 ';}
   .trade-update p{font-size:14.5px;color:var(--ink-soft);margin:0 0 10px;max-width:68ch;font-style:italic;}
   .trade-update strong{color:var(--ink);}
 
@@ -363,7 +327,7 @@
     margin-bottom:8px;
   }
   .hype-text{
-    font-family:'Source Serif 4', serif;
+    font-family:var(--font-text);
     font-style:italic;
     font-size:16px;
     line-height:1.6;
@@ -372,20 +336,6 @@
   .hype-after{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);}
   .hype-after .hype-text{font-style:normal;}
 
-  .board-details{margin-top:16px;}
-  .board-details summary{
-    cursor:pointer;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:.05em;
-    color:var(--turf);
-    padding:8px 0;
-    list-style:none;
-  }
-  .board-details summary::-webkit-details-marker{display:none;}
-  .board-details summary::before{content:'+ ';color:var(--amber);font-weight:700;}
-  .board-details[open] summary::before{content:'\2212 ';}
   .board-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px;}
   .board-table th{
     font-family:'IBM Plex Mono', monospace;
@@ -410,7 +360,7 @@
 
   /* Was wäre möglich gewesen? */
   .pd-pick{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:14px;color:var(--ink-soft);}
-  .pd-pick select{flex:1;min-width:0;height:46px;padding:0 10px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
+  .pd-pick select{flex:1;min-width:0;height:46px;padding:0 10px;font-family:var(--font-text);font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
   .pd-pick select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .pd-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px;font-size:14px;color:var(--ink-soft);}
   .pd-sum b{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:24px;color:var(--turf);}
@@ -465,20 +415,10 @@
 
   <div id="panel-board" role="tabpanel" aria-labelledby="tab-board" hidden>
   <h2 class="section-head">Dein Draft Board</h2>
-  <p class="copy">Bereite deine persönliche Draft-Rangliste vor: Start ist die Live-ADP von ESPN, am Griff-Symbol links kannst du Spieler per Maus oder Touch in deine eigene Reihenfolge ziehen. Unter "Alle" sortierst du positionsübergreifend (z.B. 1. ein QB, 2. ein RB, 3. noch ein RB …), die einzelnen Positions-Tabs geben dir zusätzlich eine reine Positions-Liste. Am Draft-Tag markierst du Spieler einfach mit "Draft" bzw. "Vergeben", um zu tracken, wer schon weg ist.</p>
-  <p class="copy">Ohne Team im <a href="profil.html">Profil</a> wird alles nur auf diesem Gerät im Browser gespeichert. Wählst du auf mehreren Geräten dasselbe Team, synct sich deine Reihenfolge und dein Draft-Status automatisch zwischen ihnen. <span class="mono" id="syncStatus" style="font-size:12px;"></span></p>
+  <p class="copy">Ordne die Spieler so, wie du sie am Draft haben willst. Am Draft-Tag markierst du mit «Draft», wen du geholt hast, und mit «Vergeben», wer weg ist.</p>
+  <p class="copy db-sync"><span class="mono" id="syncStatus" style="font-size:12px;"></span></p>
 
   <div class="db-layout">
-    <aside class="db-side-col">
-      <div class="roster-panel">
-        <div class="roster-panel-head">
-          <span class="roster-panel-title mono">Mein Kader</span>
-          <span class="roster-panel-count mono" id="rosterCount">0 / 20</span>
-        </div>
-        <div class="roster-panel-body" id="rosterBody"><div class="roster-panel-empty">Noch keine Spieler markiert.</div></div>
-      </div>
-    </aside>
-
     <div class="db-main-col">
       <div class="db-controls">
         <div class="tabs pos-tabs" id="posTabs">
@@ -510,10 +450,18 @@
         <button class="btn db-reset-btn" id="dbResetBtn" type="button">Draft-Status zurücksetzen</button>
       </div>
 
-      <details class="fold-btn js-animatable" id="beliebte-picks" style="margin-top:18px">
+      <details class="fold-btn js-animatable" id="mein-kader" style="margin-top:18px">
+        <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Mein Kader</span><span class="sched-week-date" id="rosterCount">0 / 20</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+        <div class="details-content">
+          <div class="roster-panel"><div class="roster-panel-body" id="rosterBody"><div class="roster-panel-empty">Noch keine Spieler markiert.</div></div></div>
+          <p class="note-text">Starter und Bank sind nach ADP pro Position eingeteilt, nur zur Orientierung. Was auf die Bank gehört, steht in den <a class="gloss-link" href="index.html#roster-tipps">Kader-Tipps</a>.</p>
+        </div>
+      </details>
+
+      <details class="fold-btn js-animatable" id="beliebte-picks">
         <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Beliebteste Picks</span><span class="sched-week-date">ADP und Ownership bei ESPN</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
         <div class="details-content">
-          <p class="copy">Live-Rangliste nach <a class="gloss-link" href="index.html#term-adp">Average Draft Position (ADP)</a> und Ownership-Quote über alle ESPN-Fantasy-Ligen – ein guter Anhaltspunkt, wer aktuell wo eingeordnet wird. Lädt bei jedem Seitenaufruf automatisch die aktuellen Werte.</p>
+          <p class="copy">Alle ESPN-Ligen zusammen, immer mit den aktuellen Werten.</p>
 
           <div class="tabs pos-tabs" id="picksTabs">
             <button class="pos-tab active" data-pos="QB" type="button">QB</button>
@@ -527,20 +475,25 @@
           <div class="calc-status" id="picksStatus" aria-live="polite">Lade Live-Daten…</div>
           <div class="db-list" id="picksList" style="display:none"></div>
           <button class="btn picks-more-btn" id="picksMoreBtn" type="button">Mehr anzeigen (Top 50)</button>
-          <p class="note-text">ADP = durchschnittliche Draft-Position, Own% = Anteil der ESPN-Ligen, in denen der Spieler aktuell gerostert ist. Beide Werte verschieben sich täglich bis zum Saisonstart.</p>
+          <p class="note-text"><a class="gloss-link" href="index.html#term-adp">ADP</a>: durchschnittliche Draft-Position. Own%: so viele Ligen haben den Spieler im Kader.</p>
         </div>
       </details>
 
-      <p class="note-text">ADP = durchschnittliche Draft-Position über alle ESPN-Fantasy-Ligen. Deine eigene Reihenfolge und der Draft-Status werden getrennt gespeichert – "Zurücksetzen" löscht nur die Verfügbar/Vergeben-Markierungen, nicht deine Sortierung.</p>
-      <p class="note-text">"Starter"/"Bank" im Kader nebenan sind eine automatische Einordnung nach ADP innerhalb jeder Position – keine echte Slot-Zuweisung, nur zur Orientierung. Fragen wie "brauche ich einen Backup-QB?" oder "was gehört auf die Bank?" beantwortet <a class="gloss-link" href="index.html#roster-tipps">dieses Kapitel</a>.</p>
-      <p class="note-text">"Proj." ist eine Näherung der Saison-Punkte nach eurem individuellen Scoring, berechnet aus ESPNs Saison-Projektion – keine exakte Reproduktion des Punkterechners. Bei QB/RB/WR/TE fehlen wochenbasierte Boni (z.B. 300+-Yard-Spiele, 50+-Yard-TD-Bonus, 2pt-Conversions), da eine Saison-Projektion keine einzelnen Spiele ausweist. Bei K werden 50–59 und 60+ Yards beide als "50+" mit +5 genähert. Bei DEF fliessen nur Punkte/Yards erlaubt (auf Basis des Saison-Schnitts) und Sacks ein – Interceptions, Fumble-Recoveries und Defensive-TDs fehlen. Zum genauen Punktestand einzelner vergangener Wochen siehe den <a class="gloss-link" href="index.html#rechner">Punkterechner</a>.</p>
+      <details class="fold-btn js-animatable" id="board-info">
+        <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">So funktioniert es</span><span class="sched-week-date">Sortieren, Speichern, Projektion</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+        <div class="details-content">
+          <p class="note-text"><strong>Sortieren:</strong> Am Anfang steht die Reihenfolge nach ADP, der durchschnittlichen Draft-Position bei ESPN. Zieh einen Spieler am Griff links an seinen Platz. «Alle» ist deine Liste über alle Positionen, die anderen Knöpfe zeigen eine Position.</p>
+          <p class="note-text"><strong>Speichern:</strong> Mit einem Team im <a class="gloss-link" href="profil.html">Profil</a> ist dein Board auf allen deinen Geräten gleich, sonst bleibt es auf diesem Gerät. «Draft-Status zurücksetzen» löscht nur die Markierungen, nicht deine Reihenfolge.</p>
+          <p class="note-text"><strong>Projektion:</strong> «Proj.» sind ESPNs Saison-Punkte, umgerechnet auf unser Scoring. Das ist eine Näherung: Boni für einzelne Spiele fehlen, bei DEF auch Interceptions, Fumble-Recoveries und Defensive-TDs. Genau rechnet der <a class="gloss-link" href="index.html#rechner">Punkterechner</a>.</p>
+        </div>
+      </details>
     </div>
   </div>
   </div>
 
   <div id="panel-rueckschau" role="tabpanel" aria-labelledby="tab-rueckschau" hidden>
   <h2 class="section-head" id="reviewHead">Rückschau</h2>
-  <p class="copy">Welche Picks sich gelohnt haben: Wer als zwölfter RB gedraftet wurde, müsste so viele Punkte bringen wie der zwölftbeste gedraftete RB. Die Zahl zeigt, wie weit ein Spieler darüber oder darunter liegt.</p>
+  <p class="copy">Welche Picks sich gelohnt haben.</p>
   <div id="draftReview"></div>
 
   <details class="fold-btn js-animatable" id="draft-recap">
@@ -649,15 +602,15 @@ window.DraftTabs = (function(){
   function row(team, place){
     var pick = TEAMS + 1 - place;
     var sub = place === 1 ? 'Meister' : (place === TEAMS ? 'Letzter Platz' : 'Platz ' + place);
-    return '<li class="do-row' + (team.name === mine ? ' is-mine' : '') + '"><span class="do-pick">' + pick + '</span>' +
-      '<span class="do-team">' + esc(team.name) + '<small>' + sub + '</small></span>' +
+    return '<li class="do-row tap is-one' + (team.name === mine ? ' is-mine' : '') + '"><span class="do-pick">' + pick + '</span>' +
+      '<span class="do-team">' + shared.teamLinkHtml(team.name) + '<small>' + sub + '</small></span>' +
       '<span class="do-more">Runde 2: ' + (2 * TEAMS + 1 - pick) + '<br>Runde 3: ' + (2 * TEAMS + pick) + '</span></li>';
   }
   function openRow(game, place){
     var names = [game.teamA, game.teamB].map(function(t){ return t.name; });
     var first = TEAMS - place;
-    return '<li class="do-row is-open' + (names.indexOf(mine) >= 0 ? ' is-mine' : '') + '"><span class="do-pick">' + first + ' / ' + (first + 1) + '</span>' +
-      '<span class="do-team">' + names.map(esc).join('<br>') + '<small>' + (place === 1 ? 'Finale' : 'Spiel um Platz ' + place) + '</small></span></li>';
+    return '<li class="do-row is-open tap' + (names.indexOf(mine) >= 0 ? ' is-mine' : '') + '"><span class="do-pick">' + first + ' / ' + (first + 1) + '</span>' +
+      '<span class="do-team">' + names.map(shared.teamLinkHtml).join('<br>') + '<small>' + (place === 1 ? 'Finale' : 'Spiel um Platz ' + place) + '</small></span></li>';
   }
   window.DraftTabs.onOpen('reihenfolge', function(){
   fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(b){
@@ -1290,7 +1243,7 @@ window.DraftTabs = (function(){
       function val(v){ return '<td class="num ' + (v > 0 ? 'fx-pos' : (v < 0 ? 'fx-neg' : '')) + '">' + S.signed(v) + '</td>'; }
       function ranks(p){ return POS_LABEL[p.pos] + p.draftRank + ' → ' + POS_LABEL[p.pos] + p.finishRank; }
       function pickTable(list, withTeam){
-        return '<table class="fx-table"><thead><tr><th class="num">Rd</th><th>Spieler</th><th class="num">Gedraftet → Ende</th><th class="num">Punkte ±</th></tr></thead><tbody>' + list.map(function(p){
+        return '<table class="fx-table"><thead><tr><th class="num">Rd</th><th>Spieler</th><th class="num">Rang</th><th class="num">±</th></tr></thead><tbody>' + list.map(function(p){
           return '<tr' + (withTeam && p.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + p.round + '</td><td>' + p.name + (withTeam || p.missed ? '<small>' + [withTeam ? p.team : '', p.missed ? p.missed + (p.missed === 1 ? ' Spiel' : ' Spiele') + ' verletzt' : ''].filter(Boolean).join(', ') + '</small>' : '') + '</td><td class="num">' + ranks(p) + '</td>' + val(p.value) + '</tr>';
         }).join('') + '</tbody></table>';
       }
@@ -1304,7 +1257,7 @@ window.DraftTabs = (function(){
         worst = worst.concat(list.filter(function(p){ return !p.hurt; }).slice(-2).reverse());
       });
       var hurt = review.picks.filter(function(p){ return p.hurt && p.value < 0 && p.pos !== 'K' && p.pos !== 'DST'; }).sort(function(a, b){ return a.overall - b.overall; });
-      var teamTable = '<table class="fx-table"><thead><tr><th class="num">#</th><th>Team</th><th class="num">Punkte ±</th></tr></thead><tbody>' + review.teams.map(function(t, i){
+      var teamTable = '<table class="fx-table"><thead><tr><th class="num">#</th><th>Team</th><th class="num">±</th></tr></thead><tbody>' + review.teams.map(function(t, i){
         return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + t.team + '</td>' + val(t.value) + '</tr>';
       }).join('') + '</tbody></table>';
       var mine = review.picks.filter(function(p){ return p.team === myTeam; }).sort(function(a, b){ return a.round - b.round; });
@@ -1341,7 +1294,7 @@ window.DraftTabs = (function(){
         fold('draft-teams', 'Wer am besten gedraftet hat', 'Alle Picks ohne K und DEF', teamTable) +
         (mine.length ? fold('draft-meine', 'Deine Picks', myTeam, pickTable(mine, false)) : '') +
         possibleFolds +
-        '<p class="fx-note">Volltreffer, Fehlgriffe und Teamwertung: Punkte zählen nur in Wochen, in denen ein Spieler in unserer Liga in einem Kader stand. Wer mindestens ' + S.HURT_GAMES + ' Spiele verletzt verpasst hat, gilt nicht als Fehlgriff. In der Teamwertung zählen auch diese Picks mit. Verletzungen kennen wir ab Woche 2.</p>';
+        '<details class="how-fold js-animatable"><summary>So wird gerechnet</summary><div class="details-content"><p>Wer als zwölfter RB gedraftet wurde, müsste so viele Punkte bringen wie der zwölftbeste gedraftete RB. Die Zahl zeigt, wie weit ein Spieler darüber oder darunter liegt.</p><p>Punkte zählen nur in Wochen, in denen ein Spieler in unserer Liga in einem Kader stand. Wer mindestens ' + S.HURT_GAMES + ' Spiele verletzt verpasst hat, gilt nicht als Fehlgriff. In der Teamwertung zählen auch diese Picks mit. Verletzungen kennen wir ab Woche 2.</p></div></details>';
       var pdTeam = document.getElementById('pdTeam');
       if(pdTeam){
         var showPossible = function(){ document.getElementById('pdBody').innerHTML = possibleHtml(pdTeam.value); };
@@ -1386,11 +1339,9 @@ window.DraftTabs = (function(){
         '<summary><div class="team-card-head">' +
           '<span class="team-rank-badge mono">' + firstPick(t) + '.</span>' +
           '<h2>' + t.name + '</h2>' +
-          '<span class="team-card-arrow">▸</span>' +
         '</div></summary>' +
         '<div class="team-card-body details-content">' +
           '<p class="team-tagline">' + (t.tagline || '') + '</p>' +
-          '<div class="team-links"><a class="btn" href="https://fantasy.espn.com/football/league/draftrecap?leagueId=686672943" target="_blank" rel="noopener">Draft Recap auf ESPN</a></div>' +
           '<div class="team-stats">' +
             '<div class="team-stat"><div class="team-stat-label mono">Start-Projektion</div><div class="team-stat-value amber">' + fmt(t.starterTotal) + '</div></div>' +
             '<div class="team-stat"><div class="team-stat-label mono">Bank-Projektion</div><div class="team-stat-value">' + fmt(t.benchTotal) + '</div></div>' +
@@ -1399,11 +1350,11 @@ window.DraftTabs = (function(){
           '</div>' +
           posTableHtml(t, leagueAvg) +
           (t.hype ? '<div class="hype-box"><div class="hype-label mono">⚡ Saison-Ausblick' + (forecast ? ' vor Woche 1' : '') + '</div><div class="hype-text">' + t.hype + '</div>' + forecastNoteHtml(t) + '</div>' : '') +
-          (t.p3 ? '<details class="trade-update js-animatable"' + ' open><summary>Update</summary><p class="details-content">' + t.p3 + '</p></details>' : '') +
-          '<details class="recap-details js-animatable"><summary class="mono">📋 Draft Recap</summary>' +
+          (t.p3 ? '<details class="trade-update js-animatable"' + ' open><summary>⚡ Update</summary><p class="details-content">' + t.p3 + '</p></details>' : '') +
+          '<details class="recap-details js-animatable"><summary>📋 Draft Recap</summary>' +
             '<div class="team-analysis details-content"><p>' + (t.p1||'') + '</p><p>' + (t.p2||'') + '</p></div>' +
           '</details>' +
-          '<details class="board-details js-animatable"><summary>Komplettes Draft Board (20 Picks)</summary>' + boardTableHtml(t) + '</details>' +
+          '<details class="board-details js-animatable"><summary>Draft Board, alle 20 Picks</summary>' + boardTableHtml(t) + '</details>' +
         '</div>' +
       '</details>';
     }).join('');

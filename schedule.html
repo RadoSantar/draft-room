@@ -28,12 +28,12 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
 <meta name="apple-mobile-web-app-title" content="Fantasy Playbook">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270102t">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20270102v">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102t"></script>
-<script src="share.js?v=20270102t"></script>
+<script src="shared.js?v=20270102v"></script>
+<script src="share.js?v=20270102v"></script>
 <script src="lineups.js?v=20270102a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
@@ -42,7 +42,7 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
   body{
     background:var(--chalk);
     color:var(--ink);
-    font-family:'Source Serif 4', Georgia, serif;
+    font-family:var(--font-text);
     line-height:1.65;
   }
   h1,h2,.display{
@@ -93,44 +93,29 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
 
   .sched-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0;}
   .sched-select{
-    font-family:'Source Serif 4', serif;
-    font-size:14px;
-    padding:8px 14px;
+    font-family:var(--font-text);
+    font-size:16px;
+    min-height:44px;
+    padding:8px 12px;
     border:1px solid var(--card-border);
-    border-radius:20px;
+    border-radius:10px;
     background:var(--card);
     color:var(--ink);
     cursor:pointer;
-    min-width:220px;
+    flex:1 1 220px;
   }
   .sched-select:focus{outline:2px solid var(--amber);outline-offset:1px;}
-  .sched-toggle{
-    display:flex;
-    align-items:center;
-    gap:7px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    color:var(--turf);
-    background:var(--card);
-    border:1px solid var(--card-border);
-    border-radius:20px;
-    padding:7px 14px;
-    cursor:pointer;
-    user-select:none;
-  }
-  .sched-toggle input{accent-color:var(--amber);width:14px;height:14px;cursor:pointer;}
-  .sched-toggle:has(input:checked){border-color:var(--amber);color:var(--amber);}
-  button.sched-toggle{font-family:'IBM Plex Mono', monospace;}
-  button.sched-toggle:disabled{opacity:.4;cursor:default;}
+  .sched-controls .tabs{flex:1 1 320px;}
+  @media (max-width:379px){.sched-controls .tabs button{letter-spacing:-.05em;}}
   .sched-legend{font-size:12px;color:var(--ink-soft);}
   .sched-legend .conf-badge{margin:0 3px;}
   .sched-legend .conf-badge.afc{background:var(--turf);color:var(--chalk);}
   .sched-legend .conf-badge.nfc{background:var(--amber);color:var(--turf);}
   .week-jump{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:-6px 0 12px;scrollbar-width:thin;}
   .week-jump button{
-    flex:0 0 auto;font-family:'IBM Plex Mono', monospace;font-size:12px;
+    flex:0 0 auto;min-width:46px;min-height:44px;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;
     border:1px solid var(--card-border);background:var(--card);color:var(--turf);
-    border-radius:16px;padding:6px 11px;cursor:pointer;
+    border-bottom-width:3px;border-radius:12px;padding:0 8px;cursor:pointer;
   }
   .week-jump button.is-current{background:var(--turf);color:var(--chalk);border-color:var(--turf);}
   .week-jump button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
@@ -158,35 +143,14 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
   .game-panel{margin:0 14px 14px;color:var(--chalk);}
   .game-panel.is-leaving{position:absolute;top:0;left:0;right:0;pointer-events:none;}
   .game-panel .lu-note{color:var(--chalk);}
-  .game-recap > summary{
-    cursor:pointer;
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    font-weight:600;
-    text-transform:uppercase;
-    letter-spacing:.04em;
-    color:var(--turf);
-    background:var(--amber);
-    padding:5px 11px;
-    border-radius:20px;
-    list-style:none;
-    transition:filter .15s ease;
-  }
+  /* Steht auf der dunklen Karte, darum nur mit gelbem Rahmen */
+  .game-recap > summary{justify-content:center;gap:6px;min-height:36px;min-width:78px;padding:0 6px 0 10px;border:1px solid rgba(233,167,59,0.55);border-radius:10px;background:transparent;color:var(--amber);font-size:12px;}
+  .game-recap > summary::after{transform:scale(.8);}
+  .game-recap[open] > summary::after{transform:scale(.8) rotate(180deg);}
   .game-recap .is-short{display:none;}
-  .game-recap > summary:hover, .game-recap > summary:focus-visible{filter:brightness(1.1);}
-  .game-recap > summary:active{filter:brightness(0.92);}
-  .game-recap > summary::-webkit-details-marker{display:none;}
-  .game-recap > summary::before{content:'📰';}
-  .game-lineup > summary::before{content:'📋';}
-  .game-preview > summary::before{content:'🔮';}
   .gp-team{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--amber);margin:0 0 4px;}
-  .gp-text{font-family:'Source Serif 4', serif;font-size:16px;line-height:1.5;margin:0;}
+  .gp-text{font-family:var(--font-news);font-size:16px;line-height:1.5;margin:0;}
   .gp-text + .gp-team{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16);}
-  .game-recap > summary::after{content:'▸';display:inline-block;transition:transform .15s ease;}
-  .game-recap[open] > summary::after{transform:rotate(90deg);}
   .week-recap{background:var(--turf);color:var(--chalk);border-radius:10px;margin-bottom:10px;border-left:4px solid var(--amber);}
   .week-recap summary{cursor:pointer;list-style:none;padding:14px 16px;}
   .week-recap summary::-webkit-details-marker{display:none;}
@@ -194,25 +158,14 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
   .week-recap-tag{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);display:block;margin-bottom:5px;}
   .week-recap-head{display:flex;align-items:flex-start;gap:10px;}
   .week-recap-headline{font-family:'Anton', sans-serif;font-size:19px;line-height:1.2;text-transform:uppercase;letter-spacing:.01em;margin:0;flex:1;}
-  .week-recap-arrow{flex:0 0 auto;font-size:14px;color:var(--amber);line-height:1.4;transition:transform .15s ease;}
-  .week-recap[open] .week-recap-arrow{transform:rotate(90deg);}
+  .week-recap-headline.news-head{font:700 19px/1.25 var(--font-news);text-transform:none;letter-spacing:0;}
   .week-recap-body{color:var(--chalk);margin:0;padding:0 16px 16px;}
-  .week-preview{background:var(--turf);color:var(--chalk);border-radius:10px;margin-bottom:10px;border-left:4px solid var(--amber);}
-  .week-preview summary{cursor:pointer;list-style:none;padding:14px 16px;}
-  .week-preview summary::-webkit-details-marker{display:none;}
-  .week-preview summary:hover, .week-preview summary:focus-visible{opacity:.9;}
-  .week-preview-tag{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);display:block;margin-bottom:5px;}
-  .week-preview-head{display:flex;align-items:flex-start;gap:10px;}
-  .week-preview-headline{font-family:'Anton', sans-serif;font-size:19px;line-height:1.2;text-transform:uppercase;letter-spacing:.01em;margin:0;flex:1;}
-  .week-preview-arrow{flex:0 0 auto;font-size:14px;color:var(--amber);line-height:1.4;transition:transform .15s ease;}
-  .week-preview[open] .week-preview-arrow{transform:rotate(90deg);}
-  .week-preview-body{color:var(--chalk);margin:0;padding:0 16px 16px;}
   .wt-body{padding:0 16px 16px;}
   .sched-team{display:flex;align-items:center;gap:6px;flex:1;min-width:0;}
   .sched-team.side-a{justify-content:flex-end;text-align:right;}
   .sched-team.side-b{justify-content:flex-start;text-align:left;}
   .sched-team.side-a .team-link{flex-direction:row-reverse;}
-  .sched-team .name{font-family:'Source Serif 4', serif;font-size:14px;}
+  .sched-team .name{font-family:var(--font-text);font-size:14px;}
   .conf-badge{
     font-family:'IBM Plex Mono', monospace;
     font-size:12px;
@@ -258,9 +211,6 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
     .sched-game.is-final + .game-actions{margin-top:-42px;padding:0 8px 10px;justify-content:space-between;pointer-events:none;}
     .sched-game.is-final + .game-actions .game-recap{padding:0;pointer-events:auto;}
     .sched-game.is-final + .game-actions .game-lineup{margin-left:auto;}
-    .game-recap > summary{min-height:32px;min-width:78px;justify-content:center;padding:0 10px;border:1px solid rgba(233,167,59,0.55);border-radius:8px;background:transparent;color:var(--amber);font-size:12px;letter-spacing:0;text-transform:none;gap:5px;}
-    .game-recap[open] > summary{background:var(--amber);color:var(--turf);}
-    .game-recap > summary::before{display:none;}
     .game-recap .is-long{display:none;}
     .game-recap .is-short{display:inline;}
   }
@@ -292,10 +242,9 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
 
   <div class="sched-controls">
     <select class="sched-select" id="teamFilter" aria-label="Team filtern">
-      <option value="">Alle Teams – kompletter Spielplan</option>
+      <option value="">Alle Teams</option>
     </select>
-    <label class="sched-toggle"><input type="checkbox" id="doubleOnlyToggle"> Nur Doppel-Duelle (10 Paarungen)</label>
-    <label class="sched-toggle"><input type="checkbox" id="confOnlyToggle"> Nur Conference-Duelle</label>
+    <div class="tabs" id="kindTabs" role="group" aria-label="Duelle filtern"><button type="button" data-kind="" aria-pressed="true">Alle</button><button type="button" data-kind="double" aria-pressed="false">Doppel-Duelle</button><button type="button" data-kind="conf" aria-pressed="false">Conference</button></div>
     <span class="sched-legend"><span class="conf-badge nfc">NFC</span><span class="conf-badge afc">AFC</span></span>
   </div>
 
@@ -338,8 +287,7 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
   (function(){
     var weeksEl = document.getElementById('schedWeeks');
     var filterEl = document.getElementById('teamFilter');
-    var doubleOnlyEl = document.getElementById('doubleOnlyToggle');
-    var confOnlyEl = document.getElementById('confOnlyToggle');
+    var kind = '';
 
     var teams = {};
     SCHEDULE.forEach(function(wk){
@@ -369,13 +317,13 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
     if(/^#(game-recap|lineup)-/.test(window.location.hash)) filterEl.value = '';
 
     function weekTypeLabel(ty){
-      if(ty === 'semis') return 'Playoffs · Halbfinals';
-      if(ty === 'finals') return 'Playoffs · Finale';
-      return ty === 'max' ? 'Max. Conference-intern' : 'Gemischt';
+      if(ty === 'semis') return 'Halbfinals';
+      if(ty === 'finals') return 'Finale';
+      return '';
     }
 
     var WEEK_DATES = window.DraftRoomShared.WEEK_DATES;
-    function weekDateRange(w){ return WEEK_DATES[w] || ''; }
+    function weekDateRange(w){ return window.DraftRoomShared.weekDates(w); }
 
     /* Playoff-Wochen (16+17) stehen nicht im festen Liga-Spielplan: die Paarungen kommen aus dem
        ESPN-Scoreboard, sobald ESPN sie angesetzt hat. Titelspiele zuerst, dann die Platzierungsspiele. */
@@ -471,7 +419,7 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
       if(!wr) return '';
       return '<details class="week-recap js-animatable" id="week-recap-' + wk.w + '"><summary>' +
           '<span class="week-recap-tag">🗞️ Gesamt-Recap der Woche</span>' +
-          '<span class="week-recap-head"><span class="week-recap-headline">' + wr.headline + '</span><span class="week-recap-arrow">▸</span></span>' +
+          '<span class="week-recap-head"><span class="week-recap-headline news-head">' + wr.headline + '</span></span>' +
         '</summary>' +
         '<div class="week-recap-body details-content">' + window.DraftRoomShared.articleHtml(wr.recap) + shareBtn(wr.headline, 'week-recap-' + wk.w, 'Spieltag · Woche ' + wk.w) + '</div></details>';
     }
@@ -482,7 +430,7 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
       if(!SCOREBOARD.some(function(w){ return w.week === wk.w && (w.games || []).every(function(g){ return g.winner && g.winner !== 'UNDECIDED'; }); })) return '';
       return '<details class="week-recap js-animatable" id="week-team-' + wk.w + '" data-week-team="' + wk.w + '"><summary>' +
           '<span class="week-recap-tag">🏅 Team der Woche</span>' +
-          '<span class="week-recap-head"><span class="week-recap-headline">Die elf Besten der Liga</span><span class="week-recap-arrow">▸</span></span>' +
+          '<span class="week-recap-head"><span class="week-recap-headline">Die elf Besten der Liga</span></span>' +
         '</summary><div class="wt-body details-content"></div></details>';
     }
     function fillWeekTeam(el){
@@ -501,11 +449,11 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
       if(!wp) return '';
       var revealDate = weekRevealDate(wk.w);
       if(revealDate && new Date() < revealDate) return '';
-      return '<details class="week-preview js-animatable" id="week-preview-' + wk.w + '"><summary>' +
-          '<span class="week-preview-tag">🔮 Vorschau auf die Woche</span>' +
-          '<span class="week-preview-head"><span class="week-preview-headline">' + wp.headline + '</span><span class="week-preview-arrow">▸</span></span>' +
+      return '<details class="week-recap js-animatable" id="week-preview-' + wk.w + '"><summary>' +
+          '<span class="week-recap-tag">🔮 Vorschau auf die Woche</span>' +
+          '<span class="week-recap-head"><span class="week-recap-headline news-head">' + wp.headline + '</span></span>' +
         '</summary>' +
-        '<div class="week-preview-body details-content">' + window.DraftRoomShared.articleHtml(wp.preview) + shareBtn(wp.headline, 'week-preview-' + wk.w, 'Vorschau · Woche ' + wk.w) + '</div></details>';
+        '<div class="week-recap-body details-content">' + window.DraftRoomShared.articleHtml(wp.preview) + shareBtn(wp.headline, 'week-preview-' + wk.w, 'Vorschau · Woche ' + wk.w) + '</div></details>';
     }
 
     /* Neue Liga-Woche wird jeweils ab Mittwoch (Tag nach dem ESPN-Sync vom Dienstag) zur
@@ -541,6 +489,8 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
       var el = document.getElementById('weekJump');
       var nums = SCHEDULE.map(function(wk){ return wk.w; });
       el.innerHTML = nums.map(function(w){ return '<button type="button" data-jump="' + w + '"' + (w === currentWeek ? ' class="is-current" aria-current="true"' : '') + '>W' + w + '</button>'; }).join('');
+      var on = el.querySelector('.is-current');
+      if(on) el.scrollLeft = on.offsetLeft - el.offsetLeft - el.clientWidth / 2;
     }
     document.getElementById('weekJump').addEventListener('click', function(e){
       var btn = e.target.closest('button[data-jump]');
@@ -646,8 +596,8 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
 
     function applyFilter(){
       var team = filterEl.value;
-      var doubleOnly = doubleOnlyEl.checked;
-      var confOnly = confOnlyEl.checked;
+      var doubleOnly = kind === 'double';
+      var confOnly = kind === 'conf';
       weeksEl.querySelectorAll('.sched-week').forEach(function(weekEl){
         var anyVisible = false;
         weekEl.querySelectorAll('.sched-game').forEach(function(row){
@@ -737,12 +687,11 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
     filterEl.addEventListener('change', function(){
       applyFilter();
     });
-    doubleOnlyEl.addEventListener('change', function(){
-      if(doubleOnlyEl.checked) confOnlyEl.checked = false;
-      applyFilter();
-    });
-    confOnlyEl.addEventListener('change', function(){
-      if(confOnlyEl.checked) doubleOnlyEl.checked = false;
+    document.getElementById('kindTabs').addEventListener('click', function(e){
+      var btn = e.target.closest('button');
+      if(!btn) return;
+      kind = btn.dataset.kind;
+      this.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b === btn); });
       applyFilter();
     });
     render();
