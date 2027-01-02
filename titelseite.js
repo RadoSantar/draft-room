@@ -1,5 +1,5 @@
 /* Fantasy Playbook – Titelseite der Woche: eine ganze Zeitungsseite pro Spieltag als ein Bild, mit Aufmacher,
-   zwei Randspalten, Resultaten und Kleinanzeigen. news.js zeigt sie unter news.html#2026-w16-titelseite und teilt sie über share.js.
+   zwei Randspalten, Resultaten und Kleinanzeigen, am Monatsende dazu der Manager des Monats. news.js zeigt sie unter news.html#2026-w16-titelseite und teilt sie über share.js.
    Die Texte kommen aus den vorhandenen Artikeln, die Kleinanzeigen entstehen nur aus Zahlen der Woche. Nichts davon wird
    gespeichert, neue Wochen brauchen also keinen weiteren Schritt. Braucht shared.js, share.js, lineups.js und news-artikel.js. */
 (function(){
@@ -145,8 +145,8 @@
   function draw(week, pics, logos, games){
     var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), turf = share.turfColor(), y;
     var lead = article(week, 'spieltag'), final = week === FINAL && games.filter(function(g){ return g.tier === 'WINNERS_BRACKET' && !g.tie; })[0];
-    canvas.width = W; canvas.height = 3000; /* am Schluss auf die echte Höhe gekürzt */
-    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, 3000);
+    canvas.width = W; canvas.height = 3600; /* am Schluss auf die echte Höhe gekürzt */
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, 3600);
     function rule(top, h, color, x, w){ ctx.fillStyle = color || INK; ctx.fillRect(x == null ? PAD : x, top, w || INNER, h); }
     function text(t, x, base, font, color, align){ ctx.textAlign = align || 'left'; ctx.font = font; ctx.fillStyle = color || INK; ctx.fillText(t, x, base); }
     function lines(t, font, width){ ctx.font = font; return share.wrap(ctx, t, width).map(function(l){ return l.join(' '); }); }
@@ -199,24 +199,48 @@
       sy += 8;
     }
 
+    /* Anfang eines Artikels als Blocksatz: so viele ganze Sätze, wie in die Höhe passen, mindestens einer */
+    function opening(t, width, space){
+      var parts = shared.plainRefs(t).replace(/^#{2,4}\s*/gm, '').replace(/\s*\n+\s*/g, ' ').replace(/([.!?…]["“»\]]*)\s+(?=[A-ZÄÖÜ"„«])/g, '$1\u0001').split('\u0001'), set = null;
+      ctx.font = BODY;
+      for(var n = 1; n <= parts.length; n++){
+        var next = share.justify(ctx, parts.slice(0, n).join(' '), width, 0, 0, names);
+        if(set && next.length * LINE > space + LINE) break;
+        set = next;
+      }
+      return set;
+    }
+    function column(set, x, base, width){
+      ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = BODY;
+      set.forEach(function(w, i){ share.drawLine(ctx, { words: w, x: 0, last: i === set.length - 1 }, x, base + i * LINE, width); });
+    }
     var names = {}, ty = top + picH + 22, room = Math.max(sy - ty, 7 * LINE);
     shared.TEAM_NAMES.join(' ').split(' ').forEach(function(w){ names[w] = names[w + 's'] = true; });
-    var body = shared.plainRefs(lead.text).replace(/^#{2,4}\s*/gm, '').replace(/\s*\n+\s*/g, ' ');
-    var parts = body.replace(/([.!?…]["“»\]]*)\s+(?=[A-ZÄÖÜ"„«])/g, '$1\u0001').split('\u0001'), set = null;
-    ctx.font = BODY;
-    for(var n = 1; n <= parts.length; n++){
-      var next = share.justify(ctx, parts.slice(0, n).join(' '), MAIN, 0, 0, names);
-      if(set && next.length * LINE > room + LINE) break;
-      set = next;
-    }
-    ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = BODY;
-    set.forEach(function(w, i){ share.drawLine(ctx, { words: w, x: 0, last: i === set.length - 1 }, PAD, ty + 26 + i * LINE, MAIN); });
+    var set = opening(lead.text, MAIN, room);
+    column(set, PAD, ty + 26, MAIN);
     var bottom = Math.max(sy, ty + set.length * LINE);
     rule(top, bottom - top, THIN, PAD + MAIN + GAP / 2 - 1, 2);
     y = bottom + 34;
 
     /* Resultate: alles in festen Spalten */
     function band(t){ rule(y, 6); rule(y + 11, 2); text(t, PAD, y + 62, anton(40), turf); y += 78; }
+    var month = article(week, 'manager-des-monats');
+    if(month){
+      band(month.label.toUpperCase());
+      var PW = pics.month ? 440 : 0, ph = Math.round(PW * 9 / 16), tx = PAD + (PW ? PW + 32 : 0), tw = W - PAD - tx, my = y + 4;
+      text(month.winner.toUpperCase(), tx, my + 20, mono(23), RED); my += 34;
+      lines(month.title, bold(38), tw).forEach(function(l){ text(l, tx, my + 32, bold(38)); my += 44; });
+      my += 10;
+      var praise = opening(month.text, tw, y + 4 + ph - my + 2 * LINE);
+      column(praise, tx, my + 26, tw);
+      /* Das Bild ist so hoch wie der Text daneben, die Seiten werden dafür beschnitten */
+      var high = Math.max(ph, my + praise.length * LINE - y - 8), wide = high * 16 / 9;
+      if(pics.month){
+        ctx.save(); ctx.beginPath(); ctx.rect(PAD, y + 4, PW, high); ctx.clip();
+        ctx.drawImage(pics.month, PAD + (PW - wide) / 2, y + 4, wide, high); ctx.restore();
+      }
+      y += 4 + high + 34;
+    }
     band('RESULTATE');
     var ROW = 76, CELL = 118, mid = W / 2, nameW = mid - CELL - 18 - (PAD + 66);
     groups(week, games).forEach(function(g){
@@ -268,15 +292,16 @@
     return close ? [close, 'Krimi'] : null;
   }
   function make(week){
-    var games = gamesOf(week), two = second(week, games), logos = {}, teams = games.reduce(function(l, g){ return l.concat(g.win.name, g.lose.name); }, []);
-    return Promise.all([share.ready(true), picture(article(week, 'spieltag')), two ? picture(two[0]) : null].concat(teams.map(function(t){ return image(shared.teamLogoUrl(t, true)).then(function(i){ logos[t] = i; }); }))).then(function(r){
-      return draw(week, { lead: r[1], second: r[2] && { img: r[2], label: two[1], title: two[0].title } }, logos, games);
+    var games = gamesOf(week), two = second(week, games), month = article(week, 'manager-des-monats'), logos = {}, teams = games.reduce(function(l, g){ return l.concat(g.win.name, g.lose.name); }, []);
+    return Promise.all([share.ready(true), picture(article(week, 'spieltag')), two ? picture(two[0]) : null, month ? picture(month) : null].concat(teams.map(function(t){ return image(shared.teamLogoUrl(t, true)).then(function(i){ logos[t] = i; }); }))).then(function(r){
+      return draw(week, { lead: r[1], second: r[2] && { img: r[2], label: two[1], title: two[0].title }, month: r[3] }, logos, games);
     });
   }
   function title(week){ return article(week, 'spieltag').title; }
   /* Für Vorlesegeräte: was auf dem Bild steht */
   function alt(week){
-    return 'Titelseite Woche ' + week + ': ' + title(week) + '. Resultate: ' + gamesOf(week).map(function(g){ return g.left.name + ' ' + num(g.left.pts) + ' zu ' + num(g.right.pts) + ' ' + g.right.name; }).join(', ') + '.';
+    var month = article(week, 'manager-des-monats');
+    return 'Titelseite Woche ' + week + ': ' + title(week) + '. ' + (month ? month.label + ': ' + month.winner + ', ' + month.title + '. ' : '') + 'Resultate: ' + gamesOf(week).map(function(g){ return g.left.name + ' ' + num(g.left.pts) + ' zu ' + num(g.right.pts) + ' ' + g.right.name; }).join(', ') + '.';
   }
   window.PlaybookTitelseite = { load: load, has: has, make: make, title: title, alt: alt, ads: function(week){ return adsFor(week, gamesOf(week)); } };
 })();
