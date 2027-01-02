@@ -876,7 +876,7 @@ h1{font-size:clamp(38px,7vw,56px);line-height:1.15;margin:0 0 14px;overflow-wrap
 /* ---- Schriften: News (Artikel und Schlagzeilen, auch auf anderen Seiten) in der Zeitungsschrift --font-news,
    alle übrigen Texte in --font-text. Titel Anton, Zahlen und Beschriftungen IBM Plex Mono. ---- */
 p,small{text-wrap:pretty;}
-.fx-note,.hof-award-text,.hof-stat-sub,.start-news-empty{text-wrap:balance;}
+.fx-note,.hof-stat-sub,.start-news-empty{text-wrap:balance;}
 :root{--font-text:'IBM Plex Sans', system-ui, sans-serif;--font-news:'Source Serif 4', Georgia, serif;}
 
 /* ---- Texte von Claude (Recaps, Kolumnen, Vorschauen): articleHtml() in shared.js ---- */
