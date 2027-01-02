@@ -24,12 +24,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zi">
+<link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101f"></script>
+<script src="shared.js?v=20270101w"></script>
 <script src="share.js?v=20270101f"></script>
-<script src="season.js?v=20270101c"></script>
+<script src="season.js?v=20270102c"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -423,6 +423,7 @@
   }
 
   .board-details{margin-top:16px;}
+  @media (max-width:359px){.board-table th:nth-child(2),.board-table td:nth-child(2){display:none;}}
   .board-details summary{
     cursor:pointer;
     font-family:'IBM Plex Mono', monospace;
@@ -493,6 +494,8 @@
     .team-card h2{font-size:21px;}
     .pos-table{font-size:12px;}
     .board-table{font-size:12px;}
+    .board-table th{letter-spacing:0;}
+    .board-table th,.board-table td{padding-left:3px;padding-right:3px;}
     .tx-item{flex-direction:column;gap:4px;}
     .hype-text{font-size:15px;}
   }
@@ -545,6 +548,7 @@
     <p>Jeder Transfer wird gleich bewertet: <strong>Punkte, die die geholten Spieler seit dem Wechsel für dein Team gemacht haben</strong>, minus <strong>Punkte, die die abgegebenen Spieler im selben Zeitraum gemacht haben</strong> – egal wo.</p>
     <p><em>Beispiel:</em> Du holst A und wirfst dafür B ab. In den 3 Wochen danach macht A bei dir 30 Punkte, B bei einem anderen Team 45. Ergebnis nach 3 Spieltagen: 30 − 45 = <strong>−15</strong>.</p>
     <p>Bank-Punkte zählen mit (gemessen wird der Wert der Spieler, nicht die Aufstellung), und ein abgeworfener Spieler zählt auch, wenn ihn niemand holt – das ist, was du hättest haben können. Bei einem Trade wird jede Seite so gerechnet. Kicker und D/ST werden bei Claims und Pickups nicht ausgewertet.</p>
+    <p><em>Verletzungen:</em> Verpasst ein Spieler verletzt ein Spiel, zählt dafür sein Schnitt aus den gespielten Wochen. Bei Neuzugängen gilt das, solange sie in deinem Kader sind, bei Abgängen nur in Trades. Ältere Zwischenabrechnungen behalten ihre damalige Zahl ohne Gutschrift.</p>
   </div></div></details>
   </div>
 
@@ -678,7 +682,7 @@
         '<td class="num">' + (p.proj !== null ? fmt(p.proj) : '–') + '</td>' +
         '<td class="num">' + fmt(p.adp) + '</td></tr>';
     }).join('');
-    return '<table class="board-table details-content"><thead><tr><th>Runde.Pick</th><th class="num">Overall</th><th>Pos</th><th>Spieler</th><th class="num">Proj.</th><th class="num">ADP</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    return '<table class="board-table details-content"><thead><tr><th class="num">Pick</th><th class="num">Overall</th><th>Pos</th><th>Spieler</th><th class="num">Proj.</th><th class="num">ADP</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
 
   function rankMoveHtml(t){
@@ -747,7 +751,7 @@
   }
 
   /* Draft-Rückschau: bester und schlechtester Pick je Position, Teamwertung, Picks des eigenen Teams */
-  function renderDraftReview(teams){
+  function drawDraftReview(teams, injuries){
     var S = window.PlaybookSeason, el = document.getElementById('draftReview'), myTeam = window.DraftRoomShared.getMyTeam();
     Promise.all([
       fetch('data/season-stats.json', { cache: 'no-store' }).then(function(r){ return r.json(); }),
@@ -755,12 +759,12 @@
     ]).then(function(res){
       var stats = res[0], fullPoints = res[1];
       if(!stats.players || !Object.keys(stats.players).length){ el.innerHTML = '<p class="fx-note">Startet nach dem ersten Spieltag.</p>'; return; }
-      var review = S.draftReview(teams, stats);
+      var review = S.draftReview(teams, stats, injuries);
       function val(v){ return '<td class="num ' + (v > 0 ? 'fx-pos' : (v < 0 ? 'fx-neg' : '')) + '">' + S.signed(v) + '</td>'; }
       function ranks(p){ return POS_LABEL[p.pos] + p.draftRank + ' → ' + POS_LABEL[p.pos] + p.finishRank; }
       function pickTable(list, withTeam){
         return '<table class="fx-table"><thead><tr><th class="num">Rd</th><th>Spieler</th><th class="num">Gedraftet → Ende</th><th class="num">Punkte ±</th></tr></thead><tbody>' + list.map(function(p){
-          return '<tr' + (withTeam && p.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + p.round + '</td><td>' + p.name + (withTeam ? '<small>' + p.team + '</small>' : '') + '</td><td class="num">' + ranks(p) + '</td>' + val(p.value) + '</tr>';
+          return '<tr' + (withTeam && p.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + p.round + '</td><td>' + p.name + (withTeam || p.missed ? '<small>' + [withTeam ? p.team : '', p.missed ? p.missed + (p.missed === 1 ? ' Spiel' : ' Spiele') + ' verletzt' : ''].filter(Boolean).join(', ') + '</small>' : '') + '</td><td class="num">' + ranks(p) + '</td>' + val(p.value) + '</tr>';
         }).join('') + '</tbody></table>';
       }
       function fold(id, title, sub, body){
@@ -770,8 +774,9 @@
       ['QB', 'RB', 'WR', 'TE'].forEach(function(pos){
         var list = review.picks.filter(function(p){ return p.pos === pos; }).sort(function(a, b){ return b.value - a.value; });
         best = best.concat(list.slice(0, 2));
-        worst = worst.concat(list.slice(-2).reverse());
+        worst = worst.concat(list.filter(function(p){ return !p.hurt; }).slice(-2).reverse());
       });
+      var hurt = review.picks.filter(function(p){ return p.hurt && p.value < 0 && p.pos !== 'K' && p.pos !== 'DST'; }).sort(function(a, b){ return a.overall - b.overall; });
       var teamTable = '<table class="fx-table"><thead><tr><th class="num">#</th><th>Team</th><th class="num">Punkte ±</th></tr></thead><tbody>' + review.teams.map(function(t, i){
         return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + t.team + '</td>' + val(t.value) + '</tr>';
       }).join('') + '</tbody></table>';
@@ -804,11 +809,12 @@
             return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + t.team + '</td><td class="num">' + Math.round(t.real) + '</td><td class="num">' + Math.round(t.possible) + '</td><td class="num">' + Math.round(t.share * 100) + ' %</td></tr>';
           }).join('') + '</tbody></table>' + possibleNote);
       el.innerHTML = fold('draft-volltreffer', 'Volltreffer', 'Die zwei besten je Position', pickTable(best, true)) +
-        fold('draft-fehlgriffe', 'Fehlgriffe', 'Die zwei schwächsten je Position', pickTable(worst, true)) +
+        fold('draft-fehlgriffe', 'Fehlgriffe', 'Ohne Langzeitverletzte', pickTable(worst, true)) +
+        (hurt.length ? fold('draft-verletzt', 'Verletzungspech', 'Ab ' + S.HURT_GAMES + ' verpassten Spielen', pickTable(hurt, true)) : '') +
         fold('draft-teams', 'Wer am besten gedraftet hat', 'Alle Picks ohne K und DEF', teamTable) +
         (mine.length ? fold('draft-meine', 'Deine Picks', myTeam, pickTable(mine, false)) : '') +
         possibleFolds +
-        '<p class="fx-note">Volltreffer, Fehlgriffe und Teamwertung: Punkte zählen nur in Wochen, in denen ein Spieler in unserer Liga in einem Kader stand. Verletzungen sind nicht herausgerechnet.</p>';
+        '<p class="fx-note">Volltreffer, Fehlgriffe und Teamwertung: Punkte zählen nur in Wochen, in denen ein Spieler in unserer Liga in einem Kader stand. Wer mindestens ' + S.HURT_GAMES + ' Spiele verletzt verpasst hat, gilt nicht als Fehlgriff. In der Teamwertung zählen auch diese Picks mit. Verletzungen kennen wir ab Woche 2.</p>';
       var pdTeam = document.getElementById('pdTeam');
       if(pdTeam){
         var showPossible = function(){ document.getElementById('pdBody').innerHTML = possibleHtml(pdTeam.value); };
@@ -818,6 +824,12 @@
       window.DraftRoomShared.initAnimatableDetails(el);
       window.DraftRoomShared.openHashTarget();
     }).catch(function(){ el.innerHTML = '<p class="fx-note">Die Draft-Rückschau konnte nicht geladen werden.</p>'; });
+  }
+
+  function renderDraftReview(teams){
+    fetch(window.PlaybookConfig ? window.PlaybookConfig.file('injuries') : 'data/injuries.json', { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+      .then(function(injuries){ drawDraftReview(teams, injuries); });
   }
 
   function sosRankByIdForSnapshot(snapTeams){
@@ -972,13 +984,19 @@
         var e = a.entries[key];
         if (!e) return;
         var nets = (e.sides || []).map(function(sd){
-          return (e.sides.length > 1 ? esc(teamNameById[sd.teamId] || '') + ' ' : '') + netHtml(sd.net);
+          return (e.sides.length > 1 ? esc(teamNameById[sd.teamId] || '') + ' ' : '') + netHtml(sd.net) + (sd.credit ? ' mit Gutschrift' : '');
         }).join(' · ');
         html += '<details class="tx-an-check js-animatable"><summary>' + checkLabel(key) + (nets ? ' · ' + nets : '') + '</summary>' +
           '<div class="tx-an-text details-content">' + article(e.text) + '</div></details>';
       });
       html += window.DraftRoomShared.shareButtonHtml(t.title, 'power-rankings.html?view=transfers#tx-item-' + encodeURIComponent(t.id), 'Transfermarkt · Woche ' + t.week);
       return '<details class="tx-analysis js-animatable"><summary>Analyse lesen</summary><div class="tx-an-body details-content">' + html + '</div></details>';
+    }
+    /* Verletzt verpasste Spiele beim neuen Team, zählen in den Wertungen mit dem Schnitt des Spielers */
+    function hurtHtml(t){
+      var list = ((analyses.moves || {})[t.id] || {}).hurt || [];
+      if (!list.length) return '';
+      return '<div class="tx-note">🩹 Verletzt gefehlt: ' + list.map(function(h){ return esc(h.name) + ' ' + h.games + (h.games === 1 ? ' Spiel' : ' Spiele'); }).join(', ') + '</div>';
     }
     function weekColumnHtml(wk){
       var c = (analyses.weeks || {})[wk];
@@ -1000,7 +1018,7 @@
         return '<tr><td>' + (i + 1) + '</td><td>' + esc(b.name) + '</td><td class="num">' + signedHtml(b.net / b.moves) + '</td><td class="num">' + signedHtml(b.net) + '</td><td class="num">' + b.moves + '</td></tr>';
       }).join('');
       return '<table class="tx-balance-table"><thead><tr><th>#</th><th>Team</th><th class="num">Schnitt</th><th class="num">Total</th><th class="num">Anz.</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-        '<p class="tx-balance-note">' + note + '</p>';
+        '<p class="tx-balance-note">' + note + (bal.some(function(b){ return b.credit; }) ? ' Verpasst ein Spieler verletzt ein Spiel, zählt dafür sein Schnitt.' : '') + '</p>';
     }
     /* Knopf und Inhalt fürs Raster (.tx-grid), sub ist eine zweite Zeile im Knopf (nur das Siegerteam nach der Krönung) */
     function pickHtml(id, label, sub, content){
@@ -1104,6 +1122,7 @@
             '<div class="tx-title">' + t.title + '</div>' +
             '<div class="tx-detail">' + t.detail + '</div>' +
             (t.note ? '<div class="tx-note">' + t.note + '</div>' : '') +
+            hurtHtml(t) +
             analysisHtml(t) +
           '</div>' +
         '</div>';

@@ -4,6 +4,8 @@
 // hier die Node-Version für den automatischen Sync-Workflow. Bei Scoring-Änderungen
 // bitte beide Stellen anpassen.
 
+import { isOut } from './injuries.mjs';
+
 export const STAT = {
   passAtt: 0, passCmp: 1, passYds: 3, passTD: 4, passInt: 20,
   rushAtt: 23, rushYds: 24, rushTD: 25,
@@ -101,7 +103,10 @@ export function findSeasonProjection(playerStats) {
   return candidates[0].stats;
 }
 
-export function buildOptimalLineup(roster) {
+// Wer ausfällt (Status OUT, IR oder gesperrt), kommt immer auf die Bank. Ohne injuryStatus (gespielte Wochen) zählen alle.
+export function buildOptimalLineup(all) {
+  const out = all.filter((p) => isOut(p.injuryStatus));
+  const roster = all.filter((p) => !isOut(p.injuryStatus));
   const pools = {};
   ['QB', 'RB', 'WR', 'TE', 'K', 'DST'].forEach((pos) => {
     pools[pos] = roster.filter((p) => p.pos === pos).slice().sort((a, b) => (b.proj || -999) - (a.proj || -999));
@@ -126,7 +131,7 @@ export function buildOptimalLineup(roster) {
       }
     }
   });
-  const bench = [];
+  const bench = [...out];
   Object.keys(pools).forEach((pos) => bench.push(...pools[pos]));
   return { starters, bench };
 }

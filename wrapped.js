@@ -189,15 +189,15 @@
     }
 
     var mine = d.seasonStats && d.seasonStats.teams && d.seasonStats.teams[me.id], hands = [];
-    var picks = S.draftReview(d.power, d.seasonStats).picks.filter(function(p){ return p.team === name && p.pos !== 'K' && p.pos !== 'DST'; }).sort(function(a, b){ return b.value - a.value; });
+    var picks = S.draftReview(d.power, d.seasonStats, d.lineups && d.lineups.injuries).picks.filter(function(p){ return p.team === name && p.pos !== 'K' && p.pos !== 'DST'; }).sort(function(a, b){ return b.value - a.value; });
     function drafted(p){ return p.name + ', Runde ' + p.round + ', ' + p.pos + '-Rang ' + p.finishRank; }
-    var hit = picks[0], miss = picks.filter(function(p){ return p.round <= 8 && p.value < 0; }).pop();
+    var hit = picks[0], miss = picks.filter(function(p){ return p.round <= 8 && p.value < 0 && !p.hurt; }).pop();
     if(hit && hit.value > 0) hands.push(['🎯 Bester Pick', S.signed(hit.value), drafted(hit)]);
 
     var waiver = ((d.analyses && d.analyses.waiverBalance) || []).filter(function(t){ return t.teamId === me.id; })[0];
     function gained(m){ var x = m && /(?:sichert sich| holt) (.+)$/.exec(m.title); return x && x[1]; }
     var good = waiver && waiver.best && waiver.best.net > 0 && gained(waiver.best);
-    if(good) hands.push(['🧲 Bester Zugang', S.signed(waiver.best.net), good]);
+    if(good) hands.push(['🧲 Bester Zugang', S.signed(waiver.best.net), good + (waiver.best.credit ? ', mit Gutschrift für verletzte Wochen' : '')]);
     var loyal = stars.slice(1).sort(function(a, b){ return b.weeks - a.weeks || b.points - a.points; })[0];
     if(loyal && loyal.weeks > 7) hands.push(['🫡 Treuester Begleiter', loyal.weeks + '×', loyal.name + ', ' + S.num(loyal.points) + ' Punkte']);
     if(used) hands.push(['🎠 Kader-Karussell', used, 'verschiedene Spieler aufgestellt']);

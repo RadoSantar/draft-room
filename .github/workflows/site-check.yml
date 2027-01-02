@@ -1,0 +1,61 @@
+name: Automatische Prüfung
+
+# Öffnet vor jedem Livegang alle Seiten in Handy-Breite und meldet Fehler, leere Bereiche und überlappende oder
+# abgeschnittene Texte (scripts/check-site.mjs, Anleitung in docs/automatische-pruefung.md).
+# Läuft bei jedem Pull Request auf main und bei jedem Push auf den Testbranch. Rot = etwas gefunden; der Bericht steht
+# auf der Seite des Laufs, die Bilder dazu unter «Artifacts». Es wird nichts verändert und nichts gespeichert.
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ['docs/**', 'supabase/**']
+  push:
+    branches: [claude/project-thread-4gud58]
+    paths-ignore: ['docs/**', 'supabase/**']
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Adresse statt der Dateien prüfen, z.B. die Testseite (leer = Dateien)'
+        default: ''
+      datum:
+        description: 'So tun, als wäre dieser Tag, z.B. 2027-01-12 (leer = heute)'
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser einrichten
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps --only-shell chromium
+      - name: Alle Seiten prüfen
+        env:
+          URL_INPUT: ${{ inputs.url }}
+          DATUM_INPUT: ${{ inputs.datum }}
+        run: |
+          args=()
+          if [ -n "$URL_INPUT" ]; then args+=(--url "$URL_INPUT"); fi
+          if [ -n "$DATUM_INPUT" ]; then args+=(--datum "$DATUM_INPUT"); fi
+          node scripts/check-site.mjs "${args[@]}"
+      - name: Bericht anzeigen
+        if: always()
+        run: if [ -f pruefung/bericht.md ]; then cat pruefung/bericht.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Bilder ablegen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pruefung
+          path: pruefung/
+          if-no-files-found: ignore

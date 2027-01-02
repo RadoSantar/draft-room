@@ -50,7 +50,7 @@ export function teamRulesNote(text) {
     const f = MANAGER_GENDER[n] === 'f';
     return `- ${n}: ${f ? 'Managerin (sie, ihr, Favoritin, Tabellenführerin)' : 'Manager (er, sein, Favorit)'}, der Teamname steht in der ${PLURAL_NAMES.has(n) ? 'Mehrzahl' : 'Einzahl'}`
       + (nick ? `, erlaubter Spitzname: "${nick.text}" (${nick.plural ? 'Mehrzahl' : 'Einzahl'}${/^(der|das) /.test(nick.text) ? ', wird normal gebeugt, Pronomen direkt danach richten sich nach dem Spitznamen' : ''})` : ', kein Spitzname erlaubt, auch keiner aus älteren Texten') + '.'
-      + (n === 'Saints of Anarchy' ? ' Bilder für dieses Team kommen aus der Fantasy-Welt (Paladine, Ritterorden, Burg, Drache), nie aus echten Religionen (keine Kirche, kein Gebet, kein Fegefeuer, kein Halleluja, keine Heiligen).' : '');
+      + (n === 'Saints of Anarchy' ? ' Bilder für dieses Team mischen Fantasy-Welt und Anarchie: ein Ritterorden ohne König, dazu Burg, Leuchtfeuer und Drache, und niemand hört auf Befehle. Die Anarchie bleibt Burghumor, ohne echte Politik und ohne Krawall. Die Fans (nur sie, nicht das Team) heissen "die Anarchisten", nie "Paladine". Keine Bilder aus echten Religionen (keine Kirche, kein Gebet, kein Fegefeuer, kein Halleluja, keine Heiligenfiguren).' : '');
   });
   return `SPRACHE:
 - Schweizer Rechtschreibung: immer "ss", nie das scharfe S.
@@ -288,6 +288,8 @@ export function bannedPhrases(recentTexts, facts = '', max = 14) {
   list.forEach(([k]) => { if (!out.some((x) => x.includes(k) || k.includes(x))) out.push(k); });
   return out.slice(0, max);
 }
+// Lieblingsfloskeln, die in genau diesem Text stehen (für die Schlussredaktion, polish.mjs)
+export const watchedPhrases = (text) => WATCH.filter((w) => hasPhrase(text, w));
 export function banNote(banned) {
   return banned?.length ? `\n\nSPERRLISTE (in den letzten Texten zu oft gebraucht, hier verboten, auch abgewandelt): ${banned.map((b) => `"${b}"`).join(', ')}.` : '';
 }

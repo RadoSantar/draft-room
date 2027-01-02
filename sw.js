@@ -22,11 +22,11 @@ var FILES = [
   'apukalypse-now', 'buhaaner', 'hopp-schwiiz', 'queen-of-chaos', 'run-cmc', 'saints-of-anarchy', 'sherlock-mahomes',
   'tackleberry-finn', 'tm06', 'zurich-city-ravens', 'lord-of-the-rings'
 ].reduce(function(all, n){ return all.concat('icons/teams/' + n + '.svg', 'icons/teams/' + n + '-klein.svg'); }, [])).concat([
-  'conference-standings-history', 'draft-points', 'game-recaps', 'league-history', 'live-snapshots', 'playoff-bracket',
+  'conference-standings-history', 'draft-points', 'game-recaps', 'injuries', 'league-history', 'live-snapshots', 'playoff-bracket',
   'playoff-picture', 'power-rankings', 'power-rankings-history', 'power-rating', 'roster', 'rostered-ids',
   'scoreboard', 'season-archive', 'season-personality', 'season-recap', 'season-stats', 'standings', 'suggestion-history',
   'team-content', 'transaction-analyses', 'transactions', 'waiver-trends', 'week-previews', 'week-recaps',
-  'weekly-lineups', 'wrapped-story'
+  'weekly-lineups', 'winter-series', 'wrapped-story'
 ].map(function(n){ return 'data/' + n + '.json'; }));
 
 self.addEventListener('install', function(){ self.skipWaiting(); });

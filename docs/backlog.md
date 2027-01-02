@@ -24,6 +24,7 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
   Dienstag 05:00 UTC ein erfolgreicher Sync lief, und startet keinen zweiten, wenn gerade einer läuft.
 
 ## Offen
+- **Automatische Prüfung (1.1.2027)**: vor jedem Livegang `node scripts/check-site.mjs` laufen lassen (siehe automatische-pruefung.md).
 - **Tägliche Kontrolle (31.12.2026)**: hält den Speicher wach und meldet Fehlendes per GitHub-Issue. Kommt eine neue Textart dazu,
   in `findMissing()` (scripts/daily-check.mjs) ergänzen (siehe session-log-2026-12-31-taegliche-kontrolle.md).
 - **News-Seite (31.12.2026)**: `SEASON` in news-artikel.js
@@ -57,3 +58,5 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
   Saisonstart 2027 dort auch `finalKickoff` ersetzen. Bis dahin zeigt die Startseite nach dem Finale «Termin steht noch nicht fest».
 - **Nach dem Finale 2026 prüfen**: Hall of Fame (Meister, Awards) und «Mein Team» (Rückblick) schalten selbst um.
 - **Playoff-Rechner (30.12.2026)**: mit Andis Freigabe live (siehe session-log-2026-12-30-playoff-rechner.md).
+- **Winterserie (1.1.2027)**: Texte 2 bis 9 in `data/winter-series.json` ergänzen. Mit PR 56 `winter-series` in
+  `scripts/new-season.mjs` zu `empty` nehmen (siehe session-log-2027-01-01-winterserie.md).
