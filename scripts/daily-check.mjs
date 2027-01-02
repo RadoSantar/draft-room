@@ -13,7 +13,7 @@ const { extractMoves } = await import('./transaction-analyses.mjs');
 
 const HOUR = 3600e3, DAY = 24 * HOUR;
 const FILES = ['scoreboard', 'standings', 'playoff-bracket', 'game-recaps', 'week-recaps', 'week-previews', 'transactions',
-  'transaction-analyses', 'season-recap', 'season-stories', 'season-archive'];
+  'transaction-analyses', 'season-recap', 'season-stories', 'season-archive', 'month-awards'];
 const time = (iso) => Date.parse(iso || '') || 0;
 const day = (iso) => (time(iso) ? new Date(iso).toLocaleDateString('de-CH', { timeZone: 'Europe/Zurich' }) : 'unbekannt');
 
@@ -54,6 +54,11 @@ export function findMissing(d, now, season) {
       if (!gameRecaps[`${week}-${[g.homeId, g.awayId].sort().join('-')}`]?.recap) out.push(`Spiel-Recap Woche ${week}: ${g.homeName} gegen ${g.awayName}`);
     });
     if (!d['week-recaps']?.data?.[week]?.recap) out.push(`Wochenrückblick Woche ${week}`);
+  });
+
+  const laudatios = String(d['month-awards']?.season) === String(season) ? d['month-awards'].texts || {} : {};
+  [['month-1', 'September', 4], ['month-2', 'Oktober', 8], ['month-3', 'November', 12], ['month-4', 'Dezember', 17]].forEach(([id, month, last]) => {
+    if (done >= last && !laudatios[id]?.text) out.push(`Laudatio Manager des Monats ${month}`);
   });
 
   const next = scoreboard.find((w) => w.week === done + 1);

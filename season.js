@@ -220,6 +220,66 @@
     }).filter(function(a){ return Object.keys(a.teams).length; });
   }
 
+  /* Manager des Monats: vier Mal pro Saison, der letzte Abschnitt reicht über die Playoffs (alle zehn Teams spielen weiter).
+     In jeder Disziplin bekommt das beste Team so viele Punkte, wie es Teams gibt, das letzte einen, Gleichstand teilt den besseren
+     Rang. Bei gleicher Summe entscheidet der höhere Punkteschnitt. gain vergleicht mit den eigenen Wochen davor, darum zählt es
+     im September nicht. Braucht lineups.js und d.lineups, sonst leer. done: alle Wochen gespielt, erst dann ist vergeben.
+     Gezählt werden nur vollständig gespielte Wochen. id nie ändern, das Archiv und data/month-awards.json speichern sie. */
+  var MONTHS = [['month-1', 'September', 1, 4], ['month-2', 'Oktober', 5, 8], ['month-3', 'November', 9, 12], ['month-4', 'Dezember', 13, 17]];
+  function monthAwards(d){
+    var L = global.PlaybookLineups, games = teamGames(d.scoreboard), full = {};
+    if(!L || !d.lineups) return [];
+    (d.scoreboard || []).forEach(function(w){
+      full[w.week] = !!(w.games || []).length && !!d.lineups.weeks[w.week] && w.games.every(function(g){ return g.winner === 'HOME' || g.winner === 'AWAY' || g.winner === 'TIE'; });
+    });
+    function mean(list){ return list.reduce(function(s, g){ return s + g.my; }, 0) / list.length; }
+    return MONTHS.map(function(m){
+      var weeks = [];
+      for(var w = m[2]; w <= m[3]; w++) if(full[w]) weeks.push(w);
+      var rows = (d.standings || []).map(function(s){
+        var mine = games.filter(function(g){ return g.team === s.name; });
+        var now = mine.filter(function(g){ return weeks.indexOf(g.week) >= 0; }), before = mine.filter(function(g){ return g.week < m[2]; }), used = 0, best = 0;
+        if(!now.length) return null;
+        now.forEach(function(g){
+          used += L.weekRoster(d.lineups, g.week, s.id).reduce(function(sum, p){ return sum + (p.started ? p.points : 0); }, 0);
+          best += L.best(d.lineups, g.week, s.id).total;
+        });
+        function count(test){ return now.filter(test).length; }
+        var wins = count(function(g){ return g.my > g.them; }), ties = count(function(g){ return g.my === g.them; });
+        return { team: s.name, wins: wins, losses: now.length - wins - ties, ties: ties, avg: mean(now), lineup: best ? used / best * 100 : 0, gain: before.length ? mean(now) - mean(before) : null };
+      }).filter(Boolean);
+      var parts = [function(r){ return r.wins + r.ties / 2; }, function(r){ return r.avg; }, function(r){ return r.lineup; }];
+      if(rows.length && rows.every(function(r){ return r.gain !== null; })) parts.push(function(r){ return r.gain; });
+      rows.forEach(function(r){
+        r.parts = parts.map(function(value){ return rows.length - rows.filter(function(o){ return value(o) > value(r) + 1e-9; }).length; });
+        r.total = r.parts.reduce(function(a, b){ return a + b; }, 0);
+      });
+      rows.sort(function(a, b){ return b.total - a.total || b.avg - a.avg; });
+      return { id: m[0], month: m[1], from: m[2], to: m[3], weeks: weeks, done: weeks.length === m[3] - m[2] + 1, max: rows.length * parts.length, rows: rows,
+        teams: rows.filter(function(r){ return r.total === rows[0].total && r.avg === rows[0].avg; }).map(function(r){ return r.team; }) };
+    }).filter(function(m){ return m.weeks.length; });
+  }
+  /* «3 von 4 Spielen gewonnen, 177.4 Punkte pro Woche …» */
+  function monthText(m, r){
+    return r.wins + ' von ' + m.weeks.length + (m.weeks.length === 1 ? ' Spiel' : ' Spielen') + ' gewonnen, ' + num(r.avg) + ' Punkte pro Woche, ' + Math.round(r.lineup) + ' Prozent aus dem Kader geholt' +
+      (r.gain === null ? '' : ', ' + signed(r.gain) + ' gegenüber den Wochen davor') + '.';
+  }
+
+  /* Nur die vergebenen Monate, in der Form, die auch ins Archiv kommt */
+  function monthSummary(d, file, year){
+    return monthAwards(d).filter(function(m){ return m.done; }).map(function(m){
+      return { id: m.id, month: m.month, teams: m.teams, total: m.rows[0].total, max: m.max, text: monthText(m, m.rows[0]), laudatio: monthLaudatio(file, year, m) };
+    });
+  }
+  /* Text aus data/month-awards.json, sonst null. Passt er nicht zum Sieger (Punktekorrektur von ESPN), gilt er nicht. */
+  function monthLaudatio(file, year, m){
+    var t = file && Number(file.season) === Number(year) && m.done && (file.texts || {})[m.id];
+    return t && t.team === m.teams[0] ? { headline: t.headline, text: t.text } : null;
+  }
+
+  /* Adresse der Laudatio auf der News-Seite, passend zu add() in news-artikel.js */
+  function monthArticleId(year, m){ return year + '-w' + String(m.to).padStart(2, '0') + '-manager-des-monats'; }
+
   /* MVP der Saison: Jeder Starter wird in jedem gespielten Duell gedanklich durch einen durchschnittlichen Starter seiner
      Position ersetzt (Schnitt aller Starter der Liga in dieser Woche). Kippt das Resultat, hat er den Sieg gerettet.
      saves = gerettete Siege, in Halbfinale und Finale doppelt, ein gerettetes Unentschieden zählt halb. edge = Punkte über
@@ -344,7 +404,7 @@
 
   /* ---- Saison-Archiv: was über den Saisonwechsel hinaus bleiben soll ----
      data/season-archive.json, geschrieben von scripts/archive-season.mjs im Dienstags-Sync, sobald das Finale entschieden ist:
-     { seasons: { 2026: { teams: { id: Name }, season, hallOfFame, awards, weekAwards, records } } }. season und hallOfFame haben das
+     { seasons: { 2026: { teams: { id: Name }, season, hallOfFame, awards, weekAwards, monthAwards, records } } }. season und hallOfFame haben das
      Format von league-history.json. Ein Eintrag von Hand in league-history.json hat immer Vorrang. */
 
   /* Rekorde, die es erst ab 2026 gibt. id nie ändern, danach werden die Jahre verglichen. low: der kleinste Wert gewinnt. */
@@ -468,18 +528,20 @@
     if(p) out.push({ icon: '⭐', title: 'Beste Spieler-Woche', teams: [p.team], text: p.player + ' (' + p.pos + ') in Woche ' + p.week + ' mit ' + num(p.points) + ' Punkten.' });
     return out;
   }
-  /* [{ year, awards, weekly }], neuestes Jahr zuerst. live, liveWeekly: awards() und weekAwards() der laufenden Saison. */
-  function awardsByYear(history, archive, year, live, liveWeekly){
+  /* [{ year, awards, weekly, monthly }], neuestes Jahr zuerst. live, liveWeekly, liveMonthly: awards(), weekAwards() und die
+     vergebenen Monate in der Form des Archivs, je von der laufenden Saison. */
+  function awardsByYear(history, archive, year, live, liveWeekly, liveMonthly){
     var seasons = (archive && archive.seasons) || {}, years = [year];
     Object.keys((history && history.seasons) || {}).concat(Object.keys(seasons)).forEach(function(y){ if(years.indexOf(Number(y)) < 0) years.push(Number(y)); });
     return years.sort(function(a, b){ return b - a; }).map(function(y){
       return { year: y, awards: (seasons[y] && seasons[y].awards) || (y === year ? live : oldAwards(history, y)),
-        weekly: (seasons[y] && seasons[y].weekAwards) || (y === year && liveWeekly) || [] };
+        weekly: (seasons[y] && seasons[y].weekAwards) || (y === year && liveWeekly) || [],
+        monthly: (seasons[y] && seasons[y].monthAwards) || (y === year && liveMonthly) || [] };
     });
   }
 
   global.PlaybookSeason = {
-    records: records, bestRecords: bestRecords, seasonSummary: seasonSummary, closeSeason: closeSeason, withArchive: withArchive, awardsByYear: awardsByYear, weekAwards: weekAwards,
+    records: records, bestRecords: bestRecords, seasonSummary: seasonSummary, closeSeason: closeSeason, withArchive: withArchive, awardsByYear: awardsByYear, weekAwards: weekAwards, monthAwards: monthAwards, monthText: monthText, monthSummary: monthSummary, monthLaudatio: monthLaudatio, monthArticleId: monthArticleId,
     REGULAR_WEEKS: REGULAR_WEEKS, isOver: isOver, placements: placements, teamGames: teamGames, allPlay: allPlay,
     HURT_GAMES: HURT_GAMES, draftReview: draftReview, possibleDraft: possibleDraft, topAll: topAll, joinNames: joinNames, awards: awards, mvpRace: mvpRace, num: num, signed: signed
   };
