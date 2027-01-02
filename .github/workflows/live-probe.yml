@@ -1,4 +1,4 @@
-name: Live-Daten-Probe (vorübergehend)
+name: Live-Daten-Probe 3 (vorübergehend)
 on:
   push:
     branches: [claude/project-thread-7rl737]
