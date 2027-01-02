@@ -59,3 +59,5 @@ Vom Nutzer am 8.12.2026 als Folgeaufträge notiert. Erledigte Punkte abhaken ode
   Saisonstart 2027 dort auch `finalKickoff` ersetzen. Bis dahin zeigt die Startseite nach dem Finale «Termin steht noch nicht fest».
 - **Nach dem Finale 2026 prüfen**: Hall of Fame (Meister, Awards) und «Mein Team» (Rückblick) schalten selbst um.
 - **Playoff-Rechner (30.12.2026)**: mit Andis Freigabe live (siehe session-log-2026-12-30-playoff-rechner.md).
+- **Winterserie (1.1.2027)**: Texte 2 bis 9 in `data/winter-series.json` ergänzen. Mit PR 56 `winter-series` in
+  `scripts/new-season.mjs` zu `empty` nehmen (siehe session-log-2027-01-01-winterserie.md).

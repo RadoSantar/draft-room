@@ -2101,3 +2101,23 @@ Resultate überall wie im Spielplan anordnen
 ## 2027-01-01 – `5abfd5f` Merge pull request #64 from RadoSantar/claude/project-thread-otky2c
 
 Automatische Prüfung vor jedem Livegang
+
+## 2027-01-01 – `038643c` Merge pull request #69 from RadoSantar/claude/project-thread-rk9kkc
+
+Hall of Fame: ab dem 12. Januar nur noch Allzeit-Rekorde
+
+## 2027-01-01 – `a287492` Merge pull request #66 from RadoSantar/claude/project-thread-e2qh22
+
+Schlussredaktion: Feinschliff für neue Texte
+
+## 2027-01-01 – `0388d6b` Merge pull request #70 from RadoSantar/claude/project-thread-88336k
+
+Winterserie: Rubrik und erster Text
+
+## 2027-01-02 – `188ca8a` Merge pull request #72 from RadoSantar/claude/project-thread-dywdxm
+
+Verletzte Spieler: kein Draft-Fehlgriff mehr, nicht mehr in den Kadertipps
+
+## 2027-01-02 – `6d87a18` Merge pull request #67 from RadoSantar/claude/project-thread-gi3kzc
+
+Vier Korrekturen vor dem Finale

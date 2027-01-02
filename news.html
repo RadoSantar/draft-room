@@ -27,9 +27,9 @@
 <link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101f"></script>
+<script src="shared.js?v=20270101w"></script>
 <script src="share.js?v=20270101f"></script>
-<script src="lineups.js?v=20261231zi"></script>
+<script src="lineups.js?v=20270102a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <!-- news-css -->
 <style>
@@ -50,8 +50,13 @@
   .n-tabs{display:flex;gap:4px;flex:1 0 100%;border-bottom:2px solid var(--turf);}
   .n-tabs button{flex:1 1 auto;min-height:44px;padding:0 6px;font:600 15px 'Source Serif 4', serif;color:var(--ink-soft);background:none;border:0;border-radius:10px 10px 0 0;cursor:pointer;}
   @media (max-width:420px){ .n-tabs{gap:2px;} .n-tabs button{padding:0 3px;font-size:14px;} }
+  /* Nach dem Finale kommt der sechste Reiter «Saison» dazu */
+  @media (max-width:379px){ .n-tabs button{padding:0 1px;} }
+  @media (max-width:359px){ .n-tabs{gap:0;} .n-tabs button{font-size:13px;} }
   .n-tabs button[aria-pressed="true"]{background:var(--turf);color:var(--chalk);}
   :is(.n-tabs button,.n-filter select,.n-more,.n-back,.n-front-btn,.n-art a):focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+  .n-tabs{overflow-x:auto;scrollbar-width:none;} /* mit Saison und Winterserie sind es sieben Reiter */
+  .n-tabs::-webkit-scrollbar{display:none;}
 
   h2.week{display:flex;align-items:baseline;gap:12px;font-size:22px;margin:34px 0 12px;}
   h2.week small{font:400 14px 'Source Serif 4', serif;letter-spacing:0;text-transform:none;color:var(--ink-soft);}
@@ -141,9 +146,9 @@
 <main id="news"><p class="n-empty">News werden geladen…</p></main>
 
 <script src="news-motive.js?v=20261231zi"></script>
-<script src="news-bilder.js?v=20261231zi"></script>
-<script src="news-artikel.js?v=20270101f"></script>
+<script src="news-bilder.js?v=20270101w"></script>
+<script src="news-artikel.js?v=20270101w"></script>
 <script src="titelseite.js?v=20270101f"></script>
-<script src="news.js?v=20270101e"></script>
+<script src="news.js?v=20270101w"></script>
 </body>
 </html>
