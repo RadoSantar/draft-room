@@ -415,6 +415,12 @@ try {
     if(!res || res.status >= 400) findings.set('link|' + file, { kind: 'Fehler', where: 'Link', text: 'Link führt ins Leere: ' + clean(file), path: from, widths: new Set(), paths: new Set([from]), state: '' });
   }
 
+  /* Jede Seite sagt Suchmaschinen, dass sie wegbleiben sollen (Nummer 56) */
+  for(const path of pages.concat('my-team.html').filter(want)){
+    const html = await fetch(base + path).then(r => r.ok ? r.text() : '').catch(() => '');
+    if(html && !/<meta name="robots" content="noindex">/.test(html)) findings.set('robots|' + path, { kind: 'Fehler', where: 'head', text: 'Google darf diese Seite aufnehmen: <meta name="robots" content="noindex"> fehlt', path, widths: new Set(), paths: new Set([path]), state: '' });
+  }
+
   const order = ['Fehler', 'Fehlertext', 'Leerer Bereich', 'Überlappung', 'Abgeschnitten'];
   const list = [...findings.values()].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.path.localeCompare(b.path));
   const setup = (opt.url || 'lokale Dateien') + (date ? ', Datum ' + date.toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' }) : '') + (dataDir ? ', Daten aus ' + opt.daten : '') + ', Breiten ' + widths.join(' und ');
