@@ -1309,7 +1309,6 @@ window.DraftTabs = (function(){
 <script>
 /* Rückschau: was sich gelohnt hat, dazu der Draft Recap aller Teams */
 (function(){
-  var LEAGUE_AVG = {"RB":845.6,"WR":815.3,"QB":1085.5,"TE":278.7,"K":253.3,"DST":69.9};
   var POS_ORDER = ["QB","RB","WR","TE","K","DST"];
   var POS_LABEL = {QB:"QB",RB:"RB",WR:"WR",TE:"TE",K:"K",DST:"DEF"};
 
@@ -1318,15 +1317,23 @@ window.DraftTabs = (function(){
     var r = Math.round(n*10)/10;
     return (r > 0 ? '+' : '') + r.toFixed(1);
   }
-  function posTableHtml(t){
+  /* Team und Liga-Schnitt aus demselben Stand: Projektion des aktuellen Kaders für den Rest der Saison */
+  function leagueAverage(teams){
+    var avg = {};
+    POS_ORDER.forEach(function(pos){ avg[pos] = teams.reduce(function(sum, t){ return sum + (t.posTotals[pos] || 0); }, 0) / teams.length; });
+    return avg;
+  }
+  function posTableHtml(t, leagueAvg){
+    /* Nach der letzten Woche projiziert ESPN nichts mehr */
+    if(!POS_ORDER.some(function(pos){ return leagueAvg[pos] > 0; })) return '';
     var rows = POS_ORDER.map(function(pos){
       var val = t.posTotals[pos] || 0;
-      var avg = LEAGUE_AVG[pos];
+      var avg = leagueAvg[pos];
       var delta = val - avg;
       var cls = delta > 0 ? 'pos' : (delta < 0 ? 'neg' : '');
       return '<tr><td>' + POS_LABEL[pos] + '</td><td>' + fmt(val) + '</td><td>' + fmt(avg) + '</td><td class="delta ' + cls + '">' + fmtSigned(delta) + '</td></tr>';
     }).join('');
-    return '<table class="pos-table"><thead><tr><th>Position</th><th>Team</th><th>Liga-Ø</th><th>Diff.</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    return '<p class="fx-note">Projektion für den Rest der Saison mit dem aktuellen Kader.</p><table class="pos-table"><thead><tr><th>Position</th><th>Team</th><th>Liga-Ø</th><th>Diff.</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
 
   function boardTableHtml(t){
@@ -1434,7 +1441,7 @@ window.DraftTabs = (function(){
     results[1].forEach(function(c){ contentById[c.id] = c; });
     /* In der Reihenfolge des Drafts, wie in «Was wäre möglich gewesen?» */
     var TEAMS = results[0].data.map(function(p){ return Object.assign({}, p, contentById[p.id] || {}); }).sort(function(a, b){ return firstPick(a) - firstPick(b); });
-    var strength = window.DraftRoomShared.scheduleStrength(TEAMS);
+    var strength = window.DraftRoomShared.scheduleStrength(TEAMS), leagueAvg = leagueAverage(TEAMS);
 
     document.getElementById('teamCards').innerHTML = TEAMS.map(function(t){
       return '<details class="team-card js-animatable" id="team-' + t.id + '">' +
@@ -1452,7 +1459,7 @@ window.DraftTabs = (function(){
             '<div class="team-stat"><div class="team-stat-label mono">Gesamt</div><div class="team-stat-value">' + fmt(t.starterTotal + t.benchTotal) + '</div></div>' +
             '<div class="team-stat"><div class="team-stat-label mono">SOS (Ø Gegner)</div><div class="team-stat-value">' + fmt(strength[t.name]) + '</div></div>' +
           '</div>' +
-          posTableHtml(t) +
+          posTableHtml(t, leagueAvg) +
           (t.hype ? '<div class="hype-box"><div class="hype-label mono">⚡ Saison-Ausblick</div><div class="hype-text">' + t.hype + '</div></div>' : '') +
           (t.p3 ? '<details class="trade-update js-animatable"' + ' open><summary>Update</summary><p class="details-content">' + t.p3 + '</p></details>' : '') +
           '<details class="recap-details js-animatable"><summary class="mono">📋 Draft Recap</summary>' +
