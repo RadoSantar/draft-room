@@ -780,7 +780,8 @@ h1{font-size:clamp(38px,7vw,56px);line-height:1.15;margin:0 0 14px;overflow-wrap
   .fx-table th:first-child,.fx-table td:first-child{padding-left:6px;}
   .fx-table th:last-child,.fx-table td:last-child{padding-right:6px;}
 }
-.fx-table .team-link{white-space:nowrap;}
+.fx-table .team-link,.fx-table .is-team{white-space:nowrap;}
+@media (max-width:345px){.fx-table .team-link,.fx-table .is-team{white-space:normal;}}
 .fx-pos{color:var(--label);}
 .fx-neg{color:var(--endzone);}
 .fx-note{font-size:13px;line-height:1.5;color:var(--ink-soft);margin:0 2px 12px;max-width:66ch;}
