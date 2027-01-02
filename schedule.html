@@ -29,11 +29,11 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270102n">
+<link rel="stylesheet" href="theme.css?v=20270102t">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102r"></script>
-<script src="share.js?v=20270102m"></script>
+<script src="shared.js?v=20270102t"></script>
+<script src="share.js?v=20270102t"></script>
 <script src="lineups.js?v=20270102a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
@@ -85,24 +85,11 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
   .tool-nav a:hover{opacity:1;border-color:var(--amber);}
 
   main{max-width:820px;margin:0 auto;padding:32px 24px 96px;}
-  .kicker{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    letter-spacing:.08em;
-    text-transform:uppercase;
-    color:var(--label);
-    margin-bottom:6px;
-  }
-  h1{font-size:clamp(30px,5vw,42px);margin-bottom:14px;}
   h2.section-head{font-size:22px;margin:32px 0 4px;}
   p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:64ch;}
   .calc-status{font-family:'IBM Plex Mono', monospace;font-size:13px;color:var(--ink-soft);margin:14px 0;}
   .calc-status.error{color:var(--endzone);}
 
-  .calc-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin-top:14px;padding:8px 12px 8px 14px;background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;color:var(--turf);font-family:'Anton', sans-serif;font-size:16px;letter-spacing:.02em;text-transform:uppercase;line-height:1.3;text-decoration:none;}
-  .calc-link small{display:block;font-family:'Source Serif 4', serif;font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink-soft);}
-  .calc-link .sched-week-arrow::before{transform:translateX(-2px) rotate(-45deg);}
-  .calc-link:hover,.calc-link:focus-visible{border-color:var(--amber);outline:none;}
 
   .sched-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0;}
   .sched-select{
@@ -210,17 +197,6 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
   .week-recap-arrow{flex:0 0 auto;font-size:14px;color:var(--amber);line-height:1.4;transition:transform .15s ease;}
   .week-recap[open] .week-recap-arrow{transform:rotate(90deg);}
   .week-recap-body{color:var(--chalk);margin:0;padding:0 16px 16px;}
-  .season-recap-body{font-size:14.5px;line-height:1.6;color:var(--chalk);padding:0 16px 16px;}
-  .season-recap-body h3{font-family:'Anton', sans-serif;font-size:16px;color:var(--amber);text-transform:uppercase;letter-spacing:.02em;margin:16px 0 6px;}
-  .season-team-recaps{display:flex;flex-direction:column;gap:8px;margin:12px 0 8px;}
-  .season-team-recap{background:var(--card);border:1px solid var(--card-border);border-radius:10px;}
-  .season-team-recap[open]{border-color:var(--amber);}
-  .season-team-recap summary{cursor:pointer;list-style:none;padding:12px 14px;}
-  .season-team-recap summary::-webkit-details-marker{display:none;}
-  .season-team-recap .week-recap-tag{color:var(--label);}
-  .season-team-recap .week-recap-headline{color:var(--turf);font-size:16px;}
-  .season-team-recap-body{font-size:14px;line-height:1.6;color:var(--ink);padding:0 14px 14px;}
-  .season-team-recap.is-mine{border-left:4px solid var(--amber);}
   .week-preview{background:var(--turf);color:var(--chalk);border-radius:10px;margin-bottom:10px;border-left:4px solid var(--amber);}
   .week-preview summary{cursor:pointer;list-style:none;padding:14px 16px;}
   .week-preview summary::-webkit-details-marker{display:none;}
@@ -309,14 +285,9 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
 
 <main>
 
-  <div class="kicker">Saison 2026 · ab 09.09. · 15 Wochen + Playoffs (Woche 16–17)</div>
   <h1>Spielplan</h1>
 
-  <div id="seasonRecapSection" hidden>
-    <h2 class="section-head">Saison-Rückblick</h2>
-    <div id="seasonRecap"></div>
-  </div>
-
+  <a class="calc-link" id="seasonRecapLink" href="news.html" hidden><span>Saison-Rückblick lesen<small>Dazu die Reise des Meisters und aller Teams</small></span><span class="sched-week-arrow" aria-hidden="true"></span></a>
   <a class="calc-link" href="tabelle.html"><span>Tabelle<small>Standings, Playoffs und Power Rankings</small></span><span class="sched-week-arrow" aria-hidden="true"></span></a>
 
   <div class="sched-controls">
@@ -634,35 +605,12 @@ if(/^#(standings|playoffs|saisonverlauf|was-waere-wenn|perfekte-aufstellung)$/.t
     function loadSeasonRecap(){
       fetch('data/season-recap.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(sr){
         if(!sr || !sr.headline) return;
-        function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-        var body = window.DraftRoomShared.articleHtml;
-        var myTeam = window.DraftRoomShared.getMyTeam();
-        var teams = Object.keys(sr.teams || {}).map(function(id){ return sr.teams[id]; })
-          .filter(function(t){ return t && t.headline; })
-          .sort(function(a, b){ return (a.place || 99) - (b.place || 99); });
-        var html = '<details class="week-recap js-animatable" id="season-recap-main"><summary>' +
-            '<span class="week-recap-tag">🏆 Saison ' + esc(sr.season || '') + (sr.champion ? ' · Meister: ' + esc(sr.champion) : '') + '</span>' +
-            '<span class="week-recap-head"><span class="week-recap-headline">' + esc(sr.headline) + '</span><span class="week-recap-arrow">▸</span></span>' +
-          '</summary><div class="season-recap-body details-content">' + body(sr.recap) + shareBtn(sr.headline, 'season-recap-main', 'Saison-Rückblick') + '</div></details>';
-        if(sr.championStory && sr.championStory.recap){
-          html += '<details class="week-recap js-animatable" id="season-recap-champion"><summary>' +
-              '<span class="week-recap-tag">Die Reise des Meisters · ' + esc(sr.championStory.name) + '</span>' +
-              '<span class="week-recap-head"><span class="week-recap-headline">' + esc(sr.championStory.headline) + '</span><span class="week-recap-arrow">▸</span></span>' +
-            '</summary><div class="season-recap-body details-content">' + body(sr.championStory.recap) + shareBtn(sr.championStory.headline, 'season-recap-champion', 'Die Reise des Meisters') + '</div></details>';
-        }
-        if(teams.length){
-          html += '<div class="season-team-recaps">' + teams.map(function(t){
-            return '<details class="season-team-recap js-animatable' + (t.name === myTeam ? ' is-mine' : '') + '" id="season-recap-team-' + t.id + '"><summary>' +
-                '<span class="week-recap-tag">' + (t.place ? 'Platz ' + t.place + ' · ' : '') + esc(t.name) + '</span>' +
-                '<span class="week-recap-head"><span class="week-recap-headline">' + esc(t.headline) + '</span><span class="week-recap-arrow">▸</span></span>' +
-              '</summary><div class="season-team-recap-body details-content">' + body(t.recap) + shareBtn(t.name + ': ' + t.headline, 'season-recap-team-' + t.id, 'Saison-Rückblick') + '</div></details>';
-          }).join('') + '</div>';
-        }
-        var el = document.getElementById('seasonRecap');
-        el.innerHTML = html;
-        document.getElementById('seasonRecapSection').hidden = false;
-        window.DraftRoomShared.initAnimatableDetails(el);
-        window.DraftRoomShared.openHashTarget();
+        var link = document.getElementById('seasonRecapLink'), first = 'news.html#' + sr.season + '-saison';
+        link.href = first;
+        link.hidden = false;
+        /* Die Texte standen früher hier, geteilte Links führen jetzt zum Artikel in den News */
+        var old = /^#season-recap-(main|champion|team-\d+)$/.exec(location.hash);
+        if(old) location.replace(first + (old[1] === 'main' ? '' : old[1] === 'champion' ? '-meister' : '-' + old[1]));
       }).catch(function(){});
     }
 

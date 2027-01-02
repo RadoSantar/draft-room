@@ -65,7 +65,7 @@
     function last(t){ return t.rows[t.rows.length - 1]; }
     function place(r){ return conf ? r.confPlace : r.place; }
 
-    el.innerHTML = (byConf[0].teams.length && byConf[1].teams.length ? '<div class="sv-tabs">' + [['league', 'Liga'], ['conf', 'Nach Conference']].map(function(v){ return '<button type="button" data-view="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>' : '') +
+    el.innerHTML = (byConf[0].teams.length && byConf[1].teams.length ? '<div class="tabs sv-tabs">' + [['league', 'Liga'], ['conf', 'Conference']].map(function(v){ return '<button type="button" data-view="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>' : '') +
       '<div class="sv-card"><div class="sv-read" aria-live="polite"></div><div class="sv-main">' +
       '<div class="sv-plot" tabindex="0" role="slider" aria-label="Woche" aria-valuemin="1" aria-valuemax="' + weeks.length + '"></div>' +
       '<div class="sv-teams"></div></div></div><div class="sv-sr"></div>';

@@ -38,13 +38,13 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270102n">
+<link rel="stylesheet" href="theme.css?v=20270102t">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102r"></script>
-<script src="calendar.js?v=20261231zi"></script>
+<script src="shared.js?v=20270102t"></script>
+<script src="calendar.js?v=20270102t"></script>
 <script src="season.js?v=20270102m"></script>
-<script src="share.js?v=20270102m"></script>
+<script src="share.js?v=20270102t"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -91,7 +91,6 @@ try {
     color:var(--label);
     margin-bottom:6px;
   }
-  h1{font-size:clamp(38px,7vw,56px);margin-bottom:14px;}
   h2.section-head{font-size:20px;margin:36px 0 4px;}
   h1.is-champ{display:flex;flex-direction:column;align-items:center;margin-bottom:18px;}
   .champ-arc{display:block;width:100%;max-width:460px;height:auto;overflow:visible;}
@@ -143,15 +142,12 @@ try {
   .start-news-arrow{flex-shrink:0;color:var(--label);font-size:16px;line-height:1.4;transition:transform .15s ease;}
   .start-news-item[open] .start-news-arrow{transform:rotate(90deg);}
   .start-news-body{padding:0 16px 14px;font-size:15px;line-height:1.6;}
-  .start-news-link{
-    display:inline-block;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    color:var(--turf);
-    text-decoration:none;
-    border-bottom:2px solid var(--amber);
-  }
-  #headlinesSection > .start-news-link{margin-top:16px;padding:6px 0;font-size:14px;}
+  #headlinesSection > .start-news-link{width:100%;margin-top:12px;}
+  .ck-link{width:100%;margin-top:12px;}
+  .start-custom{width:100%;margin-top:28px;}
+  .start-news-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .start-news-actions .share-btn{margin:0;}
+  .cal-ask .cal-btn[href]{background:var(--amber);border-color:transparent;color:var(--turf-2);}
   .start-news-empty{font-size:14px;color:var(--ink-soft);padding:12px 16px;background:var(--card);border:1px dashed var(--card-border);border-radius:12px;}
 
   .start-cockpit{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
@@ -191,7 +187,6 @@ try {
   .ck-score{display:block;font-family:'IBM Plex Mono', monospace;font-size:12.5px;font-weight:400;}
   .ck-game-line .win .ck-score{font-weight:600;}
   .ck-game-line .win{font-weight:700;color:var(--turf);}
-  .ck-link{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--turf);border-bottom:2px solid var(--amber);display:inline-block;margin-top:8px;}
   /* Lieblingsrivale: Bilanz und einzelne Duelle in denselben drei Spalten */
   .rv-head, .rv-card .ck-game-line{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:0 8px;}
   .rv-head{display:grid;align-items:center;padding-bottom:10px;line-height:1.25;}
@@ -220,7 +215,6 @@ try {
   .cal-ask h2{font-size:22px;line-height:1.25;color:var(--turf);}
   .cal-ask p{font-size:15px;line-height:1.5;color:var(--ink-soft);}
   .cal-ask-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;}
-  .cal-ask .cal-btn[href]{color:var(--turf-2);background:var(--amber);}
   @keyframes calAsk{from{opacity:0;transform:translateY(14px) scale(.97);}}
   @keyframes calFade{from{opacity:0;}}
   @media (prefers-reduced-motion:reduce){.cal-ask[open],.cal-ask[open]::backdrop{animation:none;}}
@@ -241,9 +235,6 @@ try {
   .start-section ~ [data-block="countdown"]{margin-top:32px;}
   html:not([data-offseason]) #tableSection.is-joined{margin-top:0;}
   html:not([data-offseason]) #tableSection.is-joined .section-head{display:none;}
-  .start-custom{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:28px;padding:8px 16px;font-size:16px;font-weight:600;color:var(--turf);text-decoration:none;border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
-  .start-custom:hover{border-color:var(--amber);}
-  .start-custom:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   /* Kacheln «Direkt zu», Auswahl und Reihenfolge aus dem Profil */
   .start-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;}
   .start-card{
@@ -316,7 +307,7 @@ try {
   <div class="start-section" data-block="news" id="headlinesSection" hidden>
     <h2 class="section-head" id="headlinesHead">Schlagzeilen</h2>
     <div class="start-news" id="headlines"></div>
-    <a class="start-news-link" href="news.html">Alle News →</a>
+    <a class="btn start-news-link" href="news.html">Alle News</a>
   </div>
 
   <div class="start-section" data-block="areas" id="areasSection">
@@ -327,7 +318,7 @@ try {
   </div>
 
   <div class="start-news-empty" id="allHidden" hidden>Hier ist gerade kein Block eingeblendet.</div>
-  <a class="start-custom" href="profil.html#startseite">Startseite anpassen</a>
+  <a class="btn start-custom" href="profil.html#startseite">Startseite anpassen</a>
 </main>
 
 <script>
@@ -410,7 +401,7 @@ try {
         '<span class="start-news-tag">' + tag + '</span>' +
         '<span class="start-news-head"><span class="start-news-headline">' + esc(headline) + '</span><span class="start-news-arrow" aria-hidden="true">▸</span></span>' +
       '</summary><div class="details-content"><div class="start-news-body">' + body +
-        (href ? '<a class="start-news-link" href="' + href + '">' + linkLabel + ' →</a><div>' + window.DraftRoomShared.shareButtonHtml(headline, href, tag) + '</div>' : '') +
+        (href ? '<div class="start-news-actions"><a class="btn start-news-link" href="' + href + '">' + linkLabel + '</a>' + window.DraftRoomShared.shareButtonHtml(headline, href, tag) + '</div>' : '') +
       '</div></div></details>';
   }
   function finalGame(week, homeId, awayId){
@@ -535,7 +526,7 @@ try {
         '<div class="rv-head"><span class="rv-name">' + esc(team) + '</span><span class="rv-tally">' + wins + ' : ' + losses + '</span><span class="rv-name">' + esc(rival) + '</span></div>' +
         (rows || '<div class="ck-game">Diese Saison steht kein Duell im Spielplan.</div>');
       el.innerHTML = duels.length
-        ? '<a class="ck-card rv-card" href="schedule.html#week-' + duels[0].week + '">' + inner + '<span class="ck-link">Zum Spielplan →</span></a>'
+        ? '<a class="ck-card rv-card" href="schedule.html#week-' + duels[0].week + '">' + inner + '<span class="btn ck-link">Zum Spielplan</span></a>'
         : '<div class="ck-card rv-card">' + inner + '</div>';
       section.hidden = false;
     });
@@ -574,14 +565,14 @@ try {
       el.innerHTML = '<a class="ck-card ck-final" href="draft.html#reihenfolge"><div class="ck-kicker ck-head"><span>Saison ' + (draftYear - 1) + '</span><span>Pick ' + draftYear + '</span></div>' +
         order.map(function(t, i){
           return '<div class="ck-row' + (t.name === team ? ' is-mine' : '') + '"><span class="ck-seed">' + (i + 1) + '</span><span class="ck-name">' + window.DraftRoomShared.teamLogoHtml(t.name) + ' ' + esc(t.name) + '</span><span class="ck-rec">' + (order.length - i) + '</span></div>';
-        }).join('') + '<span class="ck-link">Zur Draft-Reihenfolge →</span></a>';
+        }).join('') + '<span class="btn ck-link">Zur Draft-Reihenfolge</span></a>';
       return;
     }
     var regularDone = bracket && bracket.throughWeek >= 15 && cb && cb.semiA && cb.semiA.teamA;
     if(regularDone){
       el.innerHTML = '<a class="ck-card" href="tabelle.html#playoffs"><div class="ck-kicker">🏆 Playoffs</div>' +
         bracketLine(cb.semiA) + bracketLine(cb.semiB) + bracketLine(cb.final) + bracketLine(cb.thirdPlace) +
-        '<span class="ck-link">Ganzes Bracket →</span></a>';
+        '<span class="btn ck-link">Ganzes Bracket</span></a>';
       return;
     }
     if(!picture || !picture.teams) return;
@@ -598,7 +589,7 @@ try {
     }
     el.innerHTML = '<a class="ck-card" href="tabelle.html#standings"><div class="ck-kicker">📊 Playoff-Rennen · nach Woche ' + picture.throughWeek + '</div>' +
       inTeams.map(function(t){ return row(t, false); }).join('') + chasers.map(function(t){ return row(t, true); }).join('') +
-      '<span class="ck-link">Ganze Tabelle →</span></a>';
+      '<span class="btn ck-link">Ganze Tabelle</span></a>';
   }
   /* ---------- Countdown: Finale, danach Draft ---------- */
   function renderCountdown(){
@@ -618,7 +609,7 @@ try {
       dlg.className = 'share-dialog cal-ask';
       dlg.setAttribute('aria-labelledby', 'calAskTitle');
       dlg.innerHTML = '<h2 id="calAskTitle">In Kalender eintragen?</h2><p><strong>' + esc(e.title) + '</strong><br>' + (e.days ? day(e.days[0]) + ' bis ' + day(e.days[1]) : when(e.at)) + '</p>' +
-        '<div class="cal-ask-actions"><button type="button" class="cal-btn">Nein</button>' + C.buttonHtml(e, 'Eintragen') + '</div>';
+        '<div class="cal-ask-actions"><button type="button" class="btn cal-btn">Nein</button>' + C.buttonHtml(e, 'Eintragen') + '</div>';
       dlg.addEventListener('click', function(x){
         if(x.target === dlg || x.target.closest('.cal-btn')) setTimeout(function(){ dlg.close(); }, 0);
       });

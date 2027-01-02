@@ -25,22 +25,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270102n">
+<link rel="stylesheet" href="theme.css?v=20270102t">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102r"></script>
-<script src="share.js?v=20270102m"></script>
+<script src="shared.js?v=20270102t"></script>
+<script src="share.js?v=20270102t"></script>
 <script src="season.js?v=20270102m"></script>
 <script src="lineups.js?v=20270102a"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="saisonverlauf.js?v=20270101g"></script>
+<script src="saisonverlauf.js?v=20270102t"></script>
 <script src="prognose.js?v=20270102n"></script>
 <style>
   /* Saisonverlauf als Kurve (saisonverlauf.js) */
-  .sv-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;}
-  .sv-tabs button{min-height:44px;font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;}
-  .sv-tabs button[aria-pressed="true"]{color:var(--chalk);background:var(--turf);border-color:var(--turf);}
-  .sv-tabs button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .sv-conf{height:26px;}
   .sv-plot text.sv-label{font-size:13px;font-weight:600;letter-spacing:.06em;fill:var(--chalk);}
   .sv-row small{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--label-dark);}
@@ -116,7 +112,6 @@
   header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
 
   main{max-width:820px;margin:0 auto;padding:32px 24px 96px;}
-  h1{font-size:clamp(30px,5vw,42px);margin-bottom:14px;}
   h2.section-head{font-size:22px;margin:32px 0 4px;}
   h1 + h2.section-head{margin-top:0;}
   .calc-status{font-family:'IBM Plex Mono', monospace;font-size:13px;color:var(--ink-soft);margin:14px 0;}
@@ -175,14 +170,7 @@
   }
   .standings-streak.win{color:var(--amber);}
 
-  .standings-tabs{display:flex;gap:8px;margin:14px 0 0;}
-  .calc-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin-top:14px;padding:8px 12px 8px 14px;background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;color:var(--turf);font-family:'Anton', sans-serif;font-size:16px;letter-spacing:.02em;text-transform:uppercase;line-height:1.3;text-decoration:none;}
-  .calc-link[hidden]{display:none;}
-  .calc-link small{display:block;font-family:'Source Serif 4', serif;font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink-soft);}
-  .calc-link .sched-week-arrow::before{transform:translateX(-2px) rotate(-45deg);}
-  .calc-link:hover,.calc-link:focus-visible{border-color:var(--amber);outline:none;}
-  .standings-tab{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:6px 14px;border-radius:999px;border:1px solid rgba(0,0,0,0.15);background:transparent;color:var(--ink-soft);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;}
-  .standings-tab.is-active{background:var(--turf);color:var(--chalk);border-color:var(--turf);}
+  .standings-tabs{margin:14px 0 0;}
   .standings-div-label{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin:18px 0 4px;}
   .standings-div-label:first-of-type{margin-top:14px;}
 
@@ -219,9 +207,7 @@
   .rank-score{font-family:'IBM Plex Mono', monospace;font-size:15px;color:var(--amber);text-align:right;flex:0 0 auto;white-space:nowrap;}
   .rank-score small{display:block;font-size:12px;color:var(--chalk);opacity:.8;line-height:1.3;}
 
-  .rank-tabs{display:flex;gap:8px;margin:20px 0 0;}
-  .rank-tab{font-family:'IBM Plex Mono', monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:6px 14px;border-radius:999px;border:1px solid var(--card-border);background:transparent;color:var(--ink-soft);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;}
-  .rank-tab.is-active{background:var(--turf);color:var(--chalk);border-color:var(--turf);}
+  .rank-tabs{margin:14px 0 0;}
   .rank-div-label{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--label);margin:18px 0 4px;}
   .rank-div-label:first-of-type{margin-top:14px;}
 
@@ -389,9 +375,9 @@
 
   <h2 class="section-head" id="standings">Standings</h2>
   <div class="calc-status" id="standingsStatus">Lade aktuelle Tabelle…</div>
-  <div class="standings-tabs" id="standingsTabs" style="display:none" role="tablist">
-    <button type="button" class="standings-tab is-active" data-view="conf">Nach Conference</button>
+  <div class="tabs standings-tabs" id="standingsTabs" style="display:none" role="tablist">
     <button type="button" class="standings-tab" data-view="league">Liga</button>
+    <button type="button" class="standings-tab is-active" data-view="conf">Conference</button>
     <button type="button" class="standings-tab" data-view="playoffs">Playoffs</button>
   </div>
   <div class="standings-legend" id="standingsLegend" hidden></div>
@@ -440,9 +426,9 @@
 
   <h2 class="section-head" id="power-rankings">Power Rankings</h2>
   <div class="calc-status" id="rankStatus">Lade aktuelle Daten…</div>
-  <div class="rank-tabs" id="rankTabs" style="display:none" role="tablist">
+  <div class="tabs rank-tabs" id="rankTabs" style="display:none" role="tablist">
     <button type="button" class="rank-tab is-active" data-view="league">Liga</button>
-    <button type="button" class="rank-tab" data-view="conf">Nach Conference</button>
+    <button type="button" class="rank-tab" data-view="conf">Conference</button>
   </div>
   <div class="rank-list" id="rankList"></div>
   <div class="rank-conf-wrap" id="rankConfWrap" style="display:none">

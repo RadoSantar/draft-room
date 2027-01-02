@@ -39,10 +39,10 @@ if(location.hash === '#beliebte-picks') location.replace('draft.html#beliebte-pi
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270102n">
+<link rel="stylesheet" href="theme.css?v=20270102t">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102r"></script>
+<script src="shared.js?v=20270102t"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -184,7 +184,6 @@ if(location.hash === '#beliebte-picks') location.replace('draft.html#beliebte-pi
   main{padding:32px 24px 96px;min-width:0;}
 
   /* Hero */
-  .hero h1{font-size:36px;line-height:1.15;margin-bottom:10px;}
   .hero p.lead{font-size:17px;color:var(--ink-soft);max-width:56ch;margin-bottom:22px;}
 
   .snapshot{
@@ -236,6 +235,7 @@ if(location.hash === '#beliebte-picks') location.replace('draft.html#beliebte-pi
     color:var(--label);
     margin-bottom:6px;
   }
+  #trade-rechner{scroll-margin-top:136px;}
   h3.sub-head{
     font-size:15px;
     color:var(--turf);
@@ -736,21 +736,6 @@ if(location.hash === '#beliebte-picks') location.replace('draft.html#beliebte-pi
     padding:9px 10px;
     min-width:170px;
   }
-  .calc-btn{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:.05em;
-    background:var(--turf);
-    color:var(--chalk);
-    border:none;
-    border-radius:6px;
-    padding:11px 18px;
-    cursor:pointer;
-    height:38px;
-  }
-  .calc-btn:hover{background:var(--turf-2);}
-  .calc-btn:disabled{opacity:.6;cursor:default;}
   .calc-status{
     font-family:'IBM Plex Mono', monospace;
     font-size:13px;
@@ -836,31 +821,6 @@ if(location.hash === '#beliebte-picks') location.replace('draft.html#beliebte-pi
   }
 
   /* Beliebteste Picks */
-  .pos-tabs{
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-    margin:18px 0 4px;
-  }
-  .pos-tab{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:.05em;
-    background:var(--card);
-    color:var(--turf);
-    border:1px solid var(--card-border);
-    border-radius:20px;
-    padding:7px 16px;
-    cursor:pointer;
-    transition:background-color .15s ease,border-color .15s ease,color .15s ease;
-  }
-  .pos-tab.active{
-    background:var(--amber);
-    border-color:var(--amber);
-    color:var(--turf);
-    font-weight:600;
-  }
   /* Trade fairness calculator */
   .trade-calc{
     display:grid;
@@ -915,17 +875,6 @@ if(location.hash === '#beliebte-picks') location.replace('draft.html#beliebte-pi
     flex:0 0 auto;
     padding:0 2px;
   }
-  .trade-add-btn{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    color:var(--label);
-    background:none;
-    border:1px dashed var(--card-border);
-    border-radius:6px;
-    padding:9px;
-    cursor:pointer;
-  }
-  .trade-add-btn:hover{border-color:var(--amber);color:var(--turf);}
   .trade-result{margin-top:20px;}
   .trade-verdict{
     font-family:'Anton', sans-serif;
@@ -1035,6 +984,7 @@ if(location.hash === '#beliebte-picks') location.replace('draft.html#beliebte-pi
   @media (max-width:640px){
     .layout{grid-template-columns:1fr;}
     nav.yardline{display:none;}
+    main{padding:24px 16px 80px;}
     .glossary{grid-template-columns:1fr;}
     .tip-card p{margin-left:0;}
 
@@ -1473,7 +1423,7 @@ if(location.hash === '#beliebte-picks') location.replace('draft.html#beliebte-pi
           <label for="calcWeek">Woche</label>
           <select id="calcWeek"></select>
         </div>
-        <button class="calc-btn" id="calcBtn" type="button">Punkte berechnen</button>
+        <button class="btn is-main calc-btn" id="calcBtn" type="button">Punkte berechnen</button>
       </div>
 
       <div class="calc-status" id="calcStatus" aria-live="polite"></div>
@@ -1566,7 +1516,7 @@ if(location.hash === '#beliebte-picks') location.replace('draft.html#beliebte-pi
 
     <section class="guide-chapter" id="trades" data-yard="51" data-label="Trades">
       <details class="fold-btn guide-fold">
-      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Trades</h2><span class="guide-desc">Wie ein Trade abläuft, plus Fairness-Kalkulator.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
+      <summary><div class="sched-week-head"><div class="sched-week-meta"><h2 class="sched-week-num">Trades</h2><span class="guide-desc">Wie ein Trade abläuft, plus Trade-Rechner.</span></div><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
       <div class="guide-body">
       <div class="kicker">Spielertausch zwischen Managern</div>
       <p class="copy">Ein Trade ist ein Spielertausch zwischen zwei Managern – ihr einigt euch direkt miteinander, ohne dass <a class="gloss-link" href="#term-waiver-wire">Waiver Wire</a> oder <a class="gloss-link" href="#term-free-agent">Free Agents</a> beteiligt sind. Anders als beim Draft handelt ihr hier live gegeneinander: Was für dich ein guter Deal ist, hängt stark von deinem eigenen <a class="gloss-link" href="#term-roster">Kader</a> und Bedarf ab, nicht nur vom reinen Marktwert der Spieler.</p>
@@ -1590,24 +1540,24 @@ if(location.hash === '#beliebte-picks') location.replace('draft.html#beliebte-pi
         <div class="insight-card"><strong>Verletzungsrisiko einkalkulieren:</strong> Ein Spieler mit fragiler Verletzungshistorie ist riskanter, als es sein reiner Marktwert zeigt.</div>
       </div>
 
-      <h3 class="sub-head">Fairness-Rechner</h3>
+      <h3 class="sub-head" id="trade-rechner">Trade-Rechner</h3>
       <p class="copy">Vergleicht die Saison-Projektionen beider Trade-Seiten nach unserem eigenen Liga-Scoring – ein grober Anhaltspunkt, ob ein Trade objektiv ausgeglichen ist.</p>
 
       <div class="trade-calc">
         <div class="trade-side">
           <div class="trade-side-label">Team A gibt ab</div>
           <div class="trade-players" id="tradeSideA"></div>
-          <button class="trade-add-btn" type="button" data-side="a">+ Spieler hinzufügen</button>
+          <button class="btn trade-add-btn" type="button" data-side="a">+ Spieler hinzufügen</button>
         </div>
         <div class="trade-vs mono">↔</div>
         <div class="trade-side">
           <div class="trade-side-label">Team B gibt ab</div>
           <div class="trade-players" id="tradeSideB"></div>
-          <button class="trade-add-btn" type="button" data-side="b">+ Spieler hinzufügen</button>
+          <button class="btn trade-add-btn" type="button" data-side="b">+ Spieler hinzufügen</button>
         </div>
       </div>
 
-      <button class="calc-btn" id="tradeCalcBtn" type="button">Fairness berechnen</button>
+      <button class="btn is-main calc-btn" id="tradeCalcBtn" type="button">Fairness berechnen</button>
       <div class="calc-status" id="tradeStatus" aria-live="polite"></div>
 
       <div class="trade-result" id="tradeResult" hidden>

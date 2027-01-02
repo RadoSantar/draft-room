@@ -415,6 +415,8 @@
     { id: 'rankings', href: 'tabelle.html', label: 'Tabelle', desc: 'Standings, Playoffs, Power Rankings und Strength of Schedule' },
     { id: 'hof', href: 'hall-of-fame.html', label: 'Hall of Fame', desc: 'Meister, Rekorde, Rivalitäten' },
     { id: 'playoffcalc', href: 'playoff-rechner.html', label: 'Playoff-Rechner', desc: 'Resultate antippen und sehen, wer weiterkommt', group: 'tools' },
+    { id: 'pointscalc', href: 'index.html#rechner', label: 'Punkterechner', desc: 'Punkte eines Spielers nach unserem Scoring', group: 'tools' },
+    { id: 'tradecalc', href: 'index.html#trade-rechner', label: 'Trade-Rechner', desc: 'Ist ein Trade ausgeglichen?', group: 'tools' },
     { id: 'guide', href: 'index.html#guide', label: 'Regeln & Guide', desc: 'Regeln, Scoring, Punkterechner, Tipps' },
     { id: 'tips', href: 'tippspiel.html', label: 'Tippspiel', desc: 'Sieger tippen, Punkte sammeln, Rangliste' },
     { id: 'teams', href: 'team.html', label: 'Teams', desc: 'Alle 10 Teams mit Resultaten, Kader und Transfers' },
@@ -477,7 +479,7 @@
     var own = deviceKind() === 'ios' ? 'ios' : 'android';
     function tab(os, label){ return '<button type="button" data-os-tab="' + os + '" aria-pressed="' + (os === own) + '">' + label + '</button>'; }
     function panel(os, html){ return '<div data-os-panel="' + os + '"' + (os === own ? '' : ' hidden') + '>' + html + '</div>'; }
-    return '<div class="os-guide"><div class="os-tabs" role="group" aria-label="Anleitung für">' + tab('android', 'Android') + tab('ios', 'iPhone') + '</div>' +
+    return '<div class="os-guide"><div class="tabs os-tabs" role="group" aria-label="Anleitung für">' + tab('android', 'Android') + tab('ios', 'iPhone') + '</div>' +
       '<div class="os-body">' + panel('android', androidHtml) + panel('ios', iosHtml) + '</div></div>';
   }
   document.addEventListener('click', function(e){
@@ -497,8 +499,8 @@
 
   function installGuideHtml(){
     return osGuideHtml(
-      stepsHtml(['Öffne diese Seite in Chrome und tippe oben rechts auf die drei Punkte.', 'Tippe auf «Installieren und Verknüpfung erstellen» und dann auf «Installieren».', 'Bestätige. Das Football-Symbol liegt danach bei deinen Apps.']) +
-        '<button type="button" class="app-install" data-install' + (installEvent ? '' : ' hidden') + '>Jetzt installieren</button>',
+      stepsHtml(['Öffne diese Seite in Chrome und tippe oben rechts auf die drei Punkte.', 'Tippe auf «Installieren und Verknüpfung erstellen» und dann auf «Installieren».', 'Bestätige. Das goldene Wappen mit «FP» liegt danach bei deinen Apps.']) +
+        '<button type="button" class="btn is-main app-install" data-install' + (installEvent ? '' : ' hidden') + '>Jetzt installieren</button>',
       stepsHtml(['Öffne diese Seite in Safari und tippe auf «Teilen». Siehst du den Knopf nicht, steckt er im Menü neben der Adresse.', 'Scrolle nach unten und tippe auf «Zu Home-Bildschirm hinzufügen».', 'Lass «Als Web-App öffnen» eingeschaltet und tippe auf «Hinzufügen».'])
     );
   }
@@ -1022,7 +1024,7 @@
       '<div class="mu-row"><span class="mu-name">' + escHtml(m.opp) + '</span><span class="mu-score">' + (showScore ? fmtScore(m.them) : '–') + '</span></div>' +
       (m.preview ? '<p class="mu-preview">' + escHtml(m.preview) + '</p>' : '') +
       (m.state !== 'final' ? '<div class="mu-duels">⚔️ ' + escHtml(duelsText(m)) + '</div>' : '') +
-      '<div class="mu-link">Zum Spielplan →</div>' +
+      '<div class="btn mu-link">Zum Spielplan</div>' +
     '</a>';
   }
 

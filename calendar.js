@@ -65,7 +65,7 @@
   function buttonHtml(e, label){
     var ios = global.DraftRoomShared.deviceKind() === 'ios';
     var href = ios ? 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics([e])) : googleUrl(e);
-    return '<a class="cal-btn" href="' + href.replace(/&/g, '&amp;') + '"' + (ios ? ' download="' + e.id + '.ics"' : ' target="_blank" rel="noopener"') + '>' + (label || 'In Kalender eintragen') + '</a>';
+    return '<a class="btn cal-btn" href="' + href.replace(/&/g, '&amp;') + '"' + (ios ? ' download="' + e.id + '.ics"' : ' target="_blank" rel="noopener"') + '>' + (label || 'In Kalender eintragen') + '</a>';
   }
 
   global.PlaybookCalendar = { events: events, ics: ics, buttonHtml: buttonHtml };

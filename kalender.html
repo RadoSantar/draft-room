@@ -25,11 +25,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270102n">
+<link rel="stylesheet" href="theme.css?v=20270102t">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102r"></script>
-<script src="calendar.js?v=20261231zi"></script>
+<script src="shared.js?v=20270102t"></script>
+<script src="calendar.js?v=20270102t"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -68,12 +68,9 @@
   header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
 
   main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
-  h1{font-size:clamp(38px,7vw,56px);margin-bottom:6px;}
   p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
   h2.section-head{font-size:20px;margin:28px 0 10px;}
 
-  h1{overflow-wrap:break-word;line-height:1.15;}
-  .kicker{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--label);}
   .tm-pick{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:14px;color:var(--ink-soft);}
   .tm-pick select{flex:1;min-width:0;height:46px;padding:0 10px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
   .tm-pick select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
@@ -101,7 +98,6 @@
 </header>
 
 <main>
-  <div class="kicker">Swiss League</div>
   <h1>Kalender</h1>
   <p class="copy">Einzelne Termine eintragen oder den ganzen Liga-Kalender abonnieren.</p>
   <h2 class="section-head">Nächste Termine</h2>
@@ -132,14 +128,14 @@
 
   /* Abo: das iPhone öffnet webcal:// direkt, Google nimmt neue Abos nur am Computer an */
   var url = new URL('data/liga.ics', location.href).href;
-  var webcal = '<a class="cal-btn" href="' + esc(url.replace(/^https?:/, 'webcal:')) + '">Kalender abonnieren</a>';
+  var webcal = '<a class="btn cal-btn" href="' + esc(url.replace(/^https?:/, 'webcal:')) + '">Kalender abonnieren</a>';
   document.getElementById('calSub').innerHTML = '<p style="margin-bottom:12px">Der Liga-Kalender enthält alle Spieltage und später den Draft. Neue Termine kommen von selbst dazu.</p>' +
     shared.osGuideHtml(
       shared.stepsHtml(['Kopiere den Link unten.', 'Öffne am Computer calendar.google.com. In der Handy-App lässt sich kein Kalender per Link hinzufügen.', 'Klicke links neben «Weitere Kalender» auf das Plus und dann auf «Per URL».', 'Füge den Link ein und bestätige. Danach erscheint der Kalender auch auf dem Handy.']),
       shared.stepsHtml(['Öffne diese Seite auf dem iPhone und tippe auf «Kalender abonnieren».', 'Tippe auf «Abonnieren».', 'Öffnet sich nichts, kopiere den Link unten. Tippe in der Kalender-App auf «Kalender», «Hinzufügen» und «Kalenderabonnement hinzufügen» und füge ihn ein.']) +
         '<p style="margin-top:10px">' + webcal + '</p>'
     ) +
-    '<input class="cal-url" id="calUrl" readonly aria-label="Link zum Liga-Kalender" value="' + esc(url) + '"><button type="button" class="cal-btn" id="calCopy">Link kopieren</button>';
+    '<input class="cal-url" id="calUrl" readonly aria-label="Link zum Liga-Kalender" value="' + esc(url) + '"><button type="button" class="btn cal-btn" id="calCopy">Link kopieren</button>';
   var input = document.getElementById('calUrl'), btn = document.getElementById('calCopy');
   btn.addEventListener('click', function(){
     function done(){ btn.textContent = 'Kopiert'; setTimeout(function(){ btn.textContent = 'Link kopieren'; }, 2000); }

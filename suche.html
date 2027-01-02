@@ -25,10 +25,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270102n">
+<link rel="stylesheet" href="theme.css?v=20270102t">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102r"></script>
+<script src="shared.js?v=20270102t"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -67,7 +67,6 @@
   header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
 
   main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
-  h1{font-size:clamp(38px,7vw,56px);margin-bottom:6px;}
   p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
   h2.section-head{font-size:20px;margin:28px 0 10px;}
 
@@ -81,7 +80,8 @@
   .sr-title{font-weight:700;color:var(--turf);}
   .sr-meta{font-size:13.5px;color:var(--ink-soft);overflow-wrap:break-word;}
   .sr-item mark{background:none;color:inherit;border-bottom:2px solid var(--amber);}
-  .sr-more{min-height:44px;width:100%;font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--turf);background:none;border:1px dashed var(--hash);border-radius:10px;cursor:pointer;}
+  .sr-more{width:100%;}
+
   @media (max-width:640px){
     header.topbar{padding:12px 16px;}
     main{padding:24px 16px 80px;}
@@ -190,9 +190,9 @@
     });
     Object.keys(col).forEach(function(k){ add(Number(k), 3, 'Transfer-Kolumne · Woche ' + k, col[k].headline, col[k].recap, 'power-rankings.html?view=transfers#tx-col-' + k); });
     if(sr && sr.headline){
-      add(99, 9, 'Saison-Rückblick', sr.headline, sr.recap, 'schedule.html#season-recap-main');
-      if(sr.championStory) add(99, 8, 'Die Reise des Meisters · ' + sr.championStory.name, sr.championStory.headline, sr.championStory.recap, 'schedule.html#season-recap-champion');
-      Object.keys(sr.teams || {}).forEach(function(id){ var t = sr.teams[id]; add(98, 0, 'Saison-Rückblick · ' + t.name, t.headline, t.recap, 'schedule.html#season-recap-team-' + t.id); });
+      add(99, 9, 'Saison-Rückblick', sr.headline, sr.recap, 'news.html#' + sr.season + '-saison');
+      if(sr.championStory) add(99, 8, 'Die Reise des Meisters · ' + sr.championStory.name, sr.championStory.headline, sr.championStory.recap, 'news.html#' + sr.season + '-saison-meister');
+      Object.keys(sr.teams || {}).forEach(function(id){ var t = sr.teams[id]; add(98, 0, 'Saison-Rückblick · ' + t.name, t.headline, t.recap, 'news.html#' + sr.season + '-saison-team-' + t.id); });
     }
     return shared.loadWinterSeries().then(function(list){ list.forEach(function(t, i){ add(100, -i, 'Winterserie · ' + t.label, t.title, t.text, t.url); });
     group('texts', 'Recaps und Vorschauen', texts.sort(function(a, b){ return b.week - a.week || b.rank - a.rank; }));
@@ -218,7 +218,7 @@
       if(!hits.length) return '';
       var shown = expanded[g.id] ? hits : hits.slice(0, FIRST);
       return '<h2 class="section-head">' + g.label + ' (' + hits.length + ')</h2>' + shown.map(function(it){ return itemHtml(it, q); }).join('') +
-        (hits.length > shown.length ? '<button type="button" class="sr-more" data-group="' + g.id + '">Alle ' + hits.length + ' anzeigen</button>' : '');
+        (hits.length > shown.length ? '<button type="button" class="btn sr-more" data-group="' + g.id + '">Alle ' + hits.length + ' anzeigen</button>' : '');
     }).join('');
     statusEl.textContent = total ? total + ' Treffer' : 'Nichts gefunden. Versuche es mit dem Nachnamen.';
   }

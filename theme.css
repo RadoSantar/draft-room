@@ -455,8 +455,8 @@ body.has-app-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px));}
 .mu-name.is-mine{font-weight:700;color:var(--amber);}
 .mu-score{font-family:'IBM Plex Mono', monospace;font-size:18px;font-weight:600;}
 .mu-preview{font-family:'Source Serif 4', serif;font-size:16px;line-height:1.5;margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.16);}
+.btn.mu-link{width:100%;margin-top:12px;}
 .mu-duels{font-family:'Source Serif 4', serif;font-size:13.5px;opacity:.9;margin-top:10px;line-height:1.4;}
-.mu-link{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--amber);margin-top:10px;}
 
 /* Back-to-Top-Button */
 .back-to-top{
@@ -711,14 +711,43 @@ details.fold-btn[open] .sched-week-arrow{background:var(--amber);}
 details.fold-btn[open] .sched-week-arrow::before{border-color:var(--turf);transform:translateY(2px) rotate(225deg);}
 details.fold-btn > .details-content{padding-top:10px;}
 
-/* ---- Teilen-Knopf ---- */
-.share-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;margin:12px 0 2px;padding:6px 14px;
-  font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;font-style:normal;line-height:1.2;
-  color:var(--turf-2);background:var(--amber);border:none;border-radius:20px;cursor:pointer;
+/* ---- Seitentitel: auf allen Seiten gleich gross, mit gleichem Abstand ---- */
+h1{font-size:clamp(38px,7vw,56px);line-height:1.15;margin:0 0 14px;overflow-wrap:break-word;}
+
+/* ---- Knöpfe: weiss führt weiter, grün ist gewählt (.tabs), gelb ist nur fürs Teilen (.share-btn) und den
+   wichtigsten Knopf einer Seite (.is-main). Auf den Seiten selbst stehen nur Breite und Abstand. ---- */
+.btn,.share-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px 16px;
+  font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;font-style:normal;line-height:1.3;text-align:center;text-decoration:none;
+  color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;
 }
-.share-btn:hover{filter:brightness(1.06);}
-.share-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+@media (max-width:374px){.btn{padding:6px 8px;font-size:12.5px;}}
+@media (max-width:359px){.btn{font-size:12px;}}
+.btn.is-main,.share-btn{color:var(--turf-2);background:var(--amber);border-color:transparent;border-bottom-color:rgba(0,0,0,.18);}
+.btn:hover{border-color:var(--amber);}
+.btn:focus-visible,.share-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+.btn:disabled{opacity:.45;cursor:default;}
+.btn[hidden]{display:none;}
+.app-install{margin-top:10px;}
+/* Grosser Knopf mit Untertitel, führt auf eine andere Seite */
+.calc-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin-top:14px;padding:8px 12px 8px 14px;background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;color:var(--turf);font-family:'Anton', sans-serif;font-size:16px;letter-spacing:.02em;text-transform:uppercase;text-decoration:none;line-height:1.35;}
+.calc-link[hidden]{display:none;}
+.calc-link small{display:block;font-family:'Source Serif 4', serif;font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink-soft);}
+.calc-link .sched-week-arrow::before{transform:translateX(-2px) rotate(-45deg);}
+.calc-link:hover,.calc-link:focus-visible{border-color:var(--amber);outline:none;}
+
+/* ---- Umschalter: überall dieselben grossen Knöpfe, «Liga» steht immer zuerst ---- */
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;}
+.sv-tabs{margin:0 0 10px;}
+.os-tabs{max-width:320px;margin-bottom:12px;}
+.tabs button{min-height:46px;padding:0 4px;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;line-height:1.25;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;transition:background-color .15s ease,color .15s ease;}
+.tabs button:is([aria-pressed="true"],[aria-selected="true"],.is-active,.active){color:var(--chalk);background:var(--turf);border-color:var(--turf);}
+.tabs button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+.pos-tabs{gap:5px;}
+@media (max-width:359px){.tabs{gap:6px;}.tabs button{font-size:12px;padding:0 2px;}}
+
+/* ---- Teilen-Knopf ---- */
+.share-btn{margin:12px 0 2px;}
 .share-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
 
 /* Vorschau des geteilten Zeitungsartikels */
@@ -729,8 +758,6 @@ details.fold-btn > .details-content{padding-top:10px;}
 .share-preview img{display:block;width:100%;height:auto;}
 .share-actions{display:flex;flex-wrap:wrap;gap:8px;flex:0 0 auto;}
 .share-actions > *{flex:1 1 120px;margin:0;}
-.share-second{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;color:var(--turf);text-decoration:none;background:none;border:1px solid var(--card-border);border-radius:20px;cursor:pointer;}
-.share-second:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
 
 /* ---- Suche im Header ---- */
 
@@ -753,6 +780,7 @@ details.fold-btn > .details-content{padding-top:10px;}
   .fx-table th:first-child,.fx-table td:first-child{padding-left:6px;}
   .fx-table th:last-child,.fx-table td:last-child{padding-right:6px;}
 }
+.fx-table .team-link{white-space:nowrap;}
 .fx-pos{color:var(--label);}
 .fx-neg{color:var(--endzone);}
 .fx-note{font-size:13px;line-height:1.5;color:var(--ink-soft);margin:0 2px 12px;max-width:66ch;}
@@ -797,20 +825,10 @@ details.fold-btn > .details-content{padding-top:10px;}
 .lu-note{font-size:13.5px;padding:8px 2px;}
 
 /* ---- Seite als App (Profil, Startseite) ---- */
-.os-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:320px;margin-bottom:12px;padding:4px;background:var(--chalk);border:1px solid var(--card-border);border-radius:12px;}
-.os-tabs button{min-height:40px;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;color:var(--ink-soft);background:none;border:none;border-radius:9px;cursor:pointer;transition:background-color .2s ease,color .2s ease;}
-.os-tabs button[aria-pressed="true"]{color:var(--chalk);background:var(--turf);}
-.os-tabs button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
 .os-guide [data-os-panel][hidden]{display:none;}
 .app-steps{margin:0 0 0 20px;font-size:14.5px;line-height:1.5;}
 .app-steps li{padding:3px 0;}
-.app-install{min-height:44px;margin-top:10px;padding:8px 18px;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;color:var(--turf-2);background:var(--amber);border:none;border-radius:22px;cursor:pointer;}
-.app-install[hidden]{display:none;}
-.app-install:focus-visible{outline:2px solid var(--turf);outline-offset:2px;}
 
-/* ---- Kalender-Knopf (Startseite, kalender.html) ---- */
-.cal-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;text-decoration:none;cursor:pointer;}
-.cal-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
 /* Offline-Hinweis (shared.js initOfflineHint) – unten links neben dem Spielzug-Button */
 .offline-pill{
   position:fixed;left:16px;bottom:calc(25px + env(safe-area-inset-bottom, 0px));z-index:58;
