@@ -95,7 +95,7 @@
       "type": ["Der Schatzmeister", "45.0 Punkte von Tyler Shough, 47.0 und 54.0 von Matthew Stafford, alles auf der Bank. Dein Orden bewacht den grössten Schatz der Liga, manchmal sogar vor sich selbst."],
       "chapters": [
         ["🛡️", "Fünf Dellen im Schild", "Fünf Spiele, fünf Niederlagen. In vier davon hätte dein eigener Kader zum Sieg gereicht. Aber jede gute Heldensage beginnt damit, dass jemand sein Schwert sucht."],
-        ["⚔️", "Die Paladine reiten aus", "Dann fünf Siege am Stück, darunter ein 181.5 zu 158.0 gegen Buhaaner. Fünfmal brannte das Leuchtfeuer auf dem Turm, und die Burgmauer sang bis tief in die Nacht."],
+        ["⚔️", "Der Ritteraufstand", "Dann fünf Siege am Stück, darunter ein 181.5 zu 158.0 gegen Buhaaner. Fünfmal brannte das Leuchtfeuer auf dem Turm, und die Anarchisten auf der Burgmauer sangen bis tief in die Nacht, jeder ein anderes Lied."],
         ["🥐", "Frisch vom Baker", "Apukalypse Now hatte Baker Mayfield aussortiert, du hast ihn geholt. Woche 14, direktes Duell: Er wirft 49.5 Punkte, du gewinnst 199.5 zu 146.5. Rache serviert man ofenwarm."]
       ],
       "notes": {
@@ -106,8 +106,8 @@
         "records": ["201.0", "In jedem früheren Jahr wäre das Liga-Rekord gewesen. Der Barde schreibt trotzdem ein Lied darüber."]
       },
       "quirk": ["🐉", "Drachengold", "Matthew Stafford lag wie ein Drache auf deiner Bank und hortete dort bis zum Finale 324.5 Punkte. Als er in Woche 15 endlich fliegen durfte, spuckte er 31.0 Punkte Feuer."],
-      "thanks": ["🔥", "Das Leuchtfeuer brennt", "Nach 0-5 hätten viele das Schwert in die Ecke gestellt. Du hast es geschliffen und sogar Buhaaner bezwungen. Die Burgmauer singt noch immer. Danke für diese Heldensage!"],
-      "end": ["Nach fünf Niederlagen zum Start noch Fünfter. Das Leuchtfeuer brennt, und auf der Burg wird bis in den Morgen gefeiert.", "Sechster, aber mit erhobenem Banner. Der Orden poliert die Rüstung, nächstes Jahr wird wieder ausgeritten."]
+      "thanks": ["🔥", "Das Leuchtfeuer brennt", "Nach 0-5 hätten viele das Schwert in die Ecke gestellt. Du hast es geschliffen und sogar Buhaaner bezwungen. Die Anarchisten singen noch immer. Danke für diese Heldensage!"],
+      "end": ["Nach fünf Niederlagen zum Start noch Fünfter. Das Leuchtfeuer brennt, und an eine Sperrstunde hat sich auf dieser Burg noch nie jemand gehalten.", "Sechster, aber mit erhobenem Banner. Der Orden poliert die Rüstung, nächstes Jahr wird wieder ausgeritten."]
     },
     "Zurich City Ravens": {
       "type": ["Der abgesetzte König", "2025 Meister, 2026 nur noch Zuschauer beim Finale. Der Champions Ring steckt bald an einem anderen Finger, der Rabe krächzt trotzdem."],
