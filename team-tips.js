@@ -59,7 +59,7 @@
 
   /* --- Kader mit bester Aufstellung --- */
   function kaderHtml(){
-    return '<div class="tt-modes" role="group" aria-label="Aufstellung berechnen nach">' +
+    return '<div class="tabs tt-modes" role="group" aria-label="Aufstellung berechnen nach">' +
       [['live', 'Punkteschnitt'], ['proj', 'Projektion']].map(function(m){ return '<button type="button" data-mode="' + m[0] + '">' + m[1] + '</button>'; }).join('') +
       '</div><div id="ttKader"></div>';
   }
@@ -150,7 +150,7 @@
       }).join('') || '<p class="copy">Keine passenden Free Agents gefunden.</p>');
     }).catch(function(){
       if(token !== faToken) return;
-      fill('tipp-free-agents', 'nicht geladen', '<p class="copy">Die Free Agents konnten nicht geladen werden.</p><button type="button" class="tm-more" id="ttRetry">Erneut versuchen</button>');
+      fill('tipp-free-agents', 'nicht geladen', '<p class="copy">Die Free Agents konnten nicht geladen werden.</p><button type="button" class="btn tm-more" id="ttRetry">Erneut versuchen</button>');
       byId('ttRetry').addEventListener('click', function(){ renderFreeAgents(mine, targets); });
     });
   }
@@ -189,7 +189,7 @@
     function side(label, players){
       return '<div><span class="tm-meta">' + label + '</span>' + players.map(function(p){ return '<div class="tt-player"><strong>' + esc(p.name) + injury(p) + '</strong><small>' + POS_LABEL[p.pos] + ' · ' + valueText(p) + '</small></div>'; }).join('') + '</div>';
     }
-    fill('tipp-trades', 'noch in Arbeit', '<p class="copy">Noch in Arbeit, nimm die Ideen mit Vorsicht. Getauscht werden Bankspieler von etwa gleichem Wert, du bekommst jemanden für eine schwache Position. Eigene Ideen prüfst du mit dem <a href="index.html#trades">Trade-Rechner</a>.</p>' +
+    fill('tipp-trades', 'noch in Arbeit', '<p class="copy">Noch in Arbeit, nimm die Ideen mit Vorsicht. Getauscht werden Bankspieler von etwa gleichem Wert, du bekommst jemanden für eine schwache Position. Eigene Ideen prüfst du mit dem <a href="index.html#trade-rechner">Trade-Rechner</a>.</p>' +
       (ideas.map(function(i){
         var g = gap(i), who = total(i.give) < total(i.get) ? 'dich' : esc(i.team);
         return '<div class="tm-item"><div class="tt-trade-head">Mit ' + esc(i.team) + '</div><div class="tt-trade">' + side('Du gibst', i.give) + side('Du bekommst', i.get) + '</div><div class="tm-meta">' +

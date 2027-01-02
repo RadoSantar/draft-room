@@ -25,10 +25,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270101g">
+<link rel="stylesheet" href="theme.css?v=20270102t">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102r"></script>
+<script src="shared.js?v=20270102t"></script>
 <script src="playoff-calc.js?v=20261231zi"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
@@ -68,18 +68,13 @@
   header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
 
   main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
-  h1{font-size:clamp(38px,7vw,56px);margin-bottom:6px;}
   p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
   h2.section-head{font-size:20px;margin:28px 0 10px;}
 
-  .kicker{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--label);}
-  h1{overflow-wrap:break-word;line-height:1.15;}
   .pr-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:end;margin:16px 0 10px;}
   .pr-controls label{grid-column:1 / -1;font-size:14px;color:var(--ink-soft);}
   .pr-controls select{min-width:0;height:46px;padding:0 10px;font-family:'Source Serif 4', serif;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
-  .pr-reset{height:46px;padding:0 14px;font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;}
-  .pr-reset:disabled{opacity:.45;cursor:default;}
-  .pr-controls select:focus-visible,.pr-reset:focus-visible,.pr-pick:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .pr-controls select:focus-visible,.pr-pick:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
 
   /* Tabellen: feste Spalten und feste Zeilenhöhe, beim Antippen verschiebt sich nichts */
   .pr-table{table-layout:fixed;}
@@ -112,7 +107,11 @@
   .pr-game{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:0 4px;align-items:center;margin-bottom:6px;}
   .pr-pick{display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:0 4px;align-items:center;min-height:50px;width:100%;padding:5px 8px 5px 12px;font-family:'Source Serif 4', serif;font-size:14.5px;line-height:1.2;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
   .pr-pick:hover{border-color:var(--amber);}
+  .pr-pick span{white-space:nowrap;}
   .pr-pick::after{content:'';font-size:14px;}
+  @media (max-width:400px){.pr-pick{font-size:14px;padding-left:9px;padding-right:5px;}}
+  @media (max-width:374px){.pr-game{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);gap:0 2px;}.pr-pick{grid-template-columns:minmax(0,1fr) 12px;gap:0;font-size:13px;}.pr-table .pr-name{font-size:13.5px;letter-spacing:-.01em;}}
+  @media (max-width:359px){.pr-pick{grid-template-columns:minmax(0,1fr) 12px;gap:0;font-size:12.5px;padding-left:6px;padding-right:3px;}}
   .pr-pick[aria-pressed="true"]{background:var(--turf);border-color:var(--turf);color:var(--chalk);}
   .pr-pick[aria-pressed="true"]::after{content:'✓';color:var(--amber);}
   .pr-pick.is-loser{color:var(--ink-soft);background:transparent;}
@@ -135,7 +134,6 @@
 </header>
 
 <main>
-  <div class="kicker" id="prKicker">Liga-Phase</div>
   <h1>Playoff-Rechner</h1>
   <p class="copy">Tippe an, wer die restlichen Spiele gewinnt. Tabelle und Chancen rechnen sofort mit. Aus jeder Conference kommen die besten zwei Teams weiter.</p>
   <div id="prBody"><p class="copy">Wird geladen…</p></div>
@@ -150,7 +148,6 @@
   var PICKS_KEY = 'draftroom-playoff-picks', REPLAY_WEEK = 8;
   var season = (shared.WEEK_DATES[1] || '').slice(-4), myTeam = shared.getMyTeam();
   var body = document.getElementById('prBody'), scoreboard, teams, last, over, state, picks = {};
-  document.getElementById('prKicker').textContent = 'Saison ' + season + ' · Liga-Phase';
 
   function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function getJson(name){
@@ -240,7 +237,7 @@
     for(var w = newest; w >= 1; w--) options += '<option value="' + w + '"' + (w === initial ? ' selected' : '') + '>Nach Woche ' + w + (!over && w === last ? ' (aktuell)' : '') + '</option>';
 
     body.innerHTML = (over ? '<p class="copy"><strong>Die Liga-Phase ' + esc(season) + ' ist gespielt.</strong> Du kannst hier zurückspringen und sie mit anderen Resultaten nochmals durchspielen.</p>' : '') +
-      '<div class="pr-controls"><label for="prWeek">Ausgangslage</label><select id="prWeek">' + options + '</select><button type="button" class="pr-reset" id="prReset">Zurücksetzen</button></div>' +
+      '<div class="pr-controls"><label for="prWeek">Ausgangslage</label><select id="prWeek">' + options + '</select><button type="button" class="btn pr-reset" id="prReset">Zurücksetzen</button></div>' +
       '<div id="prTables" aria-live="polite"></div>' +
       '<h2 class="section-head">Halbfinals nach diesem Stand</h2><div class="pr-semis" id="prSemis"></div>' +
       '<section aria-label="Resultate tippen"><h2 class="section-head">Wer gewinnt?</h2>' +

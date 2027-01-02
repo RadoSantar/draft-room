@@ -31,11 +31,11 @@ if(!/[?&]view=transfers\b/.test(location.search) && !/^#tx-/.test(location.hash)
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270101g">
+<link rel="stylesheet" href="theme.css?v=20270102t">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102r"></script>
-<script src="share.js?v=20270102m"></script>
+<script src="shared.js?v=20270102t"></script>
+<script src="share.js?v=20270102t"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -96,7 +96,6 @@ if(!/[?&]view=transfers\b/.test(location.search) && !/^#tx-/.test(location.hash)
   }
   /* Steht jetzt am Seitenende statt oben - braucht dort Abstand nach oben statt nach unten */
   #statusKicker{margin:28px 0 0;}
-  h1{font-size:clamp(30px,5vw,42px);margin-bottom:14px;}
   h2.section-head{font-size:22px;margin:36px 0 4px;}
   p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
   p.copy a{color:var(--turf);text-decoration:underline;text-decoration-color:var(--hash);text-decoration-thickness:1px;text-underline-offset:2px;}
@@ -108,9 +107,8 @@ if(!/[?&]view=transfers\b/.test(location.search) && !/^#tx-/.test(location.hash)
   .tx-filter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 8px;}
   .tx-filter label{min-width:0;font-size:14px;line-height:1.4;color:var(--ink-soft);}
   .tx-filter select{display:block;width:100%;height:46px;margin-top:3px;padding:0 8px;font:600 16px 'Source Serif 4', serif;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;}
-  .tx-filter select:focus-visible,.tx-reset:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .tx-filter select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .tx-count{margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:44px;font-size:14px;line-height:1.4;color:var(--ink-soft);}
-  .tx-reset{min-height:44px;padding:0 4px;font:600 14px 'Source Serif 4', serif;color:var(--turf);text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:3px;background:none;border:none;cursor:pointer;}
   .tx-item[hidden],.tx-pick[hidden],.tx-panel[hidden],.tx-col[hidden],.tx-reset[hidden]{display:none;}
 
   /* Knöpfe im Raster (Wertungen, Wochen). Der Inhalt öffnet sich über die ganze Breite unter der Zeile des
@@ -124,8 +122,8 @@ if(!/[?&]view=transfers\b/.test(location.search) && !/^#tx-/.test(location.hash)
     background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;
     transition:border-color .15s ease;
   }
-  .tx-pick strong{display:block;font-size:16px;font-weight:600;color:var(--turf);white-space:nowrap;}
-  @media (max-width:359px){ .tx-crown .tx-pick strong{font-size:14px;} }
+  .tx-pick strong{display:block;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;color:var(--turf);white-space:nowrap;}
+  @media (max-width:359px){ .tx-crown .tx-pick strong{font-size:12px;} }
   .tx-pick:hover{border-color:var(--amber);}
   .tx-pick:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .tx-pick[aria-expanded="true"]{background:var(--turf);border-color:var(--amber);color:var(--chalk);}
@@ -256,6 +254,7 @@ if(!/[?&]view=transfers\b/.test(location.search) && !/^#tx-/.test(location.hash)
   <div id="txSection">
   <h1>Transfermarkt</h1>
   <p class="copy">Alle Trades, Waiver-Claims und Pickups mit Analyse, nach Spielwoche gruppiert, zum Öffnen antippen.</p>
+  <a class="calc-link" href="index.html#trade-rechner" style="margin:0 0 14px"><span>Trade-Rechner<small>Ist dein Trade ausgeglichen?</small></span><span class="sched-week-arrow" aria-hidden="true"></span></a>
   <div id="txCrown" class="tx-grid tx-crown"></div>
   <div class="tx-filter" id="txFilter" hidden>
     <label>Team<select id="txTeam"><option value="">Alle Teams</option></select></label>
@@ -269,7 +268,7 @@ if(!/[?&]view=transfers\b/.test(location.search) && !/^#tx-/.test(location.hash)
       <option value="all">Alles, auch Gescheitertes</option>
     </select></label>
   </div>
-  <div class="tx-count" id="txCountRow" hidden><span id="txCount" aria-live="polite"></span><button type="button" class="tx-reset" id="txReset" hidden>Filter löschen</button></div>
+  <div class="tx-count" id="txCountRow" hidden><span id="txCount" aria-live="polite"></span><button type="button" class="btn tx-reset" id="txReset" hidden>Filter löschen</button></div>
   <div id="txWeeks" class="tx-grid tx-weeks"></div>
   <details class="tx-balance tx-howto js-animatable"><summary>ℹ️ So wird gerechnet</summary><div class="details-content"><div class="tx-howto-body">
     <p>Jeder Transfer wird gleich bewertet: <strong>Punkte, die die geholten Spieler seit dem Wechsel für dein Team gemacht haben</strong>, minus <strong>Punkte, die die abgegebenen Spieler im selben Zeitraum gemacht haben</strong> – egal wo.</p>

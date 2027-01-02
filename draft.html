@@ -25,10 +25,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270101g">
+<link rel="stylesheet" href="theme.css?v=20270102t">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270102r"></script>
+<script src="shared.js?v=20270102t"></script>
 <script src="season.js?v=20270102m"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
@@ -69,17 +69,12 @@
 
   main{max-width:860px;margin:0 auto;padding:32px 24px 96px;}
   .kicker{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--label);}
-  h1{font-size:clamp(30px,5vw,42px);margin-bottom:14px;}
   h2.section-head{font-size:22px;margin:24px 0 6px;}
   p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
   p.copy a{color:var(--turf);text-decoration:underline;text-decoration-color:var(--hash);text-decoration-thickness:1px;text-underline-offset:2px;}
   p.copy a:hover{text-decoration-color:var(--amber);}
 
   /* Reiter */
-  .draft-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
-  .draft-tabs button{min-height:46px;padding:0 4px;font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;}
-  .draft-tabs button[aria-selected="true"]{color:var(--chalk);background:var(--turf);border-color:var(--turf);}
-  .draft-tabs button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
 
   /* Reihenfolge */
   .do-list{display:flex;flex-direction:column;gap:8px;margin-top:16px;list-style:none;}
@@ -98,22 +93,7 @@
   .db-layout{display:flex;flex-direction:column;}
   .db-main-col{min-width:0;}
 
-  .db-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 4px;}
-  .pos-tabs{display:flex;flex-wrap:wrap;gap:8px;}
-  .pos-tab{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:.05em;
-    background:var(--card);
-    color:var(--turf);
-    border:1px solid var(--card-border);
-    border-radius:20px;
-    padding:7px 16px;
-    cursor:pointer;
-    transition:background-color .15s ease,border-color .15s ease,color .15s ease;
-  }
-  .pos-tab.active{background:var(--amber);border-color:var(--amber);color:var(--turf);font-weight:600;}
+  .db-controls{display:grid;gap:10px;margin:20px 0 4px;}
   .db-search{
     font-family:'Source Serif 4', serif;
     font-size:14px;
@@ -197,21 +177,6 @@
   }
   .db-adp{color:var(--amber);min-width:70px;text-align:right;}
   .db-proj{color:var(--chalk);opacity:.85;min-width:64px;text-align:right;}
-  .db-sort-toggle{display:flex;gap:6px;}
-  .db-sort-btn{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:.04em;
-    background:var(--card);
-    color:var(--turf);
-    border:1px solid var(--card-border);
-    border-radius:20px;
-    padding:6px 12px;
-    cursor:pointer;
-    transition:background-color .15s ease,border-color .15s ease,color .15s ease;
-  }
-  .db-sort-btn.active{background:var(--amber);border-color:var(--amber);color:var(--turf);font-weight:600;}
   .db-status-group{display:flex;gap:6px;flex:0 0 auto;}
   .db-status-btn{
     font-family:'IBM Plex Mono', monospace;
@@ -243,19 +208,6 @@
   .db-legend .dot.other{background:var(--endzone-soft);}
 
   .db-reset-row{display:flex;justify-content:flex-end;margin-top:16px;}
-  .db-reset-btn{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:.05em;
-    background:none;
-    color:var(--endzone);
-    border:1px solid rgba(184,64,47,0.4);
-    border-radius:20px;
-    padding:7px 16px;
-    cursor:pointer;
-  }
-  .db-reset-btn:hover{background:rgba(184,64,47,0.08);}
 
   .note-text{font-size:13px;color:var(--ink-soft);font-style:italic;margin-top:16px;max-width:64ch;}
   .note-text a, .gloss-link{color:var(--turf);text-decoration:underline;text-decoration-color:var(--hash);text-decoration-thickness:1px;text-underline-offset:2px;}
@@ -283,22 +235,6 @@
   .picks-team{color:var(--label-dark);margin-left:6px;}
   .picks-adp{color:var(--amber);min-width:80px;text-align:right;}
   .picks-own{color:var(--chalk);opacity:.75;min-width:70px;text-align:right;}
-  .picks-more-btn{
-    display:none;
-    margin-top:10px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:.05em;
-    background:none;
-    color:var(--turf);
-    border:1px solid var(--card-border);
-    border-radius:20px;
-    padding:7px 16px;
-    cursor:pointer;
-  }
-  .picks-more-btn:hover{border-color:var(--amber);color:var(--amber);}
-  .picks-more-btn.is-visible{display:inline-block;}
 
   @media (min-width:960px){
     main.is-board{max-width:1100px;}
@@ -331,18 +267,11 @@
   .team-card h2{font-size:26px;margin:0;}
   .team-tagline{font-size:14px;color:var(--ink-soft);font-style:italic;margin-bottom:14px;max-width:64ch;}
 
+  .picks-more-btn{display:none;width:100%;margin-top:10px;}
+  .picks-more-btn.is-visible{display:flex;}
+  .db-reset-btn{color:var(--endzone);}
+
   .team-links{margin-bottom:16px;}
-  .team-links a{
-    display:inline-block;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    text-decoration:none;
-    color:var(--turf);
-    border:1px solid var(--card-border);
-    border-radius:20px;
-    padding:6px 14px;
-  }
-  .team-links a:hover{border-color:var(--amber);color:var(--amber);}
 
   .team-stats{
     display:flex;
@@ -440,7 +369,6 @@
   }
 
   .board-details{margin-top:16px;}
-  @media (max-width:359px){.board-table th:nth-child(2),.board-table td:nth-child(2){display:none;}}
   .board-details summary{
     cursor:pointer;
     font-family:'IBM Plex Mono', monospace;
@@ -502,7 +430,6 @@
     .pos-table{font-size:12px;}
     .board-table{font-size:12px;}
     .board-table th{letter-spacing:0;}
-    .board-table th,.board-table td{padding-left:3px;padding-right:3px;}
     .hype-text{font-size:15px;}
   }
 </style>
@@ -520,7 +447,7 @@
 <main>
 
   <h1>Draft</h1>
-  <div class="draft-tabs" id="draftTabs" role="tablist" aria-label="Draft">
+  <div class="tabs draft-tabs" id="draftTabs" role="tablist" aria-label="Draft">
     <button type="button" role="tab" id="tab-reihenfolge" aria-controls="panel-reihenfolge" data-tab="reihenfolge">Reihenfolge</button>
     <button type="button" role="tab" id="tab-board" aria-controls="panel-board" data-tab="board">Board</button>
     <button type="button" role="tab" id="tab-rueckschau" aria-controls="panel-rueckschau" data-tab="rueckschau">Rückschau</button>
@@ -550,7 +477,7 @@
 
     <div class="db-main-col">
       <div class="db-controls">
-        <div class="pos-tabs" id="posTabs">
+        <div class="tabs pos-tabs" id="posTabs">
           <button class="pos-tab active" data-pos="ALL" type="button">Alle</button>
           <button class="pos-tab" data-pos="QB" type="button">QB</button>
           <button class="pos-tab" data-pos="RB" type="button">RB</button>
@@ -560,7 +487,7 @@
           <button class="pos-tab" data-pos="DST" type="button">DEF</button>
         </div>
         <input class="db-search" id="dbSearch" type="text" placeholder="Spieler suchen…" aria-label="Spieler suchen">
-        <div class="db-sort-toggle" id="dbSortToggle">
+        <div class="tabs db-sort-toggle" id="dbSortToggle">
           <button class="db-sort-btn active" data-sort="custom" type="button">Eigene Reihenfolge</button>
           <button class="db-sort-btn" data-sort="proj" type="button">Nach Projektion</button>
         </div>
@@ -576,7 +503,7 @@
       </div>
 
       <div class="db-reset-row">
-        <button class="db-reset-btn" id="dbResetBtn" type="button">Draft-Status zurücksetzen</button>
+        <button class="btn db-reset-btn" id="dbResetBtn" type="button">Draft-Status zurücksetzen</button>
       </div>
 
       <details class="fold-btn js-animatable" id="beliebte-picks" style="margin-top:18px">
@@ -584,7 +511,7 @@
         <div class="details-content">
           <p class="copy">Live-Rangliste nach <a class="gloss-link" href="index.html#term-adp">Average Draft Position (ADP)</a> und Ownership-Quote über alle ESPN-Fantasy-Ligen – ein guter Anhaltspunkt, wer aktuell wo eingeordnet wird. Lädt bei jedem Seitenaufruf automatisch die aktuellen Werte.</p>
 
-          <div class="pos-tabs" id="picksTabs">
+          <div class="tabs pos-tabs" id="picksTabs">
             <button class="pos-tab active" data-pos="QB" type="button">QB</button>
             <button class="pos-tab" data-pos="RB" type="button">RB</button>
             <button class="pos-tab" data-pos="WR" type="button">WR</button>
@@ -595,7 +522,7 @@
 
           <div class="calc-status" id="picksStatus" aria-live="polite">Lade Live-Daten…</div>
           <div class="db-list" id="picksList" style="display:none"></div>
-          <button class="picks-more-btn" id="picksMoreBtn" type="button">Mehr anzeigen (Top 50)</button>
+          <button class="btn picks-more-btn" id="picksMoreBtn" type="button">Mehr anzeigen (Top 50)</button>
           <p class="note-text">ADP = durchschnittliche Draft-Position, Own% = Anteil der ESPN-Ligen, in denen der Spieler aktuell gerostert ist. Beide Werte verschieben sich täglich bis zum Saisonstart.</p>
         </div>
       </details>
@@ -615,7 +542,7 @@
   <details class="fold-btn js-animatable" id="draft-recap">
     <summary><div class="sched-week-head"><span class="sched-week-meta"><span class="sched-week-num">Draft Recap</span><span class="sched-week-date">Alle Teams mit Board und Analyse</span></span><span class="sched-week-arrow" aria-hidden="true"></span></div></summary>
     <div class="details-content">
-      <p class="copy">Den kompletten offiziellen Draft Recap gibt's dazu direkt bei ESPN: <a href="https://fantasy.espn.com/football/league/draftrecap?leagueId=686672943" target="_blank" rel="noopener">Draft Recap auf ESPN ansehen →</a></p>
+      <p><a class="btn" href="https://fantasy.espn.com/football/league/draftrecap?leagueId=686672943" target="_blank" rel="noopener">Draft Recap auf ESPN</a></p>
       <div id="teamCards"></div>
     </div>
   </details>
@@ -1336,15 +1263,14 @@ window.DraftTabs = (function(){
     return '<p class="fx-note">Projektion für den Rest der Saison mit dem aktuellen Kader.</p><table class="pos-table"><thead><tr><th>Position</th><th>Team</th><th>Liga-Ø</th><th>Diff.</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
 
+  /* Ohne Projektion und ADP: die Daten kennen nur die heutigen Werte, nicht jene vom Draft-Tag */
   function boardTableHtml(t){
     var rows = t.board.map(function(p){
       return '<tr><td class="num">' + p.r + '.' + p.rp + '</td><td class="num">#' + p.ov + '</td>' +
         '<td><span class="pos-tag">' + POS_LABEL[p.pos] + '</span></td>' +
-        '<td>' + p.name + ' <span class="mono" style="color:var(--label);font-size:12px;">' + p.team + '</span></td>' +
-        '<td class="num">' + (p.proj !== null ? fmt(p.proj) : '–') + '</td>' +
-        '<td class="num">' + fmt(p.adp) + '</td></tr>';
+        '<td>' + p.name + ' <span class="mono" style="color:var(--label);font-size:12px;">' + p.team + '</span></td></tr>';
     }).join('');
-    return '<table class="board-table details-content"><thead><tr><th class="num">Pick</th><th class="num">Overall</th><th>Pos</th><th>Spieler</th><th class="num">Proj.</th><th class="num">ADP</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    return '<table class="board-table details-content"><thead><tr><th class="num">Pick</th><th class="num">Overall</th><th>Pos</th><th>Spieler</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
 
   /* Draft-Rückschau: bester und schlechtester Pick je Position, Teamwertung, Picks des eigenen Teams */
@@ -1403,7 +1329,7 @@ window.DraftTabs = (function(){
           '<p class="fx-note">Die beste Startelf, wenn an jedem Platz nur zu haben war, wer in den nächsten zehn Picks wegging. «Pick» zeigt, wann der Spieler wirklich gezogen wurde. Die anderen Teams picken wie im echten Draft. Runden, die nicht in der Startelf landen, fehlen.</p>' + possibleNote) +
         fold('draft-ausbeute', 'Wer am meisten herausgeholt hat', 'Startelf im Vergleich zum Möglichen',
           '<table class="fx-table"><thead><tr><th class="num">#</th><th>Team</th><th class="num">Gepickt</th><th class="num">Möglich</th><th class="num">Anteil</th></tr></thead><tbody>' + shares.map(function(t, i){
-            return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td>' + t.team + '</td><td class="num">' + Math.round(t.real) + '</td><td class="num">' + Math.round(t.possible) + '</td><td class="num">' + Math.round(t.share * 100) + ' %</td></tr>';
+            return '<tr' + (t.team === myTeam ? ' class="is-mine"' : '') + '><td class="num">' + (i + 1) + '</td><td style="white-space:nowrap">' + t.team + '</td><td class="num">' + Math.round(t.real) + '</td><td class="num">' + Math.round(t.possible) + '</td><td class="num">' + Math.round(t.share * 100) + ' %</td></tr>';
           }).join('') + '</tbody></table>' + possibleNote);
       el.innerHTML = fold('draft-volltreffer', 'Volltreffer', 'Die zwei besten je Position', pickTable(best, true)) +
         fold('draft-fehlgriffe', 'Fehlgriffe', 'Ohne Langzeitverletzte', pickTable(worst, true)) +
@@ -1452,7 +1378,7 @@ window.DraftTabs = (function(){
         '</div></summary>' +
         '<div class="team-card-body details-content">' +
           '<p class="team-tagline">' + (t.tagline || '') + '</p>' +
-          '<div class="team-links"><a href="https://fantasy.espn.com/football/league/draftrecap?leagueId=686672943" target="_blank" rel="noopener">Draft Recap auf ESPN →</a></div>' +
+          '<div class="team-links"><a class="btn" href="https://fantasy.espn.com/football/league/draftrecap?leagueId=686672943" target="_blank" rel="noopener">Draft Recap auf ESPN</a></div>' +
           '<div class="team-stats">' +
             '<div class="team-stat"><div class="team-stat-label mono">Start-Projektion</div><div class="team-stat-value amber">' + fmt(t.starterTotal) + '</div></div>' +
             '<div class="team-stat"><div class="team-stat-label mono">Bank-Projektion</div><div class="team-stat-value">' + fmt(t.benchTotal) + '</div></div>' +

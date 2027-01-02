@@ -75,7 +75,8 @@
   }
   function dates(week){
     var r = shared.WEEK_DATES && shared.WEEK_DATES[week];
-    return r ? '<small>' + esc(r.replace(/\.(?=–)|\.(?=\d{4})/g, '.').replace('–', ' – ')) + '</small>' : '';
+    /* «31.12.2026–04.01.2027» wird «31.12. – 4.1.2027» */
+    return r ? '<small>' + esc(r.replace(/\d{4}(?=–)/, '').replace(/\b0(?=\d\.)/g, '').replace('–', ' – ')) + '</small>' : '';
   }
 
   function selectHtml(id, label, all, options, value){
@@ -96,14 +97,14 @@
       function small(a){ return a.type === 'spiel' || a.older || !!a.team || (a.type === 'vorschau' && played); }
       var games = list.filter(small);
       var big = list.filter(function(a){ return !small(a); }), rest = big.slice(1);
-      return '<section class="n-week"><h2 class="week">' + period(w) + dates(w) + (paper.has(w) ? '<a class="n-front-btn" href="#' + paperId(w) + '" aria-label="Titelseite Woche ' + w + '">Titelseite</a>' : '') + '</h2><div class="n-grid n-cards-' + rest.length + '">' + (big[0] ? card(big[0], true) : '') + rest.map(function(a){ return card(a); }).join('') +
+      return '<section class="n-week"><h2 class="week"><span>' + period(w) + '</span> ' + dates(w) + (paper.has(w) ? '<a class="btn n-front-btn" href="#' + paperId(w) + '" aria-label="Titelseite Woche ' + w + '">Titelseite</a>' : '') + '</h2><div class="n-grid n-cards-' + rest.length + '">' + (big[0] ? card(big[0], true) : '') + rest.map(function(a){ return card(a); }).join('') +
         (games.length ? '<div class="n-games">' + games.map(row).join('') + '</div>' : '') + '</div></section>';
     }).join('') || '<p class="n-empty">Dazu gibt es noch keinen Artikel. Wähle ein anderes Team, eine andere Woche oder «Alle».</p>';
     root.innerHTML = '<div class="n-front"><div class="n-head"><h1>News</h1><div class="n-filter">' +
       selectHtml('nTeam', 'Team', 'Alle Teams', Object.keys(NAMES).sort().map(function(n){ return [n, n]; }), state.team) +
       selectHtml('nWeek', 'Woche', 'Alle Wochen', weeks.map(function(w){ return [w, period(w)]; }), state.week) + '</div>' +
       '<div class="n-tabs" role="group" aria-label="Rubrik">' + TABS.filter(function(t){ return (t[0] !== 'saison' && t[0] !== 'winter') || articles.some(function(a){ return a.type === t[0]; }); }).map(function(t){ return '<button type="button" data-rubrik="' + t[0] + '" aria-pressed="' + (t[0] === state.rubrik) + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
-      '<div id="nList">' + html + '</div>' + (shownWeeks.length > state.weeks ? '<button type="button" class="n-more">Ältere Wochen anzeigen</button>' : '') + '</div>';
+      '<div id="nList">' + html + '</div>' + (shownWeeks.length > state.weeks ? '<button type="button" class="btn n-more">Ältere Wochen anzeigen</button>' : '') + '</div>';
   }
 
   function related(a){
@@ -126,17 +127,17 @@
     var body = bodyHtml(a), older = related(a);
     var later = a.type === 'spiel' ? articles.filter(function(x){ return x.type === 'spiel' && x.week > a.week && x.teams.indexOf(a.home) >= 0 && x.teams.indexOf(a.away) >= 0; }).reverse() : [];
     var same = articles.filter(function(x){ return x.week === a.week && x !== a && older.indexOf(x) < 0; }).slice(0, a.type === 'saison' ? 11 : 4);
-    root.innerHTML = '<article class="n-article"><a class="n-back" href="#">Alle News</a>' + picture(a, true) + '<p class="n-cap">Illustration: Fantasy Playbook</p>' +
+    root.innerHTML = '<article class="n-article"><a class="btn n-back" href="#">Alle News</a>' + picture(a, true) + '<p class="n-cap">Illustration: Fantasy Playbook</p>' +
       '<span class="n-kick">' + (a.team ? detail(a) : RUBRIK[a.type]) + ' · ' + when(a) + '</span><h1 tabindex="-1">' + esc(a.title) + '</h1>' +
       (a.home && a.hs != null ? '<div class="n-result"><span>' + esc(a.home) + '</span><b' + (a.hs > a.as ? ' class="win"' : '') + '>' + a.hs.toFixed(1) + '</b><i>:</i><b' + (a.as > a.hs ? ' class="win"' : '') + '>' + a.as.toFixed(1) + '</b><span>' + esc(a.away) + '</span></div>' : '') +
-      '<div class="n-body details-content">' + body + (a.elf ? lineups.weekTeamHtml(a.elf) : '') + (a.path && a.path.length ? pathHtml(a) : '') + (a.elf ? window.PlaybookShare.buttonHtml('week-team', a.title, 'news.html#' + a.id, 'Teilen') : shared.shareButtonHtml(a.title, 'news.html#' + a.id, (a.team || RUBRIK[a.type]) + ' · ' + when(a))) + (a.type === 'manager' ? '<div class="no-share"><a class="n-back n-rank" href="hall-of-fame.html#manager">Zur Rangliste</a></div>' : '') + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml((a.type === 'saison' || a.type === 'winter' ? 'Mehr zur ' : 'Mehr aus ') + period(a.week), same) + '</article>';
+      '<div class="n-body details-content">' + body + (a.elf ? lineups.weekTeamHtml(a.elf) : '') + (a.path && a.path.length ? pathHtml(a) : '') + (a.elf ? window.PlaybookShare.buttonHtml('week-team', a.title, 'news.html#' + a.id, 'Teilen') : shared.shareButtonHtml(a.title, 'news.html#' + a.id, (a.team || RUBRIK[a.type]) + ' · ' + when(a))) + (a.type === 'manager' ? '<div class="no-share"><a class="btn n-back n-rank" href="hall-of-fame.html#manager">Zur Rangliste</a></div>' : '') + '</div>' + relHtml('Rückblende', older) + relHtml('So ging es weiter', later) + relHtml((a.type === 'saison' || a.type === 'winter' ? 'Mehr zur ' : 'Mehr aus ') + period(a.week), same) + '</article>';
   }
   /* Titelseite der Woche als Bild, gezeichnet in titelseite.js */
   function paperId(week){ return SEASON + '-w' + String(week).padStart(2, '0') + '-titelseite'; }
   function showPaper(week){
     var title = 'Titelseite Woche ' + week, id = paperId(week);
     document.title = title + ' – Fantasy Playbook';
-    root.innerHTML = '<article class="n-article"><a class="n-back" href="#">Alle News</a><h1 tabindex="-1">' + title + '</h1>' +
+    root.innerHTML = '<article class="n-article"><a class="btn n-back" href="#">Alle News</a><h1 tabindex="-1">' + title + '</h1>' +
       '<div class="n-paper" aria-live="polite"><p class="n-empty">Die Zeitung wird gedruckt…</p></div><div class="n-body"></div></article>';
     var box = root.querySelector('.n-paper'), foot = root.querySelector('.n-body');
     paper.make(week).then(function(canvas){

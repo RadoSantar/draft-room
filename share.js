@@ -318,7 +318,7 @@
     dlg.setAttribute('aria-label', 'Bild teilen');
     dlg.innerHTML = '<div class="share-preview"><img alt=""></div><div class="share-actions">' +
       (canShare ? '<button type="button" class="share-btn" data-do="share">Teilen</button>' : '<button type="button" class="share-btn" data-do="link">Link kopieren</button>') +
-      '<a class="share-second" download="fantasy-playbook.png">Bild speichern</a><button type="button" class="share-second" data-do="close">Schliessen</button></div>';
+      '<a class="btn share-second" download="fantasy-playbook.png">Bild speichern</a><button type="button" class="btn share-second" data-do="close">Schliessen</button></div>';
     dlg.querySelector('img').src = src;
     dlg.querySelector('img').alt = 'Vorschau: ' + title;
     dlg.querySelector('a').href = src;
