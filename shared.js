@@ -281,7 +281,7 @@
     global.addEventListener('pageshow', function(e){ if(e.persisted && settingsStamp() !== before) global.location.reload(); });
   }
   function settingsStamp(){
-    try { return [getMyTeam(), localStorage.getItem(THEME_KEY) || '', localStorage.getItem(VALUE_MODE_KEY) || '', getRival(), ['blocks', 'news', 'tiles'].map(function(n){ return getHomeList(n).map(function(e){ return e.id + e.on; }).join(' '); }).join('|')].join('|'); } catch(e){ return ''; }
+    try { return [getMyTeam(), localStorage.getItem(THEME_KEY) || '', getRival(), ['blocks', 'news', 'tiles'].map(function(n){ return getHomeList(n).map(function(e){ return e.id + e.on; }).join(' '); }).join('|')].join('|'); } catch(e){ return ''; }
   }
   function renderHeaderProfile(){
     var link = document.getElementById('headerProfile');
@@ -296,13 +296,6 @@
       pin.classList.toggle('is-needed', !chosen);
     }
   }
-
-  /* Bewertungs-Basis auf der eigenen Team-Seite: 'live' (Punkteschnitt) oder 'proj' (Saison-Projektion). */
-  var VALUE_MODE_KEY = 'draftroom-value-mode';
-  function getValueMode(){
-    try { return localStorage.getItem(VALUE_MODE_KEY) === 'proj' ? 'proj' : 'live'; } catch(e){ return 'live'; }
-  }
-  function setValueMode(mode){ try { localStorage.setItem(VALUE_MODE_KEY, mode); } catch(e){} }
 
   /* Seite, die beim Öffnen der App erscheint. Ausgewertet ganz oben in start.html, bevor etwas
      gezeichnet wird: dort stehen die erlaubten Ziele nochmals, bei Änderungen beide anpassen. */
@@ -1027,7 +1020,7 @@
   var STAT = {
     passAtt: 0, passCmp: 1, passYds: 3, passTD: 4, passInt: 20,
     rushAtt: 23, rushYds: 24, rushTD: 25,
-    rec: 41, recYds: 42, recTD: 43,
+    rec: 53, recLegacy: 41, recYds: 42, recTD: 43,
     fumLost: 72,
     /* Kicker: je Distanz-Bucket (made, attempted, missed) – ESPN kennt nur 3 Buckets
        (50+, 40-49, 0-39), unsere Liga trennt 50-59/60+ zusätzlich (siehe Hinweis unten). */
@@ -1085,7 +1078,7 @@
       pts += s(STAT.rushYds) / 10;
       pts += s(STAT.rushTD) * 6;
       pts += s(STAT.recYds) / 10;
-      pts += s(STAT.rec) * 1;
+      pts += s(STAT.rec) || s(STAT.recLegacy); /* Receptions stehen unter 53, die alte Nummer 41 fehlt in den Projektionen */
       pts += s(STAT.recTD) * 6;
       pts += s(STAT.fumLost) * -2;
     } else if(pos === 'K'){
@@ -1216,8 +1209,6 @@
     initSyncBar: initSyncBar,
     initSettings: initSettings,
     renderHeaderProfile: renderHeaderProfile,
-    getValueMode: getValueMode,
-    setValueMode: setValueMode,
     START_PAGES: START_PAGES,
     getStartPage: getStartPage,
     setStartPage: setStartPage,

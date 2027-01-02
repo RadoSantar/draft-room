@@ -27,10 +27,11 @@
 <link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101w"></script>
+<script src="shared.js?v=20270102f"></script>
 <script src="season.js?v=20270102e"></script>
 <script src="lineups.js?v=20270102a"></script>
-<script src="team-tips.js?v=20270102a"></script>
+<script src="tips-calc.js?v=20270102f"></script>
+<script src="team-tips.js?v=20270102f"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -94,10 +95,6 @@
   .tm-tile.is-wide{grid-column:1/-1;}
   @media (max-width:640px){.tm-tile:last-child:nth-child(odd){grid-column:1/-1;}}
   /* Nur beim eigenen Team (team-tips.js) */
-  .tt-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;}
-  .tt-modes button{min-height:44px;font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;cursor:pointer;}
-  .tt-modes button[aria-pressed="true"]{color:var(--chalk);background:var(--turf);border-color:var(--turf);}
-  .tt-modes button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .tt-kader .tt-group th{padding:12px 12px 6px;border-top:1px solid var(--card-border);color:var(--turf);}
   .tm-item.tm-award{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px;}
   .tm-award-icon{font-size:24px;line-height:1.3;}
@@ -272,7 +269,7 @@
   }
 
   var files = ['standings', 'playoff-bracket', 'scoreboard', 'roster', 'season-stats', 'transactions', 'league-history', 'season-recap', 'playoff-picture', 'season-archive'];
-  var ownFiles = own ? ['power-rankings', 'rostered-ids', 'waiver-trends', 'suggestion-history'] : [];
+  var ownFiles = own ? ['power-rankings', 'rostered-ids', 'waiver-trends', 'suggestion-history', 'injuries'] : [];
   Promise.all([Promise.all(files.map(getJson)), Promise.all(ownFiles.map(getJson)), own ? shared.loadMatchup(team).catch(function(){ return null; }) : null]).then(function(all){
     var r = all[0], personal = all[1], matchup = all[2];
     var standings = (r[0] && r[0].data) || [], bracket = r[1];
@@ -321,7 +318,7 @@
 
     /* --- Nur beim eigenen Team: Duell der Woche und persönliche Tipps --- */
     var rosters = (r[3] && r[3].data) || [], roster = rosters.filter(function(t){ return t.name === team; })[0], tips = own && roster ? window.PlaybookTips : null;
-    if(tips) tips.init({ id: me.id, over: review, roster: rosters, stats: r[4] || {}, power: personal[0], rostered: personal[1], waiver: personal[2], history: personal[3] });
+    if(tips) tips.init({ id: me.id, over: review, season: CURRENT_YEAR, roster: rosters, catches: !!(r[3] && r[3].catches), stats: r[4] || {}, power: personal[0], rostered: personal[1], waiver: personal[2], history: personal[3], injuries: personal[4] });
     if(own && !review && matchup) html += chapter('woche', 'Diese Woche', 'Woche ' + matchup.week + ' gegen ' + esc(matchup.opp), shared.matchupHtml(matchup), true);
 
     /* --- Bilanz gegen das eigene Team --- */
@@ -352,7 +349,7 @@
     if(tips){
       var tipsHtml = tips.tipsHtml();
       html += chapter('kader', 'Kader', 'beste Aufstellung und Bank', tips.kaderHtml()) +
-        (tipsHtml ? chapter('tipps', 'Tipps', review ? 'Rückblick auf die Saison' : 'Free Agents, Trades, Schwächen', tipsHtml) : '');
+        (tipsHtml ? chapter('tipps', 'Tipps', review ? 'Rückblick auf die Saison' : 'Lücken, Free Agents, Trades', tipsHtml) : '');
     } else if(roster){
       var players = roster.starters.concat(roster.bench).map(function(p){ var s = stats[p.playerId]; return { name: p.name, pos: p.pos, nfl: p.proTeam, pts: s ? s.totalPoints : 0 }; })
         .sort(function(a, b){ return POS_ORDER.indexOf(a.pos) - POS_ORDER.indexOf(b.pos) || b.pts - a.pts; });
