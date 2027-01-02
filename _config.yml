@@ -1,0 +1,3 @@
+# GitHub Pages: Diese Ordner gehören nur ins Repo. Ohne diese Zeile wird jede .md-Datei darin zu einer öffentlichen Seite
+# ohne noindex, die Google finden kann.
+exclude: [docs, scripts, supabase]
