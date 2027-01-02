@@ -65,13 +65,17 @@
 
   /* Draft-Rückschau: Wer als zwölfter RB gedraftet wurde, muss so viele Punkte bringen wie der
      zwölftbeste gedraftete RB der Saison. value = Punkte über oder unter dieser Erwartung.
-     Punkte zählen nur in Wochen, in denen der Spieler in unserer Liga in einem Kader stand. */
-  function draftReview(power, seasonStats){
+     Punkte zählen nur in Wochen, in denen der Spieler in unserer Liga in einem Kader stand.
+     missed = verletzt verpasste Spiele (data/injuries.json). Ab HURT_GAMES, so lange dauert IR in der NFL
+     mindestens, ist ein schwacher Pick Verletzungspech und kein Fehlgriff. */
+  var HURT_GAMES = 4;
+  function draftReview(power, seasonStats, injuries){
+    var missed = (injuries && injuries.games) || {};
     var players = (seasonStats && seasonStats.players) || {}, byPos = {}, picks = [], totals = {};
     (power || []).forEach(function(t){
       (t.board || []).forEach(function(p){
         var rec = players[p.id];
-        (byPos[p.pos] = byPos[p.pos] || []).push({ name: p.name, pos: p.pos, round: p.r, overall: p.ov, team: t.name, points: rec ? rec.totalPoints : 0 });
+        (byPos[p.pos] = byPos[p.pos] || []).push({ name: p.name, pos: p.pos, round: p.r, overall: p.ov, team: t.name, points: rec ? rec.totalPoints : 0, missed: missed[p.id] || 0, hurt: (missed[p.id] || 0) >= HURT_GAMES });
       });
     });
     Object.keys(byPos).forEach(function(pos){
@@ -304,11 +308,11 @@
     var waiver = topAll((d.analyses || {}).waiverBalance || [], function(t){ return t.moves ? t.net / t.moves : null; });
     if(waiver.length) add('🧲', 'Bestes Händchen am Waiver Wire', waiver.map(function(t){ return t.name; }), signed(waiver[0].net / waiver[0].moves) + ' Punkte pro Transfer, bei ' + waiver.map(function(t){ return t.moves; }).join(' bzw. ') + ' Transfers.');
 
-    var draft = draftReview(d.power, d.seasonStats);
+    var draft = draftReview(d.power, d.seasonStats, d.injuries);
     var skill = draft.picks.filter(function(p){ return p.pos !== 'K' && p.pos !== 'DST'; });
     function pickText(p){ return p.name + ' in Runde ' + p.round + ': als ' + p.pos + ' Nummer ' + p.draftRank + ' gedraftet, auf Rang ' + p.finishRank + ' gelandet.'; }
     if(Object.keys(((d.seasonStats || {}).players) || {}).length){
-      var hit = topAll(skill, function(p){ return p.value; }), miss = topAll(skill, function(p){ return -p.value; });
+      var hit = topAll(skill, function(p){ return p.value; }), miss = topAll(skill.filter(function(p){ return !p.hurt; }), function(p){ return -p.value; });
       add('🎯', 'Draft-Volltreffer', hit.map(function(p){ return p.team; }), hit.map(pickText).join(' '));
       add('💸', 'Draft-Fehlgriff', miss.map(function(p){ return p.team; }), miss.map(pickText).join(' '));
     }
@@ -468,6 +472,6 @@
   global.PlaybookSeason = {
     records: records, bestRecords: bestRecords, seasonSummary: seasonSummary, closeSeason: closeSeason, withArchive: withArchive, awardsByYear: awardsByYear, weekAwards: weekAwards,
     REGULAR_WEEKS: REGULAR_WEEKS, isOver: isOver, placements: placements, teamGames: teamGames, allPlay: allPlay,
-    draftReview: draftReview, possibleDraft: possibleDraft, topAll: topAll, joinNames: joinNames, awards: awards, mvpRanking: mvpRanking, finalsMvp: finalsMvp, num: num, signed: signed
+    HURT_GAMES: HURT_GAMES, draftReview: draftReview, possibleDraft: possibleDraft, topAll: topAll, joinNames: joinNames, awards: awards, mvpRanking: mvpRanking, finalsMvp: finalsMvp, num: num, signed: signed
   };
 })(window);

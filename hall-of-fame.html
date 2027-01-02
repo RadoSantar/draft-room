@@ -28,7 +28,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
 <script src="shared.js?v=20270101w"></script>
-<script src="season.js?v=20270101h"></script>
+<script src="season.js?v=20270102a"></script>
 <script src="lineups.js?v=20261231zi"></script>
 <script src="share.js?v=20270101f"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -749,7 +749,8 @@
     fetch('data/playoff-bracket.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
     fetch('data/transaction-analyses.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return {}; }),
     fetch('data/season-archive.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; }),
-    window.PlaybookLineups.load()
+    window.PlaybookLineups.load(),
+    fetch('data/injuries.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).catch(function(){ return null; })
   ]).then(function(results){
     var archive = results[7], leagueHistory = S.withArchive(results[0], archive);
     var scoreboard = results[1].data || [];
@@ -764,7 +765,7 @@
     /* Ist die Saison im Archiv, zählt sie von dort und nicht noch einmal live */
     var archived = !!(leagueHistory.seasons && leagueHistory.seasons[CURRENT_SEASON_YEAR]);
     var allTime = computeAllTime(leagueHistory, archived ? null : liveSummary);
-    var seasonData = { power: power, standings: standings, seasonStats: seasonStats, scoreboard: scoreboard, bracket: bracket, analyses: results[6], lineups: results[8] };
+    var seasonData = { power: power, standings: standings, seasonStats: seasonStats, scoreboard: scoreboard, bracket: bracket, analyses: results[6], lineups: results[8], injuries: results[9] };
     var awards = S.awards(seasonData);
     renderAwards(awards, over);
     renderWeekly(S.weekAwards(seasonData));

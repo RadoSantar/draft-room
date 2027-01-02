@@ -34,6 +34,7 @@ import { callClaude } from './generate-recaps.mjs';
 import { MANAGER_GENDER, managerLabel, splitHeadline as split, verdictOf, decisiveWeeks } from './text-tools.mjs';
 import { loadArticles, refsForColumn } from './article-refs.mjs';
 import { lastSeasonTradeNote } from './last-season-trades.mjs';
+import { INJURIES_FILE, missedText } from './injuries.mjs';
 
 const CHECKPOINTS = [1, 3, 5, 10, 15];
 const EXCLUDED_POS = new Set(['K', 'DST']);
@@ -143,7 +144,7 @@ async function fetchWeeklyPoints(ids) {
 }
 
 // ---- Kennzahlen ----
-function makeStatsHelpers(points, lineups) {
+function makeStatsHelpers(points, lineups, injuries) {
   const ptsOf = (pid, wk) => {
     const lu = lineups.weeks[wk]?.[pid];
     if (lu) return lu[2];
@@ -192,7 +193,9 @@ function makeStatsHelpers(points, lineups) {
     return { gained, lost, net };
   }
 
-  return { before, sideWindow, ptsOf };
+  // « (fehlte verletzt in Woche 5)» oder leer
+  const hurt = (pid, from, to) => { const t = missedText(injuries, pid, from, to); return t ? ` (${t})` : ''; };
+  return { before, sideWindow, ptsOf, hurt };
 }
 
 // Greifbare Aufschlüsselung einer Bilanz für die Prompts: was die Neuzugänge brachten vs. was die
@@ -209,6 +212,7 @@ const MOVE_SYSTEM_PROMPT = `Du schreibst kurze, reisserische Boulevard-Analysen 
 
 Regeln:
 - Nutze NUR die mitgelieferten Fakten und Zahlen. Erfinde keine Spieler-Stats, Verletzungen, Zitate, Hintergründe oder Ereignisse.
+- Steht bei einem Spieler "fehlte verletzt", ist das Pech und kein Fehlgriff: Nenne die Verletzung als Grund für fehlende Punkte und spotte höchstens über das Schicksal, nie über die Entscheidung oder den Verletzten. Andere Verletzungen und Diagnosen nie erwähnen.
 - Die Teams sind die Hauptfiguren. Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen und Bezeichnungen ("die Managerin von ...", "er", "sie").
 - Schweizer Rechtschreibung: "ss" statt "ß".
 - Fliesstext ohne Überschrift, ohne Aufzählung, ohne Einleitung wie "Hier ist", keine Anführungszeichen um den ganzen Text.
@@ -270,7 +274,7 @@ function checkpointPrompt(move, teamNames, info, stats, label, endWeek, previous
     nets.push({ team, net: win.net });
     lines.push(`${team} - geholt:`);
     win.gained.forEach((g) => {
-      let line = `- ${playerLabel(info, g.pid)}: ${fmtPts(g.onTeam)} Pkt für ${team} in ${g.games} Spielen`;
+      let line = `- ${playerLabel(info, g.pid)}: ${fmtPts(g.onTeam)} Pkt für ${team} in ${g.games} Spielen${stats.hurt(g.pid, move.week, endWeek)}`;
       if (g.onTeam > 0) line += ` (davon ${fmtPts(g.started)} in der Startaufstellung, ${fmtPts(g.bench)} auf der Bank verschenkt)`;
       if (!g.stillOnTeam) line += `; inzwischen nicht mehr im Kader von ${team}`;
       lines.push(line + '.');
@@ -278,7 +282,7 @@ function checkpointPrompt(move, teamNames, info, stats, label, endWeek, previous
     if (move.kind !== 'TRADE') {
       win.lost.forEach((l) => {
         const where = l.endTeamId != null ? `inzwischen bei ${teamNames[l.endTeamId]}` : 'aktuell ohne Team (Free Agent)';
-        lines.push(`${team} - abgegeben: ${playerLabel(info, l.pid)}: ${fmtPts(l.total)} Pkt seither, ${where}.`);
+        lines.push(`${team} - abgegeben: ${playerLabel(info, l.pid)}: ${fmtPts(l.total)} Pkt seither${stats.hurt(l.pid, move.week, endWeek)}, ${where}.`);
       });
     }
     lines.push(`Abrechnung ${breakdown(win, team)}.`, '');
@@ -304,6 +308,7 @@ Danach 4-6 Sätze Fliesstext als EIN zusammenhängender Erzählbogen (keine Aufz
 
 Regeln: Nutze NUR die mitgelieferten Fakten und Zahlen, erfinde nichts. Die Schlagzeile darf zuspitzen, muss aber durch die Fakten gedeckt sein (kein "jeden Trade verloren", wenn einer gewonnen wurde). Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen. Schweizer Rechtschreibung ("ss" statt "ß").
 Die Bewertung eines Transfers ist immer: was die Neuzugänge fürs Team gebracht haben, verglichen mit dem, was die Abgänge im selben Zeitraum anderswo gemacht haben. Erzähl das GREIFBAR ("Neuzugang X brachte 30 Punkte, der abgeschobene Y schenkte der Konkurrenz derweil 45 ein"). Verwende NIE Begriffe wie "Netto-Bilanz", "Bilanz von +15" oder "steht bei −21" - die Differenz als nackte Zahl versteht niemand.
+Steht bei einem Spieler "fehlte verletzt", ist das Pech und kein Fehlgriff: Nenne die Verletzung als Grund für fehlende Punkte und spotte höchstens über das Schicksal, nie über die Entscheidung oder den Verletzten. Andere Verletzungen und Diagnosen nie erwähnen.
 `;
 
 function crownSystemPrompt(titleM, titleF, what) {
@@ -314,7 +319,7 @@ Zeile 1: Eine knackige Schlagzeile (maximal 9 Wörter, OHNE Anführungszeichen, 
 Dann eine Leerzeile.
 Danach 5-7 Sätze Fliesstext in 3 bis 4 kurzen Absätzen, getrennt durch Leerzeilen (der erste Absatz ist EIN Satz und erscheint fett): Krönung der Siegerin bzw. des Siegers mit dem besten Transfer als Beweisstück, kurzer Blick aufs Podest, und zum Schluss Spott für das Schlusslicht mit seinem schlimmsten Fehlgriff.
 
-Regeln: Nutze NUR die mitgelieferten Fakten und Zahlen, erfinde nichts. Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen und Titel. Schweizer Rechtschreibung ("ss" statt "ß").`;
+Regeln: Nutze NUR die mitgelieferten Fakten und Zahlen, erfinde nichts. Bei jedem Team steht, ob es eine Managerin oder einen Manager hat - verwende die passenden Pronomen und Titel. Steht bei einem Spieler "fehlte verletzt", ist das Pech und kein Fehlgriff: Nenne die Verletzung als Grund für fehlende Punkte und spotte höchstens über das Schicksal, nie über die Entscheidung oder den Verletzten. Andere Verletzungen und Diagnosen nie erwähnen. Schweizer Rechtschreibung ("ss" statt "ß").`;
 }
 
 function splitHeadline(raw) {
@@ -355,7 +360,7 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
     console.error('Transfer-Analysen übersprungen - Wochenpunkte nicht abrufbar:', e.message);
     return;
   }
-  const stats = makeStatsHelpers(points, lineups);
+  const stats = makeStatsHelpers(points, lineups, await readJsonSafe(INJURIES_FILE, null));
 
   // TEXTS_VERSION erhöhen, wenn sich die Schreibregeln für Sofort-Analysen/Nachbewertungen ändern:
   // dann werden ALLE vorhandenen Texte neu geschrieben (v2, 8.12.2026: greifbare Formulierung statt
@@ -404,8 +409,8 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
     const last = Object.values(entry.entries).filter((e) => e.endWeek && e.endWeek < endWeek).sort((a, b) => b.endWeek - a.endWeek)[0];
     const before = last ? verdictOf(last.sides[0].net) : 'offen';
     const decided = decisiveWeeks(side, last ? last.endWeek + 1 : move.week, endWeek, lineups, scoreboard, stats.ptsOf);
-    const parts = [];
-    if (now !== before) parts.push(before === 'offen' ? (now === 'gut' ? 'Der Transfer zahlt sich inzwischen klar aus.' : 'Der Transfer ist inzwischen klar ein Fehlgriff.') : now === 'offen' ? 'Der klare Vorsprung oder Rückstand von früher ist weg, das Urteil ist wieder offen.' : now === 'gut' ? 'Das Urteil ist gekippt: aus dem Fehlgriff wurde ein Treffer.' : 'Das Urteil ist gekippt: aus dem Treffer wurde ein Fehlgriff.');
+    const parts = [], unlucky = side.gainedIds.some((pid) => stats.hurt(pid, move.week, endWeek));
+    if (now !== before) parts.push(before === 'offen' ? (now === 'gut' ? 'Der Transfer zahlt sich inzwischen klar aus.' : unlucky ? 'Der Transfer hat sich bisher nicht ausgezahlt, auch wegen der Verletzung.' : 'Der Transfer ist inzwischen klar ein Fehlgriff.') : now === 'offen' ? 'Der klare Vorsprung oder Rückstand von früher ist weg, das Urteil ist wieder offen.' : now === 'gut' ? 'Das Urteil ist gekippt: aus dem Fehlgriff wurde ein Treffer.' : unlucky ? 'Das Urteil ist gekippt, auch wegen der Verletzung.' : 'Das Urteil ist gekippt: aus dem Treffer wurde ein Fehlgriff.');
     decided.forEach((d) => parts.push(`In Woche ${d.week} hat ${info(d.pid).name} mit ${fmtPts(d.points)} Punkten das Spiel gegen ${d.opponent} entschieden (Vorsprung am Ende ${fmtPts(d.margin)}).`));
     return { due: parts.length > 0, text: parts.join(' ') };
   }
@@ -467,11 +472,12 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
         if (m.week > balanceThrough || !filter(m)) return;
         m.sides.forEach((s) => {
           const net = stats.sideWindow(s, m.week, balanceThrough).net;
+          const hurt = s.gainedIds.map((pid) => { const t = stats.hurt(pid, m.week, balanceThrough); return t && info(pid).name + t; }).filter(Boolean).join(', ');
           const b = (byTeam[s.teamId] = byTeam[s.teamId] || { teamId: s.teamId, name: teamNames[s.teamId], net: 0, moves: 0, best: null, worst: null });
           b.net = round1(b.net + net);
           b.moves++;
           if (!b.best || net > b.best.net) b.best = { id: m.id, title: m.title, net };
-          if (!b.worst || net < b.worst.net) b.worst = { id: m.id, title: m.title, net };
+          if (!b.worst || net < b.worst.net) b.worst = { id: m.id, title: m.title, net, ...(hurt ? { hurt } : {}) };
         });
       });
       // Gewertet wird der Schnitt pro Transfer, damit viele Transfers weder Vorteil noch Nachteil sind (Andi, 1.1.2027)
@@ -497,7 +503,7 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
         const win = stats.sideWindow(s, m.week, w);
         win.gained.forEach((g) => {
           const b = stats.before(g.pid, m.week);
-          lines.push(`  - ${teamNames[s.teamId]} holt ${playerLabel(info, g.pid)} (vorher Ø ${b.avg == null ? '–' : fmtPts(b.avg)}): diese Woche ${fmtPts(g.onTeam)} Pkt für das Team, davon ${fmtPts(g.started)} in der Startaufstellung.`);
+          lines.push(`  - ${teamNames[s.teamId]} holt ${playerLabel(info, g.pid)} (vorher Ø ${b.avg == null ? '–' : fmtPts(b.avg)}): diese Woche ${fmtPts(g.onTeam)} Pkt für das Team, davon ${fmtPts(g.started)} in der Startaufstellung${stats.hurt(g.pid, m.week, w)}.`);
         });
         if (!isTrade(m)) win.lost.forEach((l) => lines.push(`  - abgegeben: ${playerLabel(info, l.pid)}: diese Woche ${fmtPts(l.total)} Pkt.`));
         lines.push(`  - Nach dem ersten Spieltag: ${breakdown(win, teamNames[s.teamId])}.`);
@@ -577,7 +583,7 @@ export async function runTransactionAnalyses({ mode, transactions, teamNames, la
       if (lastCompletedWeek < finalWeek || store[c.key] || !c.balance.length || !canCall()) continue;
       const lines = [`Saisonende nach Woche ${finalWeek}. Bilanz aller Teams aus ihren ${c.what} (Netto-Punkte vom Transfer bis Saisonende). Gewertet wird der SCHNITT PRO TRANSFER, nicht das Total. Gesucht: ${c.titleM} bzw. ${c.titleF} der Saison.`];
       c.balance.forEach((b, i) => {
-        lines.push(`${i + 1}. ${managerLabel(b.name)}: im Schnitt ${fmtSigned(b.avg)} Pkt pro Transfer (${b.moves === 1 ? '1 Transfer' : `${b.moves} Transfers`}, total ${fmtSigned(b.net)} Pkt). Bester: ${b.best?.title} (${fmtSigned(b.best?.net)}). Schlimmster: ${b.worst?.title} (${fmtSigned(b.worst?.net)}).`);
+        lines.push(`${i + 1}. ${managerLabel(b.name)}: im Schnitt ${fmtSigned(b.avg)} Pkt pro Transfer (${b.moves === 1 ? '1 Transfer' : `${b.moves} Transfers`}, total ${fmtSigned(b.net)} Pkt). Bester: ${b.best?.title} (${fmtSigned(b.best?.net)}). Schlimmster: ${b.worst?.title} (${fmtSigned(b.worst?.net)})${b.worst?.hurt ? ', dabei ' + b.worst.hurt : ''}.`);
       });
       const raw = await generate(lines.join('\n'), crownSystemPrompt(c.titleM, c.titleF, c.what), 4000, { headline: true });
       if (!raw) continue;

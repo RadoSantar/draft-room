@@ -8,6 +8,7 @@ import { POS_MAP, TEAM_ABBR, projectedPoints, findSeasonProjection, buildOptimal
 import { generateRecapsForGames, weekExtremes, generateWeekRecap, generateWeekPreview, recordBeforeGame, favoriteByRecord, sameRecord } from './generate-recaps.mjs';
 import { SEASON, fetchLeague, readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
 import { runTransactionAnalyses } from './transaction-analyses.mjs';
+import { INJURIES_FILE, isOut, recordWeek } from './injuries.mjs';
 import { runSeasonRecap } from './season-recap.mjs';
 import { findLastSeasonTradeFact } from './last-season-trades.mjs';
 
@@ -27,7 +28,7 @@ const DEFAULTS_URL = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/se
 // also serverseitig genauso wie clientseitig.
 const SLOT_IDS = { QB: 0, RB: 2, WR: 4, TE: 6, K: 17, DST: 16 };
 
-// Bester verfügbarer (nicht rostered) Free Agent an einer Position, sortiert nach ADP - server-
+// Bester verfügbarer (nicht rostered, nicht verletzter) Free Agent an einer Position, sortiert nach ADP - server-
 // seitiger Nachbau von fetchFreeAgents() in my-team.html, nur für Track-Record-Zwecke (siehe
 // recordAndGradeSuggestions() weiter unten): welcher Spieler wäre als Erstes vorgeschlagen worden.
 async function fetchTopFreeAgent(pos, rosteredIdSet) {
@@ -44,7 +45,7 @@ async function fetchTopFreeAgent(pos, rosteredIdSet) {
   const res = await fetch(DEFAULTS_URL, { headers: { 'x-fantasy-filter': filter } });
   if (!res.ok) throw new Error(`Free-Agent-Fetch fehlgeschlagen (${res.status})`);
   const data = await res.json();
-  const candidates = (data.players || []).map((pe) => pe.player).filter((p) => !rosteredIdSet.has(p.id));
+  const candidates = (data.players || []).map((pe) => pe.player).filter((p) => !rosteredIdSet.has(p.id) && !isOut(p.injuryStatus));
   if (!candidates.length) return null;
   const p = candidates[0];
   return {
@@ -119,6 +120,36 @@ async function fetchWeeklyKeyMomentsByTeam(week) {
     console.error('Wochen-Boxscore konnte nicht geladen werden, Recaps laufen ohne Zusatz-Storylines weiter:', e.message);
     return {};
   }
+}
+
+// Bye-Woche je NFL-Team, ein Abruf pro Saison (öffentlicher Endpunkt).
+async function fetchByes() {
+  const res = await fetch(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${SEASON}?view=proTeamSchedules_wl`);
+  if (!res.ok) throw new Error(`Bye-Wochen-Fetch fehlgeschlagen (${res.status})`);
+  const byes = {};
+  ((await res.json()).settings?.proTeams || []).forEach((t) => { if (TEAM_ABBR[t.id] && t.byeWeek > 0) byes[TEAM_ABBR[t.id]] = t.byeWeek; });
+  if (Object.keys(byes).length < 32) throw new Error(`nur ${Object.keys(byes).length} Bye-Wochen erhalten`);
+  return byes;
+}
+
+// Hält fest, wer in der soeben fertigen Woche verletzt gefehlt hat (siehe injuries.mjs). Darf den Sync nie aufhalten.
+async function updateInjuries(week, keyMomentsByTeam, before, after) {
+  const old = await readJsonSafe(INJURIES_FILE, null);
+  const store = old?.season === SEASON ? old : { season: SEASON, byes: null, weeks: {}, dropped: {}, games: {} };
+  try {
+    // Ohne Bye-Wochen geht es auch, der nächste Lauf versucht es wieder
+    store.byes = store.byes || await fetchByes().catch((e) => { console.warn(e.message); return null; });
+    const points = {};
+    Object.values(keyMomentsByTeam).forEach((t) => [...t.starters, ...t.bench].forEach((p) => { points[p.playerId] = Math.round(p.points * 10) / 10; }));
+    recordWeek(store, {
+      week, points, before, after,
+      lineupWeeks: (await readJsonSafe('weekly-lineups.json', { weeks: {} })).weeks, draftPoints: await readJsonSafe('draft-points.json', null)
+    });
+    await writeJson(INJURIES_FILE, { ...store, lastUpdated: nowIso() });
+  } catch (e) {
+    console.error('Verletzungen konnten nicht erfasst werden (Sync läuft weiter):', e.message);
+  }
+  return store;
 }
 
 // Grösster gleichpositioneller Bank-vs-Starter-Punktegewinn für ein Team – immer ein regelkonform
@@ -1122,7 +1153,7 @@ function findExpectationFact(game, standingsById) {
 // (siehe fetchWeeklyKeyMomentsByTeam), gegen die Draft-Runde des Spielers. Ein Standout, der erst
 // spät gezogen wurde (Runde ≥10), ist ein Schnäppchen; ein Bankspieler, der einen früh gezogenen
 // Starter (Runde ≤3) blamiert, ist Draft-Reue in Reinform.
-function findDraftValueFact(game, result, draftRoundByPlayerId) {
+function findDraftValueFact(game, result, draftRoundByPlayerId, injuredIds) {
   if (!draftRoundByPlayerId) return null;
   if (result.standout) {
     const round = draftRoundByPlayerId[result.standout.playerId];
@@ -1133,7 +1164,7 @@ function findDraftValueFact(game, result, draftRoundByPlayerId) {
   }
   if (result.loserBenchRegret) {
     const round = draftRoundByPlayerId[result.loserBenchRegret.starter.playerId];
-    if (round != null && round <= 3) {
+    if (round != null && round <= 3 && !injuredIds?.[result.loserBenchRegret.starter.playerId]) {
       return { type: 'draftRegret', team: result.loserBenchRegret.team, name: result.loserBenchRegret.starter.name, round, points: result.loserBenchRegret.starter.points };
     }
   }
@@ -1766,7 +1797,7 @@ function findSeasonMilestoneFact(game, standingsById) {
 
 // D7: Saisonlange (statt nur diese-Woche) Draft-Value-Bilanz – braucht players[id].totalPoints/
 // starterWeeks aus season-stats.json plus draftRoundByPlayerId. Erst ab Woche 4 aussagekräftig.
-function findSeasonDraftValueFact(game, homePerf, awayPerf, seasonStats, draftRoundByPlayerId, week) {
+function findSeasonDraftValueFact(game, homePerf, awayPerf, seasonStats, draftRoundByPlayerId, week, injuries) {
   if (!seasonStats?.players || !draftRoundByPlayerId || week < 4) return null;
   const check = (teamId, teamName, perf) => {
     if (!perf) return null;
@@ -1778,8 +1809,10 @@ function findSeasonDraftValueFact(game, homePerf, awayPerf, seasonStats, draftRo
         // season-stats.json kennt diese Woche noch nicht, deshalb die aktuellen Punkte dazuzählen.
         return { type: 'bargain', team: teamName, name: p.name, round, totalPoints: rec.totalPoints + (p.points || 0) };
       }
-      const total = rec.totalPoints + (p.points || 0), avg = total / (rec.gamesPlayed + 1);
-      if (round <= 3 && rec.gamesPlayed >= 3 && avg < 8) {
+      // Verletzt verpasste Spiele zählen nicht, sonst gilt ein Ausfall als Draft-Flop.
+      const missed = Object.entries(injuries?.weeks || {}).filter(([w, ids]) => Number(w) <= week && ids[p.playerId]).length;
+      const total = rec.totalPoints + (p.points || 0), games = rec.gamesPlayed + 1 - missed, avg = total / games;
+      if (round <= 3 && games >= 4 && avg < 8 && !injuries?.weeks?.[week]?.[p.playerId]) {
         return { type: 'bust', team: teamName, name: p.name, round, totalPoints: total, avg };
       }
     }
@@ -2024,7 +2057,7 @@ function findKeyMoments(game, homePerf, awayPerf, ctx) {
   }
 
   if (ctx?.draftRoundByPlayerId) {
-    const draftValue = findDraftValueFact(game, result, ctx.draftRoundByPlayerId);
+    const draftValue = findDraftValueFact(game, result, ctx.draftRoundByPlayerId, ctx.injuries?.weeks?.[game.week]);
     if (draftValue) result.draftValue = draftValue;
   }
 
@@ -2086,7 +2119,7 @@ function findKeyMoments(game, homePerf, awayPerf, ctx) {
     if (topWeeklyPerformance) result.topWeeklyPerformance = topWeeklyPerformance;
   }
   if (ctx?.draftRoundByPlayerId) {
-    const seasonDraftValue = findSeasonDraftValueFact(game, homePerf, awayPerf, ctx.seasonStats, ctx.draftRoundByPlayerId, game.week);
+    const seasonDraftValue = findSeasonDraftValueFact(game, homePerf, awayPerf, ctx.seasonStats, ctx.draftRoundByPlayerId, game.week, ctx.injuries);
     if (seasonDraftValue) result.seasonDraftValue = seasonDraftValue;
   }
   if (ctx?.transactions) {
@@ -2229,6 +2262,7 @@ export async function backfillRecaps({ scoreboard, standings, lastCompletedWeek,
   const powerRankingsHistory = await readJsonSafe('power-rankings-history.json', { snapshots: [] });
   const transactions = (await readJsonSafe('transactions.json', { data: [] })).data || [];
   const leagueHistory = await readJsonSafe('league-history.json', { seasons: {} });
+  const injuries = await readJsonSafe(INJURIES_FILE, null);
   let left = BACKFILL_MAX_GAMES;
   for (const { week, games, missing, noOverview } of gaps) {
     if (left <= 0) break;
@@ -2247,7 +2281,7 @@ export async function backfillRecaps({ scoreboard, standings, lastCompletedWeek,
       confStandings: conf ? Object.fromEntries(conf.map((t) => [t.id, t])) : null,
       prevConfRankById: Object.fromEntries((confTeams(week - 1) || []).map((t) => [t.id, t.rank])),
       scoreboard: past, weekGames: games, transactions: transactions.filter((t) => t.week <= week),
-      draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, leagueHistory
+      draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, leagueHistory, injuries
     });
     if (todo.length) {
       const wanted = new Set(todo.map((g) => recapKey(week, g)));
@@ -2672,6 +2706,7 @@ async function main() {
   await writeJson('power-rankings.json', { lastUpdated: nowIso(), data: teamsComputed });
 
   // ---- Kompletter aktueller Kader je Team (Starter/Bench inkl. adp) für my-team.html ----
+  const prevRoster = (await readJsonSafe('roster.json', { data: [] })).data; // Status vor der Woche, für injuries.json
   await writeJson('roster.json', { lastUpdated: nowIso(), data: Object.values(rosterByTeam) });
 
   // ---- Alle aktuell irgendwo rostered player-IDs (liga-öffentlich) für Free-Agent-Filterung ----
@@ -2836,6 +2871,7 @@ async function main() {
     const starterTotalById = Object.fromEntries(teamsComputed.map((t) => [t.id, t.starterTotal]));
     const weekGames = scoreboard.find((w) => w.week === lastCompletedWeek)?.games || [];
     const keyMomentsByTeam = await fetchWeeklyKeyMomentsByTeam(lastCompletedWeek);
+    const injuries = await updateInjuries(lastCompletedWeek, keyMomentsByTeam, prevRoster, Object.values(rosterByTeam));
     const standingsById = standingsByIdForTexts(standings, scoreboard);
     const existingTransactions = (await readJsonSafe('transactions.json', { data: [] })).data || [];
     const liveSnapshotData = await readJsonSafe('live-snapshots.json', { week: null, snapshots: [] });
@@ -2844,7 +2880,7 @@ async function main() {
     const powerRankingsHistory = await readJsonSafe('power-rankings-history.json', { snapshots: [] });
     const seasonStats = await readJsonSafe('season-stats.json', { weeksArchived: [], teams: {}, players: {} });
     const leagueHistory = await readJsonSafe('league-history.json', { seasons: {} });
-    const ctx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, weekGames, transactions: existingTransactions, liveSnapshots, seasonPersonality, draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, seasonStats, leagueHistory, playoffOdds };
+    const ctx = { standingsById, standings, confStandings, prevConfRankById, scoreboard, weekGames, transactions: existingTransactions, liveSnapshots, seasonPersonality, draftRoundByPlayerId, powerRankingsHistory, keyMomentsByTeam, seasonStats, leagueHistory, playoffOdds, injuries };
     const enrichedGames = enrichGames(weekGames, lastCompletedWeek, starterTotalById, ctx);
 
     const oldRecaps = await readJsonSafe('game-recaps.json', { data: {} });
@@ -2888,9 +2924,15 @@ async function main() {
     const freshSeasonStats = await readJsonSafe('season-stats.json', { weeksArchived: [], teams: {}, players: {} });
     const suggestionHistory = await readJsonSafe('suggestion-history.json', { entries: [] });
     const POS_LIST = ['QB', 'RB', 'WR', 'TE', 'K', 'DST'];
+    // Wer gerade ausfällt, hilft nicht: Kaderstärke je Position nur aus verfügbaren Spielern (wie in team-tips.js)
+    const fitTotals = Object.fromEntries(teamsComputed.map((t) => {
+      const totals = {};
+      [...rosterByTeam[t.id].starters, ...rosterByTeam[t.id].bench].filter((p) => !isOut(p.injuryStatus)).forEach((p) => { totals[p.pos] = (totals[p.pos] || 0) + (p.proj || 0); });
+      return [t.id, totals];
+    }));
     const leagueAvgPosTotals = {};
     POS_LIST.forEach((pos) => {
-      const sum = teamsComputed.reduce((acc, t) => acc + (t.posTotals[pos] || 0), 0);
+      const sum = teamsComputed.reduce((acc, t) => acc + (fitTotals[t.id][pos] || 0), 0);
       leagueAvgPosTotals[pos] = sum / teamsComputed.length;
     });
     const rosteredIdSet = new Set(rosteredIds);
@@ -2903,7 +2945,7 @@ async function main() {
       POS_LIST.forEach((pos) => {
         const avg = leagueAvgPosTotals[pos];
         if (!avg) return;
-        const diff = (t.posTotals[pos] || 0) - avg;
+        const diff = (fitTotals[t.id][pos] || 0) - avg;
         const pctDiff = diff / avg;
         if (diff < 0 && pctDiff < weakestPctDiff) { weakestPctDiff = pctDiff; weakestPos = pos; }
       });
