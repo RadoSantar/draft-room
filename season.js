@@ -480,3 +480,5 @@
     records: records, bestRecords: bestRecords, seasonSummary: seasonSummary, closeSeason: closeSeason, withArchive: withArchive, awardsByYear: awardsByYear, weekAwards: weekAwards,
     REGULAR_WEEKS: REGULAR_WEEKS, isOver: isOver, placements: placements, teamGames: teamGames, allPlay: allPlay,
     HURT_GAMES: HURT_GAMES, draftReview: draftReview, possibleDraft: possibleDraft, topAll: topAll, joinNames: joinNames, awards: awards, mvpRace: mvpRace, num: num, signed: signed
+  };
+})(window);
