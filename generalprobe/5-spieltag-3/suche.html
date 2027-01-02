@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="generalprobe.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suche – Test Playbook</title>
+<meta name="description" content="Spieler, Teams, Transfers und Recaps der Swiss League durchsuchen.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Test Playbook">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="Suche · Test Playbook">
+<meta property="og:description" content="Spieler, Teams, Transfers und Recaps finden.">
+<meta property="og:image" content="https://radosantar.github.io/draft-room/vorschau/start.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icons/test-favicon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4638">
+<link rel="apple-touch-icon" href="icons/test-wappen-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Test Playbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=20270101g">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js"></script>
+<script src="season-config.js?v=20270101g"></script>
+<script src="shared.js?v=saison2027"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.65;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--turf);
+    text-wrap:balance;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+
+  header.topbar{
+    background:var(--turf);
+    color:var(--chalk);
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:3px solid var(--amber);
+  }
+  .title-group{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  header.topbar .title{font-family:'Anton', sans-serif;font-size:20px;letter-spacing:0.04em;color:var(--chalk);}
+
+  main{max-width:640px;margin:0 auto;padding:32px 24px 96px;}
+  h1{font-size:clamp(38px,7vw,56px);margin-bottom:6px;}
+  p.copy{font-size:15px;color:var(--ink-soft);margin-bottom:12px;max-width:66ch;}
+  h2.section-head{font-size:20px;margin:28px 0 10px;}
+
+  .sr-box{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 14px;background:var(--card);border:2px solid var(--turf);border-radius:14px;}
+  .sr-box:focus-within{border-color:var(--amber);}
+  .sr-box svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:var(--turf);stroke-width:2;stroke-linecap:round;}
+  .sr-box input{flex:1;min-width:0;height:50px;border:none;outline:none;background:none;font-family:'Source Serif 4', serif;font-size:17px;color:var(--ink);}
+  .sr-status{min-height:22px;margin:8px 2px 0;font-size:13px;color:var(--ink-soft);}
+  .sr-item{display:block;margin-bottom:8px;padding:10px 14px;background:var(--card);border:1px solid var(--card-border);border-radius:10px;text-decoration:none;color:var(--ink);line-height:1.4;}
+  a.sr-item:hover,a.sr-item:focus-visible{border-color:var(--amber);outline:none;}
+  .sr-title{font-weight:700;color:var(--turf);}
+  .sr-meta{font-size:13.5px;color:var(--ink-soft);overflow-wrap:break-word;}
+  .sr-item mark{background:none;color:inherit;border-bottom:2px solid var(--amber);}
+  .sr-more{min-height:44px;width:100%;font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--turf);background:none;border:1px dashed var(--hash);border-radius:10px;cursor:pointer;}
+  @media (max-width:640px){
+    header.topbar{padding:12px 16px;}
+    main{padding:24px 16px 80px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="title-group" href="start.html">
+    <img class="header-logo is-hidden" id="headerLogo" src="" alt="">
+    <span class="title">Test Playbook</span>
+  </a>
+  <a class="header-profile" id="headerProfile" href="profil.html" aria-label="Profil und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0"/></svg><span class="header-profile-name">Profil</span></a>
+</header>
+
+<main>
+  <h1>Suche</h1>
+  <p class="copy">Finde Spieler, Teams, Transfers und Recaps der ganzen Saison.</p>
+  <div class="sr-box">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <input type="search" id="q" aria-label="Suchbegriff" placeholder="z.B. Jordan Love" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  </div>
+  <p class="sr-status" id="srStatus" role="status">Wird geladen…</p>
+  <div id="srResults"></div>
+</main>
+
+<script>
+(function(){
+  var shared = window.DraftRoomShared;
+  shared.initHeaderNav();
+  shared.initSettings();
+
+  var input = document.getElementById('q'), statusEl = document.getElementById('srStatus'), resultsEl = document.getElementById('srResults');
+  var FIRST = 6, index = null, expanded = {}, POS = { DST: 'DEF' };
+
+  function esc(str){ return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  /* Gross/klein, Akzente, Punkte und Apostrophe spielen keine Rolle ("cj stroud" findet "C.J. Stroud").
+     map merkt sich zu jedem Zeichen die Stelle im Original, damit Treffer markiert werden können. */
+  function fold(str){
+    var text = '', map = [];
+    str = String(str || '');
+    for(var i = 0; i < str.length; i++){
+      var c = str[i].normalize('NFD').replace(/[\u0300-\u036f.'’]/g, '').toLowerCase();
+      if(/\s|-/.test(c)) c = ' ';
+      for(var k = 0; k < c.length; k++){ text += c[k]; map.push(i); }
+    }
+    return { text: text, map: map };
+  }
+  function mark(str, q){
+    var f = fold(str), at = f.text.indexOf(q);
+    if(at < 0) return esc(str);
+    var from = f.map[at], to = f.map[at + q.length - 1] + 1;
+    return esc(str.slice(0, from)) + '<mark>' + esc(str.slice(from, to)) + '</mark>' + esc(str.slice(to));
+  }
+  function snippet(str, q){
+    str = String(str || '').replace(/\s+/g, ' ');
+    var f = fold(str), at = f.text.indexOf(q);
+    if(at < 0) return esc(str.slice(0, 120)) + (str.length > 120 ? '…' : '');
+    var pos = f.map[at], from = Math.max(0, pos - 50), to = Math.min(str.length, pos + 90);
+    if(from) from = str.indexOf(' ', from) + 1;
+    if(from > pos) from = pos;
+    return (from ? '…' : '') + mark(str.slice(from, to), q) + (to < str.length ? '…' : '');
+  }
+  function getJson(name){
+    return fetch(window.PlaybookConfig.file(name), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  }
+
+  Promise.all(['standings', 'roster', 'power-rankings', 'season-stats', 'transactions', 'game-recaps', 'week-recaps', 'week-previews', 'transaction-analyses', 'season-recap'].map(getJson)).then(function(res){
+    var standings = (res[0] && res[0].data) || [], roster = (res[1] && res[1].data) || [], power = (res[2] && res[2].data) || [];
+    if(!standings.length && !roster.length && res[0]){ statusEl.innerHTML = window.DraftRoomShared.seasonPendingHtml('Die Daten der Saison ' + window.PlaybookConfig.current + ' folgen.'); return; }
+    if(!standings.length && !roster.length){ statusEl.textContent = 'Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.'; return; }
+    var stats = (res[3] && res[3].players) || {}, groups = [];
+    function group(id, label, items){
+      items.forEach(function(it){ it.key = fold(it.title + ' ' + (it.names || '') + ' ' + (it.text || '')).text; });
+      groups.push({ id: id, label: label, items: items });
+    }
+
+    group('teams', 'Teams', standings.map(function(t, i){
+      return { title: t.name, meta: 'Platz ' + (i + 1) + ' · ' + t.wins + '-' + t.losses + (t.ties ? '-' + t.ties : '') + ' · ' + t.pointsFor.toFixed(1) + ' Punkte', href: shared.teamUrl(t.name) };
+    }));
+
+    var players = {};
+    power.forEach(function(t){ (t.board || []).forEach(function(p){ players[p.id] = { name: p.name, pos: p.pos, nfl: p.team, draft: t.name + ', Runde ' + p.r }; }); });
+    roster.forEach(function(t){ t.starters.concat(t.bench).forEach(function(p){
+      var e = players[p.playerId] = players[p.playerId] || {};
+      e.name = p.name; e.pos = p.pos; e.nfl = p.proTeam; e.owner = t.name;
+    }); });
+    group('players', 'Spieler', Object.keys(players).map(function(id){
+      var p = players[id], s = stats[id];
+      return { title: p.name, sort: s ? s.totalPoints : 0,
+        meta: (POS[p.pos] || p.pos) + (p.nfl ? ' · ' + p.nfl : '') + ' · ' + (p.owner ? 'bei ' + p.owner : 'in keinem Kader') + (s ? ' · ' + s.totalPoints.toFixed(1) + ' Punkte' : '') + (p.draft ? ' · Draft: ' + p.draft : '') };
+    }).sort(function(a, b){ return b.sort - a.sort; }));
+
+    group('transfers', 'Transfers', ((res[4] && res[4].data) || []).slice().sort(function(a, b){ return b.week - a.week; }).map(function(t){
+      return { title: t.title, text: t.detail, meta: 'Woche ' + t.week + ' · ' + t.date, href: 'power-rankings.html?view=transfers#tx-item-' + encodeURIComponent(t.id) };
+    }));
+
+    var texts = [];
+    function add(week, rank, tag, title, text, href, names){ text = shared.plainRefs(text).replace(/^#{2,4}\s*/gm, ''); if(text) texts.push({ week: week, rank: rank, title: title, text: text, meta: tag, href: href, names: names }); }
+    var g = (res[5] && res[5].data) || {}, w = (res[6] && res[6].data) || {}, pv = (res[7] && res[7].data) || {}, col = (res[8] && res[8].weeks) || {}, sr = res[9];
+    Object.keys(g).forEach(function(k){ g[k] = shared.planGame(g[k].week, g[k]); add(g[k].week, 1, 'Spiel-Recap · Woche ' + g[k].week + (g[k].headline ? ' · ' + g[k].homeName + ' – ' + g[k].awayName : ''), g[k].headline || g[k].homeName + ' – ' + g[k].awayName, g[k].recap, 'schedule.html#game-recap-' + k, g[k].homeName + ' ' + g[k].awayName); });
+    Object.keys(w).forEach(function(k){ add(Number(k), 2, 'Spieltag · Woche ' + k, w[k].headline, w[k].recap, 'schedule.html#week-recap-' + k); });
+    Object.keys(pv).forEach(function(k){
+      var from = shared.weekRevealDate(k);
+      if(!from || new Date() >= from) add(Number(k), 0, 'Vorschau · Woche ' + k, pv[k].headline, pv[k].preview, 'schedule.html#week-preview-' + k);
+    });
+    Object.keys(col).forEach(function(k){ add(Number(k), 3, 'Transfer-Kolumne · Woche ' + k, col[k].headline, col[k].recap, 'power-rankings.html?view=transfers#tx-col-' + k); });
+    if(sr && sr.headline){
+      add(99, 9, 'Saison-Rückblick', sr.headline, sr.recap, 'schedule.html#season-recap-main');
+      if(sr.championStory) add(99, 8, 'Die Reise des Meisters · ' + sr.championStory.name, sr.championStory.headline, sr.championStory.recap, 'schedule.html#season-recap-champion');
+      Object.keys(sr.teams || {}).forEach(function(id){ var t = sr.teams[id]; add(98, 0, 'Saison-Rückblick · ' + t.name, t.headline, t.recap, 'schedule.html#season-recap-team-' + t.id); });
+    }
+    return shared.loadWinterSeries().then(function(list){ list.forEach(function(t, i){ add(100, -i, 'Winterserie · ' + t.label, t.title, t.text, t.url); });
+    group('texts', 'Recaps und Vorschauen', texts.sort(function(a, b){ return b.week - a.week || b.rank - a.rank; }));
+
+    index = groups;
+    input.value = new URLSearchParams(location.search).get('q') || input.value;
+    search();
+  }); });
+
+  function itemHtml(it, q){
+    var inner = '<div class="sr-title">' + mark(it.title, q) + '</div><div class="sr-meta">' + esc(it.meta) + '</div>' + (it.text ? '<div class="sr-meta">' + snippet(it.text, q) + '</div>' : '');
+    return it.href ? '<a class="sr-item" href="' + esc(it.href) + '">' + inner + '</a>' : '<div class="sr-item">' + inner + '</div>';
+  }
+  function search(){
+    if(!index) return;
+    var q = fold(input.value).text.replace(/\s+/g, ' ').trim();
+    history.replaceState(null, '', window.PlaybookConfig.link(location.pathname + (input.value.trim() ? '?q=' + encodeURIComponent(input.value.trim()) : '')));
+    if(q.length < 2){ resultsEl.innerHTML = ''; statusEl.textContent = 'Mindestens zwei Buchstaben eingeben.'; return; }
+    var total = 0;
+    resultsEl.innerHTML = index.map(function(g){
+      var hits = g.items.filter(function(it){ return it.key.indexOf(q) >= 0; });
+      total += hits.length;
+      if(!hits.length) return '';
+      var shown = expanded[g.id] ? hits : hits.slice(0, FIRST);
+      return '<h2 class="section-head">' + g.label + ' (' + hits.length + ')</h2>' + shown.map(function(it){ return itemHtml(it, q); }).join('') +
+        (hits.length > shown.length ? '<button type="button" class="sr-more" data-group="' + g.id + '">Alle ' + hits.length + ' anzeigen</button>' : '');
+    }).join('');
+    statusEl.textContent = total ? total + ' Treffer' : 'Nichts gefunden. Versuche es mit dem Nachnamen.';
+  }
+  var timer;
+  input.addEventListener('input', function(){ clearTimeout(timer); timer = setTimeout(function(){ expanded = {}; search(); }, 120); });
+  resultsEl.addEventListener('click', function(e){
+    var btn = e.target.closest('.sr-more');
+    if(btn){ expanded[btn.dataset.group] = true; search(); }
+  });
+  input.focus();
+})();
+</script>
+
+</body>
+</html>

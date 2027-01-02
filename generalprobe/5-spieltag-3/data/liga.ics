@@ -1,0 +1,190 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fantasy Playbook//Swiss League//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Fantasy Swiss League
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:2027-woche-1@fantasy-playbook
+DTSTAMP:20270909T000000Z
+DTSTART;VALUE=DATE:20270909
+DTEND;VALUE=DATE:20270914
+SUMMARY:Fantasy Woche 1
+DESCRIPTION:Queen of Chaos – Sherlock Mahomes\nHopp Schwiiz – Apukalyp
+ se Now\nTackleberry Finn – Run CMC\nBuhaaner – Saints of Anarchy\nTM0
+ 6 – Zurich City Ravens
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-2@fantasy-playbook
+DTSTAMP:20270916T000000Z
+DTSTART;VALUE=DATE:20270916
+DTEND;VALUE=DATE:20270921
+SUMMARY:Fantasy Woche 2
+DESCRIPTION:Run CMC – Hopp Schwiiz\nTM06 – Buhaaner\nZurich City Raven
+ s – Queen of Chaos\nTackleberry Finn – Saints of Anarchy\nSherlock Ma
+ homes – Apukalypse Now
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-3@fantasy-playbook
+DTSTAMP:20270923T000000Z
+DTSTART;VALUE=DATE:20270923
+DTEND;VALUE=DATE:20270928
+SUMMARY:Fantasy Woche 3
+DESCRIPTION:Queen of Chaos – Tackleberry Finn\nHopp Schwiiz – Buhaaner
+ \nTM06 – Run CMC\nSherlock Mahomes – Saints of Anarchy\nApukalypse No
+ w – Zurich City Ravens
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-4@fantasy-playbook
+DTSTAMP:20270930T000000Z
+DTSTART;VALUE=DATE:20270930
+DTEND;VALUE=DATE:20271005
+SUMMARY:Fantasy Woche 4
+DESCRIPTION:Sherlock Mahomes – Tackleberry Finn\nBuhaaner – Zurich Cit
+ y Ravens\nQueen of Chaos – TM06\nApukalypse Now – Hopp Schwiiz\nRun C
+ MC – Saints of Anarchy
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-5@fantasy-playbook
+DTSTAMP:20271007T000000Z
+DTSTART;VALUE=DATE:20271007
+DTEND;VALUE=DATE:20271012
+SUMMARY:Fantasy Woche 5
+DESCRIPTION:TM06 – Apukalypse Now\nSaints of Anarchy – Buhaaner\nZuric
+ h City Ravens – Sherlock Mahomes\nRun CMC – Tackleberry Finn\nHopp Sc
+ hwiiz – Queen of Chaos
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-6@fantasy-playbook
+DTSTAMP:20271014T000000Z
+DTSTART;VALUE=DATE:20271014
+DTEND;VALUE=DATE:20271019
+SUMMARY:Fantasy Woche 6
+DESCRIPTION:Buhaaner – Apukalypse Now\nHopp Schwiiz – TM06\nSherlock M
+ ahomes – Run CMC\nSaints of Anarchy – Tackleberry Finn\nZurich City R
+ avens – Queen of Chaos
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-7@fantasy-playbook
+DTSTAMP:20271021T000000Z
+DTSTART;VALUE=DATE:20271021
+DTEND;VALUE=DATE:20271026
+SUMMARY:Fantasy Woche 7
+DESCRIPTION:Tackleberry Finn – Hopp Schwiiz\nSaints of Anarchy – Apuka
+ lypse Now\nQueen of Chaos – TM06\nBuhaaner – Sherlock Mahomes\nRun CM
+ C – Zurich City Ravens
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-8@fantasy-playbook
+DTSTAMP:20271028T000000Z
+DTSTART;VALUE=DATE:20271028
+DTEND;VALUE=DATE:20271102
+SUMMARY:Fantasy Woche 8
+DESCRIPTION:Saints of Anarchy – Hopp Schwiiz\nTackleberry Finn – Buhaa
+ ner\nZurich City Ravens – Sherlock Mahomes\nQueen of Chaos – Apukalyp
+ se Now\nRun CMC – TM06
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-9@fantasy-playbook
+DTSTAMP:20271104T000000Z
+DTSTART;VALUE=DATE:20271104
+DTEND;VALUE=DATE:20271109
+SUMMARY:Fantasy Woche 9
+DESCRIPTION:Apukalypse Now – Tackleberry Finn\nHopp Schwiiz – Buhaaner
+ \nQueen of Chaos – Run CMC\nTM06 – Sherlock Mahomes\nZurich City Rave
+ ns – Saints of Anarchy
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-10@fantasy-playbook
+DTSTAMP:20271111T000000Z
+DTSTART;VALUE=DATE:20271111
+DTEND;VALUE=DATE:20271116
+SUMMARY:Fantasy Woche 10
+DESCRIPTION:Apukalypse Now – Saints of Anarchy\nSherlock Mahomes – Que
+ en of Chaos\nTackleberry Finn – TM06\nHopp Schwiiz – Zurich City Rave
+ ns\nBuhaaner – Run CMC
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-11@fantasy-playbook
+DTSTAMP:20271118T000000Z
+DTSTART;VALUE=DATE:20271118
+DTEND;VALUE=DATE:20271123
+SUMMARY:Fantasy Woche 11
+DESCRIPTION:Apukalypse Now – Buhaaner\nZurich City Ravens – Tackleberr
+ y Finn\nSaints of Anarchy – Queen of Chaos\nTM06 – Hopp Schwiiz\nSher
+ lock Mahomes – Run CMC
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-12@fantasy-playbook
+DTSTAMP:20271125T000000Z
+DTSTART;VALUE=DATE:20271125
+DTEND;VALUE=DATE:20271130
+SUMMARY:Fantasy Woche 12
+DESCRIPTION:Sherlock Mahomes – Tackleberry Finn\nBuhaaner – Queen of C
+ haos\nTM06 – Zurich City Ravens\nSaints of Anarchy – Hopp Schwiiz\nAp
+ ukalypse Now – Run CMC
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-13@fantasy-playbook
+DTSTAMP:20271202T000000Z
+DTSTART;VALUE=DATE:20271202
+DTEND;VALUE=DATE:20271207
+SUMMARY:Fantasy Woche 13
+DESCRIPTION:Zurich City Ravens – Run CMC\nTackleberry Finn – Buhaaner\
+ nHopp Schwiiz – Sherlock Mahomes\nSaints of Anarchy – TM06\nQueen of 
+ Chaos – Apukalypse Now
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-14@fantasy-playbook
+DTSTAMP:20271209T000000Z
+DTSTART;VALUE=DATE:20271209
+DTEND;VALUE=DATE:20271214
+SUMMARY:Fantasy Woche 14
+DESCRIPTION:Saints of Anarchy – Zurich City Ravens\nRun CMC – Queen of
+  Chaos\nApukalypse Now – TM06\nBuhaaner – Sherlock Mahomes\nTackleber
+ ry Finn – Hopp Schwiiz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-15@fantasy-playbook
+DTSTAMP:20271216T000000Z
+DTSTART;VALUE=DATE:20271216
+DTEND;VALUE=DATE:20271221
+SUMMARY:Fantasy Woche 15
+DESCRIPTION:Run CMC – Saints of Anarchy\nTackleberry Finn – Apukalypse
+  Now\nTM06 – Sherlock Mahomes\nHopp Schwiiz – Queen of Chaos\nZurich 
+ City Ravens – Buhaaner
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-16@fantasy-playbook
+DTSTAMP:20271223T000000Z
+DTSTART;VALUE=DATE:20271223
+DTEND;VALUE=DATE:20271228
+SUMMARY:Fantasy Woche 16: Halbfinals
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-woche-17@fantasy-playbook
+DTSTAMP:20271230T000000Z
+DTSTART;VALUE=DATE:20271230
+DTEND;VALUE=DATE:20280104
+SUMMARY:Fantasy-Finale
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

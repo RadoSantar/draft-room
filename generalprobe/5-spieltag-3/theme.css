@@ -1,0 +1,862 @@
+/* Fantasy Playbook – gemeinsames Team-Theme-System + Theme-Picker + Back-to-Top.
+   Wird von index.html, draft-board.html und schedule.html per <link> eingebunden.
+   Cache-Busting: alle Seiten binden diese Datei als "theme.css?v=DATUM" ein (siehe <link>-Tags).
+   Bei jeder inhaltlichen Änderung hier das v= in ALLEN Seiten hochzählen (sonst zeigen Browser mit
+   altem Cache die alte Version, siehe Header-Kollaps-Bug vom 2026-09-15) - shared.js genauso. */
+:root{
+  --turf:#1E4638;
+  --turf-2:#173629;
+  --hash:#3F7A5C;
+  --chalk:#F3EFE4;
+  --amber:#E9A73B;
+  --endzone:#B8402F;
+  --endzone-soft:#e08a7e;
+  --ink:#22241F;
+  --ink-soft:#4a4c44;
+  --card:#ffffff;
+  --card-border:rgba(30,70,56,0.15);
+}
+/* Kleine Beschriftungen, in jedem Team-Design gut lesbar (mindestens 4.5 zu 1). --hash ist dafür zu blass.
+   --label auf hellem Grund, --label-dark und --neg-dark auf dunklem (--turf). Schrift nie unter 12px. */
+:root{
+  --label:color-mix(in srgb, var(--turf) 75%, var(--hash));
+  --label-dark:color-mix(in srgb, var(--chalk) 82%, var(--turf));
+  --neg-dark:#f6b9b0;
+}
+:root[data-team-theme="no"]{
+  --turf:#101820;
+  --turf-2:#080c10;
+  --hash:#A5895A;
+  --chalk:#F5F1E6;
+  --amber:#D3BC8D;
+  --ink:#1a1815;
+  --ink-soft:#4d473c;
+  --card-border:rgba(16,24,32,0.15);
+}
+:root[data-team-theme="det"]{
+  --turf:#0B3C5D;
+  --turf-2:#072943;
+  --hash:#7FA8C9;
+  --chalk:#F0F3F5;
+  --amber:#3FA9DC;
+  --ink:#10202c;
+  --ink-soft:#3f5a6d;
+  --card-border:rgba(11,60,93,0.15);
+}
+:root[data-team-theme="ari"]{
+  --turf:#7A1830;
+  --turf-2:#4d0f1f;
+  --hash:#A5828C;
+  --chalk:#F6EEEE;
+  --amber:#C9A24B;
+  --ink:#241014;
+  --ink-soft:#5c3940;
+  --card-border:rgba(122,24,48,0.15);
+}
+:root[data-team-theme="atl"]{
+  --turf:#7D1128;
+  --turf-2:#4d0a19;
+  --hash:#A5ACAF;
+  --chalk:#F3EFEE;
+  --amber:#C9A55C;
+  --ink:#201014;
+  --ink-soft:#574044;
+  --card-border:rgba(125,17,40,0.15);
+}
+:root[data-team-theme="bal"]{
+  --turf:#1c1147;
+  --turf-2:#100a2e;
+  --hash:#8f7f45;
+  --chalk:#EFEEF6;
+  --amber:#C9A227;
+  --ink:#17102e;
+  --ink-soft:#4a4560;
+  --card-border:rgba(28,17,71,0.15);
+}
+:root[data-team-theme="buf"]{
+  --turf:#00295E;
+  --turf-2:#001a3d;
+  --hash:#7FA5D6;
+  --chalk:#EEF2F8;
+  --amber:#FFC72C;
+  --ink:#0d1b2e;
+  --ink-soft:#3d5a7a;
+  --card-border:rgba(0,41,94,0.15);
+}
+:root[data-team-theme="car"]{
+  --turf:#045A87;
+  --turf-2:#023d5c;
+  --hash:#8fb8cc;
+  --chalk:#EFF6F9;
+  --amber:#D9B45C;
+  --ink:#0d1f28;
+  --ink-soft:#3d5560;
+  --card-border:rgba(4,90,135,0.15);
+}
+:root[data-team-theme="chi"]{
+  --turf:#0B162A;
+  --turf-2:#060d1a;
+  --hash:#d68a5c;
+  --chalk:#F2EEE9;
+  --amber:#C83803;
+  --ink:#14100c;
+  --ink-soft:#4a3a30;
+  --card-border:rgba(11,22,42,0.15);
+}
+:root[data-team-theme="cin"]{
+  --turf:#14110d;
+  --turf-2:#000000;
+  --hash:#d68a5c;
+  --chalk:#F2EEE9;
+  --amber:#FB4F14;
+  --ink:#14110d;
+  --ink-soft:#4a423a;
+  --card-border:rgba(20,17,13,0.15);
+}
+:root[data-team-theme="cle"]{
+  --turf:#311D00;
+  --turf-2:#1f1300;
+  --hash:#d99a6c;
+  --chalk:#F5EFE7;
+  --amber:#FF6B1A;
+  --ink:#241a10;
+  --ink-soft:#5c4a3a;
+  --card-border:rgba(49,29,0,0.15);
+}
+:root[data-team-theme="dal"]{
+  --turf:#04152E;
+  --turf-2:#020c1c;
+  --hash:#8fa3bc;
+  --chalk:#EEF1F5;
+  --amber:#B3995D;
+  --ink:#0d1522;
+  --ink-soft:#3d4a5c;
+  --card-border:rgba(4,21,46,0.15);
+}
+:root[data-team-theme="den"]{
+  --turf:#002244;
+  --turf-2:#00152c;
+  --hash:#d68a5c;
+  --chalk:#F0EEE9;
+  --amber:#FB4F14;
+  --ink:#0d1522;
+  --ink-soft:#3d4a5c;
+  --card-border:rgba(0,34,68,0.15);
+}
+:root[data-team-theme="gb"]{
+  --turf:#203731;
+  --turf-2:#142420;
+  --hash:#d9b45c;
+  --chalk:#F5F0E4;
+  --amber:#FFB612;
+  --ink:#14201c;
+  --ink-soft:#445c50;
+  --card-border:rgba(32,55,49,0.15);
+}
+:root[data-team-theme="hou"]{
+  --turf:#03202F;
+  --turf-2:#01141d;
+  --hash:#7fa5b8;
+  --chalk:#EEF2F4;
+  --amber:#C9A24B;
+  --ink:#0a1519;
+  --ink-soft:#3a4d54;
+  --card-border:rgba(3,32,47,0.15);
+}
+:root[data-team-theme="ind"]{
+  --turf:#002C5F;
+  --turf-2:#001a3d;
+  --hash:#7FA5D6;
+  --chalk:#EEF2F8;
+  --amber:#C9A24B;
+  --ink:#0d1b2e;
+  --ink-soft:#3d5a7a;
+  --card-border:rgba(0,44,95,0.15);
+}
+:root[data-team-theme="jax"]{
+  --turf:#006778;
+  --turf-2:#003d47;
+  --hash:#8fc4cc;
+  --chalk:#EAF4F5;
+  --amber:#D7A22A;
+  --ink:#0a1f22;
+  --ink-soft:#3a5458;
+  --card-border:rgba(0,103,120,0.15);
+}
+:root[data-team-theme="kc"]{
+  --turf:#7A0E1F;
+  --turf-2:#4d0912;
+  --hash:#d9b45c;
+  --chalk:#F5EEE4;
+  --amber:#FFB81C;
+  --ink:#200a0d;
+  --ink-soft:#5c3a3f;
+  --card-border:rgba(122,14,31,0.15);
+}
+:root[data-team-theme="lv"]{
+  --turf:#14141a;
+  --turf-2:#000000;
+  --hash:#a5acaf;
+  --chalk:#F0F0F0;
+  --amber:#C9A24B;
+  --ink:#14141a;
+  --ink-soft:#4a4a4a;
+  --card-border:rgba(20,20,26,0.15);
+}
+:root[data-team-theme="lac"]{
+  --turf:#002A5E;
+  --turf-2:#001a3d;
+  --hash:#7FC6E8;
+  --chalk:#EAF4FA;
+  --amber:#FFC20E;
+  --ink:#0d1b2e;
+  --ink-soft:#3d5a7a;
+  --card-border:rgba(0,42,94,0.15);
+}
+:root[data-team-theme="lar"]{
+  --turf:#003594;
+  --turf-2:#001f5c;
+  --hash:#d9b45c;
+  --chalk:#EEF1FA;
+  --amber:#FFA300;
+  --ink:#0d1740;
+  --ink-soft:#3d4a70;
+  --card-border:rgba(0,53,148,0.15);
+}
+:root[data-team-theme="mia"]{
+  --turf:#005778;
+  --turf-2:#003850;
+  --hash:#7fc4cc;
+  --chalk:#EAF6F7;
+  --amber:#FC4C02;
+  --ink:#0a2a33;
+  --ink-soft:#3a5d63;
+  --card-border:rgba(0,87,120,0.15);
+}
+:root[data-team-theme="min"]{
+  --turf:#4F2683;
+  --turf-2:#331a57;
+  --hash:#d9b45c;
+  --chalk:#F3EEF9;
+  --amber:#FFC62F;
+  --ink:#22103a;
+  --ink-soft:#524066;
+  --card-border:rgba(79,38,131,0.15);
+}
+:root[data-team-theme="ne"]{
+  --turf:#002244;
+  --turf-2:#00152c;
+  --hash:#a5acaf;
+  --chalk:#EEF1F5;
+  --amber:#C9A24B;
+  --ink:#0d1522;
+  --ink-soft:#3d4a5c;
+  --card-border:rgba(0,34,68,0.15);
+}
+:root[data-team-theme="nyg"]{
+  --turf:#0B2265;
+  --turf-2:#071640;
+  --hash:#8fa3bc;
+  --chalk:#EEF1F8;
+  --amber:#C9A24B;
+  --ink:#0d1530;
+  --ink-soft:#3d4a66;
+  --card-border:rgba(11,34,101,0.15);
+}
+:root[data-team-theme="nyj"]{
+  --turf:#125740;
+  --turf-2:#0a3a2a;
+  --hash:#7fbfa0;
+  --chalk:#EAF5F0;
+  --amber:#D9B45C;
+  --ink:#0a241a;
+  --ink-soft:#3a5c4a;
+  --card-border:rgba(18,87,64,0.15);
+}
+:root[data-team-theme="phi"]{
+  --turf:#004C54;
+  --turf-2:#003338;
+  --hash:#a5acaf;
+  --chalk:#EAF3F3;
+  --amber:#C9A24B;
+  --ink:#0a2226;
+  --ink-soft:#3a5054;
+  --card-border:rgba(0,76,84,0.15);
+}
+:root[data-team-theme="pit"]{
+  --turf:#14120d;
+  --turf-2:#000000;
+  --hash:#d9b45c;
+  --chalk:#F5F0E4;
+  --amber:#FFB612;
+  --ink:#14120d;
+  --ink-soft:#4a453a;
+  --card-border:rgba(20,18,13,0.15);
+}
+:root[data-team-theme="sf"]{
+  --turf:#7A0000;
+  --turf-2:#4d0000;
+  --hash:#d9c48f;
+  --chalk:#F5F0E4;
+  --amber:#B3995D;
+  --ink:#200a0a;
+  --ink-soft:#5c3a3a;
+  --card-border:rgba(122,0,0,0.15);
+}
+:root[data-team-theme="sea"]{
+  --turf:#002244;
+  --turf-2:#00152c;
+  --hash:#a5acaf;
+  --chalk:#EEF1F0;
+  --amber:#69BE28;
+  --ink:#0d1f16;
+  --ink-soft:#3d5a48;
+  --card-border:rgba(0,34,68,0.15);
+}
+:root[data-team-theme="tb"]{
+  --turf:#34302B;
+  --turf-2:#201d19;
+  --hash:#d68a5c;
+  --chalk:#F5F0EA;
+  --amber:#FF7900;
+  --ink:#1a1815;
+  --ink-soft:#4a453e;
+  --card-border:rgba(52,48,43,0.15);
+}
+:root[data-team-theme="ten"]{
+  --turf:#0C2340;
+  --turf-2:#071528;
+  --hash:#7FB8E0;
+  --chalk:#EEF3FA;
+  --amber:#4B92DB;
+  --ink:#0d1f33;
+  --ink-soft:#3d5a7a;
+  --card-border:rgba(12,35,64,0.15);
+}
+:root[data-team-theme="wsh"]{
+  --turf:#5A1414;
+  --turf-2:#3a0d0d;
+  --hash:#d9b45c;
+  --chalk:#F5EEE7;
+  --amber:#FFB612;
+  --ink:#200a0a;
+  --ink-soft:#5c3a3a;
+  --card-border:rgba(90,20,20,0.15);
+}
+
+/* Header-Logo (Team-Wappen im Header, ersetzt Standard-Titel-Icon) */
+.header-logo{width:30px;height:30px;object-fit:contain;flex:0 0 auto;}
+.header-logo.is-hidden{display:none;}
+.is-hidden{display:none !important;}
+
+/* Theme-Picker (Team-Design-Dropdown mit Vorschau) */
+.theme-picker{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:18px;}
+.theme-picker-label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--label);}
+.theme-select-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:20px;
+  padding:6px 14px 6px 8px;
+}
+.theme-preview-ball,.theme-preview-logo{width:22px;height:22px;object-fit:contain;flex:0 0 auto;}
+.theme-select{
+  font-family:'Source Serif 4', serif;
+  font-size:14px;
+  color:var(--ink);
+  background:none;
+  border:none;
+  cursor:pointer;
+  padding:2px 0;
+}
+.theme-select:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+/* Header rechts: «Team wählen», nur solange kein Team gewählt ist (shared.js renderHeaderProfile).
+   Suche und Profil stehen sonst nur im Spielzug-Menü. */
+.nav-toggle, header.topbar .tool-nav{display:none !important;}
+.header-profile:not(.is-needed){display:none;}
+.header-profile{
+  display:flex;align-items:center;gap:7px;flex:0 1 auto;min-width:0;max-width:210px;min-height:36px;
+  font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--chalk);text-decoration:none;
+  background:rgba(243,239,228,0.08);border:1px solid rgba(243,239,228,0.3);border-radius:20px;padding:5px 12px 5px 9px;
+}
+.header-profile:hover,.header-profile[aria-current]{border-color:var(--amber);}
+.header-profile:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+.header-profile svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.header-profile-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+@media (max-width:640px){
+  header.topbar:has(.header-profile){flex-wrap:nowrap;}
+  header.topbar:has(.row){flex-wrap:wrap;}
+  header.topbar .title{font-size:18px;white-space:nowrap;}
+}
+@media (max-width:359px){ header.topbar .title-group .title{font-size:16px;} }
+
+/* Tab-Leiste unten (alle Seiten, alle Breiten) + "Mehr"-Blatt – aufgebaut in shared.js initHeaderNav() */
+body.has-app-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px));}
+.app-tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  display:flex;justify-content:center;
+  background:var(--turf);border-top:2px solid var(--amber);
+  padding:4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  box-shadow:0 -4px 14px rgba(0,0,0,0.18);
+}
+.app-tab{
+  flex:1 1 0;max-width:130px;min-width:0;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 2px 5px;border:none;background:none;border-radius:10px;
+  color:var(--chalk);opacity:.72;text-decoration:none;cursor:pointer;
+  font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.02em;white-space:nowrap;
+}
+.app-tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.app-tab svg circle{fill:currentColor;stroke:none;}
+.app-tab span{overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.app-tab.is-active{opacity:1;color:var(--amber);}
+.app-tab:hover, .app-tab:focus-visible{opacity:1;}
+.app-tab:focus-visible{outline:2px solid var(--amber);outline-offset:-2px;}
+
+.app-sheet{position:fixed;inset:0;z-index:45;}
+.app-sheet[hidden]{display:none;}
+.app-sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.35);}
+.app-sheet-panel{
+  position:absolute;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom, 0px));
+  max-width:520px;margin:0 auto;max-height:75vh;overflow:auto;
+  background:var(--chalk);border-radius:18px 18px 0 0;padding:10px 16px 16px;
+  box-shadow:0 -8px 24px rgba(0,0,0,0.2);
+}
+@media (prefers-reduced-motion: no-preference){
+  .app-sheet-panel{animation:sheetUp .18s ease-out;}
+  @keyframes sheetUp{from{transform:translateY(16px);opacity:0;}to{transform:none;opacity:1;}}
+}
+.app-sheet-grip{width:40px;height:4px;border-radius:2px;background:var(--card-border);margin:0 auto 10px;}
+.app-sheet-link{
+  display:block;text-decoration:none;color:var(--ink);
+  background:var(--card);border:1px solid var(--card-border);border-radius:12px;
+  padding:11px 14px;margin-bottom:8px;
+}
+.app-sheet-link.is-active{border-color:var(--amber);box-shadow:inset 3px 0 0 var(--amber);}
+.app-sheet-title{display:block;font-family:'Anton', sans-serif;font-size:16px;letter-spacing:.03em;color:var(--turf);text-transform:uppercase;}
+.app-sheet-desc{display:block;font-family:'Source Serif 4', serif;font-size:13px;color:var(--ink-soft);margin-top:2px;}
+
+/* Duell-der-Woche-Karte (Startseite, Mein Team) – aus shared.js matchupHtml() */
+.mu-card{
+  display:block;text-decoration:none;color:var(--chalk);
+  background:var(--turf);border-radius:14px;padding:14px 16px;
+  border-left:4px solid var(--amber);
+}
+.mu-card.is-behind{border-left-color:var(--endzone-soft);}
+.mu-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px;}
+.mu-kicker{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.02em;text-transform:uppercase;color:var(--amber);}
+.mu-state{font-family:'IBM Plex Mono', monospace;font-size:12px;opacity:.8;white-space:nowrap;}
+.mu-live{color:#ff8f7a;font-weight:600;}
+.mu-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;}
+.mu-name{font-family:'Source Serif 4', serif;font-size:17px;}
+.mu-name.is-mine{font-weight:700;color:var(--amber);}
+.mu-score{font-family:'IBM Plex Mono', monospace;font-size:18px;font-weight:600;}
+.mu-duels{font-family:'Source Serif 4', serif;font-size:13.5px;opacity:.9;margin-top:10px;line-height:1.4;}
+.mu-link{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--amber);margin-top:10px;}
+
+/* Back-to-Top-Button */
+.back-to-top{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  z-index:40;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  border:none;
+  background:var(--amber);
+  color:var(--turf-2);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,0.25);
+  opacity:1;
+  transform:translateY(0);
+  transition:opacity .25s ease, transform .25s ease;
+}
+.back-to-top svg{width:18px;height:18px;}
+.back-to-top.is-hidden{opacity:0;transform:translateY(10px);pointer-events:none;}
+@media (max-width:640px){
+  .back-to-top{right:14px;bottom:14px;width:40px;height:40px;}
+}
+body.has-app-tabs .back-to-top{bottom:calc(78px + env(safe-area-inset-bottom, 0px));}
+
+/* Gemeinsame Basis fürs sanftere Grundgefühl der Seite (Auf-/Zuklappen, Seitenaufbau) - Details
+   siehe initAnimatableDetails() in shared.js. Erstmal auf my-team.html erprobt, jetzt seitenweit. */
+details.js-animatable{overflow:hidden;}
+
+@keyframes pageFadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* Wiederverwendbares Fade-in für Inhalte, die per Tab/Filter neu eingeblendet werden (z.B. Liga-
+   vs. Conference-Ansicht) - Klasse per JS beim Umschalten setzen (siehe jeweilige Seiten). */
+@media (prefers-reduced-motion: no-preference){
+  .fade-in{animation:pageFadeIn .2s ease;}
+}
+
+@media (prefers-reduced-motion: no-preference){
+  main{animation:pageFadeIn .3s ease;}
+}
+
+/* Sanfter Crossfade beim eigentlichen Seitenwechsel (nicht nur beim Ankommen): Cross-Document View
+   Transitions - muss auf BEIDEN Seiten (verlassend + ankommend) vorhanden sein, deshalb hier in der
+   von allen Seiten eingebundenen theme.css statt pro Seite. Unterstützende Browser (aktuell
+   Chromium-basiert) blenden alt/neu weich ineinander statt hart umzuspringen; alle anderen
+   ignorieren die Regel und navigieren wie bisher (progressive enhancement, kein Fallback nötig). */
+@media (prefers-reduced-motion: no-preference){
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.25s;
+  }
+}
+
+/* Deep-Link-Ziele (#week-recap-13 usw.) nicht unter dem sticky Header verstecken */
+.hash-target{scroll-margin-top:96px;}
+
+/* Antippen auf dem Handy: statt des farbigen Rechtecks vom Browser (Android blau, iPhone grau) wird das
+   Angetippte kurz blasser. Der Fokusrahmen für die Tastatur (:focus-visible) bleibt davon unberührt. */
+html{-webkit-tap-highlight-color:transparent;}
+:is(a,button,summary,[role="button"]):active{opacity:.7;}
+
+/* Titel im Header ist ein Link zur Startseite – ohne Unterstreichung */
+header.topbar a.title-group{text-decoration:none;}
+
+
+/* Spielzug-Button (shared.js initPlayNav) – Football unten rechts, Seiten als Routen eines Spielzugs */
+body.has-play-nav{padding-bottom:84px;}
+body.has-play-nav .back-to-top{bottom:calc(88px + env(safe-area-inset-bottom, 0px));right:22px;}
+.play-fab{
+  position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom, 0px));z-index:61;
+  width:62px;height:62px;border-radius:50%;
+  background:var(--turf);border:3px solid var(--amber);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,0.3);
+  transition:transform .25s ease, opacity .2s ease;
+}
+/* beim Runterscrollen auf dem Handy weg, siehe initFabHiding() in shared.js */
+@media (max-width:900px){
+  body.has-play-nav .back-to-top{transition:opacity .2s ease, transform .2s ease;}
+  body.is-reading .play-nav:not(.is-open) .play-fab:not(:focus-visible),
+  body.is-reading .back-to-top:not(:focus-visible){transform:translateY(96px);opacity:0;pointer-events:none;}
+}
+.play-fab:focus-visible{outline:3px solid var(--amber);outline-offset:3px;}
+.play-fab-ball{width:38px;height:24px;transform:rotate(-30deg);transition:transform .3s ease;}
+.play-nav.is-open .play-fab-ball{transform:rotate(60deg) scale(1.05);}
+.play-backdrop{
+  position:fixed;inset:0;z-index:59;
+  background:
+    repeating-linear-gradient(0deg, rgba(243,239,228,0.07) 0 2px, transparent 2px 64px),
+    linear-gradient(180deg, rgba(23,54,41,0.82), rgba(23,54,41,0.94));
+  background-color:var(--turf-2);
+}
+.play-backdrop[hidden], .play-menu[hidden]{display:none;}
+.play-menu{
+  position:fixed;right:16px;bottom:calc(68px + env(safe-area-inset-bottom, 0px));z-index:60;
+  display:flex;flex-direction:column;align-items:flex-end;gap:14px;
+  max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px - env(safe-area-inset-bottom, 0px));
+  /* seitlich ragen die Einträge beim Einfliegen kurz hinaus, das darf keine Scrollleiste auslösen.
+     Auf niedrigen Bildschirmen bleibt das Menü senkrecht scrollbar, nur ohne sichtbare Leiste. */
+  overflow:hidden auto;scrollbar-width:none;
+  padding:6px 2px 30px; /* unten Platz für die Laufroute, sonst scrollt das Menü ihretwegen */
+}
+/* langes Drücken soll keine Beschriftung markieren */
+.play-nav{-webkit-user-select:none;user-select:none;}
+.play-menu::-webkit-scrollbar{display:none;}
+.play-routes{list-style:none;margin:0;padding:0 20px 0 0;display:flex;flex-direction:column;align-items:flex-end;gap:10px;position:relative;}
+/* gestrichelte Laufroute vom Ball nach oben */
+.play-routes::after{content:'';position:absolute;right:30px;top:18px;bottom:-30px;border-right:2px dashed rgba(233,167,59,0.55);}
+.play-route{
+  display:flex;align-items:center;gap:12px;text-decoration:none;
+  color:var(--chalk);
+}
+.play-label{
+  font-family:'Anton', sans-serif;font-size:20px;letter-spacing:.04em;text-transform:uppercase;
+  background:rgba(243,239,228,0.08);border:1px solid rgba(243,239,228,0.28);
+  border-radius:22px;padding:7px 16px;
+}
+.play-mark{
+  position:relative;z-index:1;
+  width:22px;height:22px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  font-family:'IBM Plex Mono', monospace;font-weight:700;font-size:14px;color:var(--turf-2);
+  background:var(--chalk);border-radius:50%;
+}
+.play-route.is-active .play-label{background:var(--amber);color:var(--turf-2);border-color:var(--amber);}
+.play-route.is-active .play-mark{background:var(--amber);}
+.play-route:hover .play-label, .play-route:focus-visible .play-label{border-color:var(--amber);}
+.play-route:focus-visible{outline:none;}
+/* Knöpfe «Liga» und «Tools», ihre Seiten klappen darüber auf */
+.play-more{width:310px;max-width:calc(100vw - 36px);padding-right:20px;box-sizing:border-box;}
+.play-groups,.play-panel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.play-group{
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 14px;cursor:pointer;
+  font-family:'Anton', sans-serif;font-size:17px;letter-spacing:.04em;text-transform:uppercase;color:var(--chalk);
+  background:rgba(243,239,228,0.16);border:1px solid rgba(243,239,228,0.45);border-radius:23px;
+}
+.play-group svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
+.play-pin{text-decoration:none;white-space:nowrap;padding:0 8px;background:rgba(243,239,228,0.08);border-color:rgba(243,239,228,0.28);}
+.play-group.is-active{border-color:var(--amber);color:var(--amber);}
+.play-pin.is-needed{background:var(--amber);border-color:var(--amber);color:var(--turf-2);}
+.play-pin.is-needed svg{display:none;} /* sonst zu eng auf schmalen Handys */
+.play-group[aria-expanded="true"]{background:var(--chalk);border-color:var(--chalk);color:var(--turf-2);}
+.play-group[aria-expanded="true"] svg{transform:rotate(180deg);}
+.play-group:focus-visible,.play-chip:focus-visible{outline:2px solid var(--amber);outline-offset:-3px;}
+.play-panel{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;}
+.play-panel.is-open{grid-template-rows:1fr;opacity:1;visibility:visible;}
+.play-panel-clip{min-height:0;overflow:hidden;}
+.play-panel-grid{padding-bottom:10px;}
+.play-chip{
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 6px;box-sizing:border-box;
+  font-family:'IBM Plex Mono', monospace;font-size:13px;text-decoration:none;color:var(--chalk);
+  background:rgba(243,239,228,0.08);border:1px solid rgba(243,239,228,0.28);border-radius:14px;
+}
+.play-chip:last-child:nth-child(odd){grid-column:1 / -1;}
+.play-chip.is-active{border-color:var(--amber);color:var(--amber);}
+@media (max-height:700px){
+  .play-menu{gap:10px;}
+  .play-routes{gap:6px;}
+  .play-label{padding:4px 16px;}
+  .play-groups,.play-panel-grid{gap:6px;}
+  .play-group,.play-chip{min-height:40px;}
+  .play-panel-grid{padding-bottom:6px;}
+}
+@media (prefers-reduced-motion: no-preference){
+  .play-backdrop{animation:pageFadeIn .2s ease;}
+  .play-routes li{animation:playIn .28s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i) * 45ms);}
+  .play-more{animation:playIn .28s ease both;animation-delay:270ms;}
+  .play-panel{transition:grid-template-rows .26s ease, opacity .2s ease, visibility .26s;}
+  .play-group{transition:background .2s ease, color .2s ease, border-color .2s ease;}
+  .play-group svg{transition:transform .26s ease;}
+  @keyframes playIn{from{opacity:0;transform:translate(18px, 26px) scale(.9);}to{opacity:1;transform:none;}}
+}
+
+
+/* Anzeigetafel im Header (shared.js initBoardNav) */
+header.topbar:has(.sb-wrap){flex-wrap:wrap;row-gap:10px;padding-bottom:0;}
+.sb-wrap{flex:1 1 100%;order:20;min-width:0;margin:0 -24px;align-self:stretch;}
+header.topbar:has(.row){flex-wrap:wrap;}
+header.topbar:has(.row) .sb-wrap{flex:0 0 auto;width:calc(100% + 48px);max-width:calc(100% + 48px);}
+@media (max-width:640px){ header.topbar:has(.row) .sb-wrap{width:calc(100% + 32px);max-width:calc(100% + 32px);} }
+header.topbar:has(.sb-wrap) .title-group{flex:0 1 auto;min-width:0;}
+@media (max-width:640px){ .sb-wrap{margin:0 -16px;} }
+.sb-board{
+  display:flex;flex-direction:column;align-items:stretch;gap:3px;text-decoration:none;
+  margin:0 12px;padding:8px 12px 9px;border-radius:8px;
+  background:#0d0f0c;border:2px solid #2b2f27;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.04), inset 0 -10px 18px rgba(0,0,0,0.5);
+  background-image:radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1.2px);background-size:4px 4px;
+}
+.sb-idle{text-align:center;}
+.sb-meta{align-self:center;width:100%;max-width:460px;}
+@media (min-width:641px){ .sb-ticker{justify-content:safe center;} }
+.sb-idle, .sb-meta{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#ffcf6b;text-shadow:0 0 6px rgba(255,190,70,0.6);}
+.sb-idle{font-size:12px;padding:4px 0;}
+.sb-live{color:#ff6b5a;text-shadow:0 0 6px rgba(255,90,70,0.7);}
+.sb-rows{display:flex;flex-direction:column;gap:4px;width:100%;max-width:460px;align-self:center;}
+.sb-row{display:flex;align-items:center;gap:10px;}
+.sb-team{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:'Anton', sans-serif;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:#f3efe4;}
+.sb-row.is-mine .sb-team{color:#ffcf6b;text-shadow:0 0 6px rgba(255,190,70,0.45);}
+.sb-score{flex:0 0 auto;font-family:'IBM Plex Mono', monospace;font-weight:700;font-size:19px;line-height:1.25;color:#ffb43b;
+  text-shadow:0 0 8px rgba(255,170,40,0.75);background:#1a1c17;border-radius:4px;padding:0 7px;min-width:70px;text-align:right;}
+.sb-ticker{
+  display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;
+  padding:9px 12px 8px;margin-top:8px;background:var(--turf-2);border-top:1px solid rgba(243,239,228,0.12);
+  scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+          mask-image:linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
+.sb-ticker::-webkit-scrollbar{display:none;}
+.sb-tab{
+  flex:0 0 auto;font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--chalk);opacity:.75;text-decoration:none;padding:4px 6px;border:none;background:none;cursor:pointer;
+  border-bottom:2px solid transparent;
+}
+.sb-tab:hover, .sb-tab:focus-visible{opacity:1;}
+.sb-tab.is-active, .sb-tab.is-open{opacity:1;color:var(--amber);border-bottom-color:var(--amber);}
+.sb-sep{color:var(--amber);opacity:.5;font-size:12px;flex:0 0 auto;}
+body.has-board-nav .hash-target{scroll-margin-top:190px;}
+
+/* ---- Aufklapp-Buttons (Spielplan, Hall of Fame, Power Rankings) ---- */
+.sched-week-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0 2px 8px;}
+.sched-week-num{font-family:'Anton', sans-serif;font-size:16px;color:var(--turf);letter-spacing:.02em;text-transform:uppercase;}
+.sched-week-meta{display:flex;align-items:baseline;gap:8px;}
+.sched-week-date{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);}
+/* Abgeschlossene Wochen und Playoff-Abschnitte: der ganze Kopf ist ein Button. Rahmen und Farbe sitzen auf dem summary
+   und nicht auf dem details, weil die Aufklapp-Animation in shared.js mit dessen Höhe rechnet. */
+details.fold-btn{margin-bottom:10px;}
+details.fold-btn[open]{margin-bottom:20px;}
+details.fold-btn > summary{
+  cursor:pointer;list-style:none;min-height:56px;display:flex;align-items:center;padding:8px 12px 8px 14px;
+  background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;
+  -webkit-tap-highlight-color:transparent;transition:background-color .15s ease,border-color .15s ease;
+}
+details.fold-btn > summary::-webkit-details-marker{display:none;}
+details.fold-btn > summary:hover{border-color:var(--amber);}
+details.fold-btn > summary:focus-visible{outline:2px solid var(--amber);outline-offset:-4px;}
+details.fold-btn > summary:active{border-bottom-width:1px;padding-top:10px;}
+details.fold-btn .sched-week-head{flex:1;min-width:0;flex-wrap:nowrap;align-items:center;margin:0;}
+details.fold-btn .sched-week-meta{flex:0 0 auto;flex-direction:column;gap:0;line-height:1.35;white-space:nowrap;}
+details.fold-btn .sched-week-type{text-align:right;flex:1 1 0;min-width:0;line-height:1.3;color:var(--ink-soft);}
+.sched-week-arrow{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--turf);display:flex;align-items:center;justify-content:center;}
+.sched-week-arrow::before{content:'';width:8px;height:8px;border:solid var(--amber);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s ease;}
+details.fold-btn[open] > summary{background:var(--turf);border-color:var(--turf);}
+details.fold-btn[open] > summary .sched-week-num, details.fold-btn[open] > summary .sched-week-date, details.fold-btn[open] > summary .sched-week-type{color:var(--chalk);}
+details.fold-btn[open] .sched-week-arrow{background:var(--amber);}
+details.fold-btn[open] .sched-week-arrow::before{border-color:var(--turf);transform:translateY(2px) rotate(225deg);}
+details.fold-btn > .details-content{padding-top:10px;}
+
+/* ---- Teilen-Knopf ---- */
+.share-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;margin:12px 0 2px;padding:6px 14px;
+  font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;font-style:normal;line-height:1.2;
+  color:var(--turf-2);background:var(--amber);border:none;border-radius:20px;cursor:pointer;
+}
+.share-btn:hover{filter:brightness(1.06);}
+.share-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+.share-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+
+/* Vorschau des geteilten Zeitungsartikels */
+.share-dialog{width:min(94vw,460px);max-height:92vh;max-height:92dvh;margin:auto;padding:12px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-radius:14px;}
+.share-dialog[open]{display:flex;flex-direction:column;gap:12px;}
+.share-dialog::backdrop{background:rgba(0,0,0,.6);}
+.share-preview{overflow:auto;min-height:0;border:1px solid var(--card-border);}
+.share-preview img{display:block;width:100%;height:auto;}
+.share-actions{display:flex;flex-wrap:wrap;gap:8px;flex:0 0 auto;}
+.share-actions > *{flex:1 1 120px;margin:0;}
+.share-second{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;color:var(--turf);text-decoration:none;background:none;border:1px solid var(--card-border);border-radius:20px;cursor:pointer;}
+.share-second:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+/* ---- Suche im Header ---- */
+
+/* ---- Tabellen der Auswertungen: feste Spalten, Zahlen rechtsbündig untereinander ---- */
+.fx-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.35;background:var(--card);border:1px solid var(--card-border);border-radius:10px;margin:0 0 10px;}
+.fx-table th{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--label);text-align:left;padding:9px 6px;}
+.fx-table td{padding:8px 6px;border-top:1px solid var(--card-border);vertical-align:middle;}
+.fx-table th:first-child,.fx-table td:first-child{padding-left:12px;}
+.fx-table th:last-child,.fx-table td:last-child{padding-right:12px;}
+.fx-table .num{text-align:right;white-space:nowrap;font-family:'IBM Plex Mono', monospace;font-size:12.5px;}
+.fx-table th.num{font-size:12px;}
+.fx-table .is-mine td{font-weight:700;color:var(--turf);}
+.fx-table small{display:block;font-size:12px;font-weight:400;color:var(--ink-soft);}
+/* Schmale Handys: Titel dürfen umbrechen, sonst wird die letzte Spalte abgeschnitten */
+@media (max-width:420px){
+  .fx-table th.num{white-space:normal;letter-spacing:0;}
+}
+@media (max-width:359px){
+  .fx-table th,.fx-table td{padding-left:3px;padding-right:3px;}
+  .fx-table th:first-child,.fx-table td:first-child{padding-left:6px;}
+  .fx-table th:last-child,.fx-table td:last-child{padding-right:6px;}
+}
+.fx-pos{color:var(--label);}
+.fx-neg{color:var(--endzone);}
+.fx-note{font-size:13px;line-height:1.5;color:var(--ink-soft);margin:0 2px 12px;max-width:66ch;}
+.fx-sub{font-size:16px;margin:16px 2px 8px;color:var(--turf);}
+
+/* ---- Teamname als kleiner Knopf, führt auf die Team-Seite ---- */
+.team-link{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;max-width:100%;padding:3px 8px;color:inherit;text-decoration:none;line-height:1.2;background:color-mix(in srgb, currentColor 7%, transparent);border:1px solid color-mix(in srgb, currentColor 24%, transparent);border-bottom-width:2px;border-radius:8px;}
+.team-link > span{min-width:0;}
+.team-logo{display:inline-block;flex:none;width:22px;height:auto;vertical-align:middle;}
+.team-logo.is-big{width:64px;}
+.team-link.is-past{background:none;border-color:transparent;}
+.team-link:not(.is-past):hover{border-color:var(--amber);}
+.team-link:not(.is-past):active{transform:translateY(1px);}
+.team-link:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+/* ---- Aufstellungen: fünf feste Spalten, die Position steht immer genau in der Mitte ---- */
+.lu{background:var(--card);color:var(--ink);border:1px solid var(--card-border);border-radius:10px;padding:4px 10px 8px;}
+.lu-row{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px 40px minmax(0,1fr);gap:0 4px;align-items:center;min-height:34px;padding:4px 0;border-top:1px solid var(--card-border);font-size:13.5px;line-height:1.25;}
+.lu-row:first-child{border-top:none;}
+.lu-name{min-width:0;overflow-wrap:break-word;}
+.lu-name small{display:block;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);}
+.lu-a{text-align:left;}
+.lu-b{text-align:right;}
+.lu-pts{font-family:'IBM Plex Mono', monospace;font-size:12.5px;text-align:center;}
+.lu-slot{font-family:'IBM Plex Mono', monospace;font-size:12px;text-align:center;color:var(--label);}
+.lu-head{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);font-weight:700;color:var(--turf);}
+.lu-total{font-weight:700;color:var(--turf);border-top:2px solid var(--turf);}
+.lu-row.win-a .lu-pts:nth-child(2),.lu-row.win-b .lu-pts:nth-child(4){font-weight:700;color:var(--turf);}
+.lu-bench > summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;cursor:pointer;list-style:none;font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;color:var(--turf);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:10px;}
+.lu-bench{margin-top:6px;}
+.lu-bench > summary::-webkit-details-marker{display:none;}
+.lu-bench > summary::after{content:'▾';color:var(--label);}
+.lu-bench[open] > summary::after{content:'▴';}
+.lu-bench > summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+/* Team der Woche (Spielplan und News) */
+.wt-row{display:grid;grid-template-columns:44px minmax(0,1fr) 52px;gap:0 8px;align-items:center;min-height:42px;padding:5px 0;border-top:1px solid var(--card-border);font-size:14.5px;line-height:1.25;}
+.wt-row:first-child{border-top:none;}
+.wt-row .lu-pts{text-align:right;}
+.wt-row.is-mine strong{color:var(--turf);}
+.wt-row.is-mine{background:rgba(233,167,59,.16);margin:0 -10px;padding-left:10px;padding-right:10px;}
+.wt-total{font-weight:700;color:var(--turf);border-top:2px solid var(--turf);}
+.lu-note{font-size:13.5px;padding:8px 2px;}
+
+/* ---- Seite als App (Profil, Startseite) ---- */
+.os-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:320px;margin-bottom:12px;padding:4px;background:var(--chalk);border:1px solid var(--card-border);border-radius:12px;}
+.os-tabs button{min-height:40px;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;color:var(--ink-soft);background:none;border:none;border-radius:9px;cursor:pointer;transition:background-color .2s ease,color .2s ease;}
+.os-tabs button[aria-pressed="true"]{color:var(--chalk);background:var(--turf);}
+.os-tabs button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+.os-guide [data-os-panel][hidden]{display:none;}
+.app-steps{margin:0 0 0 20px;font-size:14.5px;line-height:1.5;}
+.app-steps li{padding:3px 0;}
+.app-install{min-height:44px;margin-top:10px;padding:8px 18px;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;color:var(--turf-2);background:var(--amber);border:none;border-radius:22px;cursor:pointer;}
+.app-install[hidden]{display:none;}
+.app-install:focus-visible{outline:2px solid var(--turf);outline-offset:2px;}
+
+/* ---- Kalender-Knopf (Startseite, kalender.html) ---- */
+.cal-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;color:var(--turf);background:var(--card);border:1px solid var(--card-border);border-bottom-width:3px;border-radius:12px;text-decoration:none;cursor:pointer;}
+.cal-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+/* Offline-Hinweis (shared.js initOfflineHint) – unten links neben dem Spielzug-Button */
+.offline-pill{
+  position:fixed;left:16px;bottom:calc(25px + env(safe-area-inset-bottom, 0px));z-index:58;
+  max-width:calc(100vw - 110px);min-height:44px;padding:8px 16px;border-radius:22px;
+  background:var(--turf-2);color:var(--chalk);border:1px solid var(--amber);
+  font-family:'IBM Plex Mono', monospace;font-weight:600;font-size:13px;line-height:1.3;text-align:left;
+  box-shadow:0 4px 14px rgba(0,0,0,0.25);cursor:pointer;
+}
+.offline-pill:disabled{cursor:default;opacity:1;}
+.offline-pill:focus-visible{outline:3px solid var(--amber);outline-offset:3px;}
+.offline-pill[hidden]{display:none;}
+
+/* Erst nach dem Finale sichtbar, siehe showAfterSeason() in shared.js */
+[data-after-season][hidden]{display:none !important;}
+
+/* ---- Texte von Claude (Recaps, Kolumnen, Vorschauen): articleHtml() in shared.js ---- */
+.article{font-family:'Source Serif 4', Georgia, serif;font-size:16px;line-height:1.55;max-width:64ch;overflow-wrap:break-word;}
+.article::after{content:'';display:block;clear:both;}
+.article p{margin:0 0 12px;font-size:inherit;line-height:inherit;opacity:1;}
+.article .article-lead{font-weight:700;font-size:17px;line-height:1.45;}
+.article .article-title{font-family:'Anton', sans-serif;font-weight:400;font-size:22px;line-height:1.25;letter-spacing:.01em;margin:4px 0 10px;}
+.article .article-score{font-family:'IBM Plex Mono', monospace;font-size:13px;font-weight:600;}
+.article .article-score[hidden]{display:none;}
+.article .article-ref{color:inherit;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:3px;}
+.article-number{float:right;width:118px;margin:4px 0 10px 16px;padding:8px 0;border-top:3px solid var(--amber);border-bottom:1px solid var(--amber);text-align:center;}
+.article-number strong{display:block;font-family:'Anton', sans-serif;font-weight:400;font-size:34px;line-height:1.2;}
+.article-number span{display:block;font-family:'IBM Plex Mono', monospace;font-size:12px;line-height:1.35;}
+
+/* Saison-Wrapped und Saisonreise nach dem Finale (seasonCardsHtml in shared.js) */
+.season-cards{display:grid;gap:10px;margin:12px 0 18px;}
+.season-card{display:flex;align-items:center;gap:14px;min-width:0;padding:14px 16px;text-decoration:none;border:2px solid var(--amber);border-radius:14px;}
+.season-card.is-wrapped{color:#F3EFE4;background:linear-gradient(120deg,#1E4638,#2f6a55);}
+.season-card.is-journey{color:var(--ink);background:var(--card);}
+.season-card:active{transform:scale(.985);}
+.season-card:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+.season-card-pic{flex:none;width:52px;font-size:42px;line-height:1.2;text-align:center;}
+.season-card-pic img{display:block;width:52px;height:auto;}
+.season-card-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:1.4;}
+.season-card-kicker{font-family:'IBM Plex Mono', monospace;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--label);}
+.is-wrapped .season-card-kicker{color:#E9A73B;}
+.season-card strong{font-family:'Anton', sans-serif;font-size:20px;font-weight:400;line-height:1.25;letter-spacing:.01em;overflow-wrap:break-word;}
+.is-journey strong{color:var(--turf);}
+
+/* Hinweis über Seiten aus dem Archiv, siehe renderSeasonBar() in shared.js */
+.season-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 16px;padding:8px 8px 8px 14px;font-family:'IBM Plex Mono', monospace;font-size:14px;font-weight:600;color:var(--ink-soft);background:var(--card);border:2px solid var(--amber);border-radius:14px;}
+.season-bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;color:var(--chalk);background:var(--turf);border-radius:10px;text-decoration:none;}
+.season-pending{margin:16px 0;}
+/* Titel und Hinweis bleiben, siehe renderBeforeDraft() in shared.js */
+main.is-before-draft > :not(h1,.kicker,.season-pending,:has(h1)), main.is-before-draft > #txSection > :not(h1,.copy){display:none !important;}
+.season-pending-link{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:0 16px;font:600 16px 'Source Serif 4', serif;color:var(--turf);background:var(--card);border:2px solid var(--turf);border-radius:12px;text-decoration:none;}
