@@ -1,20 +1,20 @@
 // Vorschau pro Duell (Nummer 20, 2.1.2027): vor jedem Spieltag bekommt jedes Team zwei bis drei Sätze zum eigenen Spiel.
 // Läuft im Dienstags-Sync nach sync-espn.mjs und liest nur die fertigen Dateien in data/, ESPN wird nicht gefragt.
 // Ergebnis: data/matchup-previews.json = { lastUpdated, data: { Woche: { week, generatedAt, teams: { Team-ID: Text } } } }.
-// Pro Duell ein Claude-Aufruf für beide Teams. Misslingt ein Duell, fehlt nur dieses, der nächste Lauf holt es nach.
+// Pro Duell schreibt Claude beide Texte, danach liest ein zweiter Aufruf sie gegen die Fakten (PROOF_PROMPT). Misslingt ein Duell, fehlt nur dieses, der nächste Lauf holt es nach.
 // Von Hand: node scripts/matchup-previews.mjs [--woche N] [--print] [--fakten]
 //   --print schreibt nichts, --fakten zeigt nur die Aufträge (ohne Claude), --woche N stellt den Stand vor Woche N nach.
 import { readFileSync } from 'node:fs';
 import { runInThisContext } from 'node:vm';
 import { pathToFileURL } from 'node:url';
 import { readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
-import { callClaude } from './generate-recaps.mjs';
+import { callClaude, requestComplete } from './generate-recaps.mjs';
 import { computeLastCompletedWeek } from './sync-espn.mjs';
 import { TEAM_NICKNAMES } from './text-tools.mjs';
 
 const REGULAR_WEEKS = 15;
 const MAX_TOKENS = 7900; // 2500 und 6000 waren im Probelauf vom 2.1.2027 zu knapp, Claude denkt vor dem Schreiben länger nach
-const TRIES = 3;
+const TRIES = 4;
 // Ersetzt die Erzählideen der langen Texte: Themenwelten wirkten in drei Sätzen verkrampft
 const ANGLE = 'Kein durchgehendes Bild, keine Themenwelt. Schreib die beiden Absätze mit unterschiedlichem Einstieg, zum Beispiel einmal mit einem Spieler und einmal mit dem letzten Duell oder mit dem, was auf dem Spiel steht.';
 const OUT = { OUT: 'fällt aus', INJURY_RESERVE: 'fällt verletzt aus', SUSPENSION: 'ist gesperrt', DOUBTFUL: 'fällt wohl aus', QUESTIONABLE: 'ist fraglich' };
@@ -34,6 +34,8 @@ INHALT:
 - Kein Siegertipp und keine Prognose des Resultats.
 - Erfinde nichts über den Spielverlauf, das Spiel hat noch nicht stattgefunden. Bei "fraglich" ist offen, ob der Spieler spielt.
 - Nenne frühere Spiele immer mit ihrer Woche ("in Woche 9"), nie "letzte Woche" oder "Vorwoche", wenn es nicht wirklich das letzte Spiel war. Revanche kann nur wollen, wer das frühere Duell verloren hat.
+- Nenne einen Gegner nur bei dem Spiel, das wirklich gegen ihn war. Die Punkte vom letzten Spiel hat ein Spieler gegen den dortigen Gegner geholt, nicht gegen den jetzigen.
+- Niemand ist "Favorit", "Tabellenführer" oder "abgestiegen", wenn es nicht in den Fakten steht.
 - Nur die Spitznamen dieser zwei Teams, und jeder nur für sein eigenes Team.
 - "Finale" und "Endspiel" nur, wenn es wirklich das Finale ist.
 - Spieler beim ersten Mal mit Vor- und Nachnamen. "Mahomes" allein ist verwirrend, weil auch ein Team so heisst.
@@ -43,6 +45,15 @@ TON: Sprich wie ein frecher Kumpel aus der Liga, der sich auskennt. Man liest de
 BEISPIEL mit erfundenen Teams, nur für den Ton:
 Gut: Team Alpha hat Team Beta in Woche 4 schon einmal geschlagen, mit mageren drei Punkten. Seither ist Beta nicht schlechter geworden, und Max Muster fällt auch noch aus. Wer jetzt seinen besten Ersatzmann auf der Bank vergisst, erklärt das am Montag der ganzen Liga.
 Schlecht: Team Alpha zieht als Sturmtief über die Liga, doch am Horizont droht das Tiefdruckgebiet Max Muster.`;
+
+// Gegenlesen (Probelauf vom 2.1.2027: «Favorit» ohne Beleg, Punkte gegen den falschen Gegner, falsche Zahl verbleibender Spiele)
+const PROOF_PROMPT = `Du prüfst zwei kurze Vorschautexte zu einem Fantasy-Football-Spiel gegen die gelieferten Fakten. Suche nur Aussagen, die den Fakten widersprechen oder die etwas Nachprüfbares behaupten, das dort nicht steht: Punkte, Wochen, Gegner (hat der Spieler die Punkte wirklich gegen dieses Team geholt?), Sieger früherer Duelle, Bilanz, Platz, Serien, Anzahl verbleibender Spiele, Favoritenrolle, Verletzungen. Auch falsch: ein Satz, der beim falschen Team steht, oder ein Satz, der auf Deutsch keinen Sinn ergibt.
+Erlaubt und kein Fehler sind Meinungen, Bilder, Übertreibungen, Anfeuern, Hoffnungen und gerundete Umschreibungen wie "knapp" oder "deutlich", wenn sie zum Resultat passen.
+Antworte nur mit OK, wenn alles stimmt. Sonst pro Fehler eine Zeile: das Zitat, dann in einem Satz, was daran falsch ist.`;
+async function proofread(raw, facts) {
+  const answer = await requestComplete(`FAKTEN:\n${facts}\n\nTEXTE:\n${raw}`, PROOF_PROMPT, MAX_TOKENS);
+  return /^\W*OK\b/.test(answer) ? '' : answer;
+}
 
 /* ---- Fakten ---- */
 
@@ -94,7 +105,7 @@ function teamLines(d, week, id, name) {
   const top = list.filter((p) => p.starts >= 3 && fit(p)).sort((a, b) => b.avg - a.avg).slice(0, 3);
   if (top.length) out.push(`Beste Starter im Kader: ${top.map((p) => `${p.name} (${p.pos}) mit ${f1(p.avg)} Punkten im Schnitt`).join(', ')}.`);
   const hot = list.filter((p) => p.last != null && fit(p)).sort((a, b) => b.last - a.last)[0];
-  if (hot && hot.last >= 20) out.push(`Stärkster Starter letzte Woche: ${hot.name} (${hot.pos}) mit ${f1(hot.last)} Punkten.`);
+  if (hot && hot.last >= 20) out.push(`Stärkster Starter in Woche ${l.week} gegen ${l.opp}: ${hot.name} (${hot.pos}) mit ${f1(hot.last)} Punkten.`);
   const missing = list.filter((p) => p.starts >= 3 && p.avg >= 8).sort((a, b) => b.avg - a.avg);
   const notes = missing.filter((p) => OUT[p.status]).slice(0, 3).map((p) => `${p.name} (${p.pos}, sonst ${f1(p.avg)} Punkte im Schnitt) ${OUT[p.status]}`)
     .concat(missing.filter((p) => p.team && d.byes?.[p.team] === week).slice(0, 3).map((p) => `${p.name} (${p.pos}, sonst ${f1(p.avg)} Punkte im Schnitt) hat spielfrei`));
@@ -112,7 +123,7 @@ function playoffDuel(d, week, a, b) {
   return [...Object.entries(d.bracket?.champBracket || {}), ...Object.entries(d.bracket?.consBracket || {})].find(([, x]) => x?.week === week && has(x, a) && has(x, b));
 }
 function stakes(d, week, g) {
-  if (week <= REGULAR_WEEKS) return `Reguläre Saison, Woche ${week} von ${REGULAR_WEEKS}.`;
+  if (week <= REGULAR_WEEKS) return `Reguläre Saison, Woche ${week} von ${REGULAR_WEEKS}. ${week === REGULAR_WEEKS ? 'Es ist das letzte Spiel der regulären Saison.' : `Mit diesem Spiel sind es noch ${REGULAR_WEEKS - week + 1} Spiele in der regulären Saison.`}`;
   const duel = playoffDuel(d, week, g.homeId, g.awayId);
   if (!duel) return 'Ein Spiel nach der regulären Saison.';
   const [key, x] = duel;
@@ -191,8 +202,9 @@ async function main() {
   const entry = (!print && file.data[week]) || { week, teams: {} };
   const recent = Object.values(file.data).sort((a, b) => b.week - a.week).slice(0, 2).flatMap((w) => Object.values(w.teams));
   let written = 0;
-  for (const g of games) {
-    if (entry.teams[g.homeId] && entry.teams[g.awayId]) continue;
+  // Alle Duelle gleichzeitig: nacheinander dauerte der Probelauf über fünf Minuten
+  await Promise.all(games.map(async (g) => {
+    if (entry.teams[g.homeId] && entry.teams[g.awayId]) return;
     try {
       const facts = buildMatchupPrompt(d, week, g), final = playoffDuel(d, week, g.homeId, g.awayId)?.[0] === 'final';
       let texts = null, note = '';
@@ -204,21 +216,22 @@ async function main() {
         try {
           const issue = previewIssue(raw, g, final);
           if (issue) throw new Error(issue);
-          texts = splitPreview(raw, g);
+          const split = splitPreview(raw, g), wrong = await proofread(raw, facts);
+          if (wrong) throw new Error(wrong);
+          texts = split;
         } catch (e) {
           if (i === TRIES) throw e;
           console.log(`Duell-Vorschau, Versuch ${i}: ${e.message}`);
-          note = `\n\nDein letzter Versuch war unbrauchbar: ${e.message}`;
+          note = `\n\nDEIN LETZTER VERSUCH:\n${raw}\n\nDARAN WAR FALSCH:\n${e.message}\n\nSchreib beide Absätze noch einmal und verbessere diese Stellen.`;
         }
       }
       Object.assign(entry.teams, texts);
-      recent.unshift(...Object.values(texts));
       written++;
-      console.log(`Duell-Vorschau Woche ${week}: ${g.homeName} gegen ${g.awayName}${print ? '\n' + Object.values(texts).join('\n\n') + '\n' : ''}`);
+      console.log(`Duell-Vorschau Woche ${week}: ${g.homeName} gegen ${g.awayName}${print ? `\n${texts[g.homeId]}\n\n${texts[g.awayId]}\n` : ''}`);
     } catch (e) {
       console.error(`Duell-Vorschau ${g.homeName} gegen ${g.awayName} fehlgeschlagen:`, e.message);
     }
-  }
+  }));
   if (!written || print) return;
   entry.generatedAt = nowIso();
   await writeJson('matchup-previews.json', { lastUpdated: nowIso(), data: { ...file.data, [week]: entry } });

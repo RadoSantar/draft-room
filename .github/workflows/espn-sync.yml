@@ -67,6 +67,7 @@ jobs:
       # Zwei, drei Sätze pro Team zum nächsten Duell, darf den Sync nie aufhalten
       - name: Duell-Vorschauen schreiben
         continue-on-error: true
+        timeout-minutes: 15
         env:
           ESPN_S2: ${{ secrets.ESPN_S2 }}
           ESPN_SWID: ${{ secrets.ESPN_SWID }}
