@@ -10,9 +10,11 @@ import { pathToFileURL } from 'node:url';
 import { readJsonSafe, writeJson, nowIso } from './espn-client.mjs';
 import { callClaude } from './generate-recaps.mjs';
 import { computeLastCompletedWeek } from './sync-espn.mjs';
+import { TEAM_NICKNAMES } from './text-tools.mjs';
 
 const REGULAR_WEEKS = 15;
-const MAX_TOKENS = 6000; // 2500 war im Probelauf vom 2.1.2027 zu knapp, Claude denkt vor dem Schreiben länger nach
+const MAX_TOKENS = 7900; // 2500 und 6000 waren im Probelauf vom 2.1.2027 zu knapp, Claude denkt vor dem Schreiben länger nach
+const TRIES = 3;
 // Ersetzt die Erzählideen der langen Texte: Themenwelten wirkten in drei Sätzen verkrampft
 const ANGLE = 'Kein durchgehendes Bild, keine Themenwelt. Schreib die beiden Absätze mit unterschiedlichem Einstieg, zum Beispiel einmal mit einem Spieler und einmal mit dem letzten Duell oder mit dem, was auf dem Spiel steht.';
 const OUT = { OUT: 'fällt aus', INJURY_RESERVE: 'fällt verletzt aus', SUSPENSION: 'ist gesperrt', DOUBTFUL: 'fällt wohl aus', QUESTIONABLE: 'ist fraglich' };
@@ -32,9 +34,11 @@ INHALT:
 - Kein Siegertipp und keine Prognose des Resultats.
 - Erfinde nichts über den Spielverlauf, das Spiel hat noch nicht stattgefunden. Bei "fraglich" ist offen, ob der Spieler spielt.
 - Nenne frühere Spiele immer mit ihrer Woche ("in Woche 9"), nie "letzte Woche" oder "Vorwoche", wenn es nicht wirklich das letzte Spiel war. Revanche kann nur wollen, wer das frühere Duell verloren hat.
+- Nur die Spitznamen dieser zwei Teams, und jeder nur für sein eigenes Team.
+- "Finale" und "Endspiel" nur, wenn es wirklich das Finale ist.
 - Spieler beim ersten Mal mit Vor- und Nachnamen. "Mahomes" allein ist verwirrend, weil auch ein Team so heisst.
 
-TON: Sprich wie ein frecher Kumpel aus der Liga, der sich auskennt. Man liest den Text in zehn Sekunden am Handy und muss jeden Satz sofort verstehen. Kurze, klare Sätze. HÖCHSTENS EIN Bild oder Vergleich pro Absatz, und nur eines, das wirklich passt. Keine Themenwelt (kein Wetter, keine Küche, kein Gericht, kein Theater) durch den Text ziehen, das wirkt hier verkrampft. Der Witz kommt aus der Lage des Teams. Steh auf der Seite des eigenen Teams: lieber anfeuern und warnen als auslachen.
+TON: Sprich wie ein frecher Kumpel aus der Liga, der sich auskennt. Man liest den Text in zehn Sekunden am Handy und muss jeden Satz sofort verstehen. Kurze, klare Sätze. HÖCHSTENS EIN Bild oder Vergleich pro Absatz, und nur eines, das wirklich passt. Keine Themenwelt (kein Wetter, keine Küche, kein Gericht, kein Theater) durch den Text ziehen, das wirkt hier verkrampft. Der Witz kommt aus der Lage des Teams. Keine Reporterfloskeln wie taumelt, Packung, Abreibung, Schmach, Waffen, liefern müssen, Zitterpartie, mit breiter Brust. Steh auf der Seite des eigenen Teams: lieber anfeuern und warnen als auslachen.
 
 BEISPIEL mit erfundenen Teams, nur für den Ton:
 Gut: Team Alpha hat Team Beta in Woche 4 schon einmal geschlagen, mit mageren drei Punkten. Seither ist Beta nicht schlechter geworden, und Max Muster fällt auch noch aus. Wer jetzt seinen besten Ersatzmann auf der Bank vergisst, erklärt das am Montag der ganzen Liga.
@@ -83,8 +87,8 @@ function teamLines(d, week, id, name) {
   out.push(`${name}: Bilanz ${recordOf(games)}${week > REGULAR_WEEKS ? ' in der regulären Saison' : ''}${conf ? `, Platz ${conf.rank} in der ${conf.conf}` : ''}.`);
   const all = avg(games.map((g) => g.my));
   out.push(`Im Schnitt ${f1(all)} Punkte pro Spiel${games.length >= 6 ? `, in den letzten drei Spielen ${f1(avg(games.slice(-3).map((g) => g.my)))}` : ''}.`);
-  const l = games.at(-1);
-  out.push(`Letztes Spiel (Woche ${l.week}): ${f1(l.my)}:${f1(l.them)} gegen ${l.opp} ${verb(l)}.`);
+  const l = games.at(-1), stage = l.week > REGULAR_WEEKS ? playoffDuel(d, l.week, id, l.oppId)?.[1].label : '';
+  out.push(`Letztes Spiel (Woche ${l.week}${stage ? ', ' + stage : ''}): ${f1(l.my)}:${f1(l.them)} gegen ${l.opp} ${verb(l)}.`);
   out.push(streakText(games));
   const list = players(d, week, id), fit = (p) => !/OUT|RESERVE|SUSP|DOUBT/.test(p.status || '') && !(p.team && d.byes?.[p.team] === week);
   const top = list.filter((p) => p.starts >= 3 && fit(p)).sort((a, b) => b.avg - a.avg).slice(0, 3);
@@ -103,11 +107,13 @@ function teamLines(d, week, id, name) {
   return out.filter(Boolean);
 }
 
+function playoffDuel(d, week, a, b) {
+  const has = (x, id) => x.teamA?.id === id || x.teamB?.id === id;
+  return [...Object.entries(d.bracket?.champBracket || {}), ...Object.entries(d.bracket?.consBracket || {})].find(([, x]) => x?.week === week && has(x, a) && has(x, b));
+}
 function stakes(d, week, g) {
   if (week <= REGULAR_WEEKS) return `Reguläre Saison, Woche ${week} von ${REGULAR_WEEKS}.`;
-  const b = d.bracket || {}, both = [g.homeId, g.awayId];
-  const duel = [...Object.entries(b.champBracket || {}), ...Object.entries(b.consBracket || {})]
-    .find(([, x]) => x?.week === week && x.teamA && x.teamB && both.includes(x.teamA.id) && both.includes(x.teamB.id));
+  const duel = playoffDuel(d, week, g.homeId, g.awayId);
   if (!duel) return 'Ein Spiel nach der regulären Saison.';
   const [key, x] = duel;
   if (key === 'final') return 'Das FINALE: Der Sieger ist Meister und bekommt den Champions Ring.';
@@ -124,6 +130,18 @@ export function buildMatchupPrompt(d, week, g) {
   return `Woche ${week}, noch nicht gespielt: ${g.homeName} gegen ${g.awayName}.\n${stakes(d, week, g)}\n${h2h}\n\n`
     + `ERSTES TEAM\n${teamLines(d, week, g.homeId, g.homeName).join('\n')}\n\nZWEITES TEAM\n${teamLines(d, week, g.awayId, g.awayName).join('\n')}\n\n`
     + `Schreibe jetzt die zwei Absätze: zuerst den für ${g.homeName}, dann den für ${g.awayName}.`;
+}
+
+// Was der allgemeine Faktencheck nicht wissen kann: Spitznamen fremder Teams und ein Finale, das keines ist
+export function previewIssue(raw, g, final) {
+  const parts = raw.split(/\n\s*\n/);
+  for (const [team, n] of Object.entries(TEAM_NICKNAMES)) {
+    const nick = n.text.replace(/^(?:die|der|das) /, '');
+    const text = raw.replaceAll(team, '');
+    if (team !== g.homeName && team !== g.awayName && new RegExp(`\\b${nick}\\b`).test(text)) return `"${nick}" ist der Spitzname von ${team}, das Team spielt hier nicht mit.`;
+  }
+  if (!final && parts.some((p) => /(?<!Halb)\b(?:Finale|Finals?|Endspiel|Saisonfinale)\b/.test(p))) return 'Dieses Spiel ist kein Finale, auch nicht im übertragenen Sinn.';
+  return '';
 }
 
 /** Trennt die Antwort in die zwei Texte. Fehlt einer oder gehört er zum falschen Team, gilt das Duell als misslungen. */
@@ -176,15 +194,27 @@ async function main() {
   for (const g of games) {
     if (entry.teams[g.homeId] && entry.teams[g.awayId]) continue;
     try {
-      const raw = await callClaude(buildMatchupPrompt(d, week, g), MATCHUP_PREVIEW_PROMPT, MAX_TOKENS, {
-        recent, polish: false, angle: ANGLE,
-        checks: { words: [70, 110], records: { [g.homeName]: [recordOf(gamesBefore(d, week, g.homeId))], [g.awayName]: [recordOf(gamesBefore(d, week, g.awayId))] } }
-      });
-      const texts = splitPreview(raw, g);
+      const facts = buildMatchupPrompt(d, week, g), final = playoffDuel(d, week, g.homeId, g.awayId)?.[0] === 'final';
+      let texts = null, note = '';
+      for (let i = 1; !texts; i++) {
+        const raw = await callClaude(facts + note, MATCHUP_PREVIEW_PROMPT, MAX_TOKENS, {
+          recent, facts, angle: ANGLE,
+          checks: { words: [70, 110], records: { [g.homeName]: [recordOf(gamesBefore(d, week, g.homeId))], [g.awayName]: [recordOf(gamesBefore(d, week, g.awayId))] } }
+        });
+        try {
+          const issue = previewIssue(raw, g, final);
+          if (issue) throw new Error(issue);
+          texts = splitPreview(raw, g);
+        } catch (e) {
+          if (i === TRIES) throw e;
+          console.log(`Duell-Vorschau, Versuch ${i}: ${e.message}`);
+          note = `\n\nDein letzter Versuch war unbrauchbar: ${e.message}`;
+        }
+      }
       Object.assign(entry.teams, texts);
       recent.unshift(...Object.values(texts));
       written++;
-      console.log(`Duell-Vorschau Woche ${week}: ${g.homeName} gegen ${g.awayName}${print ? '\n' + raw + '\n' : ''}`);
+      console.log(`Duell-Vorschau Woche ${week}: ${g.homeName} gegen ${g.awayName}${print ? '\n' + Object.values(texts).join('\n\n') + '\n' : ''}`);
     } catch (e) {
       console.error(`Duell-Vorschau ${g.homeName} gegen ${g.awayName} fehlgeschlagen:`, e.message);
     }

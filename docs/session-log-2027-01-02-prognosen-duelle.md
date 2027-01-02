@@ -3,7 +3,7 @@
 ## Vorschau pro Duell (20)
 - `scripts/matchup-previews.mjs` schreibt im Dienstags-Sync (eigener Schritt nach `sync-espn.mjs`, darf ihn nie aufhalten) pro Team
   zwei bis drei Sätze zum nächsten Spiel. Ergebnis: `data/matchup-previews.json`, ein Eintrag pro Woche, Texte nach Team-ID.
-- Ein Claude-Aufruf pro Duell für beide Teams, mit den Regeln und dem Faktencheck aller Texte (`callClaude`), ohne Schlussredaktion.
+- Ein Claude-Aufruf pro Duell für beide Teams, mit den Regeln und dem Faktencheck aller Texte (`callClaude`).
   Misslingt ein Duell, fehlt nur dieses, und der nächste Lauf holt es nach. Die tägliche Kontrolle meldet Lücken.
 - Fakten: Anlass, Bilanz, Schnitt, Serie, letztes Spiel, direkte Duelle, beste Starter, Verletzte und Spielfreie, Playoff-Stand.
 - Anzeige ab Mittwoch wie die Wochen-Vorschau: eigener Text in der Duell-Karte (Startseite, Mein Team), beide Texte im Spielplan
