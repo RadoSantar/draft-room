@@ -2709,7 +2709,7 @@ async function main() {
 
   // ---- Kompletter aktueller Kader je Team (Starter/Bench inkl. adp) für my-team.html ----
   const prevRoster = (await readJsonSafe('roster.json', { data: [] })).data; // Status vor der Woche, für injuries.json
-  await writeJson('roster.json', { lastUpdated: nowIso(), data: Object.values(rosterByTeam) });
+  await writeJson('roster.json', { lastUpdated: nowIso(), catches: true, data: Object.values(rosterByTeam) }); // catches: Projektionen mit Receptions, siehe team-tips.js
 
   // ---- Alle aktuell irgendwo rostered player-IDs (liga-öffentlich) für Free-Agent-Filterung ----
   const rosteredIds = [...new Set(Object.values(currentRosterIds).flat())];

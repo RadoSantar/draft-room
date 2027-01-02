@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="theme.css?v=20270101g">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101w"></script>
+<script src="shared.js?v=20270102f"></script>
 <script data-goatcounter="https://radosantar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -158,14 +158,6 @@
       <label class="set-label" for="startPageSelect">Startansicht</label>
       <div class="set-control"><select id="startPageSelect" aria-describedby="descStart"></select></div>
       <p class="set-desc" id="descStart">Diese Seite erscheint, wenn du das Fantasy Playbook öffnest. Gilt nur auf diesem Gerät.</p>
-    </div>
-    <div class="set-row">
-      <label class="set-label" for="valueModeSelect">Bewertung</label>
-      <div class="set-control"><select id="valueModeSelect" aria-describedby="descValue">
-        <option value="live">Punkteschnitt</option>
-        <option value="proj">Projektion</option>
-      </select></div>
-      <p class="set-desc" id="descValue">Womit «Mein Team» Aufstellung, Team-Analyse und Trade-Ideen berechnet: echte Punkte dieser Saison oder die Saison-Projektion. Gilt nur auf diesem Gerät.</p>
     </div>
   </div>
 
@@ -333,9 +325,6 @@
   });
   drawLists();
 
-  var valueSelect = document.getElementById('valueModeSelect');
-  valueSelect.value = shared.getValueMode();
-  valueSelect.addEventListener('change', function(){ shared.setValueMode(valueSelect.value); });
 })();
 </script>
 

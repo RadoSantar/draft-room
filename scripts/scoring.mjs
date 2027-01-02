@@ -9,7 +9,7 @@ import { isOut } from './injuries.mjs';
 export const STAT = {
   passAtt: 0, passCmp: 1, passYds: 3, passTD: 4, passInt: 20,
   rushAtt: 23, rushYds: 24, rushTD: 25,
-  rec: 41, recYds: 42, recTD: 43,
+  rec: 53, recLegacy: 41, recYds: 42, recTD: 43,
   fumLost: 72,
   fgMade50Plus: 74, fgMade40to49: 77, fgMade0to39: 80,
   fgMissedTotal: 85, patMade: 86, patMissed: 88,
@@ -73,7 +73,7 @@ export function projectedPoints(pos, stats) {
     pts += s(STAT.rushYds) / 10;
     pts += s(STAT.rushTD) * 6;
     pts += s(STAT.recYds) / 10;
-    pts += s(STAT.rec) * 1;
+    pts += s(STAT.rec) || s(STAT.recLegacy); // Receptions stehen unter 53, die alte Nummer 41 fehlt in den Projektionen
     pts += s(STAT.recTD) * 6;
     pts += s(STAT.fumLost) * -2;
   } else if (pos === 'K') {
