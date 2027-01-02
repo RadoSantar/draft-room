@@ -23,7 +23,7 @@ Tatvorwurf: unerlaubtes Entfernen vom Spielgeschehen. Am Ende stand es 168.0 zu 
 Besondere Kennzeichen: C.J. Stroud holte 27.0 Punkte und sah dabei aus wie der letzte Gast, der noch aufräumt. Auf der anderen Seite verteilte James Cook III mit 24.0 Punkten die Arbeit auf viele Schultern.
 
 Belohnung: eine Dose Ravioli und ein Liegestuhl im Bunker. Die Queen verzichtet, sie steht gerade auf dem Podest.`],
-  ['Saints of Anarchy', 'Zurich City Ravens', `Der Drache schläft, die Paladine siegen trotzdem
+  ['Saints of Anarchy', 'Zurich City Ravens', `Der Drache schläft, die Saints siegen trotzdem
 
 Saints of Anarchy gewinnen 163.5 zu 149.0 gegen die Zurich City Ravens und beenden die Saison auf Platz 5.
 
