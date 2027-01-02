@@ -38,7 +38,7 @@ a.lv-card:focus-visible,.lv-btn:focus-visible{outline:2px solid var(--amber);out
 /* Live-Seite */
 .lv-stand{margin-bottom:14px;font-size:15px;color:var(--ink-soft);}
 .lv-list{display:grid;gap:12px;}
-.lv-btn{display:block;width:calc(100% - 32px);min-height:44px;margin:0 16px 14px;font:600 15px/1.3 'Source Serif 4', Georgia, serif;color:var(--chalk);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);border-bottom-width:3px;border-radius:10px;cursor:pointer;}
+.lv-btn{display:block;width:calc(100% - 32px);min-height:44px;margin:0 16px 14px;font:600 15px/1.3 var(--font-text);color:var(--chalk);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);border-bottom-width:3px;border-radius:10px;cursor:pointer;}
 .lv-lineup{padding:4px 12px 12px;color:var(--ink);background:var(--card);border:1px solid var(--card-border);border-top:none;}
 .lv-line{display:grid;grid-template-columns:minmax(0,1fr) 42px 38px 42px minmax(0,1fr);align-items:center;gap:4px;padding:7px 0;border-top:1px solid var(--card-border);}
 .lv-line:first-child{border-top:none;}
@@ -76,7 +76,7 @@ a.lv-card:focus-visible,.lv-btn:focus-visible{outline:2px solid var(--amber);out
 .demo-head{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.4;}
 .demo-head b{white-space:nowrap;}
 .demo-ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:6px;}
-.demo button,.demo a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;font:600 14px/1.3 'Source Serif 4', Georgia, serif;color:#3A2E00;text-decoration:none;background:#fff;border:1px solid #B8962A;border-bottom-width:3px;border-radius:9px;cursor:pointer;}
+.demo button,.demo a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;font:600 14px/1.3 var(--font-text);color:#3A2E00;text-decoration:none;background:#fff;border:1px solid #B8962A;border-bottom-width:3px;border-radius:9px;cursor:pointer;}
 .demo #demoPlay{min-width:104px;color:#fff;background:#3A2E00;border-color:#3A2E00;}
 .demo input{width:100%;height:32px;accent-color:#3A2E00;}
 .demo-jumps{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none;}

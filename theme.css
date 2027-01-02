@@ -454,7 +454,7 @@ body.has-app-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px));}
 .mu-name{font-family:var(--font-text);font-size:17px;}
 .mu-name.is-mine{font-weight:700;color:var(--amber);}
 .mu-score{font-family:'IBM Plex Mono', monospace;font-size:18px;font-weight:600;}
-.mu-preview{font-family:var(--font-text);font-size:16px;line-height:1.5;margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.16);}
+.mu-preview{font-family:var(--font-news);font-size:16px;line-height:1.5;margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.16);}
 .btn.mu-link{width:100%;margin-top:12px;}
 .mu-duels{font-family:var(--font-text);font-size:13.5px;opacity:.9;margin-top:10px;line-height:1.4;}
 
@@ -877,7 +877,7 @@ h1{font-size:clamp(38px,7vw,56px);line-height:1.15;margin:0 0 14px;overflow-wrap
 /* ---- Schriften: News (Artikel und Schlagzeilen, auch auf anderen Seiten) in der Zeitungsschrift --font-news,
    alle übrigen Texte in --font-text. Titel Anton, Zahlen und Beschriftungen IBM Plex Mono. ---- */
 p,small{text-wrap:pretty;}
-.fx-note,.hof-award-text,.hof-stat-sub,.start-news-empty{text-wrap:balance;}
+.fx-note,.hof-stat-sub,.start-news-empty{text-wrap:balance;}
 :root{--font-text:'IBM Plex Sans', system-ui, sans-serif;--font-news:'Source Serif 4', Georgia, serif;}
 
 /* ---- Texte von Claude (Recaps, Kolumnen, Vorschauen): articleHtml() in shared.js ---- */
