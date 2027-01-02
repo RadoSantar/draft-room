@@ -24,10 +24,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20270101g">
+<link rel="stylesheet" href="theme.css?v=20270102n">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
-<script src="shared.js?v=20270101w"></script>
+<script src="shared.js?v=20270102n"></script>
 <script src="share.js?v=20270101f"></script>
 <script src="season.js?v=20270102e"></script>
 <script src="lineups.js?v=20270102a"></script>
@@ -292,6 +292,10 @@
   .game-recap > summary::-webkit-details-marker{display:none;}
   .game-recap > summary::before{content:'📰';}
   .game-lineup > summary::before{content:'📋';}
+  .game-preview > summary::before{content:'🔮';}
+  .gp-team{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--amber);margin:0 0 4px;}
+  .gp-text{font-family:'Source Serif 4', serif;font-size:16px;line-height:1.5;margin:0;}
+  .gp-text + .gp-team{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16);}
   .game-recap > summary::after{content:'▸';display:inline-block;transition:transform .15s ease;}
   .game-recap[open] > summary::after{transform:rotate(90deg);}
   .week-recap{background:var(--turf);color:var(--chalk);border-radius:10px;margin-bottom:10px;border-left:4px solid var(--amber);}
@@ -709,6 +713,12 @@
       }
       if(recap) addPanel('game-recap-' + recap.key, '', 'Recap<span class="is-long"> lesen</span>', '', 'div', window.DraftRoomShared.recapHtml(recap, s1, s2, { title: recap.headline, score: scoreText, scoreHidden: true }) + shareBtn(recap.headline || scoreText, 'game-recap-' + recap.key, 'Spielbericht · Woche ' + wk));
       if(isFinal) addPanel('lineup-' + wk + '-' + score.homeId + '-' + score.awayId, ' game-lineup', '<span class="is-long">Aufstellungen</span><span class="is-short">Kader</span>', ' data-week="' + wk + '" data-t1="' + t1 + '" data-t2="' + t2 + '" data-id1="' + (score.homeName === t1 ? score.homeId : score.awayId) + '" data-id2="' + (score.homeName === t2 ? score.homeId : score.awayId) + '"', 'div', '');
+      /* Vor dem Spiel: je zwei, drei Sätze für beide Teams */
+      var previews = !isFinal && score ? window.DraftRoomShared.matchupPreviews(MATCHUP_PREVIEWS, wk) : null;
+      if(previews) previews = [[t1, previews[score.homeName === t1 ? score.homeId : score.awayId]], [t2, previews[score.homeName === t2 ? score.homeId : score.awayId]]].filter(function(p){ return p[1]; });
+      if(previews && previews.length) addPanel('game-preview-' + wk + '-' + score.homeId + '-' + score.awayId, ' game-preview', 'Vorschau', '', 'div', previews.map(function(p){
+        return '<div class="gp-team">' + window.DraftRoomShared.teamLogoHtml(p[0]) + '<span>' + p[0] + '</span></div><p class="gp-text">' + p[1].replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>';
+      }).join(''));
       var link = window.DraftRoomShared.teamLinkHtml;
       return '<div class="sched-game-wrap"' + (isFinal ? ' data-hash-anchor' : '') + '>' +
         (g[6] ? '<div class="sched-game-label mono">' + (BRACKET_LABELS[bracketLabelKey(wk, t1, t2)] || g[6]) + '</div>' : '') +
@@ -953,6 +963,14 @@
         document.getElementById('seasonRecapSection').hidden = false;
         window.DraftRoomShared.initAnimatableDetails(el);
         window.DraftRoomShared.openHashTarget();
+      }).catch(function(){});
+    }
+
+    var MATCHUP_PREVIEWS = null;
+    function loadMatchupPreviews(){
+      fetch('data/matchup-previews.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(file){
+        MATCHUP_PREVIEWS = file;
+        if(file) render();
       }).catch(function(){});
     }
 
@@ -1236,6 +1254,7 @@
     loadRecaps();
     loadWeekRecaps();
     loadWeekPreviews();
+    loadMatchupPreviews();
     loadSeasonRecap();
     renderStandings();
     renderBracket();
