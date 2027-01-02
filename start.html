@@ -753,9 +753,10 @@ try {
 </script>
 
 <script>
-/* Entwurf Live-Stand (Nummer 40): start.html?sonntag zeigt im Block «Diese Woche» den nachgestellten Sonntag */
-if(/[?&]sonntag\b/.test(location.search)) (function(){
-  var v = '?v=20270102b', css = document.createElement('link');
+/* Live-Stand (Nummer 40, Test): ersetzt am Spieltag das Duell der Woche. start.html?sonntag spielt den Sonntag der Woche 16 nach.
+   Gibt es keine Live-Daten, bleibt alles wie sonst. */
+(function(){
+  var v = '?v=20270102c', demo = /[?&]sonntag\b/.test(location.search), css = document.createElement('link');
   css.rel = 'stylesheet'; css.href = 'live.css' + v;
   document.head.appendChild(css);
   function load(names){
@@ -766,14 +767,21 @@ if(/[?&]sonntag\b/.test(location.search)) (function(){
     document.body.appendChild(s);
   }
   function run(){
-    var box = document.createElement('div'), old = document.getElementById('cockpitMatchup'), team = window.DraftRoomShared.getMyTeam();
-    box.className = 'start-cockpit';
-    old.hidden = true;
-    old.style.display = 'none';
-    old.after(box);
-    window.PlaybookLiveDemo.start(function(stand){ window.PlaybookLive.paint(box, window.PlaybookLive.homeHtml(stand, team, 'live.html?sonntag')); }, { href: 'live.html?sonntag', label: 'Zur Live-Seite' });
+    var box = null, old = document.getElementById('cockpitMatchup'), team = window.DraftRoomShared.getMyTeam();
+    function draw(stand){
+      if(!box){
+        box = document.createElement('div');
+        box.className = 'start-cockpit';
+        old.hidden = true;
+        old.style.display = 'none';
+        old.after(box);
+      }
+      window.PlaybookLive.paint(box, window.PlaybookLive.homeHtml(stand, team, demo ? 'live.html?sonntag' : 'live.html'));
+    }
+    if(demo) window.PlaybookLiveDemo.start(draw, { href: 'live.html?sonntag', label: 'Zur Live-Seite' });
+    else window.PlaybookLiveEcht.start(draw).catch(function(){});
   }
-  load(['live-punkte.js', 'live.js', 'live-demo.js']);
+  load(['live-punkte.js', 'live.js', demo ? 'live-demo.js' : 'live-echt.js']);
 })();
 </script>
 </body>

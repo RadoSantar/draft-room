@@ -2145,3 +2145,7 @@ MVP der Saison und Finals-MVP
 ## 2027-01-02 – `61bc9d0` Merge pull request #75 from RadoSantar/claude/project-thread-gi3kzc
 
 Zwei Korrekturen für den Saisonstart 2027
+
+## 2027-01-02 – `fa27f0b` Merge pull request #76 from RadoSantar/claude/project-thread-xc6haq
+
+Seite vor Google verstecken

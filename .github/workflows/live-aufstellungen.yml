@@ -1,0 +1,27 @@
+name: Live-Aufstellungen (Test)
+
+# Testlauf für den Live-Stand (Nummer 40). Startet nur, wenn live-daten/start.txt auf diesem Branch geändert wird.
+# Inhalt der Datei: «einmal» oder «bis 2027-01-04T05:45:00Z». Ein Job darf höchstens 6 Stunden laufen, darum drei hintereinander.
+on:
+  push:
+    branches: [claude/project-thread-7rl737]
+    paths: ['live-daten/start.txt']
+permissions: { contents: write }
+concurrency: { group: live-aufstellungen, cancel-in-progress: true }
+jobs:
+  aufstellungen:
+    runs-on: ubuntu-latest
+    strategy: { max-parallel: 1, fail-fast: false, matrix: { teil: [1, 2, 3] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Aufstellungen holen
+        env:
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          ESPN_SWID: ${{ secrets.ESPN_SWID }}
+        run: |
+          git config user.name "espn-sync-bot"
+          git config user.email "actions@users.noreply.github.com"
+          node scripts/live-aufstellungen.mjs $(head -1 live-daten/start.txt)
